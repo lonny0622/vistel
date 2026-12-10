@@ -1,0 +1,90 @@
+{
+  "task": "P0-01",
+  "requirements": [
+    "R01"
+  ],
+  "scenarios": [
+    "A01",
+    "A13"
+  ],
+  "status": "受限",
+  "base_commit": "c37ecc05ad45cb79134f2bb6938bd61156868c6d",
+  "probe_input_sha256": {
+    "research/probes/CaptureFixture.swift": "82963b4b6334c40e487b7a670853d5fb6f9778187c82483c6d5d4d49c478a1d4",
+    "research/probes/CaptureProbe.swift": "415bc73485aace53c20b77b5a53fb30825e0491c1f59656b5c294d00f10ffc5f",
+    "research/probes/CaptureProbePixels.swift": "de7acd11e233e4b458d3e7bb5b66cbc4a2b3ba2fdf03a7e1f82711b59cb3e743",
+    "research/probes/CaptureProbeRun.swift": "af3461c64af5a7fcdb6b43fb2260548e2a39db619b18926b94207e79ca80685c",
+    "research/probes/build_capture_probe.py": "cbd347009afc4f567e84aa8b9b7f1115ebc88c5429814a6513303b3ba11ea78b"
+  },
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "build": {
+    "command": "python3 -B research/probes/build_capture_probe.py",
+    "exit_code": 0,
+    "signed_executable_sha256": {
+      "CaptureProbe": "249fd131a7483272749b7d63476598804f6b846ab6abb35240b31a53226c5829",
+      "CaptureFixture": "c351ee94afa3926ba74656bc58110546ab0b7cc29bc70877db57087db638eea9"
+    },
+    "ad_hoc_signature_verification_exit_codes": {
+      "CaptureProbe": 0,
+      "CaptureFixture": 0
+    }
+  },
+  "desktop_status": {
+    "mode": "LaunchServices --status in the logged-in session",
+    "stdout": [
+      "bundle_id=local.snaprill.research.capture",
+      "screen_recording=false accessibility=false",
+      "active_displays=1",
+      "display_id=2 quartz_points=(0.0, 0.0, 1920.0, 1080.0) mode_pixels=3840x2160"
+    ],
+    "stderr": [],
+    "open_wait_exit_code": 1,
+    "open_wait_diagnostic": "Unable to block on applications (initial call to kevent() failed: No such process)"
+  },
+  "managed_shell_capture_guard": {
+    "mode": "--capture 2 with permission unavailable",
+    "exit_code": 1,
+    "stdout": [
+      "bundle_id=local.snaprill.research.capture",
+      "screen_recording=false accessibility=false",
+      "active_displays=0 display_query_code=0",
+      "failure=Screen Recording is unavailable"
+    ]
+  },
+  "synthetic_pixel_sampler": {
+    "input": "In-memory sRGB 2x2 red, green, blue, white; origin (10,20) in logical coordinates",
+    "exit_code": 0,
+    "stdout": [
+      "synthetic_pixels=4 wrong_color_rejected=true region_origin=(10,20)"
+    ]
+  },
+  "sdk_type_check": {
+    "command": "python3 -B scripts/run_sdk_probe.py",
+    "exit_code": 0
+  },
+  "quality_gate": {
+    "command": "python3 -B scripts/check_quality.py with selected SDKROOT and checkout-local module cache",
+    "errors": [
+      "SwiftLint missing: run python3 scripts/bootstrap_quality.py or set SWIFTLINT_BIN"
+    ],
+    "warnings": []
+  },
+  "screen_capture_executed": false,
+  "permissions_requested": false,
+  "missing_evidence": [
+    "Full-display capture at two different backing scales",
+    "Application exclusion for the early and late markers",
+    "Frozen and newer frame comparison",
+    "Offset sourceRect capture"
+  ],
+  "recorded_at": "2026-12-10T14:15:40.795502+08:00"
+}

@@ -330,7 +330,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | scripts/quality/build | package_graph.py、xcode_graph.py、production.py | 真实 target 图、文件成员、有效设置和构建测试门禁 |
 | scripts/quality/tests | test_layout.py、test_catalog.py、test_safety.py、test_build_graph.py、test_evidence.py、test_repository.py、test_swift_rules.py | 语法/结构/构建负例与证据版本回归，均不模拟应用验收 |
 | tools/SourceAudit | AuditModels.swift、SourceAuditor.swift、SourceAuditCommand.swift | 使用当前 Xcode 的 SwiftParser/SwiftSyntax，解析全部条件分支，不引入 app 运行时依赖 |
-| research/probes | AppleSDKProbe.swift，后续按明确风险命名的短探针 | 永不加入 app target；转生产前按真实责任拆分并重验 |
+| research/probes | `AppleSDKProbe.swift` 核对 SDK 签名。`CaptureProbe.swift` 管理 P0-01 入口、显示器与权限状态；`CaptureFixture.swift` 在独立进程绘制测试色块；`CaptureProbeRun.swift` 执行采集对照；`CaptureProbePixels.swift` 核对采集尺寸和采样点 | 仅用于研究，不加入生产 target。转生产前按真实责任拆分并重验 |
 | 根工具配置 | .editorconfig、.swift-format、.swiftlint.yml、.gitignore | 工具固定路径例外；规则来源与版本见编码规范 |
 
 构建产物在 .build、DerivedData、build、dist 或 local-results，禁止放 Sources。图片 fixture 归测试，截图原始证据归对应文档主题 assets 或本地忽略的 private 目录；不创建横跨所有用途的根 assets。
@@ -353,4 +353,4 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
-| 2026-12-10 | 按用户要求补齐五个模块及域内文件责任、测试资源和目录增长规范 | 系统架构；layout.json；用户要求避免平铺和目录膨胀 |
+| 2026-12-10 | 补齐五个模块及域内文件责任、测试资源和目录增长规范；登记 P0-01 独立采集探针和自造色块窗口 | 系统架构；layout.json；research/probes |

@@ -1,0 +1,66 @@
+{
+  "task": "P0-01",
+  "requirements": [
+    "R01"
+  ],
+  "scenarios": [
+    "A01",
+    "A13"
+  ],
+  "status": "受限",
+  "base_commit": "c37ecc05ad45cb79134f2bb6938bd61156868c6d",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "capture_build": {
+    "evidence": "p0-01-preflight-result.json",
+    "signed_executable_sha256": {
+      "CaptureProbe": "249fd131a7483272749b7d63476598804f6b846ab6abb35240b31a53226c5829",
+      "CaptureFixture": "c351ee94afa3926ba74656bc58110546ab0b7cc29bc70877db57087db638eea9"
+    }
+  },
+  "capture": {
+    "status": "通过",
+    "display_id": 2,
+    "backing_scale": 2,
+    "method": "LaunchServices --capture 2 after the user granted Screen Recording",
+    "fixture": "Deterministic 8x8 sRGB color grid with two phases; two probe marker windows",
+    "sample_count": 1,
+    "stdout": [
+      "bundle_id=local.snaprill.research.capture",
+      "screen_recording=true accessibility=true",
+      "active_displays=1",
+      "display_id=2 quartz_points=(0.0, 0.0, 1920.0, 1080.0) mode_pixels=3840x2160",
+      "marker_control_visible=1",
+      "frozen_full_pixels=3840x2160 filter_scale=2.0",
+      "marker_control_visible=2",
+      "early_and_late_markers_excluded=true frozen_samples_unchanged=9 fresh_samples_changed=9",
+      "source_rect_points=(268.0, 226.0, 1094.0, 669.0) source_rect_pixels=2188x1338 matched_samples=9",
+      "capture_probe=passed"
+    ],
+    "stderr": [],
+    "raw_image_saved": false
+  },
+  "future_signing": {
+    "status": "通过",
+    "method": "Build and sign both research bundles in a temporary directory, then sign same bundles around a different arm64 executable and compare each designated requirement",
+    "build_recipe_sha256": "8a31f9ae83264d2d054cb49bf5964294b711f4d649373fcc92680ea1a95dffcb",
+    "stdout_excerpt": [
+      "CaptureFixture: identical designated requirement across different executables",
+      "CaptureProbe: identical designated requirement across different executables",
+      "Authorized CaptureProbe.app executable unchanged."
+    ]
+  },
+  "remaining": [
+    "1x capture and mixed-DPI verification",
+    "Pinned SwiftLint 0.65.1 for full quality check"
+  ],
+  "recorded_at": "2026-12-10T14:37:50.092895+08:00"
+}

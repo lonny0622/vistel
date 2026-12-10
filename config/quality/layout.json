@@ -422,7 +422,11 @@
     "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests": "ScreenPinMacPlatform"
   },
   "research_roots": [
-    "research/probes"
+    "research/probes/AppleSDKProbe.swift",
+    "research/probes/CaptureProbe.swift",
+    "research/probes/CaptureFixture.swift",
+    "research/probes/CaptureProbeRun.swift",
+    "research/probes/CaptureProbePixels.swift"
   ],
   "directory_limits": {
     "swift_files_warning": 8,
