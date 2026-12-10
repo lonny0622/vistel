@@ -1,0 +1,48 @@
+# Generated from config/quality/policy.json; use --write-generated.
+only_rules: ["file_length", "function_body_length", "type_body_length", "cyclomatic_complexity", "function_parameter_count", "nesting", "force_cast", "force_try", "force_unwrapping", "implicitly_unwrapped_optional", "identifier_name", "type_name", "unused_closure_parameter", "unneeded_override", "unavailable_function", "fatal_error_message", "empty_count", "empty_string", "duplicate_imports", "unused_optional_binding", "blanket_disable_command", "superfluous_disable_command"]
+file_length:
+  warning: 300
+  error: 500
+function_body_length:
+  warning: 40
+  error: 60
+type_body_length:
+  warning: 250
+  error: 350
+  excluded_types: []
+cyclomatic_complexity:
+  warning: 8
+  error: 12
+  ignores_case_statements: false
+function_parameter_count:
+  warning: 4
+  error: 6
+  ignores_default_parameters: false
+nesting:
+  type_level:
+    warning: 2
+    error: 3
+  function_level:
+    warning: 3
+    error: 4
+force_cast:
+  severity: "error"
+force_try:
+  severity: "error"
+force_unwrapping:
+  severity: "error"
+implicitly_unwrapped_optional:
+  severity: "error"
+blanket_disable_command:
+  severity: "error"
+identifier_name:
+  min_length: 3
+  max_length:
+    warning: 40
+    error: 50
+  excluded: ["id", "x", "y", "dx", "dy", "pid", "url", "i", "j"]
+type_name:
+  min_length: 3
+  max_length:
+    warning: 40
+    error: 50

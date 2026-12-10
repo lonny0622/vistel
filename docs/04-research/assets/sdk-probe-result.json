@@ -1,0 +1,24 @@
+{
+  "kind": "compile-only",
+  "target": "arm64-apple-macos14.4",
+  "host": "27.2.1",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)\nTarget: arm64-apple-macosx27.2.0",
+  "xcode": "Xcode 27.2\nBuild version 27B52",
+  "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "exit_code": 0,
+  "diagnostics": "",
+  "runtime_executed": false,
+  "screen_capture_executed": false,
+  "permissions_requested": false,
+  "input_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "861e299132da6b3f958b1f974daa6b0df3b2bbfb6950b535faf23e6e95953a06",
+    "files": {
+      "research/probes/AppleSDKProbe.swift": "dc44086b42049f1c9765f6c765eaca19365d59eda8428766fe2059c5aaa397d2",
+      "scripts/quality/evidence.py": "8820d9c0a74ab9f008ce4c5a22ff01e0484b8abf3e580b42dd83007f30d7b3da",
+      "scripts/run_sdk_probe.py": "a97abc12570273f4c5e0810f20c07c15e06a227ba6dd5b0ac6809ab0bc5ee7bb"
+    },
+    "context": {}
+  },
+  "recorded_at": "2026-12-10T12:53:55.654965+08:00"
+}

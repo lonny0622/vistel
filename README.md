@@ -1,0 +1,25 @@
+# ScreenPin
+
+独立 macOS 截图与贴图工具，工作名 ScreenPin。采用自有源码实现，不依赖 Snipaste 程序、激活信息、工具栏资源或 Qt。项目创建于 2026-12-10。
+
+## 一、当前状态
+
+本仓库目前是技术选型与架构设计交付，尚无可运行应用。用户已确认独立重写、完整基础工具栏、贴图恢复可配置且默认关闭、每次仅截一个显示器。技术建议和验收计划不代表功能已实现。
+
+[文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 记录交付状态、依赖和下一步。设计涉及 AppKit、SwiftUI、ScreenCaptureKit、VisionKit 和本地图片处理。
+
+## 二、维护入口
+
+开发前阅读 [AGENTS.md](AGENTS.md) 和 [文档维护制度](docs/05-governance/20261210-documentation-policy.md)。当前不复制旧项目的二进制、构建链或私人截图。
+
+```sh
+python3 scripts/check_docs.py
+python3 scripts/check_quality.py
+python3 scripts/run_sdk_probe.py
+```
+
+依次核验文档、工程结构及 Swift 格式/复杂度，再编译 SDK API 探针。质量工具固定版本及准备方式见[编码规范](docs/05-governance/20261210-coding-standards.md#quality)；检查不会自动下载安装。最后一条仅编译探针，不采集屏幕、不发送输入、不申请权限；需要 macOS、Xcode 和可写的临时目录。探针和原始结果属于技术研究，不是应用测试。
+
+## 三、目录边界
+
+`docs/` 保存需求、设计和维护规则；`research/probes/` 保存编译探针；`scripts/` 保存校验入口。未来应用源码布局及逐文件责任见[源码组织规范](docs/01-architecture/20261210-source-layout.md)，本轮没有建立空壳应用。仓库使用独立 Git 维护设计、规范和检查工具，版本以实际 git log 为准。

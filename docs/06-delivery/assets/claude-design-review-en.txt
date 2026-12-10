@@ -1,0 +1,165 @@
+# ScreenPin design and engineering-standards review
+
+I found no P0 issues. I did find six P1 issues: places where the design contradicts itself or leaves a guarantee unstated, and each could cause implementation to fail or lose data. There are also a number of P2 items. The whole review was read-only, and I created no files. This session gave me no plan-file write tool and no ExitPlanMode tool, so the report is below instead of in a plan file.
+
+## Findings
+
+### P1
+
+**P1-1 — During scroll capture, keyboard and mouse input can't reach ScreenPin as the design assumes**
+- **Where:** `docs/01-architecture/20261210-system-design.md:52`, `:77`; `docs/02-domains/20261210-scroll-capture.md:17`, `:21`, `:40`; `docs/03-contracts/20261210-domain-contracts.md:148`
+- **When it happens:** The user draws the selection in ScreenPin's overlay, so ScreenPin is the active app. Automatic scrolling then checks before every step that the target app is in front (contract `:148`, scroll-capture `:17`). On macOS 14+, an app can't reliably bring another app to the front itself. Once the target app is in front, pressing Esc to pause (system-design `:52`) sends the key to the target app, and the design rules out a global keyboard monitor (scroll-capture `:21`, system-design `:77`). In manual mode, the selection overlay will swallow the user's scroll-wheel events unless it lets clicks pass through. None of this is specified.
+- **Impact:** Automatic mode may fail on its very first step with `targetLost`. Esc may not pause the capture. Manual mode may not receive scroll input at all.
+- **Fix:** Write down the window rules for scroll capture:
+  - The overlay switches to click-through (`ignoresMouseEvents`) during scrolling.
+  - The controls are a panel that doesn't take focus when clicked (non-activating).
+  - Define how the target app gets back to the front (ask the user to click it, then confirm).
+  - Pick one way to pause: a temporary system hotkey with modifiers, an explicit Esc hotkey only while a session is live (accepting that the target app loses Esc), or controls-only.
+  - Add this as a P0 exit criterion.
+- **Confidence:** High that the documents conflict. Medium on exactly how macOS 14 activation behaves, which needs P0 testing.
+
+**P1-2 — At the bottom of a page, a scroll times out and pauses instead of reporting "bottom reached"**
+- **Where:** `docs/02-domains/20261210-scroll-capture.md:41`, `:62`, `:64`; contract `:222`
+- **When it happens:** The capture stream (SCStream) only delivers a new image when screen content changes. Unchanged frames come with an "idle" status and no new pixels. At the bottom, a scroll changes nothing, so no new frame arrives. The loop waits for one (`:41`), hits the 1.2 s timeout, and the "timeout → pause" rule (`:64`) fires. The bottom checks (`:62`: three zero-shift frames, ≥1.5 s) can never be satisfied.
+- **Impact:** Automatic mode never ends with "confirmed bottom" or "probable bottom", which breaks R06's stop-at-bottom requirement and acceptance test A06.
+- **Fix:**
+  - Treat "scroll delivered, then idle status or an unchanged frame within the wait window" as zero-shift evidence, kept separate from a real timeout.
+  - Or poll single screenshots after each step.
+  - Spell out the rule in the termination policy and test it with a fake capture source.
+- **Confidence:** High on how SCStream idle frames work. That this collides with the pause rule follows directly from the text.
+
+**P1-3 — Raster lease ownership is incomplete and will leak or free images early**
+- **Where:** contract `:42`, `:64`, `:95–98`, `:106`, `:121`, `:137`, `:150`; system-design `:52`; `docs/02-domains/20261210-capture-edit-pin.md:43`
+
+A "lease" is the handle code uses to hold one of the shared in-memory images. The contract has four gaps:
+- **(a) No way to take a second hold.** Only `render` and `release` exist. Yet the stitching engine (StitchEngine) "takes an independent hold" (`:137`) and holders "must get a new lease to keep it across tasks" (`:64`).
+- **(b) No reclaim by owner.** Leases aren't tagged with a session or document owner. Any path that misses a release (a cancellation between `capture` returning and `create`, a late result) leaks against the 512 MiB budget, and `endSession` can't reclaim it.
+- **(c) Preview leases in the progress stream have no clear owner.** The progress stream (`AsyncStream`, keeping only the newest value) silently drops buffered values when it ends. If the producer releases its last-sent lease, it may free one the consumer is still drawing (`:121`, `:150`).
+- **(d) No "open view" call.** `closeView(of:)` counts down a reference count that no API ever counts up. Turning an editor into a pin ("the document moves to the pin window", capture-edit-pin `:43`) or restoring could drop the count to zero and free the image under the new window.
+
+- **Impact:** Images freed while still in use, budget exhaustion during long captures, and lifecycle tests that can't be made deterministic.
+- **Fix:**
+  - Add `retain(_:owner:) -> RasterLease`.
+  - Record an owner (`SessionID` or `DocumentID`) on every lease, with `releaseAll(owner:)` called from `endSession` and document close.
+  - Keep leases out of the progress stream. Send `committedRevision` instead and have the consumer pull a preview it then owns.
+  - Replace `closeView` with `openView(id) -> ViewToken` / `closeView(token)` and transfer handles.
+- **Confidence:** High; these are gaps in the contract text.
+
+**P1-4 — Application code has no allowed way to reach the stitching engine**
+- **Where:** `docs/01-architecture/20261210-source-layout.md:59–60`, `:210–222`, `:246`; contract `:137–140`; `docs/05-governance/20261210-coding-standards.md:48`
+- **When it happens:** `ScrollSession` lives in the Application layer and must call `propose`/`commit`. `StitchEngine` lives in Imaging, and Application may import only Foundation and Core. The planned interfaces (`CapturePort`, `RasterPort`, `ScrollPort`, `OutputPort`, `PersistencePort`, `Clock`) include nothing for stitching.
+- **Impact:** Implementers will either add a forbidden dependency or quietly move the scroll state machine into the app's `ScrollController`. The contract already pushes that way: `startScroll`/`scrollProgress` are declared on `ScrollController` (`:130–136`), which contradicts "Application owns the scroll state machine" (layout `:59`).
+- **Fix:**
+  - Add `Ports/StitchPort.swift` (propose / commit / discard / finalize-to-lease).
+  - Or keep the candidate and revision bookkeeping in `ScrollSession`, with Imaging offering only pure alignment and canvas storage.
+  - State that `ScrollController` is a thin UI adapter over `ScrollSession`.
+- **Confidence:** High.
+
+**P1-5 — Saved pin-recovery data is deleted if the settings file can't be read**
+- **Where:** contract `:159`, `:183`; system-design `:66`, `:72`, `:81`
+- **When it happens:** Unknown-schema or invalid settings fall back to defaults, and the default for restoring pins is off. When restore is off, `loadRecovery` "schedules cleanup" and startup "only cleans historical recovery data". So a corrupted `settings.json`, or launching an older build after a newer one wrote settings schema 2, makes the app treat restore as off and wipe the recovery data of a user who had it on. This contradicts "unknown versions are not overwritten" at `:81`.
+- **Impact:** Silent data loss in the feature the user explicitly opted into.
+- **Fix:** Only delete recovery data when:
+  - "restore off" came from a valid, current-schema settings file, or
+  - the user just turned the toggle off.
+  
+  If settings are invalid or of an unknown schema, leave recovery data alone and disable restore for that launch.
+- **Confidence:** High; this follows from the text.
+
+**P1-6 — The OCR text-selection overlay setup doesn't fit the custom canvas, and very tall images may not display**
+- **Where:** `docs/02-domains/20261210-text-selection.md:19`, `:35–37`; layout `:112`, `:136–137`; `research/probes/AppleSDKProbe.swift:189–191`; contract `:212`; system-design `:61`
+- **The canvas mismatch:** The design attaches Apple's text-selection overlay (`ImageAnalysisOverlayView`) to an `NSImageView` via `trackingImageView`. But editors and pins draw through a custom `CanvasView` with their own zoom and pan (`CanvasTransform`), and `NSImageView` can't express arbitrary zoom and pan. The probe only type-checks `trackingImageView`. The overlay's delegate method `contentsRect(for:)` is the likely route, and it hasn't been checked.
+- **The tall-image problem:** Contiguous images up to 60,000 px on the long edge go beyond the GPU's 16,384 px texture limit on Apple Silicon. Showing them in an editor, a pin, or an `NSImageView` needs tiled or visible-area-only drawing, and the design doesn't specify that. Drag-selecting text past the visible area also needs auto-scroll, which the overlay won't drive for a custom canvas.
+- **Impact:** R04 (cross-line selection on long images) could fail even when OCR itself succeeds.
+- **Fix:**
+  - Specify that the overlay is positioned by `contentsRect` from `CanvasTransform`, and add that to the probe.
+  - Specify tiled or visible-area-only canvas drawing for images taller than 16,384 px.
+  - Put "20,000 px image: zoom, pan, drag-select across 3+ screens, Cmd-C" into the P0 exit criteria.
+- **Confidence:** High on the canvas mismatch. Medium on the texture limit and how Core Animation handles large layers, which needs P0 testing.
+
+### P2
+
+**Contracts and the file catalog**
+- **Names that don't match the catalog.** contract `:5`, `:49`, `:127` say "ScreenPinPlatform". The PersistenceStore actor (contract `:173`, system-design `:41`) maps to no catalog file. `RenderService`, `CaptureService` and `AppShell` (system-design `:19–29`, capture-edit-pin `:5`) aren't catalog names either. Layout `:12`/`:322` forbids "similar names". Fix: align names, or add a mapping table.
+- **Missing owners in the catalog.**
+  - No module owns PNG/JPEG encoding and decoding (BlobStore and save/export would duplicate it).
+  - Making a pin from the clipboard needs clipboard reading, but only `ClipboardWriter` exists (capture-edit-pin `:43`; layout `:225–285`).
+  - `ScrollTarget` has no handle the platform adapter can use to find its cached accessibility element (contract `:115`, `:129`).
+- **Value types with "this field is only set when…" rules.** `ScrollProgress` (contract `:121`) and `CaptureSelection` (`:41`) contradict coding-standards `:35` (use enums so illegal states can't be built). Their validating initializers would also take 7–9 parameters, which the lint parameter-count rule rejects as an error (`policy.json:24–28`). Use enums with associated values instead. I haven't confirmed whether SwiftLint 0.65.1 counts `init` parameters.
+- **Naming rule conflicts.** The 3-character minimum in `identifier_name` (`scripts/quality/configuration.py:23–24`) rejects the contract's enum case `ax` (`:115`) and the `i`/`j` loop indices that coding-standards `:28` allows.
+
+**Product behavior to confirm with the user**
+- **The final image is captured again after selection** (capture-edit-pin `:10`, `:14`). Menus, hover states and video frames the user saw will be gone, unlike the frozen-screen behavior people expect from Snipaste. Using the frozen background snapshot needs a user decision.
+- **Scrolling direction.** Down-only capture (scroll-capture `:12`) suits pages, but for Feishu chat history the user must first scroll up to where they want to start, and the virtualized list may re-lay itself out on the way back down. Confirm with the user.
+- **"Claude Code" is ambiguous** (scope `:35`, A08). The desktop app (Electron) and Claude Code in a terminal need completely different scrolling approaches. Confirm which one is meant.
+- **Scroll step size.** The step is set in points (contract `:148`), but Chrome's smooth scrolling and multipliers mean actual movement won't match. Calibrate the step from measured movement and wait for scrolling to settle before the next step.
+- **120 s limit** (contract `:218`): say whether paused time counts.
+
+**Persistence and clipboard**
+- **Recovery file write order.** Rotating `manifest.json` to `manifest.previous.json` takes two renames. Specify that loading falls back to `previous` when `manifest.json` is missing or invalid (contract `:159`, `:183`).
+- **Single serial owner.** The persistence work is split across `PinRecoveryStore`, `BlobStore` and `AtomicFileWriter` (layout `:279–285`). Name one serial owner for writes and cleanup.
+- **Clipboard formats.** Adding a TIFF copy (capture-edit-pin `:69`) of a 40 Mpx image adds about 160 MB outside the tracked budget. Writing clipboard data lazily conflicts with "close after copy succeeds" (`:71`). Write PNG upfront; make any TIFF derive from the PNG data, not from the document.
+- **OCR copy path.** If the system overlay has keyboard focus, its built-in Cmd-C skips `copySelectedText` and its `.clipboardFailed` handling (contract `:144`). Decide which view handles Cmd-C.
+
+**Build settings and the probe**
+- **Concurrency settings.** Xcode 26+ project templates set default MainActor isolation and "approachable concurrency" (which changes where nonisolated async code runs). Base.xcconfig (coding-standards `:86`) pins neither. Pin both, and set the same in Package.swift, so the app and package behave the same.
+- **Probe resolution.** `config.width = display.width` (`AppleSDKProbe.swift:164–165`) is in points, so it would capture at half resolution on Retina if copied as-is. The window exclusion list fixed at filter creation (`:160`) will miss ScreenPin windows created later. Excluding by application avoids that.
+
+**Quality-check gaps**
+- **Folders named `build`, `dist` or `DerivedData` are skipped anywhere in the tree** (`scripts/quality/layout.py:6–11`). Any Swift file under such a folder escapes every check.
+- **Imports inside `#if` blocks** (e.g. `#if DEBUG`) aren't seen, because imports are extracted without those build flags (`layout.py:100`).
+- **Suppression comments.** Lint suppressions (`swiftlint:disable:next …`) and formatter opt-outs (`// swift-format-ignore[-file]`) pass without any reason or registration (`tools.py:42`), contrary to coding-standards `:125`.
+- **Forbidden code patterns aren't checked.** Nothing flags `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency import`, `assumeIsolated`, `Task.detached`, `try?`, empty `catch` or `fatalError` (coding-standards `:90–94`). Only force-unwrap, force-try, force-cast and implicitly-unwrapped optionals are lint errors.
+- **Real target dependencies aren't checked.** `Package.swift` is exempt (`layout.py:41`), and its declared target dependencies and the Xcode project's file membership are never compared with `layout.json`. Non-Swift sources (`.m`, `.c`, `.metal`) aren't checked at all.
+- **`layout.json` isn't validated.** Misspelled module names in allowed imports are treated as SDK names (`check_graph`). Catalog file names aren't checked against the naming pattern. Catalog folder sizes aren't checked (the doc's claim at `:318` is true today but not enforced).
+- **`--require-production` passes with a single file** (`check_quality.py:40–41`). Use a manifest of expected files per phase, or require a build and tests.
+- **The recorded check results are out of date.** They record 14 Markdown files / 11 topics (`implementation-validation.md:93`, `document-check-result.json`), but `check_docs.py` now reports 15 / 12. The results don't record fingerprints of the files they checked, so a result can't be tied to a version.
+
+**Style preference, not a defect:** Core's `Identity/` groups IDs by kind rather than by domain, and `TextRecognition/` holds a single file (layout `:167–191`). Folding these into their domains would match layout `:37`/`:320`.
+
+## Architectural assessment
+
+The five-module split is reasonable and doesn't over-abstract. Application defines the interfaces that Imaging and MacPlatform implement, and the import graph has no cycles. Folders are grouped by what owns the data (`Stitching/Matching` vs `Composition`), and no folder in the catalog exceeds 8 files. The 138-file catalog is mostly cohesive. Its real weak spots are the missing stitching interface, the missing image-codec and clipboard-reading owners, and contract names that drift from the catalog. More folders or files wouldn't fix any of those.
+
+The real risk sits in two domains: scroll-capture input and focus (P1-1, P1-2) and long-image OCR display (P1-6). Both depend on runtime behavior that only P0 can settle. The quality tooling is honest about having zero production files, and the generated config and docs files are in sync (I checked this without writing anything). Its enforcement is narrower than the coding standard reads. Format, size and import checks are real. Concurrency and suppression rules are review-only, and the real target dependency graph isn't checked.
+
+## Gate recommendations
+
+1. **Before P0:** fix P1-3, P1-4 and P1-5 in the contracts, and settle the naming drift.
+2. **P0 exit criteria** (concrete, with evidence recorded):
+   - Focus and Esc behavior during scroll capture.
+   - SCStream idle frames at the bottom of a page.
+   - Directed scroll events in Chrome, Feishu and Claude, with the Claude target clarified first.
+   - Overlay positioning via `contentsRect` on a zoomed and panned canvas.
+   - A 20,000 px image displayed and drag-selected.
+   - Recorded real frame sequences saved as offline stitching test fixtures.
+3. **P1:**
+   - Make `--require-production` mean a build plus `swift test` / `xcodebuild test`.
+   - Add a Package.swift-vs-`layout.json` dependency check.
+   - Lint rules for the forbidden concurrency patterns.
+   - Require a registered reason for every suppression.
+   - Remove the `build`/`dist` folder-name exemption from source roots.
+   - Validate `layout.json`.
+   - Record input fingerprints in the check results.
+4. **Keep "compiles" and "probe passes" out of feature status.** The docs already say this; keep it that way.
+
+## Evidence coverage
+
+- **Read in full (all 37 tracked files):**
+  - README, AGENTS, `docs/README.md`
+  - All 11 topic docs plus the review-workflow doc
+  - Every JSON asset
+  - `layout.json`, `policy.json`, `.swift-format`, `.swiftlint.yml`, `.editorconfig`, `.gitignore`
+  - Every script, `quality/*` module and test
+  - `AppleSDKProbe.swift`
+- **Checks run:**
+  - The required preflight: `pwd`, git status, and both git diffs (all empty, as expected).
+  - `python3 -I scripts/check_docs.py` without `--record`: 0 errors, 15 md / 12 topics.
+  - Generated-file comparison using the pure generator functions, no writes: all 4 files in sync.
+  - `layout.json` counts: 138 files (App 61, Core 22, Application 16, Imaging 14, MacPlatform 25).
+- **Not run:** `check_quality.py`, `--self-test`, `run_sdk_probe.py` and `bootstrap_quality.py`. They need `xcrun`, swift-format and SwiftLint, or network access, which this Linux VM doesn't have or isn't authorized for.
+- **Missing evidence:**
+  - A comparison of the host's file hashes with this VM's import.
+  - Any macOS runtime behavior (activation, SCStream, VisionKit, texture limits).
+  - SwiftLint 0.65.1's exact handling of `init` parameter counts and minimum identifier length.
+- **Completeness:** The static review of the current design is complete. Runtime feasibility claims are marked as assumptions that need P0 evidence.

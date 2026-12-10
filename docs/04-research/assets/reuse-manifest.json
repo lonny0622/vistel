@@ -1,0 +1,32 @@
+{
+  "recorded_on": "2026-12-10",
+  "source_project": "SnipasteEnhanced",
+  "source_commit": "5eb2e49dd3fcb349b776684954f40bdbcb42a01e",
+  "purpose": "candidate self-written algorithms; no source copied; review coupling and provenance before reuse",
+  "entries": [
+    {
+      "path": "native/ScrollStitcher.swift",
+      "sha256": "81a6c702bb1b2d3bfbfccfd8768f9543d668ec9acb8c5b935f88d741bc1f03bb",
+      "lines": 410,
+      "copied": false
+    },
+    {
+      "path": "native/FeatureBridge.swift",
+      "sha256": "169bb93e89b91325145797d18283a851e32cdc5ca50c392ea83309a07a16aef2",
+      "lines": 1544,
+      "copied": false
+    },
+    {
+      "path": "tests/ScrollStitcherTests.swift",
+      "sha256": "c82ed5340c9ae1a4416b61e2ab1a219080c8bda916e8093612c9037a18ec1940",
+      "lines": 479,
+      "copied": false
+    },
+    {
+      "path": "tests/FrameStabilityTests.swift",
+      "sha256": "cf4023a85664612e657536a92d1482a9e416636482caf34b975889b09fc22758",
+      "lines": 205,
+      "copied": false
+    }
+  ]
+}

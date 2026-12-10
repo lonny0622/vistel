@@ -1,0 +1,191 @@
+{
+  "workspace": "/Volumes/campany/MyProject/ScreenPin",
+  "git_repository": false,
+  "files": [
+    {
+      "path": ".editorconfig",
+      "sha256": "889e17ebfccd1b0dc338593a0d74823424cecc8124c4445c7fbaf4af026f35ee",
+      "bytes": 316
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "0af161530b98d3fcb21970afdcd9c3edb937ab8aa4d4a9435bcc46fac4a19b0d",
+      "bytes": 250
+    },
+    {
+      "path": ".swift-format",
+      "sha256": "f587ed7942fb9f8393d0bede0ed902aeb531cce6117f9829a4b5b5aa1c73f1e4",
+      "bytes": 2813
+    },
+    {
+      "path": ".swiftlint.yml",
+      "sha256": "05835db569c3b891e1437119a4e01e211a7f49ee2631558c3ea8da385193c5f3",
+      "bytes": 1369
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "3277bf30be717a8807070a7e33f9cb7143c67b6c224df04f024d162c6651b488",
+      "bytes": 1803
+    },
+    {
+      "path": "README.md",
+      "sha256": "74e5a8db910e7f3457fbf4847099c0f3812e0cd7db7fe8896d49611b9cad36cf",
+      "bytes": 1864
+    },
+    {
+      "path": "config/quality/layout.json",
+      "sha256": "e2b0fbffc33fc9fb8f49898e09e8b07ff45883b20d2fe862e7c796e1bb057818",
+      "bytes": 14559
+    },
+    {
+      "path": "config/quality/policy.json",
+      "sha256": "caf0431ef3c2dc522143416df2025e8e482ec282ac5c9aa7b92168a69d3a84d4",
+      "bytes": 4697
+    },
+    {
+      "path": "docs/00-product/20261210-scope.md",
+      "sha256": "671b64f39387433414ad682f18215596f13a344aa41b16043695b22614f9d4fd",
+      "bytes": 5114
+    },
+    {
+      "path": "docs/01-architecture/20261210-source-layout.md",
+      "sha256": "bb2606bac0c2805e35e54a06f0544d7c8d4752dad9785751e4fc29f2fb769c59",
+      "bytes": 21631
+    },
+    {
+      "path": "docs/01-architecture/20261210-system-design.md",
+      "sha256": "c2a6f12c241d677ee0a676be0ebbb84409f2a8276634fd028ceab32ccae22f95",
+      "bytes": 10257
+    },
+    {
+      "path": "docs/02-domains/20261210-capture-edit-pin.md",
+      "sha256": "bfe3196ee0ae057898534969f6f9f35fa3a8a187b101f47c0c4f141ff508f6cd",
+      "bytes": 9867
+    },
+    {
+      "path": "docs/02-domains/20261210-scroll-capture.md",
+      "sha256": "9836b356c65762aded97b2c77753c0ced1265313769309ac7ed213ede13569bb",
+      "bytes": 8769
+    },
+    {
+      "path": "docs/02-domains/20261210-text-selection.md",
+      "sha256": "c47b3d607bd43ec23a92fd68856952293a077b940eb71e23d6d134d7a594f4cc",
+      "bytes": 5243
+    },
+    {
+      "path": "docs/03-contracts/20261210-domain-contracts.md",
+      "sha256": "591cd799e07b1e495717ac4c20d01348fd9e0aa004c324f119de5b3f8ce359e5",
+      "bytes": 22782
+    },
+    {
+      "path": "docs/04-research/20261210-platform-selection.md",
+      "sha256": "c91110367fc83366c4d252b4e9bfd992caab04f5f78ccf4990c61b4c9d348959",
+      "bytes": 8542
+    },
+    {
+      "path": "docs/04-research/assets/reuse-manifest.json",
+      "sha256": "6734efd5b241f204da2ef9e1129bfb4b65269bd8b423a366f68e2f7d4fb90309",
+      "bytes": 1013
+    },
+    {
+      "path": "docs/04-research/assets/sdk-probe-result.json",
+      "sha256": "965a0ffbb728a5fabee78a51aefd914c412bbbf69eb229f361d76ed3cc9a03a9",
+      "bytes": 543
+    },
+    {
+      "path": "docs/05-governance/20261210-coding-standards.md",
+      "sha256": "47d4367dbba10adc80a87a2d5fdfe98967df306f80703c2667c85997ee7abbb0",
+      "bytes": 15009
+    },
+    {
+      "path": "docs/05-governance/20261210-documentation-policy.md",
+      "sha256": "b197e99cd51f2c1555ebd23dc72387e3565691d758a93658699fdde9ec7d5b4f",
+      "bytes": 7252
+    },
+    {
+      "path": "docs/06-delivery/20261210-claude-review-workflow.md",
+      "sha256": "301bdca37ad0289da63ee31bf5d4a42e108fd65f4216f3c73f79fafbda73c317",
+      "bytes": 4686
+    },
+    {
+      "path": "docs/06-delivery/20261210-implementation-validation.md",
+      "sha256": "9a07e1a2856e424fe82279474ca06a0c45ec966a64f0f8c2da541d6dcc35750c",
+      "bytes": 11830
+    },
+    {
+      "path": "docs/06-delivery/assets/document-check-result.json",
+      "sha256": "b65c11809105abbb6523d1c897c68a48a7ec3138959309c3e19f319e98cb32e1",
+      "bytes": 308
+    },
+    {
+      "path": "docs/06-delivery/assets/quality-check-result.json",
+      "sha256": "181b374ca5cd72b4434964973e12cab67e6bde1f75efee516ac05a3a82d4d083",
+      "bytes": 288
+    },
+    {
+      "path": "docs/06-delivery/assets/quality-self-test-result.json",
+      "sha256": "96c4d3c4501ceef8b093361e564558d6216e1602b6f7d72ebceededb97467520",
+      "bytes": 209
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "4df8c066021b3e2be6f49a08163cef49521bbff90a7f788512c636a906f381a4",
+      "bytes": 2363
+    },
+    {
+      "path": "research/probes/AppleSDKProbe.swift",
+      "sha256": "0490c241c404807c3d3651c7951503d0e3d925650ac601c3039c8b5efcb410fc",
+      "bytes": 2700
+    },
+    {
+      "path": "scripts/bootstrap_quality.py",
+      "sha256": "ebe9436f56a3d7937253112ad045e63b25c568ac069a09f0abbbcf7c715031c2",
+      "bytes": 1665
+    },
+    {
+      "path": "scripts/check_docs.py",
+      "sha256": "037c94c5dd5cf054c525f527954a7bad9c766db6192c650a77b3215ad6d3f71a",
+      "bytes": 7019
+    },
+    {
+      "path": "scripts/check_quality.py",
+      "sha256": "02d95b1482757debcf9542d267dbbe7e1e25b5d9c694893a8d95117fd03c83e2",
+      "bytes": 2809
+    },
+    {
+      "path": "scripts/quality/__init__.py",
+      "sha256": "0a063b70af8ae731813e3d1684bdab35e9125d6bbbf0a430136b9321b042276b",
+      "bytes": 76
+    },
+    {
+      "path": "scripts/quality/configuration.py",
+      "sha256": "fa8c58e69010f2f74d8f70fdbc68b29c644ed59ff965ad987350b19b3822e174",
+      "bytes": 4228
+    },
+    {
+      "path": "scripts/quality/layout.py",
+      "sha256": "fe88a47dcb2e3a9dae1cb59158eef88e97d4028f15391025de0eec75c958740f",
+      "bytes": 4992
+    },
+    {
+      "path": "scripts/quality/tests/test_layout.py",
+      "sha256": "eb788ac68ac4dbd41807025ca7a8806b7880104fb96bde8130517873a4edb5b7",
+      "bytes": 4208
+    },
+    {
+      "path": "scripts/quality/tests/test_swift_rules.py",
+      "sha256": "35cc0a795ff60d5f791c820887bb22ea8624c7dce4c51964c5467f31cc9d4aca",
+      "bytes": 3039
+    },
+    {
+      "path": "scripts/quality/tools.py",
+      "sha256": "57533b7f96ce05dba52fbe719f604ab78aa185ad8da65cde69160b8d7a27dc27",
+      "bytes": 2861
+    },
+    {
+      "path": "scripts/run_sdk_probe.py",
+      "sha256": "6f22623a8ff25d041844930d903f023a505dd0975d234e941c998a9468380123",
+      "bytes": 1877
+    }
+  ]
+}

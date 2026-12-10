@@ -1,0 +1,104 @@
+# ScreenPin re-review: design, standards and quality tools (remediation round)
+
+## 1. Verdict
+
+One P1 still blocks the local initial commit: the folder holding the build gate, `scripts/quality/build/`, is matched by `.gitignore`, so it won't be committed. The design side is in much better shape. All six original P1s are closed in the authoritative docs, and the remaining design issues are P2 gaps. Nothing here claims the app works at runtime: no app, no `App/` and no `Packages/` exist, and every platform behavior is still a P0 runtime gate.
+
+## 2. Findings
+
+### P1-A: The build/test gate package is ignored by Git, so the commit can't run its own quality check
+
+**Where:**
+- `.gitignore:5` contains an unanchored `build/`. `git check-ignore -v scripts/quality/build/production.py` reports `.gitignore:5:build/`.
+- `docs/06-delivery/20261210-claude-review-workflow.md:14` says the import uses "tracked + untracked, excluding ignored" files. That is why these files never reached this workdir.
+- `scripts/quality/runner.py:7` imports `.build.production` at module level.
+- `scripts/quality/tests/test_build_graph.py:10–12` imports `quality.build.package_graph`, `xcode_graph` and `production`.
+- Docs that point at the missing files: `docs/01-architecture/20261210-source-layout.md:330`, `docs/05-governance/20261210-coding-standards.md:120`, `docs/06-delivery/20261210-claude-design-review.md:150–151`.
+- The recorded results fingerprint four files that aren't in the repo: `docs/06-delivery/assets/quality-check-result.json:30–33` and `quality-self-test-result.json:24–27`.
+
+**What I saw in this workdir (Python only):**
+- `import quality.runner` fails with `ModuleNotFoundError: No module named 'quality.build'`.
+- `unittest quality.tests.test_build_graph` ends with `errors=1`.
+
+**Consequence:**
+- A commit built from Git-visible files leaves out `package_graph.py`, `xcode_graph.py`, `production.py` and `build/__init__.py`.
+- On a clean checkout, `check_quality.py` dies at import. That happens before the runner's `try`, so the result is a traceback, not a structured error. `--self-test` reports an import error.
+- The Package.swift/Xcode target-graph check and the `--require-production` build/test gate (dispositions P2-8 and P2-9) don't exist in the repository.
+- The host passes only because the ignored files are present on disk there. The recorded evidence isn't reproducible from the commit.
+
+**Fix:**
+- Anchor the root artifact patterns (`/build/`, `/dist/`, `/DerivedData/`) to match `layout.json` `artifact_roots`, or rename the package (for example to `scripts/quality/projects/`).
+- Make every fingerprinted quality input provably Git-visible (`git ls-files`, or a `check-ignore` assertion), or generate the ignore list from `artifact_roots`. Otherwise the checker scans paths like `App/**/build/*.swift` that Git silently won't commit.
+- Re-import afterwards, so the gate code itself gets reviewed. I could not review `check_projects`, the PBX/package validators, the effective-settings check or the `swift test` / `xcodebuild` sequence.
+
+**Confidence:** high; this is directly observed.
+
+### P2 (design or tooling gaps; none block the design)
+
+1. **The self-test evidence is out of date.** `quality-self-test-result.json:46` records a `SourceAuditor.swift` hash that differs from the current file. The self-test ran at 12:39:41; the quality check, which does match the current file, ran at 12:42:18. "44 passed" (`docs/06-delivery/20261210-implementation-validation.md:95`) therefore describes an earlier auditor. Re-record it after the P1 fix.
+
+2. **A buffered pixel frame can leak when the consumer cancels.** Contract `:93`, `:95`:
+   - The producer is asked to release frames that were dropped or terminated.
+   - But an `AsyncStream` element that is already buffered is discarded when the consumer cancels. The producer can't tell whether that frame was received, and the contract defines no acknowledgement.
+   - Because frames are session-owned, up to one frame can leak per pause/resume epoch until `endSession`.
+   - Fix: make each `streamEpoch` its own operation owner. The consumer retains a frame into the session owner when it receives it, and `stopFrames` calls `releaseAll` on the epoch owner.
+
+3. **An early idle signal can count as "zero movement".** `docs/02-domains/20261210-scroll-capture.md:42`, `:65`, `:67`. Getting `idle` triggers single-frame verification immediately, before the target app has rendered the scroll. That premature "zero shift" can feed the "two steps without movement means the driver is unusable" rule and the bottom-evidence counter. Fix: count zero shift only after a minimum settle window following delivery (for example the 200 ms convergence window already used at `:42`). P0 should calibrate the window.
+
+4. **"Show the raw current frame" has no contract path.** scroll-capture `:43` allows showing the current raw frame. Contract `:166` and `:201` only allow pure-value progress plus previews of committed revisions. Either drop the sentence or add a session-owned API for the latest frame.
+
+5. **Frozen screenshots on multiple displays aren't fully defined.**
+   - `docs/02-domains/20261210-capture-edit-pin.md:10` freezes only the target screen, and the mouse's screen is the default.
+   - `:12` locks rectangle mode to whichever screen the drag starts on.
+   - `:14` and contract `:48`, `:75` make the frozen frame the only source of truth.
+   - A drag that starts on a different display has no frozen frame to crop from. Fix: freeze every display at entry, within budget, or lock the display before showing the overlay.
+
+6. **The only allowed lint-suppression syntax isn't proven to work with SwiftLint.**
+   - `coding-standards.md:131` and `scripts/quality/swift/audit.py:87` require `// swiftlint:disable:next <rule> // SP-EXC-NNNN`.
+   - `test_safety.py:70–72` checks only the AST audit, not how pinned SwiftLint 0.65.1 parses a trailing `// SP-EXC…`.
+   - Since `swift/tools.py:53–54` treats any SwiftLint stderr as an error, that format could either fail the build or not suppress at all. Add a real SwiftLint fixture test.
+   - Confidence: the missing test is certain; how SwiftLint actually behaves is unknown.
+
+7. **The scroll state diagram omits transitions.** scroll-capture `:26–39` is missing `awaitingTarget → cancelled/failed`, `running/paused/finalizing → failed(partial:)`, and the exits implied by `ScrollState` at contract `:161`. This is minor.
+
+8. **One leftover old name.** `capture-edit-pin.md:5` still says "CaptureService" in its metadata. This is trivial.
+
+## 3. Closure of the original findings
+
+| Item | Status | Evidence |
+|---|---|---|
+| P1-1 focus, scroll pass-through, pause input | Closed in design | scroll-capture `:21`, `:41`, `:69`; contract `:161`; P0 gate in implementation-validation `:19` and A06 `:42`. Runtime behavior still unproven. |
+| P1-2 idle vs. timeout | Closed, with P2-3 caveat | contract `:50–51`, `:67`; scroll-capture `:63–67` |
+| P1-3 lease ownership | Closed, with P2-2 caveat | contract `:43–47`, `:79–95`, `:107–109`, `:127–134`, `:149`, `:166`, `:201` |
+| P1-4 StitchPort | Closed | contract `:176–191`, `:203`; Ports in `layout.json`; Application may still import only Foundation and Core |
+| P1-5 recovery-deletion safety | Closed | contract `:212`, `:216–220`, `:241–247`; system-design §5; A12 |
+| P1-6 OCR overlay, canvas, long images | Closed in design | text-selection `:19`, `:37`, `:39`; contract `:112`, `:137`, `:147`; probe `:53–56`, `:91–95`; 20,000 px P0 gate |
+| P2 names and file roles | Closed (one trivial leftover, P2-8) | ImageCodec/Port, ClipboardReader, FileImageWriter all in the catalog |
+| P2 value types and naming | Closed | contract `:42`, `:113`, `:161`, `:212`; `configuration.py:24` |
+| P2 product semantics | Closed, with P2-5 gap | scope, capture-edit-pin `:14`, scroll-capture `:12`, contract `:301` |
+| P2 persistence and clipboard | Closed | contract `:243–247`, `:263–265` |
+| P2 build settings and probe | Closed | coding-standards `:88`; probe `:20–30`; `run_sdk_probe.py` flags |
+| P2 artifact paths and conditional imports | Checker closed; inverse Git gap is P1-A | `structure/layout.py:8–19`; `SourceAuditor.swift:14`, `:38–41`; `test_layout.py:83–90` |
+| P2 suppressions and unsafe syntax | Closed, with P2-6 caveat | `audit.py`, `SourceAuditor.swift`, `exceptions.json` |
+| P2 target graph and catalog schema | Schema closed; package/PBX checks **can't be verified** (P1-A) | `schema.py` |
+| P2 implementation gate and evidence | Fingerprinting closed; gate **can't be verified**; evidence stale (P2-1) | `evidence.py` |
+
+The compile-only probe and the runtime P0 gates are kept clearly separate (implementation-validation `:19`, `:28`, `:91`, `:97`). The design doesn't claim either as runtime proof.
+
+## 4. Coverage and limitations
+
+- **Workdir and input:** `pwd` and status checked. All 56 files in `refs/claude-lima/input` match the working tree; the two extra index entries are the deleted old `layout.py` and `tools.py`.
+- **Read in full this round:**
+  - The disposition doc (whole file), the contract, scroll-capture and text-selection.
+  - Every changed checker module: `check_quality.py`, `runner.py`, `evidence.py`, `configuration.py`, `structure/*`, `swift/audit.py`, the three `tools/SourceAudit/*.swift` files and `exceptions.json`.
+  - All six test files, the probe, and the four result JSONs.
+- **Read as diffs** against the earlier review baseline: source-layout, `layout.json`, system-design, capture-edit-pin, scope, platform-selection, the review workflow, README, `docs/README` and AGENTS. Coding standards and implementation-validation were read in full or near-full as well.
+- **Confirmed unchanged:** `swift/tools.py` is byte-identical to the old `tools.py`.
+- **Commands I ran:**
+  - Recomputed every fingerprint in the four result JSONs against the current files.
+  - `check_docs.py` (no `--record`): 16 Markdown files, 0 errors.
+  - The pure-Python tests `test_catalog` and `test_evidence`: 8 passed.
+  - The import check and `test_build_graph` described under P1-A.
+  - Everything ran with `-B`, created no files in the repo, and made no edits.
+- **Not run:** anything needing macOS tools (`swift-format`, SwiftLint, SourceAudit, the SDK probe, `xcodebuild`). Host results are taken as reported, not verified.
+- **Missing:** the code in `scripts/quality/build/*` was never imported into this workdir, so the gate and graph validators are **unreviewed**. Once P1-A is fixed, a fresh import is needed to finish this review.

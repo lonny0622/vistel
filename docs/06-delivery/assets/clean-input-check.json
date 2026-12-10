@@ -1,0 +1,55 @@
+{
+  "scope": "Git-visible source-only export with independent empty Git; no ignored host helper files",
+  "input_files": 63,
+  "directory": "/var/folders/qr/v0vdljyn0js1268_yn75nhym0000gn/T/screenpin-clean-input-eg1wkxdl",
+  "checks": [
+    {
+      "check": "quality",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 4.57,
+      "tests_run": null,
+      "errors": [],
+      "failures": null
+    },
+    {
+      "check": "self-test",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 4.67,
+      "tests_run": 53,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "check": "production-gate",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true,
+      "elapsed_seconds": 0.37,
+      "tests_run": null,
+      "errors": [
+        "Implementation gate missing: App/ScreenPin.xcodeproj/project.pbxproj",
+        "Implementation gate missing: App/ScreenPin.xcodeproj/xcshareddata/xcschemes/ScreenPin.xcscheme",
+        "Implementation gate missing: App/Configuration/Base.xcconfig",
+        "Implementation gate missing: Packages/ScreenPinKit/Package.swift",
+        "Implementation gate missing: App/ScreenPin/Composition/ScreenPinApp.swift",
+        "Implementation gate missing: App/Tests/ScreenPinAppTests/Lifecycle/WindowCleanupTests.swift",
+        "Implementation gate missing: Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift",
+        "Implementation gate missing: Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift",
+        "Implementation gate missing: Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift",
+        "Implementation gate missing: Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift",
+        "Implementation gate requires tests for ScreenPinCore",
+        "Implementation gate requires tests for ScreenPinApplication",
+        "Implementation gate requires tests for ScreenPinImaging",
+        "Implementation gate requires tests for ScreenPinMacPlatform"
+      ],
+      "failures": null
+    }
+  ],
+  "passed": true,
+  "application_executed": false,
+  "input_baseline": "claude-remediation-reviewed-baseline.json"
+}

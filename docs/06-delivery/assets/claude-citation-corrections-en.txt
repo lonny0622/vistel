@@ -1,0 +1,95 @@
+I re-opened every file I cite on its own and rechecked the line numbers. Three references were wrong, all in the SDK probe file, because a multi-file `cat -n` kept counting across files. Every other line reference in the first report checks out.
+
+## 1. Corrected citation map
+
+**Wrong in the first report:**
+
+| What I cited | Correct reference |
+|---|---|
+| `research/probes/AppleSDKProbe.swift:189–191` (P1-6, `trackingImageView`) | `research/probes/AppleSDKProbe.swift:46–48` (the file is 81 lines) |
+| `AppleSDKProbe.swift:164–165` (P2, `config.width = display.width`) | `AppleSDKProbe.swift:21–22` |
+| `AppleSDKProbe.swift:160` (P2, fixed exclusion list) | `AppleSDKProbe.swift:17` |
+
+**Checked on their own and correct as cited:**
+- `config/quality/policy.json:24–28` (`function_parameter_count`)
+- `scripts/check_quality.py:34–36`, `:40–41`
+- `scripts/quality/layout.py:6–11` (`IGNORED`), `:41` (Package.swift exemption), `:49–67` (`check_graph`; the edge filter is at `:60`), `:100` (`-emit-imported-modules`)
+- `scripts/quality/tools.py:14` (`SWIFTLINT_BIN`), `:42–43` (SwiftLint call)
+- `scripts/quality/configuration.py:23–24` (`identifier_name`)
+- `docs/06-delivery/assets/document-check-result.json:3–4` (records 14 Markdown files / 11 topics)
+
+The design docs were read one file at a time with the Read tool in the first pass, so those citations were already correct. The full map follows.
+
+**P1-1:**
+- `docs/01-architecture/20261210-system-design.md:52` (Esc pauses a long screenshot), `:77` (limited hotkeys, no global keyboard monitoring)
+- `docs/02-domains/20261210-scroll-capture.md:17`, `:21`, `:40`
+- `docs/03-contracts/20261210-domain-contracts.md:148` (the target must be in front before each step)
+
+**P1-2:**
+- scroll-capture `:41` (wait for a new frame), `:62` (evidence for "bottom reached"), `:64` (timeout leads to pause)
+- contract `:222` (1.2 s wait)
+
+**P1-3:**
+- (a) No call to take a second hold on an image: contract `:64`, `:97–98`, `:137`
+- (b) Images aren't tagged with an owner, so a session or document can't reclaim them: contract `:42`, `:64`; system-design `:50`
+- (c) Preview images passed through the progress stream: contract `:121`, `:150`
+- (d) `closeView` counts views down, but nothing counts them up: contract `:95`, `:106`; system-design `:52`; `docs/02-domains/20261210-capture-edit-pin.md:43`
+
+**P1-4:**
+- `docs/01-architecture/20261210-source-layout.md:59–60`, `:216–222`, `:246`
+- `config/quality/layout.json:232–235` (Application may import only Foundation and Core), `:267–277` (the planned interfaces include none for stitching), `:283–291`, `:322` (StitchEngine is in Imaging)
+- contract `:130–140`
+- `docs/05-governance/20261210-coding-standards.md:48`
+
+**P1-5:**
+- contract `:159`, `:183`
+- system-design `:66`, `:72`, `:81`
+
+**P1-6:**
+- `docs/02-domains/20261210-text-selection.md:19`, `:35–37`
+- source-layout `:112`, `:136–137`; `layout.json:72`, `:115–116`
+- probe `:46–48`
+- contract `:212`; system-design `:61`
+
+**P2 items** that also cite `layout.json`:
+- Clipboard writer only, no reader: `layout.json:386`
+- No module owns image encoding/decoding, even though Imaging may import ImageIO and UniformTypeIdentifiers: `layout.json:289–290`, `:292–327`
+
+## 2. Contract gaps vs. unproven SDK/runtime claims
+
+**P1-1 — keep at P1.** What the documents establish:
+- The design wants Esc to pause a long screenshot (system-design `:52`), rules out global keyboard monitoring (scroll-capture `:21`), and requires the target app to be in front (contract `:148`). It never says how Esc reaches ScreenPin while another app is in front.
+- It never specifies click-through overlays or controls that don't take focus.
+- It never says how the target app gets back to the front after the user makes the selection in ScreenPin.
+
+**Narrowed:** In the first report I implied macOS 14 blocks one app from bringing another to the front. Nothing in the project shows that, so it's now an assumption to test in P0, not a reason for the finding. The finding rests only on the conflict in the documents.
+
+**Confidence:** high that the gap exists; how it shows up at runtime is unverified.
+
+**P1-6 — keep at P1, now based only on the contract gap.** What the documents establish:
+- The OCR doc attaches Apple's text-selection overlay to an image view (`NSImageView`, text-selection `:19`).
+- The file catalog renders through a custom canvas with its own zoom and pan (`CanvasView` and `CanvasTransform`), with no stated way to line the overlay up with it.
+- The probe only checks that `trackingImageView` compiles (`:46–48`).
+- The design allows images up to 60,000 px on the long edge (contract `:212`) but never says how such images are displayed.
+
+**Withdrawn:** I no longer claim:
+- that an image view and the custom canvas *can't* be combined. A hidden image view kept in sync, a magnifying scroll view, or the overlay's own positioning callback might each work.
+- that tall images can't be displayed because of a GPU texture-size limit.
+
+These become P0 questions: how the overlay maps onto a zoomed and panned canvas, and whether a 20,000 px image can be displayed and drag-selected.
+
+**Confidence:** high that the specification is missing; low/unproven that it would actually fail. It stays P1 because R04 (cross-line text selection on long images) can't be accepted until this is resolved, not because failure has been shown.
+
+**Other claims I'm also qualifying:**
+- **P1-2** relies on the capture stream (SCStream) delivering "idle" frames with no new pixels when nothing changes on screen. Nothing in the project proves that. What the documents do show is the gap: the "bottom reached" rule counts frames while a timeout leads to pause, and nothing defines what "no new frame after a scroll" means. P1-2 stays P1; the SDK behavior needs P0 confirmation.
+- **P2 items** that are unverified SDK or tool claims: that `SCDisplay.width` is measured in points; that Xcode 26+ project templates turn on MainActor-by-default and "approachable concurrency"; that the lint parameter limit applies to `init`; and the ~160 MB figure for a TIFF clipboard copy, which is just 40 Mpx × 4 bytes and ignores compression. They stay as things to check, not established defects.
+
+## 3. What I actually read
+
+- **AGENTS.md:** In the first pass I only had it through the injected context, not a tool read. I have now read it (17 lines). It doesn't change any finding.
+- **Read on its own with the Read tool:** all 11 topic docs (scope, system design, source layout, capture/edit/pin, scroll capture, text selection, contracts, platform selection, coding standards, implementation validation; documentation policy came first in its `cat`, so its numbering was right), AGENTS.md, `AppleSDKProbe.swift`, `layout.json` (all of it), `.swift-format`, `policy.json:1–40`, `check_quality.py`, `quality/layout.py`, `quality/tools.py`, `quality/configuration.py:1–30`, `quality/__init__.py`, and `document-check-result.json`.
+- **Read through a multi-file `cat -n` only** (contents read, line numbers right only for the first file in each batch): README + docs/README; the rest of `configuration.py`; the rest of `policy.json`; `.swiftlint.yml`, `.editorconfig`, `.gitignore`; `check_docs.py`, `bootstrap_quality.py`, `run_sdk_probe.py`; `test_layout.py`, `test_swift_rules.py`; the remaining four JSON result files; documentation-policy + claude-review-workflow. None of my findings cite line numbers from a non-first file in these batches.
+
+**Correction to my first report:** It said I had "read in full" all 37 files. At that point `layout.json` had only been summarised by a script and checked through its generated doc section, `.swift-format` had only been compared against the generator, `quality/__init__.py` hadn't been opened, and AGENTS.md hadn't been read with a tool. All four have now been read directly, so all 37 tracked files have been read.
+
+**Checks I ran myself:** the preflight git commands, `check_docs.py` without `--record`, and a comparison of the generated config files using the generator functions without writing anything. I did not run `check_quality.py`, its self-test, the SDK probe or the bootstrap script. The SHA256 comparison and the `check_quality.py` run you mentioned are host results, not checks I ran.

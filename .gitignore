@@ -1,0 +1,22 @@
+# Build and local tools
+.DS_Store
+/Packages/ScreenPinKit/.build/
+/DerivedData/
+/build/
+/dist/
+*.xcuserstate
+xcuserdata/
+# Local signing, recordings, app data and proprietary artifacts
+*.p12
+*.mobileprovision
+*.dmg
+*.pkg
+*.app/
+.env
+.env.*
+/private/
+/local-results/
+__pycache__/
+
+# Local multi-model routes and session data
+/.multi-model-dev/

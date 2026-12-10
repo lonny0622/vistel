@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "modules": [
+    {
+      "name": "ScreenPinApp",
+      "root": "App/ScreenPin",
+      "allowed_imports": [
+        "Foundation",
+        "AppKit",
+        "SwiftUI",
+        "Observation",
+        "CoreGraphics",
+        "OSLog",
+        "ScreenPinCore",
+        "ScreenPinApplication",
+        "ScreenPinImaging",
+        "ScreenPinMacPlatform"
+      ],
+      "directories": [
+        {
+          "path": "Composition",
+          "files": {
+            "ScreenPinApp.swift": "唯一应用入口",
+            "AppDelegate.swift": "系统应用回调",
+            "CompositionRoot.swift": "构造并注入依赖",
+            "AppEnvironment.swift": "限定应用级依赖的不可变容器"
+          }
+        },
+        {
+          "path": "Shell",
+          "files": {
+            "StatusItemController.swift": "菜单栏项生命周期",
+            "MainMenuBuilder.swift": "菜单动作声明",
+            "HotkeyRouter.swift": "注册动作到会话入口的路由"
+          }
+        },
+        {
+          "path": "Coordination",
+          "files": {
+            "SessionCoordinator.swift": "采集状态及 generation",
+            "WindowCoordinator.swift": "窗口创建交接及关闭",
+            "WindowRegistry.swift": "按所有者登记窗口",
+            "DocumentWindowFactory.swift": "编辑或贴图窗口装配",
+            "SessionCleanupBag.swift": "会话任务观察者清理令牌"
+          }
+        },
+        {
+          "path": "Features/Capture",
+          "files": {
+            "CaptureController.swift": "框选交互与用例调用",
+            "CaptureViewState.swift": "界面可观察状态",
+            "SelectionOverlayWindow.swift": "单屏选择蒙层",
+            "SelectionContentView.swift": "选择画布组合",
+            "DimensionBadgeView.swift": "附属尺寸标签",
+            "MagnifierView.swift": "框选放大镜"
+          }
+        },
+        {
+          "path": "Features/Editor",
+          "files": {
+            "EditorController.swift": "文档动作与模式转换",
+            "EditorViewState.swift": "界面快照",
+            "EditorWindow.swift": "编辑窗口外壳",
+            "EditorContentView.swift": "工具栏与画布装配"
+          }
+        },
+        {
+          "path": "Features/Pin",
+          "files": {
+            "PinController.swift": "贴图展示与用户动作",
+            "PinWindow.swift": "置顶拖动及窗口外壳",
+            "PinContentView.swift": "复用编辑画布",
+            "PinContextMenu.swift": "贴图菜单"
+          }
+        },
+        {
+          "path": "Features/Scroll",
+          "files": {
+            "ScrollController.swift": "滚动会话 UI 控制",
+            "ScrollViewState.swift": "预览进度与错误显示",
+            "ScrollControlsPanel.swift": "开始暂停完成放弃控件",
+            "ScrollPreviewView.swift": "缩略预览与高度"
+          }
+        },
+        {
+          "path": "Features/OCR",
+          "files": {
+            "OCRCoordinator.swift": "文档模式及识别版本核验",
+            "OCRViewState.swift": "识别进度与选区状态",
+            "TextSelectionCommands.swift": "选字键盘与复制动作"
+          }
+        },
+        {
+          "path": "Features/Settings",
+          "files": {
+            "SettingsController.swift": "设置读取验证与提交",
+            "SettingsWindowController.swift": "设置窗口归属",
+            "SettingsView.swift": "设置分组入口",
+            "CaptureSettingsView.swift": "截图参数",
+            "PinSettingsView.swift": "恢复和贴图设置",
+            "PermissionsView.swift": "权限状态和入口",
+            "HotkeySettingsView.swift": "快捷键设置"
+          }
+        },
+        {
+          "path": "Features/Home",
+          "files": {
+            "MainPanelController.swift": "主面板展示及入口",
+            "MainPanelView.swift": "三种截图和贴图入口"
+          }
+        },
+        {
+          "path": "UI/Canvas",
+          "files": {
+            "CanvasView.swift": "画布视图和绘制调度",
+            "CanvasTransform.swift": "源像素到视图变换",
+            "CanvasEventRouter.swift": "分派当前模式输入",
+            "AnnotationHitTester.swift": "对象命中",
+            "SelectionHandlesView.swift": "编辑控制柄"
+          }
+        },
+        {
+          "path": "UI/Canvas/Interactions",
+          "files": {
+            "ShapeInteraction.swift": "矩形椭圆直线箭头手势",
+            "PenInteraction.swift": "笔画采样",
+            "TextInteraction.swift": "文字输入与提交",
+            "CropInteraction.swift": "裁剪框预览和确认",
+            "SelectionInteraction.swift": "对象移动缩放"
+          }
+        },
+        {
+          "path": "UI/Toolbar",
+          "files": {
+            "EditorToolbarView.swift": "工具栏组合",
+            "ToolbarAction.swift": "有类型的动作集合",
+            "ToolbarViewState.swift": "选中禁用状态",
+            "ToolbarItemFactory.swift": "按钮样式与动作绑定",
+            "ToolOptionsView.swift": "当前工具参数"
+          }
+        },
+        {
+          "path": "UI/Components",
+          "files": {
+            "IconButton.swift": "可访问的图标按钮",
+            "InlineHintView.swift": "视图内限时提示",
+            "ColorWell.swift": "颜色参数控件",
+            "ShortcutRecorder.swift": "局部快捷键录入"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScreenPinCore",
+      "root": "Packages/ScreenPinKit/Sources/ScreenPinCore",
+      "allowed_imports": [
+        "Foundation"
+      ],
+      "directories": [
+        {
+          "path": ".",
+          "files": {
+            "ScreenPinError.swift": "跨模块错误值",
+            "Limits.swift": "资源限制值及验证"
+          }
+        },
+        {
+          "path": "Identity",
+          "files": {
+            "SessionIdentity.swift": "SessionID 和 generation",
+            "DocumentIdentity.swift": "文档标注贴图动作的强类型 ID"
+          }
+        },
+        {
+          "path": "Geometry",
+          "files": {
+            "PixelGeometry.swift": "像素坐标与矩形",
+            "ScreenGeometry.swift": "逻辑屏幕坐标值",
+            "CoordinateMapping.swift": "不依赖 SDK 的坐标变换"
+          }
+        },
+        {
+          "path": "Raster",
+          "files": {
+            "RasterIdentity.swift": "RasterID 与 LeaseID",
+            "RasterLease.swift": "不可变租约描述及尺寸",
+            "EncodedImageLease.swift": "预算内编码数据及其所有权"
+          }
+        },
+        {
+          "path": "Capture",
+          "files": {
+            "CaptureModels.swift": "模式请求选择和枚举值",
+            "CaptureSpace.swift": "显示器捕获空间及 epoch"
+          }
+        },
+        {
+          "path": "Documents",
+          "files": {
+            "DocumentSnapshot.swift": "不可变文档快照",
+            "Annotation.swift": "标注及几何枚举",
+            "AnnotationStyle.swift": "描边文字马赛克参数",
+            "EditTransaction.swift": "编辑命令值与校验",
+            "Viewport.swift": "视口和贴图显示状态"
+          }
+        },
+        {
+          "path": "Scroll",
+          "files": {
+            "ScrollModels.swift": "请求状态暂停与停止原因",
+            "StitchModels.swift": "候选结果及进度",
+            "ScrollTarget.swift": "不含 AX 对象的滚动目标"
+          }
+        },
+        {
+          "path": "TextRecognition",
+          "files": {
+            "OCRModels.swift": "识别输入状态与版本键"
+          }
+        },
+        {
+          "path": "Preferences",
+          "files": {
+            "Settings.swift": "设置及默认值",
+            "RecoveryManifest.swift": "版本化清单及 blob 引用"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScreenPinApplication",
+      "root": "Packages/ScreenPinKit/Sources/ScreenPinApplication",
+      "allowed_imports": [
+        "Foundation",
+        "ScreenPinCore"
+      ],
+      "directories": [
+        {
+          "path": "Documents",
+          "files": {
+            "DocumentStore.swift": "文档 actor 及版本提交",
+            "CommandHistory.swift": "可逆编辑和历史",
+            "DocumentValidator.swift": "命令整体合法性"
+          }
+        },
+        {
+          "path": "Export",
+          "files": {
+            "ExportService.swift": "渲染与输出事务",
+            "ExportModels.swift": "请求和回执"
+          }
+        },
+        {
+          "path": "Scroll",
+          "files": {
+            "ScrollSession.swift": "无界面采集状态机",
+            "ScrollScheduler.swift": "单个在途动作及取消",
+            "ScrollTerminationPolicy.swift": "到底证据与时限"
+          }
+        },
+        {
+          "path": "Recovery",
+          "files": {
+            "RecoveryService.swift": "设置驱动的快照恢复流程",
+            "RecoverySnapshotBuilder.swift": "从当前贴图形成恢复输入"
+          }
+        },
+        {
+          "path": "Ports",
+          "files": {
+            "CapturePort.swift": "静态帧及流能力接口",
+            "RasterPort.swift": "渲染导入与租约接口",
+            "ScrollPort.swift": "目标解析与投递接口",
+            "OutputPort.swift": "剪贴板及文件输出接口",
+            "PersistencePort.swift": "设置与恢复读写接口",
+            "Clock.swift": "可替换单调时钟",
+            "StitchPort.swift": "候选提议提交放弃与最终图像租约接口",
+            "ImageCodecPort.swift": "统一图像编解码及编码数据预算接口"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScreenPinImaging",
+      "root": "Packages/ScreenPinKit/Sources/ScreenPinImaging",
+      "allowed_imports": [
+        "Foundation",
+        "ScreenPinCore",
+        "ScreenPinApplication",
+        "CoreGraphics",
+        "CoreText",
+        "ImageIO",
+        "UniformTypeIdentifiers"
+      ],
+      "directories": [
+        {
+          "path": "Raster",
+          "files": {
+            "ImagePipeline.swift": "像素仓库 actor 和任务入口",
+            "RasterStorage.swift": "不可变缓冲及租约引用",
+            "RasterBudget.swift": "分配预留和总预算"
+          }
+        },
+        {
+          "path": "Rendering",
+          "files": {
+            "DocumentRenderer.swift": "统一渲染顺序",
+            "AnnotationRenderer.swift": "形状画笔绘制",
+            "TextRenderer.swift": "Core Text 布局绘制",
+            "MosaicRenderer.swift": "底图像素化处理"
+          }
+        },
+        {
+          "path": "Stitching/Matching",
+          "files": {
+            "FrameFingerprint.swift": "缩略图特征",
+            "LocalMotionMask.swift": "局部动态块识别",
+            "VerticalAlignment.swift": "位移候选与一致性",
+            "FixedRegionDetector.swift": "固定头尾证据"
+          }
+        },
+        {
+          "path": "Stitching/Composition",
+          "files": {
+            "StitchEngine.swift": "候选提议和原子提交",
+            "StitchCanvas.swift": "累计图像和头尾合成",
+            "StitchPreviewRenderer.swift": "受限缩略预览"
+          }
+        },
+        {
+          "path": "Codecs",
+          "files": {
+            "ImageCodec.swift": "ImageIO 编解码唯一实现与尺寸验证"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScreenPinMacPlatform",
+      "root": "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform",
+      "allowed_imports": [
+        "Foundation",
+        "ScreenPinCore",
+        "ScreenPinApplication",
+        "ScreenPinImaging",
+        "AppKit",
+        "ScreenCaptureKit",
+        "VisionKit",
+        "CoreGraphics",
+        "CoreMedia",
+        "CoreVideo",
+        "ImageIO",
+        "UniformTypeIdentifiers",
+        "ApplicationServices",
+        "Carbon",
+        "OSLog",
+        "CryptoKit",
+        "Dispatch"
+      ],
+      "directories": [
+        {
+          "path": "Capture",
+          "files": {
+            "ScreenCaptureService.swift": "冻结单帧、像素流、epoch owner 与停止回收适配",
+            "ScreenStreamSource.swift": "SCStream 生命周期及最新帧缓冲",
+            "DisplayCatalog.swift": "显示器枚举与 epoch",
+            "WindowCatalog.swift": "窗口枚举和有效性",
+            "ScreenCoordinateMapper.swift": "AppKit 与系统坐标桥接",
+            "CaptureFrameAdapter.swift": "系统像素到规范 raster"
+          }
+        },
+        {
+          "path": "Scroll",
+          "files": {
+            "ScrollTargetResolver.swift": "AX 及窗口目标定位",
+            "AXScrollDriver.swift": "可验证 AX 动作",
+            "DirectedScrollDriver.swift": "定向滚动事件",
+            "ForegroundTargetValidator.swift": "投递前检查目标"
+          }
+        },
+        {
+          "path": "TextRecognition",
+          "files": {
+            "ImageAnalysisQueue.swift": "共享分析器队列",
+            "LiveTextController.swift": "SDK overlay 绑定选择和清理",
+            "LiveTextImageAdapter.swift": "图像及内容坐标适配"
+          }
+        },
+        {
+          "path": "System",
+          "files": {
+            "PermissionService.swift": "只读授权检查和显式请求",
+            "SystemSettingsOpener.swift": "打开系统设置",
+            "HotkeyService.swift": "有限系统热键注册",
+            "ClipboardWriter.swift": "图片文字剪贴板",
+            "DisplayChangeObserver.swift": "显示器变化取消信号",
+            "WorkspaceStateObserver.swift": "锁屏和空间变化信号",
+            "ClipboardReader.swift": "读取受限图片数据并交给统一 decoder",
+            "FileImageWriter.swift": "用户导出文件的原子字节写入，路径与恢复区域隔离"
+          }
+        },
+        {
+          "path": "Persistence",
+          "files": {
+            "JSONSettingsStore.swift": "设置编码读取",
+            "PinRecoveryStore.swift": "设置恢复写入清理的唯一串行 actor",
+            "RecoveryManifestCodec.swift": "schema 验证",
+            "BlobStore.swift": "仅由 PinRecoveryStore 使用的同步 blob helper",
+            "AtomicFileWriter.swift": "无状态同步 helper，由各自路径 owner 在隔离上下文调用",
+            "ApplicationDataPaths.swift": "仅应用自有路径"
+          }
+        }
+      ]
+    }
+  ],
+  "test_roots": {
+    "App/Tests/ScreenPinAppTests": "ScreenPinApp",
+    "App/Tests/ScreenPinUITests": "ScreenPinApp",
+    "Packages/ScreenPinKit/Tests/ScreenPinCoreTests": "ScreenPinCore",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests": "ScreenPinApplication",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests": "ScreenPinImaging",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests": "ScreenPinMacPlatform"
+  },
+  "research_roots": [
+    "research/probes"
+  ],
+  "directory_limits": {
+    "swift_files_warning": 8,
+    "swift_files_error": 12,
+    "child_directories_warning": 8,
+    "child_directories_error": 12,
+    "relative_depth_error": 4
+  },
+  "sdk_modules": [
+    "AppKit",
+    "ApplicationServices",
+    "Carbon",
+    "CoreGraphics",
+    "CoreMedia",
+    "CoreText",
+    "CoreVideo",
+    "CryptoKit",
+    "Dispatch",
+    "Foundation",
+    "ImageIO",
+    "OSLog",
+    "Observation",
+    "ScreenCaptureKit",
+    "SwiftParser",
+    "SwiftSyntax",
+    "SwiftUI",
+    "UniformTypeIdentifiers",
+    "VisionKit"
+  ],
+  "artifact_roots": [
+    ".git",
+    "local-results",
+    "build",
+    "dist",
+    "DerivedData",
+    "Packages/ScreenPinKit/.build",
+    ".multi-model-dev",
+    "private"
+  ],
+  "tool_roots": {
+    "tools/SourceAudit": [
+      "Foundation",
+      "SwiftParser",
+      "SwiftSyntax"
+    ]
+  },
+  "allowed_source_extensions": [
+    ".swift"
+  ],
+  "tool_files": {
+    "tools/SourceAudit": {
+      "AuditModels.swift": "语法审计请求和结果值",
+      "SourceAuditor.swift": "全条件分支 AST 与注释审计",
+      "SourceAuditCommand.swift": "stdin/stdout JSON 命令入口"
+    }
+  }
+}
