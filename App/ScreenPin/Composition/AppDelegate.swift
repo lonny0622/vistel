@@ -23,6 +23,7 @@ import ScreenPinMacPlatform
         registry: composition.registry
     )
     private var settingsPanel: SettingsWindowController?
+    private var importing: Task<Void, Never>?
     private var shutdown: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -55,6 +56,8 @@ import ScreenPinMacPlatform
         shutdown = Task { @MainActor in
             workspace.stop()
             await sessions.cancelAndWait()
+            importing?.cancel()
+            await importing?.value
             await composition.windows.closeAll()
             composition.registry.close(ownedBy: .application)
             lifecycle.notice(
@@ -75,10 +78,34 @@ import ScreenPinMacPlatform
     func makeStatusMenu() -> NSMenu {
         MainMenuBuilder.statusMenu(
             target: self,
-            open: #selector(openMainWindow(_:)),
-            capture: #selector(captureDisplay(_:)),
-            settings: #selector(openSettings(_:))
+            actions: .init(
+                open: #selector(openMainWindow(_:)),
+                capture: #selector(captureDisplay(_:)),
+                clipboard: #selector(openClipboardImage(_:)),
+                settings: #selector(openSettings(_:))
+            )
         )
+    }
+
+    @objc private func openClipboardImage(_ sender: Any?) {
+        guard shutdown == nil, importing == nil else { return }
+        importing = Task { @MainActor in
+            defer { importing = nil }
+            do throws(ScreenPinError) {
+                let window = try await composition.prepareClipboardImage(from: ClipboardReader())
+                guard !Task.isCancelled, shutdown == nil else {
+                    await composition.windows.close(window)
+                    return
+                }
+                NSApplication.shared.activate()
+                window.makeKeyAndOrderFront(nil)
+            } catch  where !Task.isCancelled && shutdown == nil {
+                NSApplication.shared.activate()
+                mainPanel.showMessage(
+                    error.code == .resourceLimit ? "剪贴板图像超出大小限制。" : "剪贴板中没有可打开的图像。"
+                )
+            } catch { return }
+        }
     }
 
     @objc private func openMainWindow(_ sender: Any?) {

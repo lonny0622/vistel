@@ -2,17 +2,23 @@ import AppKit
 import ScreenPinCore
 
 @MainActor enum MainMenuBuilder {
-    static func statusMenu(target: AnyObject, open: Selector, capture: Selector, settings: Selector)
-        -> NSMenu
-    {
+    struct Actions {
+        let open: Selector
+        let capture: Selector
+        let clipboard: Selector
+        let settings: Selector
+    }
+
+    static func statusMenu(target: AnyObject, actions: Actions) -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(action("打开屏笺", target: target, selector: open))
+        menu.addItem(action("打开屏笺", target: target, selector: actions.open))
         for mode in CaptureMode.allCases {
-            let item = action(mode.title, target: target, selector: capture)
+            let item = action(mode.title, target: target, selector: actions.capture)
             item.tag = mode.rawValue
             menu.addItem(item)
         }
-        menu.addItem(action("设置…", target: target, selector: settings, key: ","))
+        menu.addItem(action("打开剪贴板图像", target: target, selector: actions.clipboard))
+        menu.addItem(action("设置…", target: target, selector: actions.settings, key: ","))
         menu.addItem(.separator())
         menu.addItem(
             action(

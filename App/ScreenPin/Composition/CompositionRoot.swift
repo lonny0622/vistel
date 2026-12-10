@@ -96,6 +96,14 @@ import ScreenPinMacPlatform
         return try await prepareRaster(lease, origin: origin)
     }
 
+    func prepareClipboardImage(from reader: ClipboardReader) async throws(ScreenPinError)
+        -> NSWindow
+    {
+        let bytes = try reader.readImageData()
+        let lease = try await images.decode(.external(bytes), owner: .operation(OperationID()))
+        return try await prepareRaster(lease, origin: .clipboard)
+    }
+
     private func prepareRaster(_ lease: RasterLease, origin: DocumentOrigin)
         async throws(ScreenPinError) -> NSWindow
     {

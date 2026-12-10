@@ -1,0 +1,64 @@
+{
+  "task": "P2-04",
+  "status": "通过",
+  "base_commit": "2b7d410952e813ffb235aaf01ed8144192c6800c",
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2"
+  },
+  "commands": [
+    "python3 scripts/check_quality.py --require-production",
+    "python3 scripts/check_docs.py"
+  ],
+  "input_sha256": {
+    "App/ScreenPin/Composition/AppDelegate.swift": "eec07ed6dfab14dbe88a4ee235603f4122031db5cc4994a7b8b3e5fc5ea0cc67",
+    "App/ScreenPin/Composition/CompositionRoot.swift": "be2cf2857fb810cd89394aafc1997298821f8756e9b2c6a54de8862e7080f158",
+    "App/ScreenPin/Shell/MainMenuBuilder.swift": "767f7939f4c99cc2676ad06439f35a88ffd523e79b0b21fa73322de90f7960cd",
+    "App/Tests/ScreenPinAppTests/Documents/DocumentWindowTests.swift": "ea691fbe9b607e61890a89768e9470f3c351b3d9a1a33953c13909dfcc5f6b76",
+    "App/Tests/ScreenPinAppTests/Shell/StatusItemControllerTests.swift": "2c89a5483361a4922f2d44dc72930714830d826668f18ed9c9b6646a026f5461",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/ImageCodecPort.swift": "65356184abfb0b8c31e8a0d91f884945adaf14585d670f4c3ef56255d6c27c6e",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Limits.swift": "a1a56b90d362933df0151cc3403c823a014c19597ea94b1f3e1cac0ccc7f5bb2",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/EncodedImageLease.swift": "c907c8e2a2df5d8e21b4444d13dd076a6e5882cc4d87204b70ee5397ef356e03",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Codecs/ImageCodec.swift": "29477c381f83ac73c315250cb9efb57df2a53033f4466aef69950c3a5ca6a62f",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift": "ce4ddd0f74bd41984a03959d8eb3cffa358467de1a0ee6d0a47cd56637faa631",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/ClipboardReader.swift": "cee2f62caa22ce2d1ff50c8664afe5fd48d83327480b1c5ccc313934039b2f5c",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/ClipboardWriter.swift": "f17821678fbadaf0eb20ea28d8fec864ff7e11621314544ac842629b9d596f23",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/FileImageWriter.swift": "da615d4582ac4d85584259a3b64f20352237fb2a11da528615c24e94016cee40",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/ImageCodecTests.swift": "3d77c354eb049f4f116d7ded7e35ead1f2d95738df35d70dbb074cfe2dfe12d1"
+  },
+  "production_gate": {
+    "command_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "input_digest": "0edf68853f459676b6778f52877b880c282e1c1e79c5eae10dba441f3699ac36",
+    "package_tests": 25,
+    "app_host_tests": 16,
+    "existing_research_warnings": 3
+  },
+  "tests_passed": [
+    "􁁛  Test encoderRejectsOutputThatCannotFitTheSharedBudget() passed after 0.003 seconds.",
+    "􁁛  Test malformedOversizedAndUnreservedInputsFailWithoutLeakingBudget() passed after 0.004 seconds.",
+    "􁁛  Test pngRoundTripPreservesAlphaAndJPEGRendersAWhiteBackground() passed after 0.005 seconds.",
+    "Test Case '-[ScreenPinAppTests.DocumentWindowTests testFileWriterReplacesExportAndProtectsApplicationDirectory]' passed (0.003 seconds).",
+    "Test Case '-[ScreenPinAppTests.DocumentWindowTests testNamedClipboardKeepsPreencodedImageAfterProducerRelease]' passed (0.022 seconds)."
+  ],
+  "observations": [
+    "A 2×2 PNG preserved all transparent pixels, JPEG flattened the same pixels to white, and both returned the requested dimensions.",
+    "Metadata rejected a 60,001 px image before pixel decode. Malformed data, an insufficient reservation, and an undersized encoding budget returned errors without leaks.",
+    "A named native pasteboard retained its PNG after producer cleanup and reopened it through the application import path.",
+    "Atomic writing replaced an existing user export. A path through a symlink into application storage was rejected and its existing bytes stayed intact."
+  ],
+  "limits": "Temporary test paths and a named pasteboard only. Save dialog and revision-sensitive output transactions are tested under P2-05.",
+  "logs": {
+    "production-check.json": {
+      "path": "local-results/p2-04/production-check.json",
+      "sha256": "649f3260e3b615225137f3dd82988b741357b344481bcdfb48e9c3ce182cfb64"
+    }
+  },
+  "recorded_at": "2026-12-10T19:00:56.199304+08:00"
+}

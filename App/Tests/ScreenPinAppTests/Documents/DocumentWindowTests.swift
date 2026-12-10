@@ -1,11 +1,69 @@
 import AppKit
 import CoreGraphics
 import ScreenPinCore
+import ScreenPinImaging
+import ScreenPinMacPlatform
 import XCTest
 
 @testable import ScreenPinApp
 
 final class DocumentWindowTests: XCTestCase {
+    @MainActor func testNamedClipboardKeepsPreencodedImageAfterProducerRelease() async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let composition = CompositionRoot()
+        let pipeline = ImagePipeline()
+        let owner = LeaseOwner.operation(OperationID())
+        let data = try await pipeline.importImage(DocumentImageFixture.make(), owner: owner)
+        let png = try await pipeline.encode(data, format: .png, owner: owner)
+        let writer = ClipboardWriter(pasteboard: board)
+        XCTAssertEqual(try writer.writePNG(png), board.changeCount)
+        await pipeline.releaseAll(owner: owner)
+        XCTAssertEqual(board.pasteboardItems?.first?.types, [.png])
+        let window = try await composition.prepareClipboardImage(
+            from: ClipboardReader(pasteboard: board)
+        )
+        let imageView = try XCTUnwrap(window.contentView as? NSImageView)
+        let rendered = try XCTUnwrap(
+            imageView.image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        )
+        XCTAssertEqual(
+            try XCTUnwrap(rendered.dataProvider?.data) as Data,
+            DocumentImageFixture.bytes
+        )
+        await composition.windows.close(window)
+    }
+
+    @MainActor func testFileWriterReplacesExportAndProtectsApplicationDirectory() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString,
+            isDirectory: true
+        )
+        let protected = directory.appendingPathComponent("app", isDirectory: true)
+        try FileManager.default.createDirectory(at: protected, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
+        let writer = FileImageWriter(protectedDirectory: protected)
+        let pipeline = ImagePipeline()
+        let owner = LeaseOwner.operation(OperationID())
+        let input = try await pipeline.importImage(DocumentImageFixture.make(), owner: owner)
+        let png = try await pipeline.encode(input, format: .png, owner: owner)
+        let previous = Data("previous".utf8)
+        let file = directory.appendingPathComponent("image.png")
+        let protectedFile = protected.appendingPathComponent("image.png")
+        try previous.write(to: file)
+        try previous.write(to: protectedFile)
+        try await writer.writeImage(png, to: file)
+        XCTAssertEqual(try Data(contentsOf: file), png.bytes)
+        let alias = directory.appendingPathComponent("alias", isDirectory: true)
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: protected)
+        do throws(ScreenPinError) {
+            try await writer.writeImage(png, to: alias.appendingPathComponent("image.png"))
+            XCTFail("Export unexpectedly wrote inside the application directory")
+        } catch { XCTAssertEqual(error.code, .invalidInput) }
+        XCTAssertEqual(try Data(contentsOf: protectedFile), previous)
+        await pipeline.releaseAll(owner: owner)
+    }
+
     @MainActor func testSyntheticPixelsOpenAndCloseAnOwnedWindow() async throws {
         let composition = CompositionRoot()
         let image = try DocumentImageFixture.make()
