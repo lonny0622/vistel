@@ -430,7 +430,10 @@
     "research/probes/FocusProbe.swift",
     "research/probes/FocusProbeWindows.swift",
     "research/probes/FocusProbeInput.swift",
-    "research/probes/FocusProbeDesktopTrial.swift"
+    "research/probes/FocusProbeDesktopTrial.swift",
+    "research/probes/ScrollEvidenceOutput.swift",
+    "research/probes/ScrollEvidenceProbe.swift",
+    "research/probes/ScrollEvidenceVerification.swift"
   ],
   "directory_limits": {
     "swift_files_warning": 8,

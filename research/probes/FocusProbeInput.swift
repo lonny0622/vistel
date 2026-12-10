@@ -58,15 +58,25 @@ import CoreGraphics
         return scrollValue(of: scroller)
     }
 
+    func setScrollPosition(_ position: Double) -> Bool {
+        guard position.isFinite, (0...1).contains(position), let scroller = verticalScrollBar()
+        else { return false }
+        return setScrollValue(position, of: scroller)
+    }
+
     private func scrollUsingAccessibility(_ scroller: AXUIElement) -> Bool {
+        guard let before = scrollValue(of: scroller), before >= 0, before < 1 else { return false }
+        return setScrollValue(min(1, before + 0.035), of: scroller)
+    }
+
+    private func setScrollValue(_ position: Double, of scroller: AXUIElement) -> Bool {
         let attribute = kAXValueAttribute as CFString
         var settable = DarwinBoolean(false)
-        guard let before = scrollValue(of: scroller), before >= 0, before < 1,
-            AXUIElementIsAttributeSettable(scroller, attribute, &settable) == .success,
+        guard AXUIElementIsAttributeSettable(scroller, attribute, &settable) == .success,
             settable.boolValue, isFrontmost, agreesWithDesktop
         else { return false }
-        let next = NSNumber(value: min(1, before + 0.035))
-        return AXUIElementSetAttributeValue(scroller, attribute, next) == .success
+        return AXUIElementSetAttributeValue(scroller, attribute, NSNumber(value: position))
+            == .success
     }
 
     private func scrollValue(of scroller: AXUIElement) -> Double? {

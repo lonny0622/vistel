@@ -1,0 +1,302 @@
+{
+  "task": "P0-03",
+  "requirements": [
+    "R06"
+  ],
+  "scenarios": [
+    "A06",
+    "A09"
+  ],
+  "status": "通过",
+  "base_commit": "7384f190720b364d20909702615d5639e850a615",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "method": "Launch the certificate-signed probe with --scroll-evidence in a fresh local evidence directory. Scroll only its own fixture via AX; run the display-filtered and independent-window streams in sequence; close the fixture while the latter runs.",
+  "fixture": "Fixed 240 lines of synthetic AppKit text; one verified foreground window.",
+  "probe_input_sha256": {
+    "research/probes/ScrollEvidenceOutput.swift": "e370b0d5e6a71775089a76261d3ac7ad5466481e8193a5c8f19d20827eccff23",
+    "research/probes/ScrollEvidenceProbe.swift": "8318e5f1813c278361f4334179e7b698776134a7d6912c156c3f5625fdc627ef",
+    "research/probes/ScrollEvidenceVerification.swift": "78283edad0061a03ee26181e0d32b3aaba75722685c95cd3753662f2605c0be2",
+    "research/probes/CaptureProbe.swift": "cf77a2835bef1b0af6f8f44d6cfdc05aa495561ed92970b63549526d10c3a33f",
+    "research/probes/FocusProbeInput.swift": "0e99c6389f611474fca8fea61ac835cd25928661d2bceacd79608c53f154f00e",
+    "research/probes/FocusProbeWindows.swift": "4117f7b0f77d922445a10e4bc874ceb40b19db5ccbcc12be49cc42ce5d58bed6",
+    "research/probes/build_capture_probe.py": "b0f7cd5e166d08271eac011e0ca98e36160f38e7e0dd92787b49996971028961"
+  },
+  "signed_executable_sha256": {
+    "CaptureProbe": "5a2d958f04bbe92a689b85cb5955b469a6ff622cbec92ba9dff0c72b6f9f45ce",
+    "CaptureFixture": "22c2fd095b21200af91b9bbe33b881e30a06279e93e274f61849b32dd60967f1"
+  },
+  "observed_wait_ms": {
+    "idle": {
+      "trigger_to_verification_ms": [
+        246,
+        403
+      ],
+      "quiet_ms": [
+        205,
+        366
+      ],
+      "samples": 5
+    },
+    "no_distinct_pixels": {
+      "trigger_to_verification_ms": [
+        858,
+        970
+      ],
+      "quiet_ms": [
+        812,
+        820
+      ],
+      "samples": 5
+    }
+  },
+  "frame_directory": "local-results/p0-03/trial.QbFlhB",
+  "frame_sequence": [
+    {
+      "path": "independent-bottom-arrival.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "independent-bottom-verify-1.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "independent-bottom-verify-2.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "independent-bottom-verify-3.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "independent-moved.png",
+      "sha256": "f5a568e46b0b3207b1f82885a4c81fe05bd8a8ec0388be2caf62ea6d57a35f5c",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "independent-top.png",
+      "sha256": "f76aa65e41ae17d7a11e5969ac3db83adcfed5f48786eb8bf8036ce64b5160ee",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "stream-1.png",
+      "sha256": "60f280b4c12ed88ae544c6097308a302497eadbd212e571cd4bc87d648e29a18",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "stream-2.png",
+      "sha256": "5949af787a929823901d1e0e0edd13f512bafa926e1c220cc047416e405a7fb2",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "stream-3.png",
+      "sha256": "88a9249703c9a2a07409417f753817ea2d14501a7c9e5e96e9a1dd44aeeeb054",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-bottom-arrival.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-bottom-verify-1.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-bottom-verify-2.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-bottom-verify-3.png",
+      "sha256": "72b6299c4cd7c81af0547535cfecad5b3526e9e52b2f0012d33ce9d3104ffe0e",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-moved.png",
+      "sha256": "ab0de19a058f8ae89741545f7dea4baec6bc9a66dd1e17743ff7d5e782ee0384",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/independent-top.png",
+      "sha256": "01f78e238bdc4f49c0cd0ebde0e1be80442bbda3c2a5bcd8ac49a656c3190667",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/stream-1.png",
+      "sha256": "9633c42d44f5182ae4c1cab331e2214db587b4c8e21a390220350e547a9b6d9d",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/stream-2.png",
+      "sha256": "da40cf51cb58d5a6e90e5be5d5ce5d87ec66f60dd9387b25e6dfbb72e8744a46",
+      "pixels": [
+        580,
+        442
+      ]
+    },
+    {
+      "path": "window-backed/stream-3.png",
+      "sha256": "0d17cd72c870d6c0e9c300b21eecc0165b78bfcd969c8a3398e61355adb3c3e7",
+      "pixels": [
+        580,
+        442
+      ]
+    }
+  ],
+  "probe_stdout": [
+    "uptime_ns=1053756315194000 stream_source=display_with_fixture_only",
+    "uptime_ns=1053756394801625 observation=pixels frame=stream-1.png sample_ns=1053756390146500 body_sha256=831d55be70c1b324e77cd9e599cba79f56839709b1ef0ede263d6f9fa9f629d9",
+    "uptime_ns=1053756763368750 observation=idle sdk_frame_status=idle",
+    "uptime_ns=1053756838334750 independent_frame=top body_sha256=55d92f281a1f9f62e5ce92db90b76dcc3ca6a628685b7db3871afe19cd01e66c",
+    "uptime_ns=1053756853355916 top_native_idle=true ax_position=0.0 verdict=not_bottom",
+    "uptime_ns=1053756862301583 scroll=moved requested_ax=0.25 sent_ns=1053756862293583 early_zero_rejected=true",
+    "uptime_ns=1053756899938250 observation=pixels frame=stream-2.png sample_ns=1053756889296666 body_sha256=94662eea46e427c94a340cf5c0667e816549cadf54b13b9b593bb0bc0c7d3b2e",
+    "uptime_ns=1053757148681875 independent_frame=moved body_sha256=c433388a28fa276f82aa6a1ff99895cb762cb89ff929335e54fe576b435111d0",
+    "uptime_ns=1053757150748458 independent=moved elapsed_ms=288 quiet_ms=217 trigger=idle",
+    "uptime_ns=1053757152692500 scroll=bottom-arrival requested_ax=1.0 sent_ns=1053757152686041 early_zero_rejected=true",
+    "uptime_ns=1053757278540416 observation=pixels frame=stream-3.png sample_ns=1053757266586875 body_sha256=386761bd24b6a867bd9f8fa5b8960b26f811dc722b397796334360ad5d1fbf37",
+    "uptime_ns=1053757510460375 independent_frame=bottom-arrival body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053757511442000 independent=bottom-arrival elapsed_ms=358 quiet_ms=205 trigger=idle",
+    "uptime_ns=1053757513020041 scroll=bottom-verify-1 requested_ax=1.0 sent_ns=1053757513017333 early_zero_rejected=true",
+    "uptime_ns=1053757756373125 independent_frame=bottom-verify-1 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053757759527333 independent=bottom-verify-1 elapsed_ms=246 quiet_ms=208 trigger=idle",
+    "uptime_ns=1053757760705125 bottom_zero_displacement=1 ax_maximum=true",
+    "uptime_ns=1053757763707041 scroll=bottom-verify-2 requested_ax=1.0 sent_ns=1053757763701708 early_zero_rejected=true",
+    "uptime_ns=1053758029553458 independent_frame=bottom-verify-2 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053758030680208 independent=bottom-verify-2 elapsed_ms=266 quiet_ms=225 trigger=idle",
+    "uptime_ns=1053758031546583 bottom_zero_displacement=2 ax_maximum=true",
+    "uptime_ns=1053758032648000 scroll=bottom-verify-3 requested_ax=1.0 sent_ns=1053758032645583 early_zero_rejected=true",
+    "uptime_ns=1053758434281708 independent_frame=bottom-verify-3 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053758435890208 independent=bottom-verify-3 elapsed_ms=403 quiet_ms=366 trigger=idle",
+    "uptime_ns=1053758437211083 bottom_zero_displacement=3 ax_maximum=true",
+    "uptime_ns=1053758437266000 verdict=confirmed_bottom independent_zero_displacements=3",
+    "uptime_ns=1053758440397000 explicit_stop=success",
+    "uptime_ns=1053758440673125 stream_source=window_backed evidence_directory=window-backed",
+    "uptime_ns=1053758487168791 observation=pixels frame=stream-1.png sample_ns=1053758483917041 body_sha256=55d92f281a1f9f62e5ce92db90b76dcc3ca6a628685b7db3871afe19cd01e66c",
+    "uptime_ns=1053759604557541 native_idle_missing_in_static_window=true complete_frames=9",
+    "uptime_ns=1053759635317416 independent_frame=top body_sha256=55d92f281a1f9f62e5ce92db90b76dcc3ca6a628685b7db3871afe19cd01e66c",
+    "uptime_ns=1053759636459041 top_native_idle=false ax_position=0.0 verdict=not_bottom",
+    "uptime_ns=1053759640067541 scroll=moved requested_ax=0.25 sent_ns=1053759640061166 early_zero_rejected=true",
+    "uptime_ns=1053759754329791 observation=pixels frame=stream-2.png sample_ns=1053759747427583 body_sha256=4241bbbf0de85b337c88035f08f0b58beb93041a7c07d90ce77e4a263b33e757",
+    "uptime_ns=1053760607046625 independent_frame=moved body_sha256=4241bbbf0de85b337c88035f08f0b58beb93041a7c07d90ce77e4a263b33e757",
+    "uptime_ns=1053760610445208 independent=moved elapsed_ms=970 quiet_ms=812 trigger=no_distinct_pixels",
+    "uptime_ns=1053760612140708 scroll=bottom-arrival requested_ax=1.0 sent_ns=1053760612137625 early_zero_rejected=true",
+    "uptime_ns=1053760638181416 observation=pixels frame=stream-3.png sample_ns=1053760629998541 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053761497571541 independent_frame=bottom-arrival body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053761498796250 independent=bottom-arrival elapsed_ms=886 quiet_ms=818 trigger=no_distinct_pixels",
+    "uptime_ns=1053761500456958 scroll=bottom-verify-1 requested_ax=1.0 sent_ns=1053761500451583 early_zero_rejected=true",
+    "uptime_ns=1053762359043791 independent_frame=bottom-verify-1 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053762360271875 independent=bottom-verify-1 elapsed_ms=859 quiet_ms=816 trigger=no_distinct_pixels",
+    "uptime_ns=1053762361394375 bottom_zero_displacement=1 ax_maximum=true",
+    "uptime_ns=1053762362398458 scroll=bottom-verify-2 requested_ax=1.0 sent_ns=1053762362396208 early_zero_rejected=true",
+    "uptime_ns=1053763225466583 independent_frame=bottom-verify-2 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053763227389166 independent=bottom-verify-2 elapsed_ms=864 quiet_ms=820 trigger=no_distinct_pixels",
+    "uptime_ns=1053763228466041 bottom_zero_displacement=2 ax_maximum=true",
+    "uptime_ns=1053763229667666 scroll=bottom-verify-3 requested_ax=1.0 sent_ns=1053763229665291 early_zero_rejected=true",
+    "uptime_ns=1053764087691583 independent_frame=bottom-verify-3 body_sha256=03e13e975d84d67f9f97cd3b9a9c6efeeec26ca1e42379026cb23a77c4fc976f",
+    "uptime_ns=1053764088567666 independent=bottom-verify-3 elapsed_ms=858 quiet_ms=816 trigger=no_distinct_pixels",
+    "uptime_ns=1053764089451916 bottom_zero_displacement=3 ax_maximum=true",
+    "uptime_ns=1053764089465791 verdict=confirmed_bottom independent_zero_displacements=3",
+    "uptime_ns=1053764102280708 observation=interrupted source=frame_status_5",
+    "uptime_ns=1053764129838041 observation=interrupted source=delegate_com.apple.ScreenCaptureKit.SCStreamErrorDomain_-3815",
+    "uptime_ns=1053764192656125 target_closed=true stream_interruption_observed=true",
+    "uptime_ns=1053764194459708 explicit_stop=com.apple.ScreenCaptureKit.SCStreamErrorDomain_-3808",
+    "uptime_ns=1053764198856416 frame_trial=passed"
+  ],
+  "probe_stderr": [],
+  "prior_observations": {
+    "window_only_no_idle": [
+      "uptime_ns=1053506476583541 observation=pixels frame=stream-1.png sample_ns=1053506472010166 body_sha256=55d92f281a1f9f62e5ce92db90b76dcc3ca6a628685b7db3871afe19cd01e66c",
+      "uptime_ns=1053510487851125 explicit_stop=success",
+      "uptime_ns=1053510497268208 frame_trial=failed detail=ScreenCaptureKit did not report a native idle frame"
+    ],
+    "display_source_target_close": [
+      "uptime_ns=1053645778526875 observation=interrupted source=target_lost stream_interruption_observed=false",
+      "uptime_ns=1053645785771666 explicit_stop=success",
+      "uptime_ns=1053645790100333 frame_trial=passed"
+    ],
+    "independent_window_source_rect_rejected": [
+      "uptime_ns=1053705697255625 observation=pixels frame=stream-1.png sample_ns=1053705693850916 body_sha256=55d92f281a1f9f62e5ce92db90b76dcc3ca6a628685b7db3871afe19cd01e66c",
+      "uptime_ns=1053706804335250 native_idle_missing_in_static_window=true complete_frames=9",
+      "uptime_ns=1053706831902750 explicit_stop=success",
+      "uptime_ns=1053706835421916 frame_trial=failed domain=com.apple.ScreenCaptureKit.SCStreamErrorDomain code=-3811"
+    ]
+  },
+  "quality_gate": {
+    "versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "errors": [],
+    "warnings": [
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+    ],
+    "sdk_probe_exit_code": 0
+  },
+  "limits": "AX-confirmed bottom and stream timing on the controlled page only. Clients and bottom inference without AX remain separate validation.",
+  "recorded_at": "2026-12-10T16:40:04.686102+08:00"
+}

@@ -66,6 +66,11 @@ struct CaptureProbeFailure: LocalizedError {
         case "--status" where arguments.count == 1: reportStatus()
         case "--focus", "--focus-desktop-trial", "--focus-fixture", "--focus-trial-fixture":
             try dispatchFocus(arguments)
+        case "--scroll-evidence"
+        where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
+            try ScrollEvidenceProbe.launch(
+                directory: URL(fileURLWithPath: arguments[1], isDirectory: true)
+            )
         case "--capture"
         where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
             guard reportStatus() else {
