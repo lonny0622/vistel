@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 基础像素与错误类型已进入源码，其他契约按阶段实现 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-10 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-10 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -80,7 +80,7 @@ WindowCoordinator 在 app 层，endSession 对过期 token 无副作用；重复
 
 ### 2.1 租约及 owner 生命周期
 
-ImagePipeline 实现 Application.RasterPort；其租约表同时跟踪图像与编码数据，物理 buffer 只在最后一份租约释放后回收。禁止在两个持有者之间复制同一个 LeaseID 充当两份所有权。
+ImagePipeline 实现 Application.RasterPort。物理 buffer 在最后一份租约释放后回收；两个独立持有者分别取得 LeaseID。P1-02 实现 RGBA8 图像和预算预留，编码数据、裁剪与渲染按后续阶段扩展。已实现的类型及操作签名由源码维护。 [租约类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterLease.swift) · [已实现的 RasterPort](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/RasterPort.swift)
 
 ```swift
 func reserveBytes(_ count: UInt64, owner: LeaseOwner) async throws -> ByteReservation
@@ -90,7 +90,7 @@ func releaseAll(owner: LeaseOwner) async
 func crop(_ image: RasterLease, rect: PixelRect, owner: LeaseOwner) async throws -> RasterLease
 ```
 
-retain 只接受仍存活的 raster lease，生成不同 LeaseID；release 幂等。releaseAll 关闭 owner，释放它的每份租约，但绝不释放其他 owner 的独立租约；关闭的 owner 不接受新分配/retain，晚到结果返回 cancelled。取消清理先 join 生产者（含不可中断的读取），未完成的预算凭证仍计费；字节解除引用后才能释放。生产者结束前保留 owner 的关闭状态，不能因当前租约归零而重新激活它。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。
+retain 只接受仍存活的 raster lease，生成独立 LeaseID；release 幂等。releaseAll 关闭 owner，释放它已提交的图像租约，其他 owner 的独立租约保持有效。关闭的 owner 拒绝新分配和 retain，晚到导入返回 cancelled。在途预留持续计费，生产者须在缓冲解除引用后释放预留。预留成功转成图像时以新 LeaseID 交付，只计一次预算。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。 [ImagePipeline](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift)
 
 startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧先归该 epoch operation owner。bufferingNewest(1) 覆盖/丢弃/终止时处理 yield 的 dropped/terminated 并 release；取消消费者时已经入 buffer 的元素不能只依靠 yield 回收。消费者收到帧后先 retain 到 session owner，再 release 原 epoch lease；retain 若与 stop 竞争失败即丢弃，不借用失效像素。stopFrames 先停止生产者并 join 回调队列，再 releaseAll(epoch owner)，包括缓冲中从未被消费者确认的 lease；不会影响已 retain 的 session lease。恢复创建全新 epoch owner，不能累积上轮缓冲。独立 verifyFrame 直接返回 session owner 租约，由调用者释放，同样受取消与预算限制。该像素流与仅传纯值的 ScrollProgress 不同，不能套用其无资源清理语义。
 
@@ -98,6 +98,8 @@ startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧�
 
 <a id="document"></a>
 ## 三、文档、标注与输出
+
+P1-02 的基础快照、视图 token 和文档读写入口定义已交由源码维护。快照为纯值，checkout 另持独立图像租约；标注、版本变更和输出事务随对应工作包实现。 [DocumentSnapshot](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/DocumentSnapshot.swift) · [DocumentStore](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift)
 
 | 类型 | 全部字段及语义 |
 | --- | --- |

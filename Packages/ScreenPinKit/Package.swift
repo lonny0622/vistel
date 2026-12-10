@@ -47,7 +47,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ScreenPinImagingTests",
-            dependencies: ["ScreenPinImaging", "ScreenPinCore"],
+            dependencies: ["ScreenPinImaging", "ScreenPinApplication", "ScreenPinCore"],
             swiftSettings: concurrencySettings
         ),
         .testTarget(

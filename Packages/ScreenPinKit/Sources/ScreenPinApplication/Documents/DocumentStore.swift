@@ -1,0 +1,99 @@
+import ScreenPinCore
+
+/// Owns document metadata and one source-image lease while at least one view is open.
+public actor DocumentStore {
+    private struct Record {
+        let snapshot: DocumentSnapshot
+        let source: RasterLease
+        var views: Set<ViewTokenID>
+    }
+
+    private let raster: any RasterPort
+    private var records: [DocumentID: Record] = [:]
+    private var pendingCreations = 0
+
+    public init(raster: any RasterPort) { self.raster = raster }
+
+    /// Retains the source for the document and returns its first open view.
+    public func create(image: RasterLease, origin: DocumentOrigin) async throws(ScreenPinError)
+        -> DocumentHandle
+    {
+        guard !Task.isCancelled else {
+            throw ScreenPinError(.cancelled, operation: "createDocument")
+        }
+        guard records.count + pendingCreations < Limits.maxDocuments else {
+            throw ScreenPinError(.resourceLimit, operation: "createDocument")
+        }
+        pendingCreations += 1
+        defer { pendingCreations -= 1 }
+
+        let id = DocumentID()
+        let owner = LeaseOwner.document(id)
+        let source = try await raster.retain(image.leaseID, owner: owner)
+        guard !Task.isCancelled else {
+            await raster.releaseAll(owner: owner)
+            throw ScreenPinError(.cancelled, operation: "createDocument")
+        }
+        let metadata = DocumentMetadata(id: id, origin: origin, sourceSize: source.size)
+        let content = DocumentContent(
+            source: source.rasterID,
+            crop: PixelRect(size: source.size),
+            contentRevision: 1
+        )
+        let view = ViewToken(documentID: id)
+        let snapshot = DocumentSnapshot(metadata: metadata, content: content)
+        records[id] = Record(snapshot: snapshot, source: source, views: [view.id])
+        return DocumentHandle(initialView: view)
+    }
+
+    /// Opens a distinct view reference to a document that is still alive.
+    public func openView(of id: DocumentID) throws(ScreenPinError) -> ViewToken {
+        _ = try record(id, operation: "openDocumentView")
+        let token = ViewToken(documentID: id)
+        records[id]?.views.insert(token.id)
+        return token
+    }
+
+    public func snapshot(_ id: DocumentID) throws(ScreenPinError) -> DocumentSnapshot {
+        try record(id, operation: "documentSnapshot").snapshot
+    }
+
+    /// Returns source pixels retained for the caller. Closing the document invalidates a pending checkout.
+    public func checkout(_ id: DocumentID, owner: LeaseOwner) async throws(ScreenPinError)
+        -> DocumentRead
+    {
+        let current = try record(id, operation: "checkoutDocument")
+        let kept: RasterLease
+        do { kept = try await raster.retain(current.source.leaseID, owner: owner) } catch {
+            try checkCheckoutIsCurrent(id)
+            throw error
+        }
+        do { try checkCheckoutIsCurrent(id) } catch {
+            await raster.release(kept.leaseID)
+            throw error
+        }
+        return DocumentRead(snapshot: current.snapshot, source: kept)
+    }
+
+    /// Closes only the matching view. The final close unpublishes the document before releasing pixels.
+    public func closeView(_ token: ViewToken) async {
+        guard records[token.documentID]?.views.remove(token.id) != nil else { return }
+        guard records[token.documentID]?.views.isEmpty == true else { return }
+        records.removeValue(forKey: token.documentID)
+        await raster.releaseAll(owner: .document(token.documentID))
+    }
+
+    private func record(_ id: DocumentID, operation: String) throws(ScreenPinError) -> Record {
+        guard !Task.isCancelled else { throw ScreenPinError(.cancelled, operation: operation) }
+        guard let record = records[id] else {
+            throw ScreenPinError(.notFound, operation: operation)
+        }
+        return record
+    }
+
+    private func checkCheckoutIsCurrent(_ id: DocumentID) throws(ScreenPinError) {
+        guard !Task.isCancelled, records[id] != nil else {
+            throw ScreenPinError(.cancelled, operation: "checkoutDocument")
+        }
+    }
+}

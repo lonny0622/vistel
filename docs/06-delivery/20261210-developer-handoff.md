@@ -9,7 +9,7 @@
 
 原电脑在完成设计文档和提交后按用户要求停止。后续在开发电脑执行截图、滚动、打开权限页或桌面测试，按用户对该电脑和任务范围的授权进行。
 
-已提交设计基线 `c34916e`；后续开发计划和本交接说明作为另一笔本地提交保存，最新版本以 `git log -2 --oneline` 为准。正式产品名为 Snaprill（屏笺）；用户已创建并接入远端 `git@github.com:lonny0622/snaprill.git`。获取版本以该仓库的 main 为准。没有 `App/`、`Packages/` 生产工程或可安装产品；不能把源码仓库当应用安装包。
+已提交设计基线 `c34916e`，开发计划和本交接说明也有独立提交。正式产品名为 Snaprill（屏笺），远端为 `git@github.com:lonny0622/snaprill.git`。换机前核对本地 `main` 与远端的提交差异，当前工程和可用证据以实施清单为准。
 
 已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。接续时从[开发 checklist](20261210-implementation-validation.md#gates) 找到第一个未完成任务。任务、工作包和完整发布的完成条件见[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
 
