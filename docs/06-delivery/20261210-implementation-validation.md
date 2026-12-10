@@ -2,21 +2,21 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计基线已提交；P0-01 至 P0-03 通过 | 全项目、research 探针、scripts 文档核验 | 2026-12-10 | 2026-12-10 |
+| 设计基线已提交；P0-01 至 P0-04 通过 | 全项目、research 探针、scripts 文档核验 | 2026-12-10 | 2026-12-10 |
 
 <a id="state"></a>
 ## 一、当前交付与下一步
 
 已建立独立项目、范围、选型、架构、领域机制、跨模块契约和文档维护规则；本轮按用户要求补齐[源码逐文件责任](../01-architecture/20261210-source-layout.md)及[编码规范](../05-governance/20261210-coding-standards.md)，同时落地可执行的质量检查。用户确认了贴图恢复默认关闭及单屏范围；技术基线仍是推荐设计。没有可安装应用，没有修改旧工程或已安装副本，没有迁移激活/私有数据，已初始化独立 Git；Claude 最终复核因额度中断；用户随后明确授权直接本地提交当前设计基线。此授权不改变复核未完成的事实，生产实现与发布仍待后续实施。
 
-开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。完成[交接预检](20261210-developer-handoff.md)并收到开始指令后，P0-01 至 P0-03 已通过。生产任务仍全部待执行。
+开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。完成[交接预检](20261210-developer-handoff.md)并收到开始指令后，P0-01 至 P0-04 已通过。生产任务仍全部待执行。
 
 <a id="gates"></a>
 ## 二、开发计划与执行 checklist
 
 ### 2.1 顺序、依赖与当前基线
 
-本节是开发进度与任务勾选的唯一权威；第三节 A01—A14 是验收场景权威，领域文档和契约不再复制任务状态。P0—P7 表示工作包顺序，与评审发现的 P0/P1/P2 严重程度无关。下一项是 P0-04 的长图选字，生产实现从 P1 开始。
+本节是开发进度与任务勾选的唯一权威；第三节 A01—A14 是验收场景权威，领域文档和契约不再复制任务状态。P0—P7 表示工作包顺序，与评审发现的 P0/P1/P2 严重程度无关。下一项是 P0-05 的客户端兼容性，生产实现从 P1 开始。
 
 基线提交为 `c34916e`。该提交保存设计、规范和工具，不能视为功能完成。用户已明确授权在 Claude 额度中断后直接提交；外部最终复核仍待续接，详见[评审交接](20261210-claude-design-review.md#final-recheck)。该待办不阻止 P0 可行性探索，后续公共契约定稿时需一并回看，不能写成“Claude 已全部通过”。
 
@@ -26,7 +26,7 @@
 
 | 工作包 | 依赖与主要产物 | 退出条件 / 验收落点 | 当前状态 |
 | --- | --- | --- | --- |
-| P0 平台风险验证 | 设计基线；自造内容的采集/焦点/Live Text/滚动实验与兼容记录 | 核心路径有真机证据；失败形成明确替代方案与规格修订 | P0-01 至 P0-03 通过，下一项为 P0-04 |
+| P0 平台风险验证 | 设计基线；自造内容的采集/焦点/Live Text/滚动实验与兼容记录 | 核心路径有真机证据；失败形成明确替代方案与规格修订 | P0-01 至 P0-04 通过，下一项为 P0-05 |
 | P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | 未开始 |
 | P2 三种截图与文档输出 | P1；冻结采集、坐标、文档历史、统一渲染/编码/输出 | A01、A10、A13 中相关路径通过，选区外像素不进入源文档 | 未开始 |
 | P3 完整工具栏与贴图 | P2；全部基础工具、共享 Canvas、贴图与裁剪 | A02、A03、A10、A11 相关路径通过，R02/R03/R10 完整 | 未开始 |
@@ -46,11 +46,11 @@
 - [x] P0-01：用独立开发身份建立最小可运行实验，核对录屏/辅助功能实际状态；验证单屏及不同 DPI 的捕获像素、应用级排除、冻结时刻和 sourceRect。见[实验与证据](#p0-01-evidence)。
 - [x] P0-02：验证 awaitingTarget、非激活控制条、蒙层穿透、目标前台交接及临时暂停热键；焦点切换/暂停后无下一次自动输入。见[实验与证据](#p0-02-evidence)。
 - [x] P0-03：用可控滚动页区分 pixels/idle/真正中断，验证投递后 settle 下限、独立单帧验证与到底证据；保存可复现的真实帧序列。见[实验与证据](#p0-03-evidence)。
-- [ ] P0-04：验证 Canvas/documentView 的 Live Text contentsRect，7,600/20,000 px 图缩放、平移、跨三个 viewport 同次拖选，Cmd-C 后选区与界面保留。
+- [x] P0-04：验证 Canvas/documentView 的 Live Text contentsRect、7,600/20,000 px 图缩放和平移。对受限的整图 VisionKit 路线验证替代路径，保留跨三个 viewport 同次拖选和 Cmd-C 后选区及界面。见[实验与证据](#p0-04-evidence)。
 - [ ] P0-05：分别登记 Chrome、飞书聊天、Claude 图形客户端的 bundle ID/版本、自动/手动驱动结果；验证虚拟列表重排、未加载历史、拒绝定向输入时的边界。
 - [ ] P0-06：汇总风险结论、实际工时与可用 API；不可行项附替代方案、影响的 R/A 编号和对应规格修订，不缩小必需功能后冒充通过。
 
-完成条件：以上每项有步骤、实际环境、观察与原始证据；仅 type-check 不可勾选。Live Text 不能跨视口持续选择时，R04 路线尚未验证；自动滚动只能回退手动时，记录为该客户端自动路径受限，不记为自动通过。P0 不产生正式安装包或恢复用户数据。
+完成条件：以上每项有步骤、实际环境、观察与原始证据；仅 type-check 不可勾选。整图 VisionKit 路线无法满足长图时，需要实测替代路线，仍须保留跨视口持续选择和复制后界面的要求。自动滚动只能回退手动时记录该客户端自动路径受限。P0 只产生研究包和实验材料。
 
 <a id="p0-01-evidence"></a>
 #### 2.2.1 P0-01 单屏采集实验与证据
@@ -122,6 +122,22 @@ open -g -n --stdout "$run/probe.log" --stderr "$run/probe.stderr" \
 
 运行结束检查 `frame_trial=passed`、两次 `confirmed_bottom`、原生流中断及 PNG 文件清单。原始素材是自造文字窗口，PNG 留在本地忽略目录。
 
+<a id="p0-04-evidence"></a>
+#### 2.2.4 P0-04 长图识别、坐标与选字
+
+[长图探针](../../research/probes/LiveTextEvidenceProbe.swift)构造 680×7,600 px 和 680×20,000 px 英文单栏图片。整图 VisionKit 分析为空，降到 4,096 px 后仍为空。20,000 px 样例的 16,384 px 和 8,192 px 分析副本先后被 SDK 拒绝。930 px 短图对照成功识别，在 0.72×、0.94× 缩放和两组平移下，真实 `contentsRect` 及文字命中与计算一致。 [尺寸、命中及失败记录](assets/p0-04-live-text-evidence-result.json)
+
+替代路线从原图分块识别并合并整图选区。两张样例分别识别第 1–135 行和第 1–356 行。每张图用一次 AppKit 窗口拖选穿过三个视口，选区包含 19 个完整行号，Cmd-C 将对应 548 字符写入独立测试剪贴板并保留选区和窗口。P4 仍需验证中英混排、细字、行内字符边界、系统剪贴板和资源预算。 [跨视口与复制实测](assets/p0-04-live-text-evidence-result.json)
+
+```sh
+mkdir -p local-results/p0-04
+run=$(mktemp -d "$PWD/local-results/p0-04/trial.XXXXXX")
+open -n --stdout "$run/probe.log" --stderr "$run/probe.stderr" \
+  "$PWD/local-results/p0-01/CaptureProbe.app" --args --live-text-evidence "$run"
+```
+
+两张自造图、日志和图像指纹保留在本机。文档、质量检查和 SDK type-check 通过。 [OCR 路线与边界](../02-domains/20261210-text-selection.md#long-image)
+
 ### 2.3 P1：建立真实工程和资源生命周期
 
 主要入口文件为 app 的 Composition/Coordination/Shell，以及 Core、Application/Documents、Imaging/Raster、MacPlatform/Capture。逐文件职责仍以[源码组织](../01-architecture/20261210-source-layout.md)为准，不一次创建全部空文件。
@@ -159,8 +175,8 @@ open -g -n --stdout "$run/probe.log" --stderr "$run/probe.stderr" \
 
 ### 2.6 P4：完成跨行、跨视口 OCR
 
-- [ ] P4-01：实现 ImageAnalysisQueue、OCRCoordinator/LiveTextController；最多一个底层请求，超时/取消后晚到结果不发布，不另建 analyzer 绕过限制。
-- [ ] P4-02：以当前 crop 和已提交标注扁平图分析，绑定 DocumentID/revision/generation；可见 tile 与 overlay contentsRect 共享 CanvasTransform。
+- [ ] P4-01：实现 ImageAnalysisQueue、OCRCoordinator 与分析适配；统一串行调度 VisionKit 和 Vision 分块，超时或取消时丢弃晚到结果。
+- [ ] P4-02：分析当前 crop 和已提交标注扁平图，绑定 DocumentID/revision/generation；短图 overlay 与长图合并后的行和字符共用 CanvasTransform，验证分块边界去重及预算。
 - [ ] P4-03：实现多行/跨三个 viewport 连续选择、边缘自动滚动、Cmd-A/Cmd-C/菜单 Copy 的统一路由；空选区不复制全文，写失败保留界面。
 - [ ] P4-04：只保留一个 OCR 图标，隐藏系统附加入口/放大镜；文字命中为 I-beam，退出恢复光标，复制后保留选区且可回标注/裁剪。
 - [ ] P4-05：执行 A04/A05，覆盖中英混排、无文字、细字缩小提示、缩放换屏、OCR 中编辑/Undo/关闭、多个窗口竞争。
@@ -256,7 +272,7 @@ open -g -n --stdout "$run/probe.log" --stderr "$run/probe.stderr" \
 | --- | --- | --- |
 | Apple Silicon/macOS 14.4+ 推荐基线是否覆盖其他电脑 | 不阻塞设计与本机开发；阻塞发布设备承诺 | 获取目标机器系统/架构并在 P0/P7 验证 |
 | Feishu/Claude 的定向滚动与虚拟列表 | 阻塞宣称自动长图稳定可用 | P0 在自造记录验证驱动；P5 保留手动/暂停边界 |
-| VisionKit 长图细字与跨行拖选 | 阻塞 R04 验收，不阻塞其他模块 | P0/P4 做长图样例；不足则重评自研选择层 |
+| 分块 OCR 的细字、混排和行内边界 | 阻塞 R04 产品验收 | P0 已验证长图连续选区的替代路径；P4 执行 A04/A05 全范围 |
 | 最终名称、bundle ID、签名与分发许可 | 不阻塞当前设计；阻塞正式签名分发 | 首次发行前由用户确定身份和可用签名资源 |
 
 <a id="results"></a>
@@ -339,4 +355,4 @@ open -g -n --stdout "$run/probe.log" --stderr "$run/probe.stderr" \
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
-| 2026-12-10 | 提交设计基线和 P0—P7 验收规则；完成 P0-01 实采、P0-02 焦点与暂停、P0-03 帧流及到底实验 | R01/R06/A01/A06/A09/A13；下一项 P0-04，Claude 最终复核仍待续 |
+| 2026-12-10 | 制定 P0—P7 验收规则；完成 P0-01 至 P0-04 实测，长图整图 VisionKit 受限后验证分块连续选区 | 下一项 P0-05；Claude 最终复核仍待续 |

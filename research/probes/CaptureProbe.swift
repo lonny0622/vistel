@@ -71,6 +71,11 @@ struct CaptureProbeFailure: LocalizedError {
             try ScrollEvidenceProbe.launch(
                 directory: URL(fileURLWithPath: arguments[1], isDirectory: true)
             )
+        case "--live-text-evidence"
+        where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
+            try LiveTextEvidenceProbe.launch(
+                directory: URL(fileURLWithPath: arguments[1], isDirectory: true)
+            )
         case "--capture"
         where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
             guard reportStatus() else {

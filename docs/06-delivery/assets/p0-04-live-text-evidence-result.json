@@ -1,0 +1,92 @@
+{
+  "task": "P0-04",
+  "requirements": [
+    "R04",
+    "R05"
+  ],
+  "scenarios": [
+    "A04",
+    "A05"
+  ],
+  "status": "通过",
+  "base_commit": "178b756b85c26b5dcc5104ef50e26362dda4b09a",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "test_mode": "Signed probe --live-text-evidence; actual VisionKit/Vision APIs; real AppKit document view and window event dispatch; one local mouse down/drag/up per fixture; window-scoped Cmd-C with an isolated named clipboard.",
+  "input_sha256": {
+    "research/probes/LiveTextEvidenceCanvas.swift": "9f5cf085422c1fadadd1db8f7a9f48477d33ddcc89bd04ecb4e447beccfeaff3",
+    "research/probes/LiveTextEvidenceFixture.swift": "e890738d791834b799163bdbb58fad7ccba60a409535b99ab2288c487f5a51d6",
+    "research/probes/LiveTextEvidenceGesture.swift": "6c934c0dff000822d6f5e6fe2586a69a5a2b26983910d92922a75d68ae891b87",
+    "research/probes/LiveTextEvidenceProbe.swift": "a0ee591f2d7494e49571486d17caacfda9261095bbb7bf85dd2b9b11305ad7ee",
+    "research/probes/LiveTextEvidenceSelection.swift": "6fc7e26a5f0c0e0459e7820ad4e28b0a207ee7ce30f9ae621349a91661470e96",
+    "research/probes/LiveTextEvidenceTiledOCR.swift": "162af6921c7cdef0c2e4b77eece7fbfd78041a8e0b6fa73692828fba4f7586b0",
+    "research/probes/CaptureProbe.swift": "5781def5ed5feae2a1f0a987f1feadb0c387e69b0efb703449496b3622ede076",
+    "research/probes/build_capture_probe.py": "6364d3188c5bcb0d7b95509b92f35e759725ab99c0ab6874e73b061234d23038"
+  },
+  "signed_probe_sha256": "650165e6464216a3a3bec645d86b64241c0909cec1332aeca80671d1a91b83a2",
+  "fixture_directory": "local-results/p0-04/trial.Dd8Y5f",
+  "fixtures": [
+    {
+      "file": "page-20000.png",
+      "sha256": "3fdf3af24c438b3f13f278e5846c0a3cfd432e80df7a81fb929b7b353aad48ec"
+    },
+    {
+      "file": "page-7600.png",
+      "sha256": "670479d21189faf6c4f7cf86733ca5e057c00841a8d45e6e906b5dbb11f90413"
+    }
+  ],
+  "final_stdout": [
+    "analysis_has_text=false transcript_characters=0 excerpt=",
+    "analysis_size=680x7600 source_height=7600 recognized_rows=0 first=0 last=0",
+    "control_crop_size=680x930 transcript_characters=463 excerpt=Record 0001 /  / Snaprill proof /  / Record 0002 /  / Snaprill proof /  / Record 0003 /  / Snaprill proof /  / Record 0004 /  / Snaprill proof /  / Record 00",
+    "zoom=0.72 pan=(0.0, 16.0) expected_rect=(0.045662100456621016, 0.8757070340826686, 0.9315068493150684, 0.12139231327048593) actual_rect=(0.045662100456621016, 0.8757070340826686, 0.9315068493150684, 0.12139231327048593) row=2 text_hit=true",
+    "zoom=0.94 pan=(24.0, 48.0) expected_rect=(0.03554502369668247, 0.8761547022815804, 0.9466824644549763, 0.12161936560934888) actual_rect=(0.03554502369668247, 0.8761547022815804, 0.9466824644549763, 0.12161936560934888) row=3 text_hit=true",
+    "reduced_whole_width=366 reduced_whole_height=4096 transcript_characters=0",
+    "tiled_lines=268 recognized_rows=135 first=1 last=135 latency_ms=577",
+    "drag_viewports=2.0050125313283207 edge_ticks=40 selected_rows=19 first=4 last=22 minimum_end_row=16",
+    "copy_shortcut=true selection_retained=true window_visible=true copied_characters=548",
+    "height=7600 live_text=passed",
+    "analysis_has_text=false transcript_characters=0 excerpt=",
+    "analysis_size=261x7680 source_height=20000 recognized_rows=0 first=0 last=0",
+    "control_crop_size=680x930 transcript_characters=463 excerpt=Record 0001 /  / Snaprill proof /  / Record 0002 /  / Snaprill proof /  / Record 0003 /  / Snaprill proof /  / Record 0004 /  / Snaprill proof /  / Record 00",
+    "zoom=0.72 pan=(0.0, 16.0) expected_rect=(0.045662100456621016, 0.9525339241207421, 0.9315068493150684, 0.046358349487676566) actual_rect=(0.045662100456621016, 0.9525339241207421, 0.9315068493150684, 0.046358349487676566) row=2 text_hit=true",
+    "zoom=0.94 pan=(24.0, 48.0) expected_rect=(0.03554502369668247, 0.9527594990447887, 0.9466824644549763, 0.04639142432604546) actual_rect=(0.03554502369668247, 0.9527594990447887, 0.9466824644549763, 0.04639142432604546) row=3 text_hit=true",
+    "reduced_whole_width=139 reduced_whole_height=4096 transcript_characters=0",
+    "tiled_lines=700 recognized_rows=356 first=1 last=356 latency_ms=1349",
+    "drag_viewports=2.055137844611529 edge_ticks=41 selected_rows=19 first=4 last=22 minimum_end_row=17",
+    "copy_shortcut=true selection_retained=true window_visible=true copied_characters=548",
+    "height=20000 live_text=passed",
+    "live_text_trial=passed failures=0"
+  ],
+  "final_stderr": [],
+  "earlier_native_observations": [
+    "height=20000 live_text=failed detail=ImageSize W: 557.00 H: 16384.00 is invalid for analysis. Max supported dimension is 8192",
+    "height=20000 live_text=failed detail=ImageSize W: 278.00 H: 8192.00 is invalid for analysis. Max supported dimension is 8192",
+    "reduced_whole_width=366 reduced_whole_height=4096 transcript_characters=0",
+    "reduced_whole_width=139 reduced_whole_height=4096 transcript_characters=0"
+  ],
+  "decision": "Retain VisionKit contentsRect for short-image cases. Use bounded overlapping Vision tiles with a single source-coordinate selection model for long pages.",
+  "limits": "Controlled English single-column fixtures. P4 must verify product editing, mixed scripts and fine text, character edges, real clipboard, resource/latency budgets and accessibility.",
+  "quality_gate": {
+    "versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "errors": [],
+    "warnings": [
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+    ]
+  },
+  "sdk_probe_exit_code": 0,
+  "recorded_at": "2026-12-10T17:00:04.321146+08:00"
+}

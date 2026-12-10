@@ -433,7 +433,13 @@
     "research/probes/FocusProbeDesktopTrial.swift",
     "research/probes/ScrollEvidenceOutput.swift",
     "research/probes/ScrollEvidenceProbe.swift",
-    "research/probes/ScrollEvidenceVerification.swift"
+    "research/probes/ScrollEvidenceVerification.swift",
+    "research/probes/LiveTextEvidenceFixture.swift",
+    "research/probes/LiveTextEvidenceCanvas.swift",
+    "research/probes/LiveTextEvidenceProbe.swift",
+    "research/probes/LiveTextEvidenceGesture.swift",
+    "research/probes/LiveTextEvidenceTiledOCR.swift",
+    "research/probes/LiveTextEvidenceSelection.swift"
   ],
   "directory_limits": {
     "swift_files_warning": 8,

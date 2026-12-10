@@ -333,6 +333,8 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | research/probes | `AppleSDKProbe.swift` 核对 SDK 签名。`CaptureProbe.swift` 管理 P0-01 入口、显示器与权限状态；`CaptureFixture.swift` 在独立进程绘制测试色块；`CaptureProbeRun.swift` 执行采集对照；`CaptureProbePixels.swift` 核对采集尺寸和采样点 | 仅用于研究，不加入生产 target。转生产前按真实责任拆分并重验 |
 | research/probes | `FocusProbe.swift` 管理 P0-02 的目标交接、首帧和暂停；`FocusProbeWindows.swift` 创建控制条、穿透蒙层和滚动样例；`FocusProbeInput.swift` 核对目标及定向输入；`FocusProbeDesktopTrial.swift` 使用自造窗口验证桌面输入与焦点切换 | 仅用于研究；桌面集成测试使用独立入口，点击和滚轮先核对自有窗口 |
 | research/probes | `ScrollEvidenceOutput.swift` 分类并记录真实帧流；`ScrollEvidenceProbe.swift` 管理 P0-03 自造目标和流生命周期；`ScrollEvidenceVerification.swift` 核对投递、稳定等待、独立帧和到底证据 | 仅用于研究；原始帧保存在本机忽略目录 |
+| research/probes | `LiveTextEvidenceFixture.swift` 生成自造长图；`LiveTextEvidenceCanvas.swift` 验证可见绘制、坐标与边缘滚动；`LiveTextEvidenceProbe.swift` 检查选字和复制；`LiveTextEvidenceGesture.swift` 在独立测试窗口执行连续拖选 | 仅用于研究；复制使用独立测试剪贴板 |
+| research/probes | `LiveTextEvidenceTiledOCR.swift` 将重叠识别分块映射到原图；`LiveTextEvidenceSelection.swift` 承载整图字符选区和行框 | P0-04 长图替代路线实验 |
 | 根工具配置 | .editorconfig、.swift-format、.swiftlint.yml、.gitignore | 工具固定路径例外；规则来源与版本见编码规范 |
 
 构建产物在 .build、DerivedData、build、dist 或 local-results，禁止放 Sources。图片 fixture 归测试，截图原始证据归对应文档主题 assets 或本地忽略的 private 目录；不创建横跨所有用途的根 assets。

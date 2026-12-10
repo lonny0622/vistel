@@ -164,7 +164,7 @@ renderTile 与全图渲染使用同一 source 坐标和内容版本，马赛克�
 | StitchCandidate | id: CandidateID、baseRevision: Revision?（首帧为 nil）、frameSequence: UInt64、shiftY: Int（原图像素向下新增为正）、overlap: Int、confidence: Double 0...1、projectedSize: PixelSize；内部候选 raster 的临时 lease 由 StitchEngine 管理 |
 | StitchOutcome | committed(revision: Revision, size: PixelSize)、duplicate、rejected(ScrollPauseReason)；拒绝和重复都不增长高度 |
 | ScrollProgress | token: SessionToken、state: ScrollState；纯值事件，不携带图像租约；首帧前允许 preparing/awaitingTarget，静态参考由采集 UI 自有租约展示 |
-| OCRSnapshot | documentID: DocumentID、contentRevision: Revision、generation: Generation、image: RasterLease、sourceCrop: PixelRect；图像已经扁平化和缩小，映射为 crop.origin + OCR像素×crop尺寸/image.size |
+| OCRSnapshot | documentID: DocumentID、contentRevision: Revision、generation: Generation、image: RasterLease、sourceCrop: PixelRect；图像已扁平化，可缩小。整图映射为 crop.origin + OCR像素×crop尺寸/image.size；分块先加上在分析图内的偏移再做同一映射 |
 | OCRStatus | idle、analyzing、ready、noText、unsupported、failed(ScreenPinError) |
 | OCRSessionKey | documentID: DocumentID、contentRevision: Revision、generation: Generation |
 
@@ -190,7 +190,7 @@ func discard(_ candidate: CandidateID) async
 func preview(at revision: Revision, owner: LeaseOwner) async throws -> RasterLease
 func finalize(owner: LeaseOwner) async throws -> RasterLease
 func end() async
-// OCRCoordinator MainActor；发布 OCRStatus，selectedText 从绑定的系统 overlay 获取，不将 ImageAnalysis 跨 actor。
+// OCRCoordinator MainActor；发布 OCRStatus，selectedText 读取绑定的选区。ImageAnalysis 留在 SDK 适配层。
 @MainActor func enterOCR(_ input: OCRSnapshot) async throws -> OCRSessionKey
 @MainActor func selectedText(for key: OCRSessionKey) throws -> String
 @MainActor func copySelectedText(for key: OCRSessionKey) throws -> Bool
@@ -265,7 +265,7 @@ func writeImage(_ image: EncodedImageLease, to url: URL) async throws
 
 decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴板，不作为输出格式），用 ImageIO 元数据先验证格式/尺寸。decode 验证 reserved 凭证与 owner/字节数匹配，external 输入先限长且取得预算；两者均先检查输入字节上限和 ImageIO 元数据尺寸、再解码/校正方向/转 sRGB；超过像素预算不全图解码。readImageData 只读取支持的图片数据，不跟随剪贴板文件 URL 或网络地址。平台取得系统 Data 后立即限长，SDK 内部占用需额外测量，不能计作已完全受预算约束。encode 预留编码预算，失败释放临时数据；caller 在写入/保存完成后释放编码 lease。
 
-首版图片复制只提前生成并写入 PNG，不同时生成 TIFF，也不使用延迟剪贴板 provider。writePNG 成功代表 setData/writeObjects 已接受独立编码数据，图片关闭后不再依赖 document/source lease。OS 自身剪贴板副本不归 app 释放；app 自有编码 bytes 必须计入共享预算。OCR Cmd-C 由 app TextSelectionCommands 在窗口命令分派前处理，读取系统 overlay.selectedText 并经统一 writeText；系统菜单 Copy 也路由同一动作，禁止绕过 clipboardFailed 语义。空选区无操作。
+首版图片复制只提前生成并写入 PNG，不同时生成 TIFF，也不使用延迟剪贴板 provider。writePNG 成功代表 setData/writeObjects 已接受独立编码数据，图片关闭后不再依赖 document/source lease。OS 自身剪贴板副本不归 app 释放；app 自有编码 bytes 必须计入共享预算。OCR Cmd-C 由 app TextSelectionCommands 在窗口命令分派前处理，读取当前选择模型的 selectedText 并经统一 writeText；系统菜单 Copy 也路由同一动作，禁止绕过 clipboardFailed 语义。空选区无操作。
 
 <a id="errors"></a>
 ## 六、错误分类与处理方
@@ -303,7 +303,7 @@ ScreenPinError = `code: ErrorCode`、`operation: String`（稳定操作名）、
 | 长截图帧与任务 | 采样目标 8 fps；原始待处理帧最多 1 个，动画缩略帧最多 4 张且每张 ≤ 512 px 长边；同时最多一个滚动会话 |
 | 长截图持续时间 | 累计 preparing/running/finalizing 活跃时间最多 120 s；paused/awaitingTarget 不计，单调时钟；到限完成已有结果 |
 | Preview | 长边 ≤ 2048 px，更新目标 5 Hz，最新覆盖，不形成无界队列 |
-| OCR | 输入 ≤ 12 Mpx 且长边 ≤ 16,384 px；请求最多一个运行，超时 UI 为 10 s |
+| OCR | 单次分析输入 ≤ 12 Mpx，整图 VisionKit 另遵守实测平台尺寸限制；长图分块只保留一个在途识别输入，源图服从 raster 预算。底层请求最多一个运行，超时 UI 为 10 s |
 | 恢复区 | ≤ 1 GiB 编码数据；超限不丢弃已打开图，提示停止新增恢复项；保存设置/清单单文件 ≤ 16 MiB |
 | 操作超时 | 单帧捕获 3 s；单滚动等待 1.2 s；显式退出等待恢复落盘最多 2 s；超时晚到结果丢弃 |
 

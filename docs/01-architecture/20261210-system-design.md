@@ -37,7 +37,7 @@ flowchart TD
 | DocumentStore | 文档模型、内容版本、撤销栈、持有像素引用 | 独立 actor；通过不可变快照供 UI 消费 |
 | ImagePipeline | 像素句柄、解码、渲染、拼接工作缓存与预算 | 串行 actor；CPU 重活用受限任务，不能阻塞 MainActor |
 | ScreenPinMacPlatform | ScreenCaptureKit、AX/定向滚动事件、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
-| OCRCoordinator | 每窗口展示状态；共享 ImageAnalyzer 请求串行排队 | UI 在 MainActor；识别任务异步，结果检查 revision |
+| OCRCoordinator | 每窗口展示状态；同一队列串行调度 VisionKit 整图与 Vision 分块请求 | UI 在 MainActor；识别任务异步，结果检查 revision |
 | PinRecoveryStore | 设置、可选恢复清单、图片写入、schema 迁移与回收 | 唯一恢复区域串行 actor；BlobStore/AtomicFileWriter 不另设队列，原子落盘 |
 
 具体编译边界与逐文件责任以[源码组织规范](20261210-source-layout.md#layers)为准：Xcode app 负责组合和展示，本地 ScreenPinKit 分 Core、Application、Imaging、MacPlatform 四个稳定 targets，业务调用外部能力经 Application 定义的 ports。此细化将原先笼统的 Core/Platform 候选拆开，以隔离业务流程和图像实现，不为每个类或工具建包；本轮未生成工程或生产源码。

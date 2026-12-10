@@ -35,11 +35,9 @@
 
 ### 2.3 OCR 与选字
 
-优先 VisionKit ImageAnalyzer + ImageAnalysisOverlayView，省去首版自研多行阅读顺序、拖选与菜单。官方提供 NSImageView 绑定和自定义内容矩形 delegate 两种接入点，本项目选 Canvas + contentsRect delegate。[Apple Live Text 接入指南](https://developer.apple.com/documentation/visionkit/enabling-live-text-interactions-with-images)、[ImageAnalysisOverlayView](https://developer.apple.com/documentation/visionkit/imageanalysisoverlayview)
+短图优先 VisionKit ImageAnalyzer + ImageAnalysisOverlayView。官方提供 NSImageView 绑定和自定义内容矩形 delegate 两种接入点，本项目选 Canvas + contentsRect delegate，P0 已在长画布内的短图对照上验证映射。 [Apple Live Text 接入指南](https://developer.apple.com/documentation/visionkit/enabling-live-text-interactions-with-images) · [P0-04 实测](../06-delivery/20261210-implementation-validation.md#p0-04-evidence)
 
-替代方案为 Vision 文字识别加自绘文字选择层：可掌握全文布局和分块，但需额外实现 UTF-16/Unicode 选区、跨行阅读顺序、缩放命中、键盘和辅助功能。初版不承担这组复杂度。VisionKit 的图像缩小/长图精细字限制必须实际验证；若不满足范围，重新评估替代方案，不把“能调用 API”当成完成选字。
-
-Apple 的 [WWDC22 Live Text 接入讲解](https://developer.apple.com/videos/play/wwdc2022/10026/)说明归一化 contentsRect 与布局更新；本项目用 CanvasTransform/NSView.convert 映射完整 documentView，并以可见 tile 展示长图。探针只验证 delegate API 签名，20,000 px 跨视口拖选仍是 P0 退出条件。
+长图采用 Vision 分块识别和自绘连续选择层。P0-04 实测两张自造长图的整图 VisionKit 无结果，Vision 分块可在原图坐标持续选字与复制。P4 继续验证真实文本、字符边界、阅读顺序和辅助功能。 [OCR 机制](../02-domains/20261210-text-selection.md#long-image)
 
 ### 2.4 渲染、存储与构建
 
