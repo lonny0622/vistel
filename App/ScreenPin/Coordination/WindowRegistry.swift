@@ -14,6 +14,7 @@ import ScreenPinCore
     }
 
     private var entries: [ObjectIdentifier: Entry] = [:]
+    var count: Int { entries.count }
 
     func register(_ window: NSWindow, owner: Owner) {
         entries[ObjectIdentifier(window)] = Entry(window: window, owner: owner)

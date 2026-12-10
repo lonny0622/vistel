@@ -1,6 +1,11 @@
 import AppKit
+import OSLog
 
-@MainActor final class StatusItemController {
+@MainActor final class StatusItemController: NSObject, NSMenuDelegate {
+    private let lifecycle = Logger(
+        subsystem: "local.snaprill.screenpin.development",
+        category: "lifecycle"
+    )
     private(set) var item: NSStatusItem?
 
     func install(menu: NSMenu) {
@@ -17,6 +22,7 @@ import AppKit
         }
         item.button?.toolTip = "屏笺"
 
+        menu.delegate = self
         item.menu = menu
         self.item = item
     }
@@ -24,7 +30,12 @@ import AppKit
     func remove() {
         guard let item else { return }
         NSStatusBar.system.removeStatusItem(item)
+        item.menu?.delegate = nil
         item.menu = nil
         self.item = nil
     }
+
+    func menuWillOpen(_ menu: NSMenu) { lifecycle.notice("Status menu opened") }
+
+    func menuDidClose(_ menu: NSMenu) { lifecycle.notice("Status menu closed") }
 }

@@ -1,0 +1,258 @@
+{
+  "task": "P1-06",
+  "status": "受限",
+  "base_commit": "40df330fff122d13290b7ce4b15d613512bae9cf",
+  "requirements": [
+    "R08"
+  ],
+  "scenarios": [
+    "A11",
+    "A13"
+  ],
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "display_count": 1
+  },
+  "signed_development_app": {
+    "bundle_id": "local.snaprill.screenpin.development",
+    "path": "local-results/development/Snaprill.app",
+    "executable_sha256": "66636a62f6b6915c72c19cba91ce8d3ffa44623e68b0def0f0c05be57bf31a46",
+    "codesign_verify_strict": true,
+    "hardened_runtime": true,
+    "signing_identity": "Same local certificate pinned for P0; certificate information remains local."
+  },
+  "input_sha256": {
+    "App/Configuration/Base.xcconfig": "94d14b59ed2206a1a377628655bcea0e2fc1df49372cd0a6c806aac5c800307d",
+    "App/ScreenPin/Composition/AppDelegate.swift": "945c6ba7f2a4463eb5e01709f70f0b4d0b7963c8e469baac8e76ea535312d3a6",
+    "App/ScreenPin/Composition/CompositionRoot.swift": "973686e1c7397dbc4355a4eaf259d00532bd8ef6cb219fbaac5ece9a424f7a91",
+    "App/ScreenPin/Composition/ScreenPinApp.swift": "ae141437ca1c942edbe439d2af986e4e964583be2f1f440dd90296d7f23d69a1",
+    "App/ScreenPin/Coordination/DocumentWindowFactory.swift": "db0ccb0ade70a166156f36edf99530c7531f67b83eb0672a03b41b2b73e7b056",
+    "App/ScreenPin/Coordination/SessionCleanupBag.swift": "931d52773cff75d62109ab9ed63d187415f77453987f3f57368c1a21abbd7216",
+    "App/ScreenPin/Coordination/SessionCoordinator.swift": "127cf23adc76fe11251df725ee891216351de31d71e6baa4b034e98b593f1271",
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "3f67e6b83a7909cda2f74c46c623bf50afa21ad122fceae7e99af8043c4ea23e",
+    "App/ScreenPin/Coordination/WindowRegistry.swift": "89cab652d1d854e909834142b71a0d6b9a08a2228993d4e5a8c73bd0bf515154",
+    "App/ScreenPin/Features/Home/MainPanelController.swift": "6ea4d21084cb94f8e699614f983a5a4f65589509361d49cd831e70bff467d63f",
+    "App/ScreenPin/Features/Settings/SettingsWindowController.swift": "e43badc0ebae98fe0b61afb3c95daaa52d9f998ddca280a1d93aec524ec97769",
+    "App/ScreenPin/Shell/MainMenuBuilder.swift": "ee30f47af6909a085cbd0b374a31580fb5061d8d83874bff0febf7cd393f94fe",
+    "App/ScreenPin/Shell/StatusItemController.swift": "b5d89fbce1220c378111da07bd5b47dd91f3a44c8337fd26f94f482e1d353445",
+    "App/ScreenPin.xcodeproj/project.pbxproj": "b455e06a9b9acb9bfceb3b28940a3bbed0c4144208c1281c31763e7baaf68ebf",
+    "App/ScreenPin.xcodeproj/xcshareddata/xcschemes/ScreenPin.xcscheme": "fad4620c7269234d725322b01d7172d05a7686aa3b57e94469148a7b7dfbac9c",
+    "App/Tests/ScreenPinAppTests/Documents/DocumentWindowTests.swift": "e9c1c318997bd55ad452a6ecc8779861922a49c72e1269a0ec99845b89166102",
+    "App/Tests/ScreenPinAppTests/Lifecycle/WindowCleanupTests.swift": "db861031ed7c768d501fd3186abd278b0fb9f1411b75657761405e1cf8a181fb",
+    "App/Tests/ScreenPinAppTests/Shell/StatusItemControllerTests.swift": "848a2d6c5ec5bbae70f898d5befb1d9b5b3b3ff30d86bbe54365c2cef9240283",
+    "App/Tests/ScreenPinAppTests/Support/DocumentImageFixture.swift": "94722ca00eaf827c45444d5cb18cef4f602f4fa277cfd3af509054de7b452c72",
+    "Packages/ScreenPinKit/Package.swift": "15518bab0f96df2ae9d8a38b0defec4df61964c453be1879c3ef35aff86484e2",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift": "606da77aa967e1b3c1f41a365affd10d4bb17f19dc3f6ae46f28e89cbd8e9bfb",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentValidator.swift": "11deebb2ece969f83f43aa33a8f8072774f1966ea614990c8b72ecc6c76858ca",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift": "bec678b129dfbcec8f877dd79bfadab88a24621c2af62c48d9287c3ee14de564",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/RasterPort.swift": "3b39998f9e8fb3a664f78e8165c8cc7b3c92a50527965a91f6e27ed55d837461",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureModels.swift": "56d07c1e995a483d4279fb2b870d86e80831ce705d87f8dd8f84790511784c1d",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureSpace.swift": "0583538bcc313b9c70ddc071e76dd2277e59724196d941dab6f231bc263f35dd",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/DocumentSnapshot.swift": "418a0b4ef8dbe41193c8ffa9034ca91a083545969e95843f13b3c6659608241e",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/PixelGeometry.swift": "f8bbb1f756e0f37cf9b00c2540c81bdf8a0487fc72e98c2becd405616aac2100",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/ScreenGeometry.swift": "d8c76e619155dcb59fec6abeffbe4b40d00d1780e0878075be8044ca6551d484",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/DocumentIdentity.swift": "85f3bf543ac1a0c525833d3e1e83adc55150e828e0c3b797be1addf03beb5631",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/SessionIdentity.swift": "cae97ae3615c5fe9b9b8cd9e5dc2f869653e7ab94136cb602ca04f5c24b370d2",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Limits.swift": "c9eb358a530fe2d557be8d72a5a028a715a3c6c8c33e9963de9e2f3b155b81b6",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterIdentity.swift": "b4aa8b932de51ed2183e2504e5ef8ab23512818cade142fde9750c33ff53da23",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterLease.swift": "6f95e2397af6a41733a2e8413a48908d6e03a5c8efb571a33f333d47eaa4516a",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift": "39a915896da8db2f5478c9aed088d7c3a73b73d0275bf0a471f49f4d848e3cc3",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift": "96b35eaeb31a321ebc128f5035e56fd988329a30d89a096acf4047dd1726043c",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/RasterBudget.swift": "f6188e0ed716e417812f94c79107cfeef635a7807a76d2ccecf0a4ad687b0121",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/RasterStorage.swift": "5fcb4d3c98860d4b0b49c94bd93d59eaf7bf1cea9654908728fe3c9b221129a6",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/CaptureFrameAdapter.swift": "4c9996c4fea50436c378bf0d35cc62047083707c325019d811806f0adae9fa7a",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/DisplayCatalog.swift": "597355374f5994dafa64d7e0eacbf8fa8f39265b5a6144fb616f338d2b06c08e",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift": "dc992a02b32404826183311b0c140b57441c7c9ceaccf4fb7736ca739123d60a",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCoordinateMapper.swift": "97f6b57fe5f46c338c11a2c9c4ec9dc6ca283d10cabf4ead5f588aea8ca869f3",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/Lifecycle/ApplicationInstanceLock.swift": "9bc4cfd508be4aacfec34bc540c13fcd6f2e685a41c49070410842cf17a404f6",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/Lifecycle/WorkspaceStateObserver.swift": "9044c216e5872181f99b4c9b606b278680a2fde3714156a48bdfb3d810e71437",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/PermissionService.swift": "247c3353b2a909f93f008381dcd1cd56c2cdc01a2ff4bcdf4824a3eded0a0b01",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentStoreTests.swift": "deba18fa51dd2b56b936838d0434b09c7d28a68c9e34402e100654c5a5abdffa",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentValidatorTests.swift": "9036f5cebeb00e7c84cee0c0f1624cc4a7b7e448410b964445d6ab764ca63464",
+    "Packages/ScreenPinKit/Tests/ScreenPinCoreTests/Geometry/PixelGeometryTests.swift": "ce998a461322ecb1eb5099295fcefc07e166c7064056dc55e80923cbf34de764",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/ImagePipelineTests.swift": "ee44f38376ef0f10074334ff142e84480b15b66a8258bfc9dd7cb55d5f312427",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/RasterBudgetTests.swift": "aa27cfb76c6df2902280b38d6ba8d2bf19421e540d9efda5bddb5c7f15a4aed9",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/Capture/ScreenCoordinateMapperTests.swift": "c24f7433db0bbabb6e60f474759cf8a6d11d2e363b538d9a744296b72bc16eec",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/System/ApplicationInstanceLockTests.swift": "ba20fefd13d45fe22f59cfa7c1722518728e0faa16cf6a6aba9dc13f2f2e9d48",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/System/WorkspaceStateObserverTests.swift": "b1e7846b85c76e879599b9711f8e0a7676289fa507b2c2a9730641a8e23c9fc9"
+  },
+  "local_harness_inputs": {
+    "DesktopLifecycleTrial.swift": "408f5b9912ebec12e2faa50ff7498bafc2b525c68299e41c69890560c33115a9",
+    "DisplayChangeTrial.swift": "654fd4b277dd1f96d2b900b5b90753520153b065ca8207a13c9ccafc24993597"
+  },
+  "desktop": {
+    "signed_launch_reopen_duplicate_quit": {
+      "status": "通过",
+      "stdout": [
+        "cycle=1 pid=78558 reopened=78558 rejected_duplicate=78560 live_apps=0",
+        "cycle=2 pid=78564 reopened=78564 rejected_duplicate=78566 live_apps=0",
+        "cycle=3 pid=78567 reopened=78567 rejected_duplicate=78586 live_apps=0",
+        "desktop_launch_cycles=passed count=3"
+      ]
+    },
+    "signed_display_change": {
+      "status": "通过",
+      "temporary_same_display_mode": [
+        "display=2 original=90 points=1920x1080 pixels=3840x2160",
+        "temporary=89 pixels=1920x1080",
+        "restored=90 pixels=3840x2160"
+      ],
+      "independent_restore_check": [
+        "count_status=0 active_displays=1",
+        "display_id=2 builtin=0 active_mode=90 active_points=(0.0, 0.0, 1920.0, 1080.0)"
+      ]
+    },
+    "matched_signed_lifecycle_log": [
+      "2026-12-10 18:01:57.056 Df Snaprill[78558:1b2a311] [local.snaprill.screenpin.development:lifecycle] Application launched",
+      "2026-12-10 18:01:57.326 Df Snaprill[78558:1b2a311] [local.snaprill.screenpin.development:lifecycle] Application cleaned up 0 registered windows remaining",
+      "2026-12-10 18:01:58.042 Df Snaprill[78564:1b2a3e9] [local.snaprill.screenpin.development:lifecycle] Application launched",
+      "2026-12-10 18:01:58.235 Df Snaprill[78564:1b2a3e9] [local.snaprill.screenpin.development:lifecycle] Application cleaned up 0 registered windows remaining",
+      "2026-12-10 18:01:58.859 Df Snaprill[78567:1b2a418] [local.snaprill.screenpin.development:lifecycle] Application launched",
+      "2026-12-10 18:01:59.047 Df Snaprill[78567:1b2a418] [local.snaprill.screenpin.development:lifecycle] Application cleaned up 0 registered windows remaining",
+      "2026-12-10 18:02:29.192 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Application launched",
+      "2026-12-10 18:02:29.407 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Display configuration changed",
+      "2026-12-10 18:02:29.633 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Display configuration changed",
+      "2026-12-10 18:02:30.725 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Display configuration changed",
+      "2026-12-10 18:02:31.017 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Display configuration changed",
+      "2026-12-10 18:04:22.253 Df Snaprill[78835:1b2a800] [local.snaprill.screenpin.development:lifecycle] Application cleaned up 0 registered windows remaining"
+    ],
+    "signed_status_bar_ui": {
+      "status": "未执行",
+      "reason": "Computer Use native pipe startup failed on both explicit path and bundle identifier."
+    },
+    "signed_lock_unlock": {
+      "status": "未执行",
+      "reason": "Real screen lock/unlock requires the user's ability to unlock the login session. No real lock signal has been collected for this signed build."
+    },
+    "physical_display_swap": {
+      "status": "未执行",
+      "reason": "One active physical display. This trial covered a temporary same-display backing scale change."
+    }
+  },
+  "production_gate": {
+    "status": "通过",
+    "command": "python3 scripts/check_quality.py --require-production",
+    "commands_executed": [
+      {
+        "command": [
+          "xcrun",
+          "swift",
+          "test",
+          "--package-path",
+          "Packages/ScreenPinKit",
+          "--scratch-path",
+          "local-results/SwiftPM"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "xcodebuild",
+          "-project",
+          "App/ScreenPin.xcodeproj",
+          "-scheme",
+          "ScreenPin",
+          "-configuration",
+          "Debug",
+          "-destination",
+          "platform=macOS",
+          "-derivedDataPath",
+          "local-results/DerivedData",
+          "CODE_SIGNING_ALLOWED=NO",
+          "SYMROOT=local-results/DerivedData/Build/Products",
+          "OBJROOT=local-results/DerivedData/Build/Intermediates.noindex",
+          "build-for-testing"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "xcodebuild",
+          "-project",
+          "App/ScreenPin.xcodeproj",
+          "-scheme",
+          "ScreenPin",
+          "-configuration",
+          "Debug",
+          "-destination",
+          "platform=macOS",
+          "-derivedDataPath",
+          "local-results/DerivedData",
+          "CODE_SIGNING_ALLOWED=NO",
+          "SYMROOT=local-results/DerivedData/Build/Products",
+          "OBJROOT=local-results/DerivedData/Build/Intermediates.noindex",
+          "-only-testing:ScreenPinAppTests",
+          "test-without-building"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "quality_input_digest": "4a86d83dafd7f0275223ecfa501b203549a66b4daf0efed660d35a4875f05d85",
+    "warnings": [
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+    ],
+    "package_test_count": 17,
+    "host_test_count": 8,
+    "relevant_test_stdout": [
+      "􁁛  Test workspaceObserverDiscardsNotificationsFromStoppedGeneration() passed after 0.001 seconds.",
+      "Test Case '-[ScreenPinAppTests.DocumentWindowTests testCancellingSessionClosesTransientWindowsAndDropsLateDocument]' passed (0.046 seconds).",
+      "Test Case '-[ScreenPinAppTests.StatusItemControllerTests testNativeMenuTrackingCancelsAndLeavesTheMainPanelUsable]' passed (0.349 seconds)."
+    ]
+  },
+  "logs": {
+    "production-check.json": {
+      "path": "local-results/p1-06/production-check.json",
+      "sha256": "d2b54c0f93f3a2c6b6ad37e31a435227adc7977ed5c4c3b3defe1890c057d294"
+    },
+    "development-build.log": {
+      "path": "local-results/p1-06/development-build.log",
+      "sha256": "f7f8480bd2db5236ccff6f275ea5bf07f0a642a31bec15b53b3db6ea6018efba"
+    },
+    "signature.log": {
+      "path": "local-results/p1-06/signature.log",
+      "sha256": "3baa2967c50e747876ff7da04300afbf8e350244255100a7227b05439dd1d02c"
+    },
+    "desktop-lifecycle.log": {
+      "path": "local-results/p1-06/desktop-lifecycle.log",
+      "sha256": "7b7bb5e955943ee6f580deadb0e83c2c85032221969e8a07c4f15160500d46ea"
+    },
+    "window-list-attempt.stderr": {
+      "path": "local-results/p1-06/window-list-attempt.stderr",
+      "sha256": "a0c632ecfc45bb8dcaf7d2f82b9c45c46cd47a300f57cb36c383d2746db1dda8"
+    },
+    "display-change.log": {
+      "path": "local-results/p1-06/display-change.log",
+      "sha256": "78d86ec9d46b300e9e6716de3dceea4911290b525d20a90091cee4928f784569"
+    },
+    "display-after.log": {
+      "path": "local-results/p1-06/display-after.log",
+      "sha256": "fd757ed391501fa53ef9ae29a854668c33eac2d3cb418a3fc15c1ba7c507c61a"
+    },
+    "quit.log": {
+      "path": "local-results/p1-06/quit.log",
+      "sha256": "d59ba70cf47297098948386a2e8270ccff513edebe09d502177ad66fd76043cf"
+    },
+    "signed-lifecycle.log": {
+      "path": "local-results/p1-06/signed-lifecycle.log",
+      "sha256": "cf2cd105df439e4c2403a3fc5f63137192bf591bdb472b61b317fc37b3d18751"
+    }
+  },
+  "reproduction": [
+    "Build with the ScreenPin Debug scheme using ENABLE_DEBUG_DYLIB=NO and workspace-local SYMROOT and OBJROOT; sign using the existing local certificate.",
+    "Open the exact signed path in LaunchServices, reopen normally and with a separate process, and send the existing instance a normal quit request.",
+    "Temporarily select matching 1x backing scale using an app-only display configuration, restore the original mode, then independently query the current mode.",
+    "Read the signed PID's lifecycle log, excluding other instances and unrelated apps."
+  ],
+  "limits": [
+    "Initial unsigned-lifecycle-runner window inventory did not expose the app window. The successful retry used LaunchServices process state and the signed app's own window-clearance log.",
+    "AppKit hosted menu tracking and injected lock notification tests are separate from actual signed status item and lock/unlock evidence.",
+    "This stage does not claim successful screen capture in the new development bundle or product acceptance."
+  ],
+  "recorded_at": "2026-12-10T18:06:38.676650+08:00"
+}

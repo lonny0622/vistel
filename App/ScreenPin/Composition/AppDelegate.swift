@@ -1,9 +1,16 @@
 import AppKit
+import OSLog
 import ScreenPinCore
+import ScreenPinMacPlatform
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     private let statusItem = StatusItemController()
     private let composition = CompositionRoot()
+    private let workspace = WorkspaceStateObserver()
+    private let lifecycle = Logger(
+        subsystem: "local.snaprill.screenpin.development",
+        category: "lifecycle"
+    )
     private lazy var mainPanel = MainPanelController(
         registry: composition.registry,
         target: self,
@@ -20,7 +27,11 @@ import ScreenPinCore
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem.install(menu: makeStatusMenu())
+        workspace.start { [weak self] interruption in
+            self?.handleWorkspaceInterruption(interruption)
+        }
         mainPanel.show()
+        lifecycle.notice("Application launched")
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -34,20 +45,30 @@ import ScreenPinCore
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         sessions.cancelActive()
+        lifecycle.notice("Display configuration changed")
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard shutdown == nil else { return .terminateLater }
         shutdown = Task { @MainActor in
+            workspace.stop()
             await sessions.cancelAndWait()
             await composition.windows.closeAll()
             composition.registry.close(ownedBy: .application)
+            lifecycle.notice(
+                "Application cleaned up \(self.composition.registry.count) registered windows remaining"
+            )
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
     }
 
     func applicationWillTerminate(_ notification: Notification) { statusItem.remove() }
+
+    private func handleWorkspaceInterruption(_ interruption: WorkspaceStateObserver.Interruption) {
+        sessions.cancelActive()
+        lifecycle.notice("Workspace interruption: \(interruption.rawValue, privacy: .public)")
+    }
 
     func makeStatusMenu() -> NSMenu {
         MainMenuBuilder.statusMenu(
