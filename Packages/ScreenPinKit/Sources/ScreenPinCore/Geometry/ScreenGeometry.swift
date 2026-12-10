@@ -1,0 +1,17 @@
+/// A finite positive rectangle in global AppKit points with a bottom-left origin.
+public struct ScreenRect: Equatable, Sendable {
+    public let x: Double
+    public let y: Double
+    public let width: Double
+    public let height: Double
+
+    public init(x: Double, y: Double, width: Double, height: Double) throws(ScreenPinError) {
+        guard width > 0, height > 0, x.isFinite, y.isFinite, (x + width).isFinite,
+            (y + height).isFinite
+        else { throw ScreenPinError(.invalidInput, operation: "screenFrame") }
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+    }
+}

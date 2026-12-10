@@ -31,6 +31,8 @@ P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `ScreenPinError`、`ErrorCod
 <a id="capture"></a>
 ## 二、采集、权限与临时窗口
 
+P1-03 的单屏入口、显示器 epoch 和冻结图像元数据已实现。此入口根据传入的 `CaptureSpace` 获取冻结帧，框选、窗口模式和滚动流随 P2/P5 增加。采集前只读检查权限，未授权时返回 `permissionDenied`。 [单屏采集 port](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift) · [ScreenCaptureKit 适配](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift)
+
 | 类型 | 全部字段及语义 |
 | --- | --- |
 | PermissionSnapshot | screenRecording: Bool、accessibility: Bool；只反映检查瞬间，不代表下一调用必然成功 |

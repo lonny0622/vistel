@@ -14,6 +14,10 @@
 		A00000000000000000000006 /* ScreenPinApplication in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000052; };
 		A00000000000000000000007 /* ScreenPinImaging in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000053; };
 		A00000000000000000000008 /* ScreenPinMacPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000054; };
+		A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017; };
+		A0000000000000000000000A /* WindowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018; };
+		A0000000000000000000000B /* DocumentWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019; };
+		A0000000000000000000000C /* CompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001A; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +28,10 @@
 		A00000000000000000000014 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration/Base.xcconfig; sourceTree = "<group>"; };
 		A00000000000000000000015 /* Snaprill.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snaprill.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000016 /* ScreenPinAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScreenPinAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000017 /* DocumentWindowFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/DocumentWindowFactory.swift; sourceTree = "<group>"; };
+		A00000000000000000000018 /* WindowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/WindowCoordinator.swift; sourceTree = "<group>"; };
+		A00000000000000000000019 /* DocumentWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/DocumentWindowTests.swift; sourceTree = "<group>"; };
+		A0000000000000000000001A /* CompositionRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/CompositionRoot.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -42,14 +50,17 @@
 			children = (
 				A00000000000000000000010 /* ScreenPinApp.swift */,
 				A00000000000000000000011 /* AppDelegate.swift */,
+				A0000000000000000000001A /* CompositionRoot.swift */,
 				A00000000000000000000012 /* StatusItemController.swift */,
+				A00000000000000000000017 /* DocumentWindowFactory.swift */,
+				A00000000000000000000018 /* WindowCoordinator.swift */,
 			);
 			path = ScreenPin;
 			sourceTree = "<group>";
 		};
 		A00000000000000000000022 /* ScreenPinAppTests */ = {
 			isa = PBXGroup;
-			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */,);
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */,);
 			name = ScreenPinAppTests;
 			path = Tests/ScreenPinAppTests;
 			sourceTree = "<group>";
@@ -124,13 +135,16 @@
 				A00000000000000000000001 /* ScreenPinApp.swift in Sources */,
 				A00000000000000000000002 /* AppDelegate.swift in Sources */,
 				A00000000000000000000003 /* StatusItemController.swift in Sources */,
+				A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */,
+				A0000000000000000000000A /* WindowCoordinator.swift in Sources */,
+				A0000000000000000000000C /* CompositionRoot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A00000000000000000000041 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */,);
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

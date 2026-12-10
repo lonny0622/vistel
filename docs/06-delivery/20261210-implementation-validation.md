@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1-01 与 P1-02 通过，P0 两款客户端延期验证 | 全项目、App、Packages、research、scripts | 2026-12-10 | 2026-12-10 |
+| P1-01 至 P1-03 通过，P0 两款客户端延期验证 | 全项目、App、Packages、research、scripts | 2026-12-10 | 2026-12-10 |
 
 <a id="state"></a>
 ## 一、当前交付与下一步
 
 已建立独立项目、范围、选型、架构、领域机制、跨模块契约和文档维护规则；本轮按用户要求补齐[源码逐文件责任](../01-architecture/20261210-source-layout.md)及[编码规范](../05-governance/20261210-coding-standards.md)，同时落地可执行的质量检查。用户确认了贴图恢复默认关闭及单屏范围；技术基线仍是推荐设计。没有可安装应用，没有修改旧工程或已安装副本，没有迁移激活/私有数据，已初始化独立 Git；Claude 最终复核因额度中断；用户随后明确授权直接本地提交当前设计基线。此授权不改变复核未完成的事实，生产实现与发布仍待后续实施。
 
-开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-01 至 P0-04 和 P0-06 已完成，P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-01 的应用和四个库已构建，P1-02 的图像和文档生命周期通过测试，接续 P1-03 单帧采集。 [客户端证据](#p0-05-evidence) · [P1-02 生命周期证据](#p1-02-evidence)
+开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-01 至 P0-04 和 P0-06 已完成，P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-01 至 P1-03 已完成应用工程、图像与文档生命周期、单帧采集接入及自造图像窗口验证，接续 P1-04。 [客户端证据](#p0-05-evidence) · [P1-03 窗口与采集证据](#p1-03-evidence)
 
 <a id="gates"></a>
 ## 二、开发计划与执行 checklist
@@ -27,7 +27,7 @@
 | 工作包 | 依赖与主要产物 | 退出条件 / 验收落点 | 当前状态 |
 | --- | --- | --- | --- |
 | P0 平台风险验证 | 设计基线；自造内容的采集/焦点/Live Text/滚动实验与兼容记录 | 核心路径有真机证据；失败形成明确替代方案与规格修订 | P0-01 至 P0-04 和 P0-06 完成；P0-05 两款客户端待测，按用户决定继续 P1 |
-| P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | P1-01、P1-02 通过，接续 P1-03 |
+| P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | P1-01 至 P1-03 通过，接续 P1-04 |
 | P2 三种截图与文档输出 | P1；冻结采集、坐标、文档历史、统一渲染/编码/输出 | A01、A10、A13 中相关路径通过，选区外像素不进入源文档 | 未开始 |
 | P3 完整工具栏与贴图 | P2；全部基础工具、共享 Canvas、贴图与裁剪 | A02、A03、A10、A11 相关路径通过，R02/R03/R10 完整 | 未开始 |
 | P4 OCR 选字 | P2 的版本/渲染和 P3 的 Canvas/贴图；单入口 Live Text | A04、A05 通过，复制后可继续操作，R04/R05 完整 | 未开始 |
@@ -181,7 +181,7 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 
 - [x] P1-01：建立 `App/ScreenPin.xcodeproj`、共享 ScreenPin scheme、Base.xcconfig 和本地 `Packages/ScreenPinKit/Package.swift`；检查四个产品和 app/test 的依赖、源文件成员及 Debug/Release 并发设置，执行 SwiftPM 和应用宿主测试。见[工程实测](#p1-01-evidence)。
 - [x] P1-02：实现最小强类型、错误和预算，完成 `DocumentStore` 的 create/openView/closeView/checkout 及 `ImagePipeline` 的预留、实际 RGBA8 缓冲和租约释放，验证并发取消与 owner 关闭。见[生命周期证据](#p1-02-evidence)。
-- [ ] P1-03：接入最小真实 ScreenCaptureService；用自造图像串起文档与窗口，避免用空类型或恒真测试满足文件数量要求。完整三种截图交 P2。
+- [x] P1-03：接入最小真实 `ScreenCaptureService`，验证采集前置检查与自造图像到文档及窗口的链路。开发应用实际取屏和完整三种截图交后续授权场景与 P2。见[窗口与采集证据](#p1-03-evidence)。
 - [ ] P1-04：实现单实例、双击主面板、常驻状态栏、设置入口、SessionCoordinator/WindowRegistry/SessionCleanupBag；失焦隐藏瞬时层，结束会话不误关已有文档。
 - [ ] P1-05：四个 package targets 各有相关行为测试，app 的 `WindowCleanupTests.swift` 进入共享 scheme；真实运行 `check_quality.py --require-production` 的 SwiftPM 和 Xcode build/test。
 - [ ] P1-06：在开发身份下反复启动/退出、菜单 tracking、取消、锁屏/换屏，验证 generation 失效、任务/流/timer/observer 终止和窗口清零；不设置自动拉起进程。
@@ -204,7 +204,14 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 
 `DocumentStore` 在创建时取得独立原图租约，最后一个有效视图关闭后取消文档登记。已完成 checkout 的独立租约仍可读像素；等待 retain 时关闭最后视图会清理晚到租约并返回取消。取消创建也释放已取得的租约，原输入 owner 保持有效。原图和文档集成测试核对像素预算最终归零。对应 R01/R08、A01/A11/A13 的基础机制，桌面采集和窗口回归留给后续增量。
 
-SwiftPM 15 项测试、Xcode 构建与宿主回归、文档及质量检查通过。完整 P1 门禁仍明确等待 P1-03 的采集服务和 P1-05 的窗口清理测试。 [测试命令、输入指纹与结果](assets/p1-02-lifecycle-result.json)
+SwiftPM 15 项测试、Xcode 构建与宿主回归、文档及质量检查通过。该次完整 P1 门禁尚缺采集服务和窗口清理测试。 [测试命令、输入指纹与结果](assets/p1-02-lifecycle-result.json)
+
+<a id="p1-03-evidence"></a>
+#### 2.3.3 P1-03 单帧采集与自造图像窗口
+
+`ScreenCaptureService` 接入 `SCScreenshotManager`，以单屏空间和 epoch 核对目标，使用应用级排除过滤器、只读权限检查和单帧超时。SDK 图像经过 sRGB RGBA8 转换进入 `ImagePipeline`，由文档和窗口各自取得租约。P0 已以研究包验证实际桌面帧。P1-03 的开发应用实测权限拒绝和自造图像，开发构建的实际采集成功路径待实测。R01、R08、A01、A11、A13。 [采集接口](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift) · [P0-01](#p0-01-evidence)
+
+AppKit 宿主测试把 2×2 自造图像转成文档并显示，逐字节对比窗口图像像素，关闭两次后窗口不可见且图像视图已解除引用。采集测试在取像前返回 `permissionDenied`。SwiftPM、Xcode 构建与宿主测试、SDK 编译和质量检查通过。完整 P1 门禁仍缺 P1-05 窗口清理测试。 [测试与检查记录](assets/p1-03-capture-result.json)
 
 ### 2.4 P2：完成冻结截图、文档与输出
 
