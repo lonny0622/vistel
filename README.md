@@ -1,6 +1,6 @@
-# ScreenPin
+# Snaprill · 屏笺
 
-独立 macOS 截图与贴图工具，工作名 ScreenPin。采用自有源码实现，不依赖 Snipaste 程序、激活信息、工具栏资源或 Qt。项目创建于 2026-12-10。
+Snaprill（屏笺）是一款独立 macOS 截图与贴图工具。此前技术工作名为 ScreenPin，当前设计的目录、target 和类型名继续沿用该技术名。采用自有源码实现，不依赖 Snipaste 程序、激活信息、工具栏资源或 Qt。项目创建于 2026-12-10。
 
 ## 一、当前状态
 
@@ -23,3 +23,14 @@ python3 scripts/run_sdk_probe.py
 ## 三、目录边界
 
 `docs/` 保存需求、设计和维护规则；`research/probes/` 保存编译探针；`scripts/` 保存校验入口。未来应用源码布局及逐文件责任见[源码组织规范](docs/01-architecture/20261210-source-layout.md)，本轮没有建立空壳应用。仓库使用独立 Git 维护设计、规范和检查工具，版本以实际 git log 为准。
+
+## 四、换机继续
+
+项目仓库：[lonny0622/snaprill](https://github.com/lonny0622/snaprill)。在另一台电脑克隆：
+
+```sh
+git clone git@github.com:lonny0622/snaprill.git ~/Developer/snaprill
+cd ~/Developer/snaprill
+```
+
+随后阅读 [AGENTS.md](AGENTS.md) 和[开发交接](docs/06-delivery/20261210-developer-handoff.md)，先准备环境；应用开发与桌面测试等待用户在目标机器明确开始。

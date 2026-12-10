@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计/计划已交接；本轮不启动开发或桌面测试 | ScreenPin 独立 Git、docs、scripts、research、tools | 2026-12-10 | 2026-12-10 |
+| 设计/计划已交接；本轮不启动开发或桌面测试 | Snaprill 独立 Git（技术工作名 ScreenPin）、docs、scripts、research、tools | 2026-12-10 | 2026-12-10 |
 
 <a id="checkpoint"></a>
 ## 一、当前停在什么位置
 
 用户要求在当前电脑完成文档和提交后停止，因为截图界面与测试输入会干扰日常工作；换电脑后再继续。读取或搬迁本项目不代表启动应用、触发截图/滚动、打开权限页或执行桌面测试的授权。本轮没有创建或启动新应用。
 
-已提交设计基线 `c34916e`；后续开发计划和本交接说明作为另一笔本地提交保存，最新版本以 `git log -2 --oneline` 为准。交接时原电脑仓库无远程地址、未推送。没有 `App/`、`Packages/` 生产工程或可安装产品；不能把源码仓库当应用安装包。
+已提交设计基线 `c34916e`；后续开发计划和本交接说明作为另一笔本地提交保存，最新版本以 `git log -2 --oneline` 为准。正式产品名为 Snaprill（屏笺）；用户已创建并接入远端 `git@github.com:lonny0622/snaprill.git`。获取版本以该仓库的 main 为准。没有 `App/`、`Packages/` 生产工程或可安装产品；不能把源码仓库当应用安装包。
 
 已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。P0—P7 的 48 个开发任务尚未开始，唯一进度权威为[开发 checklist](20261210-implementation-validation.md#gates)；任务/工作包/完整发布的完成条件在[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
 
@@ -33,31 +33,22 @@
 <a id="transfer"></a>
 ## 三、通过 GitHub 迁移到另一台电脑
 
-用户决定自行新建 GitHub 远端仓库，本轮不导出源码包。交接时本地 main 已有设计基线；开发计划和本文提交后，需将本地提交实际推送到用户提供的仓库，新电脑才能克隆。本轮尚未配置远端或推送，不能把“本地已提交”视为“GitHub 已上传”。
-
-在 GitHub 新建空仓库时先不初始化 README、LICENSE 或 .gitignore，以便接入现有本地历史。仓库名称以最终产品命名为准；现有 ScreenPin 为代码工作名。远端 URL 由用户提供，不在此猜测用户名或仓库地址。明确授权推送后，先核对当前远端与本地状态，再执行与实际仓库一致的命令，例如：
+仓库为 [lonny0622/snaprill](https://github.com/lonny0622/snaprill)，本机 origin 已接入 `git@github.com:lonny0622/snaprill.git`。不导出源码包。原电脑以普通 push 上传 main，不改写历史；新电脑在推送完成后克隆到尚未存在的目录：
 
 ```sh
-git remote -v
+git clone git@github.com:lonny0622/snaprill.git ~/Developer/snaprill
+cd ~/Developer/snaprill
 git status --short
-git remote add origin <用户提供的仓库URL>
-git push -u origin main
+git log -3 --oneline
 ```
 
-以上 URL 需替换成真实值；已有 origin 时先核对，不直接重复 add/覆盖。若远端已创建提交，先比较两端历史再按授权处理，不强推、不丢弃任一端内容。认证使用个人正常 GitHub SSH/HTTPS 配置，凭据不写入仓库。
+SSH 使用新电脑本人的正常 GitHub 配置，不从原电脑复制私钥；也可将 clone 地址换成 `https://github.com/lonny0622/snaprill.git`，访问权限按该仓库实际设置处理。clone 成功后，检查 HEAD 是否与远端 main 一致，不只检查文件是否出现。
 
-确认推送成功后，在新电脑克隆到尚未存在的工作目录：
+后续同步先核对 `git status --short` 与当前分支，再按实际状态 fetch/合并/推送；有分歧先比较提交，不强推或丢弃任一端内容。初始上传不代表发布了可安装应用，也不更改原 Claude 复核状态。
 
-```sh
-git clone <实际GitHub仓库URL> ~/Developer/ScreenPin
-cd ~/Developer/ScreenPin
-git status --short
-git log -2 --oneline
-```
+项目根目录可不同，代码和检查脚本按自身相对路径定位；原机器 `/Volumes/campany/MyProject/ScreenPin` 仅为本机位置。Snaprill 是产品/仓库名，ScreenPin 是当前设计的技术工作名；模块/类型名的后续调整须同步目录清单和调用约束，不能部分替换。
 
-克隆后的提交应与原电脑推送的 HEAD 一致。项目根目录可不同，代码和检查脚本按自身相对路径定位；原机器 `/Volumes/campany/MyProject/ScreenPin` 仅为参考位置。正式名称确定后可采用新仓库/目录名，技术模块名的统一调整应同步清单与文档，不做部分替换。
-
-Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。新电脑按下一节准备本机工具；没有新应用，因此没有需要迁移的 ScreenPin 用户恢复数据。
+Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。新电脑按下一节准备本机工具；没有新应用，因此没有需要迁移的 Snaprill 用户恢复数据。
 
 <a id="environment"></a>
 ## 四、新电脑的环境准备与只读预检
@@ -110,7 +101,7 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 <a id="resume"></a>
 ## 六、恢复工作时可直接给接手 Agent 的指令
 
-> 这是独立重写的 ScreenPin。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。设计和计划已提交，P0—P7 尚未开始，Claude 最终复核仍未完成。本轮先只读核对 Git/环境并汇报，不运行截图、滚动、权限页面或桌面测试，不改动旧 SnipasteEnhanced。等我明确说开始 P0 后再按 checklist 推进；每个任务按完成定义留证据并更新原文，不另建重复计划。
+> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。设计和计划已提交，P0—P7 尚未开始，Claude 最终复核仍未完成。本轮先只读核对 Git/环境并汇报，不运行截图、滚动、权限页面或桌面测试，不改动旧 SnipasteEnhanced。等我明确说开始 P0 后再按 checklist 推进；每个任务按完成定义留证据并更新原文，不另建重复计划。
 
 开始实施后一次推进一个可验证增量：先 P0 风险证据，随后 P1 真工程/窗口生命周期，再按依赖推进。不要继承旧 SnipasteEnhanced 的授权、进程或安装流程；新应用单进程，不注入闭源宿主，不反复重签正式副本。
 
@@ -119,4 +110,4 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
-| 2026-12-10 | 按用户要求停在文档/提交阶段，整理 GitHub 克隆交接、环境预检、评审续接边界与恢复入口 | ScreenPin；开发计划和验收证据权威保持原位 |
+| 2026-12-10 | 按用户要求停在文档/提交阶段，落实 Snaprill 产品名和真实 GitHub 远端，整理克隆/环境预检、评审续接边界与恢复入口 | ScreenPin；开发计划和验收证据权威保持原位 |
