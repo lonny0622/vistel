@@ -1,9 +1,8 @@
 import AppKit
-import ScreenPinCore
 
 @MainActor enum DocumentWindowFactory {
-    static func makeWindow(snapshot: DocumentSnapshot, image: CGImage) -> NSWindow {
-        let size = snapshot.sourceSize
+    static func makeWindow(image: CGImage) -> NSWindow {
+        let size = NSSize(width: image.width, height: image.height)
         let frame = CGRect(
             x: 0,
             y: 0,
@@ -20,10 +19,7 @@ import ScreenPinCore
         window.isReleasedWhenClosed = false
         let imageView = NSImageView(frame: frame)
         imageView.imageScaling = .scaleProportionallyUpOrDown
-        imageView.image = NSImage(
-            cgImage: image,
-            size: NSSize(width: size.width, height: size.height)
-        )
+        imageView.image = NSImage(cgImage: image, size: size)
         imageView.setAccessibilityLabel("图像预览")
         window.contentView = imageView
         window.center()

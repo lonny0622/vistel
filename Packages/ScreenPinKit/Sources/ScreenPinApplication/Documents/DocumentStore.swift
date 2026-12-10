@@ -3,9 +3,18 @@ import ScreenPinCore
 /// Owns document metadata and one source-image lease while at least one view is open.
 public actor DocumentStore {
     private struct Record {
-        let snapshot: DocumentSnapshot
+        var snapshot: DocumentSnapshot
         let source: RasterLease
         var views: Set<ViewTokenID>
+        var history = CommandHistory()
+
+        mutating func edit(_ command: CommandHistory.Command) throws(ScreenPinError)
+            -> DocumentSnapshot
+        {
+            let result = try history.execute(command, on: snapshot)
+            if result.contentRevision > snapshot.contentRevision { snapshot = result }
+            return result
+        }
     }
 
     private let raster: any RasterPort
@@ -56,6 +65,37 @@ public actor DocumentStore {
 
     public func snapshot(_ id: DocumentID) throws(ScreenPinError) -> DocumentSnapshot {
         try record(id, operation: "documentSnapshot").snapshot
+    }
+
+    public func apply(_ change: EditTransaction, to id: DocumentID) throws(ScreenPinError)
+        -> DocumentSnapshot
+    {
+        try edit(
+            .init(
+                id: change.actionID,
+                expectedRevision: change.expectedRevision,
+                change: .apply(change.mutations)
+            ),
+            id: id
+        )
+    }
+
+    public func undo(_ id: DocumentID, actionID: ActionID, expectedRevision: UInt64)
+        throws(ScreenPinError) -> DocumentSnapshot
+    { try edit(.init(id: actionID, expectedRevision: expectedRevision, change: .undo), id: id) }
+
+    public func redo(_ id: DocumentID, actionID: ActionID, expectedRevision: UInt64)
+        throws(ScreenPinError) -> DocumentSnapshot
+    { try edit(.init(id: actionID, expectedRevision: expectedRevision, change: .redo), id: id) }
+
+    private func edit(_ command: CommandHistory.Command, id: DocumentID) throws(ScreenPinError)
+        -> DocumentSnapshot
+    {
+        guard !Task.isCancelled else { throw ScreenPinError(.cancelled, operation: "editDocument") }
+        guard let result = try records[id]?.edit(command) else {
+            throw ScreenPinError(.notFound, operation: "editDocument")
+        }
+        return result
     }
 
     /// Returns source pixels retained for the caller. Closing the document invalidates a pending checkout.

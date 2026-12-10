@@ -60,6 +60,100 @@ import Testing
     #expect(await raster.activeLeaseIDs == [raster.source.leaseID])
 }
 
+@Test func invalidEditLeavesCropRevisionAndUndoHistoryUntouched() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let document = try await store.create(image: raster.source, origin: .clipboard)
+    let id = document.documentID
+    let original = try await store.snapshot(id)
+    let valid = try PixelRect(x: 1, y: 0, width: 1, height: 2)
+    let outside = try PixelRect(x: 1, y: 0, width: 2, height: 2)
+    let failed = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 1,
+        mutations: [.setCrop(valid), .setCrop(outside)]
+    )
+    let error = await #expect(throws: ScreenPinError.self) { try await store.apply(failed, to: id) }
+    #expect(error?.code == .invalidInput)
+    #expect(try await store.snapshot(id) == original)
+    let undo = await #expect(throws: ScreenPinError.self) {
+        try await store.undo(id, actionID: ActionID(), expectedRevision: 1)
+    }
+    #expect(undo?.code == .notFound)
+    await store.closeView(document.initialView)
+}
+
+@Test func conflictingAndStaleActionsLeaveTheCommittedCropUntouched() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let document = try await store.create(image: raster.source, origin: .screenshot)
+    let id = document.documentID
+    let originalCrop = PixelRect(size: raster.source.size)
+    let crop = try PixelRect(x: 1, y: 0, width: 1, height: 2)
+    let first = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 1,
+        mutations: [.setCrop(crop)]
+    )
+    let edited = try await store.apply(first, to: id)
+    #expect(edited.contentRevision == 2 && edited.crop == crop)
+    let conflicting = EditTransaction(
+        actionID: first.actionID,
+        expectedRevision: 1,
+        mutations: [.setCrop(originalCrop)]
+    )
+    let collision = await #expect(throws: ScreenPinError.self) {
+        try await store.apply(conflicting, to: id)
+    }
+    #expect(collision?.code == .invalidInput)
+    let stale = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 1,
+        mutations: [.setCrop(originalCrop)]
+    )
+    let outdated = await #expect(throws: ScreenPinError.self) {
+        try await store.apply(stale, to: id)
+    }
+    #expect(outdated?.code == .staleRevision)
+    #expect(try await store.snapshot(id) == edited)
+    await store.closeView(document.initialView)
+}
+
+@Test func actionReceiptsAndUndoRedoPreserveMonotonicRevisions() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let document = try await store.create(image: raster.source, origin: .screenshot)
+    let id = document.documentID
+    let originalCrop = PixelRect(size: raster.source.size)
+    let crop = try PixelRect(x: 1, y: 0, width: 1, height: 2)
+    let first = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 1,
+        mutations: [.setCrop(crop)]
+    )
+    let edited = try await store.apply(first, to: id)
+    let undoID = ActionID()
+    let undone = try await store.undo(id, actionID: undoID, expectedRevision: 2)
+    #expect(undone.contentRevision == 3 && undone.crop == originalCrop)
+    #expect(try await store.apply(first, to: id) == edited)
+    #expect(try await store.snapshot(id) == undone)
+    let redone = try await store.redo(id, actionID: ActionID(), expectedRevision: 3)
+    #expect(redone.contentRevision == 4 && redone.crop == crop)
+    #expect(try await store.undo(id, actionID: undoID, expectedRevision: 2) == undone)
+    _ = try await store.undo(id, actionID: ActionID(), expectedRevision: 4)
+    let replacement = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 5,
+        mutations: [.setCrop(crop)]
+    )
+    _ = try await store.apply(replacement, to: id)
+    let missing = await #expect(throws: ScreenPinError.self) {
+        try await store.redo(id, actionID: ActionID(), expectedRevision: 6)
+    }
+    #expect(missing?.code == .notFound)
+    await store.closeView(document.initialView)
+}
+
 private actor DocumentTestRaster: RasterPort {
     let source: RasterLease
     private var leases: [LeaseID: RasterLease]

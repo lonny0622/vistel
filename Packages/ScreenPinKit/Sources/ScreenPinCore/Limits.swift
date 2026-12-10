@@ -4,5 +4,7 @@ public enum Limits {
     public static let maxImageEdge = 60_000
     public static let rasterBudgetBytes: UInt64 = 512 * 1_024 * 1_024
     public static let maxDocuments = 20
+    public static let maxHistoryCommands = 100
+    public static let maxPreviewEdge = 2_048
     public static let singleFrameTimeout: Duration = .seconds(3)
 }

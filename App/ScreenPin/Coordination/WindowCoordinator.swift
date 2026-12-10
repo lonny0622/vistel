@@ -33,11 +33,17 @@ import ScreenPinImaging
         let owner = LeaseOwner.view(token.id)
         do throws(ScreenPinError) {
             let read = try await documents.checkout(document.documentID, owner: owner)
-            let image = try await images.presentationCGImage(read.source)
+            let preview = try await images.render(
+                read,
+                purpose: .preview(maxLongEdge: Limits.maxPreviewEdge),
+                owner: owner
+            )
+            await images.release(read.source.leaseID)
+            let image = try await images.presentationCGImage(preview)
             guard !Task.isCancelled else {
                 throw ScreenPinError(.cancelled, operation: "presentDocument")
             }
-            let window = DocumentWindowFactory.makeWindow(snapshot: read.snapshot, image: image)
+            let window = DocumentWindowFactory.makeWindow(image: image)
             window.delegate = self
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
             registry.register(window, owner: .document(token.documentID))

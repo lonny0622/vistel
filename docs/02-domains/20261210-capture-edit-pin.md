@@ -60,6 +60,8 @@ DocumentStore 保存不可变原图、当前 crop、按顺序排列的 Annotatio
 
 预览、导出和 OCR 统一使用同一 contentRevision 的扁平渲染结果，区别只是预览可用缩略缓存。精确裁剪与导出不得基于缩略图。字体排版采用同一 Core Text 路径，避免 Canvas 与 PNG 换行差异；编辑时输入控件的确认结果转换为相同文字样式。
 
+当前渲染实现通过 checkout 固定同一版本和原图租约，先按原图整数像素坐标裁剪，再按预览用途缩放。导出与 OCR 保留裁剪后的像素尺寸。 [共享裁剪与尺寸](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Rendering/DocumentRenderer.swift)
+
 <a id="pin"></a>
 ## 五、贴图与窗口交互
 

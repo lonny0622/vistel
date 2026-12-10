@@ -4,7 +4,7 @@ import ScreenPinApplication
 import ScreenPinCore
 
 /// Owns immutable rasters and charges their physical storage once, regardless of lease count.
-public actor ImagePipeline: RasterPort {
+public actor ImagePipeline: RasterPort, DocumentRenderPort {
     private struct Entry {
         let storage: RasterStorage
         var leaseCount: Int
@@ -26,10 +26,20 @@ public actor ImagePipeline: RasterPort {
         -> RasterLease
     {
         let size = try PixelSize(width: image.width, height: image.height)
+        return try importImage(image, size: size, owner: owner)
+    }
+
+    private func importImage(_ image: CGImage, size: PixelSize, owner: LeaseOwner)
+        throws(ScreenPinError) -> RasterLease
+    {
         let bytesPerRow = size.width * 4
         let reserved = try reserveBytes(UInt64(bytesPerRow * size.height), owner: owner)
         do throws(ScreenPinError) {
-            let bytes = try RasterStorage.copyPixels(from: image, bytesPerRow: bytesPerRow)
+            let bytes = try RasterStorage.copyPixels(
+                from: image,
+                size: size,
+                bytesPerRow: bytesPerRow
+            )
             return try adoptRGBA8(
                 bytes,
                 size: size,
@@ -47,12 +57,22 @@ public actor ImagePipeline: RasterPort {
         throws(ScreenPinError) -> RasterLease
     {
         let image = try presentationCGImage(source)
-        let bounds = CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
-        let canvas = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-        guard bounds.integral == bounds, canvas.contains(bounds),
-            let cropped = image.cropping(to: bounds)
-        else { throw ScreenPinError(.invalidInput, operation: "cropRaster") }
+        let cropped = try DocumentRenderer.clip(image, to: rect)
         return try importImage(cropped, owner: owner)
+    }
+
+    public func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner)
+        throws(ScreenPinError) -> RasterLease
+    {
+        let source = document.source
+        guard source.rasterID == document.snapshot.source,
+            source.size == document.snapshot.sourceSize
+        else { throw ScreenPinError(.invalidInput, operation: "renderDocument") }
+        let image = try presentationCGImage(source)
+        let crop = try DocumentRenderer.clip(image, to: document.snapshot.crop)
+        let size = try DocumentRenderer.outputSize(for: crop, purpose: purpose)
+        if crop === image, size == source.size { return try retain(source.leaseID, owner: owner) }
+        return try importImage(crop, size: size, owner: owner)
     }
 
     /// Holds budget before the producer creates a buffer.

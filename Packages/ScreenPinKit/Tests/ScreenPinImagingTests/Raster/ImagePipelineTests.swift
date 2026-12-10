@@ -114,3 +114,43 @@ import Testing
     }
     #expect(stale?.code == .notFound)
 }
+
+@Test func previewExportAndOCRRenderTheSameOffOriginCrop() async throws {
+    let pipeline = ImagePipeline(byteLimit: 64)
+    let store = DocumentStore(raster: pipeline)
+    let inputOwner = LeaseOwner.operation(OperationID())
+    let renderOwner = LeaseOwner.operation(OperationID())
+    let size = try PixelSize(width: 2, height: 2)
+    let expectedPixel = Data([0, 255, 0, 255])
+    let bytes = Data([255, 0, 0, 255]) + expectedPixel + Data([0, 0, 255, 255]) + expectedPixel
+    let held = try await pipeline.reserveBytes(16, owner: inputOwner)
+    let input = try await pipeline.adoptRGBA8(bytes, size: size, bytesPerRow: 8, reservation: held)
+    let document = try await store.create(image: input, origin: .screenshot)
+    await pipeline.releaseAll(owner: inputOwner)
+    let crop = try PixelRect(x: 1, y: 0, width: 1, height: 2)
+    let edit = EditTransaction(
+        actionID: ActionID(),
+        expectedRevision: 1,
+        mutations: [.setCrop(crop)]
+    )
+    _ = try await store.apply(edit, to: document.documentID)
+    let read = try await store.checkout(document.documentID, owner: renderOwner)
+    for purpose: RenderPurpose in [.preview(maxLongEdge: 2), .export, .ocr] {
+        let rendered = try await pipeline.render(read, purpose: purpose, owner: renderOwner)
+        let image = try await pipeline.presentationCGImage(rendered)
+        let output = try #require(image.dataProvider?.data) as Data
+        #expect(image.width == 1 && image.height == 2)
+        #expect(output == expectedPixel + expectedPixel)
+    }
+    let preview = try await pipeline.render(
+        read,
+        purpose: .preview(maxLongEdge: 1),
+        owner: renderOwner
+    )
+    let image = try await pipeline.presentationCGImage(preview)
+    #expect(image.width == 1 && image.height == 1)
+    #expect(try #require(image.dataProvider?.data) as Data == expectedPixel)
+    await pipeline.releaseAll(owner: renderOwner)
+    await store.closeView(document.initialView)
+    #expect(await pipeline.chargedBytes == 0)
+}

@@ -15,3 +15,9 @@ public protocol RasterPort: Sendable {
     /// Closes the owner and drops its raster leases. Producers release outstanding reservations.
     func releaseAll(owner: LeaseOwner) async
 }
+
+public protocol DocumentRenderPort: Sendable {
+    /// Returns a retained render of the committed contents at the purpose's resolution.
+    func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner)
+        async throws(ScreenPinError) -> RasterLease
+}

@@ -74,3 +74,9 @@ public struct DocumentRead: Sendable, Equatable {
         self.source = source
     }
 }
+
+public enum RenderPurpose: Sendable, Equatable {
+    case preview(maxLongEdge: Int)
+    case export
+    case ocr
+}

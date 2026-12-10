@@ -1,0 +1,63 @@
+{
+  "task": "P2-03",
+  "status": "通过",
+  "base_commit": "4e4fbc332544dc664b95c2fec44b3f59eba2f9ee",
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2"
+  },
+  "commands": [
+    "python3 scripts/check_quality.py --require-production",
+    "python3 scripts/check_docs.py"
+  ],
+  "input_sha256": {
+    "App/ScreenPin/Coordination/DocumentWindowFactory.swift": "165ef250ecd9d40b8d524e095c18ceffbac86b7fcb7c290b77f149fc1c4668e2",
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "47813c6f023d531951b035ae31238db13163cbec5a8a1cf97ff6f747bf3b17bb",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/CommandHistory.swift": "71fa4ec790c0f48c91cede0ee57d90d3027dd25bf931c394c5fbd08c3bd27d08",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift": "836647662279615a30937d4bf0d56371a59b88d9fea471500e70514a550f921e",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentValidator.swift": "b9e1444392c3c51f533ab0a5bdeea1948eb535beb782b203e56d05fdcd7cf2f3",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/RasterPort.swift": "ec5ae166676775df17e3784290af9ff6781a3a88556f19c5b2529550b00179ce",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/DocumentSnapshot.swift": "76c2c299990a4003645ebced3031e2def34f87d1ab33467ef8e99ea9a3e48ca5",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/EditTransaction.swift": "24dcc175181ca49699ebae8d8e384bd0b6f5e3c16eb811d1c3d0042ccb698926",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/DocumentIdentity.swift": "d2ca2362312a16adca60a35b224ab4212a47599f109cef0cebee66ad5938b2f9",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Limits.swift": "b5498840d5c0b0edf0faa182165a8eeb4fcbe521fbce0b06a00fc03cf006e25a",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift": "1dc143160fdbf6cc1c90552da7989760b5507bd1a73c933e529cd78b9853c23a",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/RasterStorage.swift": "350b5d8156431f32843f17f5a8117e542dc547a55532ccd572686e6ce66fa230",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Rendering/DocumentRenderer.swift": "766454a4715e0a3ae66306ccc97407848e29c7278e4e4a8ec471d91bbebe2e17",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentStoreTests.swift": "d0994eb1ca9ca2ecff74acc2247154eacc27e988a5779e9a478ca4a72697ef28",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/ImagePipelineTests.swift": "f48a8bb357ce2354079506898b697ce393c879b34c975fdcb3b9a6ae5d76de66"
+  },
+  "production_gate": {
+    "command_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "input_digest": "c86a93a6b51aff03d62a4346fb3e1b79ad52a2d3e2d59efb5583e9b97a59b5b8",
+    "package_tests": 22,
+    "app_host_tests": 14,
+    "existing_research_warnings": 3
+  },
+  "tests_passed": [
+    "􁁛  Test previewExportAndOCRRenderTheSameOffOriginCrop() passed after 0.003 seconds.",
+    "􁁛  Test conflictingAndStaleActionsLeaveTheCommittedCropUntouched() passed after 0.001 seconds.",
+    "􁁛  Test invalidEditLeavesCropRevisionAndUndoHistoryUntouched() passed after 0.001 seconds.",
+    "􁁛  Test actionReceiptsAndUndoRedoPreserveMonotonicRevisions() passed after 0.001 seconds."
+  ],
+  "observations": [
+    "A failed two-mutation edit retained the original crop, revision and empty undo stack.",
+    "An exact replay returned its original receipt after a newer revision. Conflicting and stale requests left live state untouched.",
+    "Preview, export and OCR returned the same 1 by 2 green crop. A 1 by 1 preview did not sample the adjacent column, and all raster budget was returned."
+  ],
+  "limits": "Synthetic raster and AppKit host evidence. Encoding, desktop output and actual OCR analysis are later tasks.",
+  "logs": {
+    "production-check.json": {
+      "path": "local-results/p2-03/production-check.json",
+      "sha256": "f3958d030aa6b8384ee95fea15ccaa85ac5b924f2c3a7f18d45ef647ab93504d"
+    }
+  },
+  "recorded_at": "2026-12-10T18:54:43.212012+08:00"
+}
