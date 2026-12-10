@@ -1,10 +1,24 @@
 import AppKit
+import ScreenPinMacPlatform
 
 @main @MainActor struct ScreenPinApp {
     static func main() {
         let application = NSApplication.shared
-        let delegate = AppDelegate()
-        application.delegate = delegate
-        withExtendedLifetime(delegate) { application.run() }
+        guard let identifier = Bundle.main.bundleIdentifier else { return }
+        let lockURL = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "\(identifier).lock"
+        )
+        do {
+            guard let lock = try ApplicationInstanceLock(url: lockURL) else {
+                let ownPID = ProcessInfo.processInfo.processIdentifier
+                NSRunningApplication.runningApplications(withBundleIdentifier: identifier).first {
+                    $0.processIdentifier != ownPID
+                }?.activate(options: [])
+                return
+            }
+            let delegate = AppDelegate()
+            application.delegate = delegate
+            withExtendedLifetime((lock, delegate)) { application.run() }
+        } catch { NSLog("Snaprill could not obtain its application instance lock") }
     }
 }

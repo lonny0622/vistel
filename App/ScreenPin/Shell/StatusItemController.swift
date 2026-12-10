@@ -3,7 +3,7 @@ import AppKit
 @MainActor final class StatusItemController {
     private(set) var item: NSStatusItem?
 
-    func install() {
+    func install(menu: NSMenu) {
         guard item == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let symbol = NSImage(
@@ -17,14 +17,6 @@ import AppKit
         }
         item.button?.toolTip = "屏笺"
 
-        let menu = NSMenu()
-        let quit = NSMenuItem(
-            title: "退出屏笺",
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        )
-        quit.target = NSApplication.shared
-        menu.addItem(quit)
         item.menu = menu
         self.item = item
     }

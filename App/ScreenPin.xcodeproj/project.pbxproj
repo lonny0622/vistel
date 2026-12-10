@@ -18,6 +18,12 @@
 		A0000000000000000000000A /* WindowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018; };
 		A0000000000000000000000B /* DocumentWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019; };
 		A0000000000000000000000C /* CompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001A; };
+		A0000000000000000000000D /* WindowRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001B; };
+		A0000000000000000000000E /* SessionCleanupBag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001C; };
+		A0000000000000000000000F /* SessionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D; };
+		A00000000000000000000080 /* MainMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E; };
+		A00000000000000000000081 /* MainPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F; };
+		A00000000000000000000082 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000024; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +38,12 @@
 		A00000000000000000000018 /* WindowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/WindowCoordinator.swift; sourceTree = "<group>"; };
 		A00000000000000000000019 /* DocumentWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/DocumentWindowTests.swift; sourceTree = "<group>"; };
 		A0000000000000000000001A /* CompositionRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/CompositionRoot.swift; sourceTree = "<group>"; };
+		A0000000000000000000001B /* WindowRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/WindowRegistry.swift; sourceTree = "<group>"; };
+		A0000000000000000000001C /* SessionCleanupBag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/SessionCleanupBag.swift; sourceTree = "<group>"; };
+		A0000000000000000000001D /* SessionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/SessionCoordinator.swift; sourceTree = "<group>"; };
+		A0000000000000000000001E /* MainMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/MainMenuBuilder.swift; sourceTree = "<group>"; };
+		A0000000000000000000001F /* MainPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Home/MainPanelController.swift; sourceTree = "<group>"; };
+		A00000000000000000000024 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsWindowController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -54,6 +66,12 @@
 				A00000000000000000000012 /* StatusItemController.swift */,
 				A00000000000000000000017 /* DocumentWindowFactory.swift */,
 				A00000000000000000000018 /* WindowCoordinator.swift */,
+				A00000000000000000000024 /* SettingsWindowController.swift */,
+				A0000000000000000000001F /* MainPanelController.swift */,
+				A0000000000000000000001E /* MainMenuBuilder.swift */,
+				A0000000000000000000001D /* SessionCoordinator.swift */,
+				A0000000000000000000001C /* SessionCleanupBag.swift */,
+				A0000000000000000000001B /* WindowRegistry.swift */,
 			);
 			path = ScreenPin;
 			sourceTree = "<group>";
@@ -138,6 +156,12 @@
 				A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */,
 				A0000000000000000000000A /* WindowCoordinator.swift in Sources */,
 				A0000000000000000000000C /* CompositionRoot.swift in Sources */,
+				A00000000000000000000082 /* SettingsWindowController.swift in Sources */,
+				A00000000000000000000081 /* MainPanelController.swift in Sources */,
+				A00000000000000000000080 /* MainMenuBuilder.swift in Sources */,
+				A0000000000000000000000F /* SessionCoordinator.swift in Sources */,
+				A0000000000000000000000E /* SessionCleanupBag.swift in Sources */,
+				A0000000000000000000000D /* WindowRegistry.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

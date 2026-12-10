@@ -40,7 +40,7 @@ flowchart TD
 | OCRCoordinator | 每窗口展示状态；同一队列串行调度 VisionKit 整图与 Vision 分块请求 | UI 在 MainActor；识别任务异步，结果检查 revision |
 | PinRecoveryStore | 设置、可选恢复清单、图片写入、schema 迁移与回收 | 唯一恢复区域串行 actor；BlobStore/AtomicFileWriter 不另设队列，原子落盘 |
 
-具体编译边界与逐文件责任以[源码组织规范](20261210-source-layout.md#layers)为准：Xcode app 负责组合和展示，本地 ScreenPinKit 分 Core、Application、Imaging、MacPlatform 四个稳定 targets，业务调用外部能力经 Application 定义的 ports。此细化将原先笼统的 Core/Platform 候选拆开，以隔离业务流程和图像实现，不为每个类或工具建包；本轮未生成工程或生产源码。
+具体编译边界与逐文件责任以源码组织规范为准。Xcode app 负责组合和展示，本地 ScreenPinKit 分 Core、Application、Imaging、MacPlatform 四个 targets，业务调用外部能力经 Application 定义的 ports。 [源码组织规范](20261210-source-layout.md#layers)
 
 <a id="lifecycle"></a>
 ## 三、会话与窗口生命周期

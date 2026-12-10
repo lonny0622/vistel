@@ -11,17 +11,19 @@ import ScreenPinImaging
 
     private let documents: DocumentStore
     private let images: ImagePipeline
+    private let registry: WindowRegistry
     private var presenting: Set<ViewTokenID> = []
     private var windows: [ObjectIdentifier: OpenWindow] = [:]
     private var closing: [ViewTokenID: Task<Void, Never>] = [:]
 
-    init(documents: DocumentStore, images: ImagePipeline) {
+    init(documents: DocumentStore, images: ImagePipeline, registry: WindowRegistry) {
         self.documents = documents
         self.images = images
+        self.registry = registry
     }
 
     /// Takes ownership of the initial view once the window is installed, or closes it on failure.
-    func show(_ document: DocumentHandle) async throws(ScreenPinError) -> NSWindow {
+    func prepare(_ document: DocumentHandle) async throws(ScreenPinError) -> NSWindow {
         let token = document.initialView
         guard !windows.values.contains(where: { $0.token == token }), closing[token.id] == nil,
             presenting.insert(token.id).inserted
@@ -38,7 +40,7 @@ import ScreenPinImaging
             let window = DocumentWindowFactory.makeWindow(snapshot: read.snapshot, image: image)
             window.delegate = self
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
-            window.orderFront(nil)
+            registry.register(window, owner: .document(token.documentID))
             return window
         } catch {
             await images.releaseAll(owner: owner)
@@ -54,10 +56,16 @@ import ScreenPinImaging
         await closing[record.token.id]?.value
     }
 
+    func closeAll() async {
+        for record in Array(windows.values) { record.window.close() }
+        for cleanup in Array(closing.values) { await cleanup.value }
+    }
+
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow,
             let record = windows.removeValue(forKey: ObjectIdentifier(window))
         else { return }
+        registry.remove(window)
         window.delegate = nil
         window.contentView = nil
         let token = record.token

@@ -280,10 +280,12 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── SystemSettingsOpener.swift  # 打开系统设置
 │   ├── HotkeyService.swift  # 有限系统热键注册
 │   ├── ClipboardWriter.swift  # 图片文字剪贴板
-│   ├── DisplayChangeObserver.swift  # 显示器变化取消信号
-│   ├── WorkspaceStateObserver.swift  # 锁屏和空间变化信号
 │   ├── ClipboardReader.swift  # 读取受限图片数据并交给统一 decoder
-│   └── FileImageWriter.swift  # 用户导出文件的原子字节写入，路径与恢复区域隔离
+│   ├── FileImageWriter.swift  # 用户导出文件的原子字节写入，路径与恢复区域隔离
+│   └── Lifecycle/
+│       ├── ApplicationInstanceLock.swift  # 同一用户会话的独立进程锁
+│       ├── DisplayChangeObserver.swift  # 显示器变化取消信号
+│       └── WorkspaceStateObserver.swift  # 锁屏和空间变化信号
 └── Persistence/
     ├── JSONSettingsStore.swift  # 设置编码读取
     ├── PinRecoveryStore.swift  # 设置恢复写入清理的唯一串行 actor
