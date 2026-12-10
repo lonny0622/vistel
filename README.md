@@ -4,7 +4,7 @@ Snaprill（屏笺）是一款独立 macOS 截图与贴图工具。此前技术�
 
 ## 一、当前状态
 
-本仓库已有技术选型、架构设计和独立研究探针，尚无可运行产品。用户已确认独立重写、完整基础工具栏、贴图恢复可配置且默认关闭、每次仅截一个显示器。实际进度以实施与验证记录为准。
+本仓库已有技术选型、架构设计、独立研究探针及 P1 最小 macOS 工程。当前开发应用有菜单栏入口，截图和贴图功能按实施计划交付。用户已确认独立重写、完整基础工具栏、贴图恢复可配置且默认关闭、每次仅截一个显示器。实际进度以实施与验证记录为准。
 
 [文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 集中维护 P0—P7 开发计划、checklist、阶段退出条件与验收完成定义。换机继续前阅读[开发交接说明](docs/06-delivery/20261210-developer-handoff.md)。设计涉及 AppKit、SwiftUI、ScreenCaptureKit、VisionKit 和本地图片处理。
 
@@ -22,7 +22,7 @@ python3 scripts/run_sdk_probe.py
 
 ## 三、目录边界
 
-`docs/` 保存需求、设计和维护规则；`research/probes/` 保存编译探针；`scripts/` 保存校验入口。未来应用源码布局及逐文件责任见[源码组织规范](docs/01-architecture/20261210-source-layout.md)，本轮没有建立空壳应用。仓库使用独立 Git 维护设计、规范和检查工具，版本以实际 git log 为准。
+`App/` 保存 macOS 应用与宿主测试，`Packages/ScreenPinKit/` 保存四个 Swift 模块及其测试。`docs/` 保存需求、设计和维护规则，`research/probes/` 保存研究探针，`scripts/` 保存校验入口。 [源码组织规范](docs/01-architecture/20261210-source-layout.md)
 
 ## 四、换机继续
 

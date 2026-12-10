@@ -1,0 +1,251 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000000000000000000001 /* ScreenPinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010; };
+		A00000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011; };
+		A00000000000000000000003 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
+		A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013; };
+		A00000000000000000000005 /* ScreenPinCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000051; };
+		A00000000000000000000006 /* ScreenPinApplication in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000052; };
+		A00000000000000000000007 /* ScreenPinImaging in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000053; };
+		A00000000000000000000008 /* ScreenPinMacPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000054; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000010 /* ScreenPinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/ScreenPinApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000011 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/AppDelegate.swift; sourceTree = "<group>"; };
+		A00000000000000000000012 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/StatusItemController.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* StatusItemControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/StatusItemControllerTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000014 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration/Base.xcconfig; sourceTree = "<group>"; };
+		A00000000000000000000015 /* Snaprill.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snaprill.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000016 /* ScreenPinAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScreenPinAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000020 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000021 /* ScreenPin */,
+				A00000000000000000000022 /* ScreenPinAppTests */,
+				A00000000000000000000014 /* Base.xcconfig */,
+				A00000000000000000000023 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000021 /* ScreenPin */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000010 /* ScreenPinApp.swift */,
+				A00000000000000000000011 /* AppDelegate.swift */,
+				A00000000000000000000012 /* StatusItemController.swift */,
+			);
+			path = ScreenPin;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000022 /* ScreenPinAppTests */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */,);
+			name = ScreenPinAppTests;
+			path = Tests/ScreenPinAppTests;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000023 /* Products */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000015 /* Snaprill.app */, A00000000000000000000016 /* ScreenPinAppTests.xctest */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000030 /* ScreenPinApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000072;
+			buildPhases = (A00000000000000000000040 /* Sources */, A00000000000000000000042 /* Frameworks */,);
+			buildRules = ();
+			dependencies = ();
+			name = ScreenPinApp;
+			packageProductDependencies = (
+				A00000000000000000000051 /* ScreenPinCore */,
+				A00000000000000000000052 /* ScreenPinApplication */,
+				A00000000000000000000053 /* ScreenPinImaging */,
+				A00000000000000000000054 /* ScreenPinMacPlatform */,
+			);
+			productName = Snaprill;
+			productReference = A00000000000000000000015 /* Snaprill.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000000031 /* ScreenPinAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000073;
+			buildPhases = (A00000000000000000000041 /* Sources */, A00000000000000000000043 /* Frameworks */,);
+			buildRules = ();
+			dependencies = (A00000000000000000000056 /* Test host */,);
+			name = ScreenPinAppTests;
+			productName = ScreenPinAppTests;
+			productReference = A00000000000000000000016 /* ScreenPinAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000032 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A00000000000000000000031 = {TestTargetID = A00000000000000000000030; };
+				};
+			};
+			buildConfigurationList = A00000000000000000000071;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = A00000000000000000000020;
+			packageReferences = (A00000000000000000000050 /* ScreenPinKit */,);
+			productRefGroup = A00000000000000000000023 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A00000000000000000000030 /* ScreenPinApp */, A00000000000000000000031 /* ScreenPinAppTests */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000001 /* ScreenPinApp.swift in Sources */,
+				A00000000000000000000002 /* AppDelegate.swift in Sources */,
+				A00000000000000000000003 /* StatusItemController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000041 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000042 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000005 /* ScreenPinCore in Frameworks */,
+				A00000000000000000000006 /* ScreenPinApplication in Frameworks */,
+				A00000000000000000000007 /* ScreenPinImaging in Frameworks */,
+				A00000000000000000000008 /* ScreenPinMacPlatform in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000043 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A00000000000000000000050 /* ScreenPinKit */ = {isa = XCLocalSwiftPackageReference; relativePath = ../Packages/ScreenPinKit; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000051 /* ScreenPinCore */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = ScreenPinCore; };
+		A00000000000000000000052 /* ScreenPinApplication */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = ScreenPinApplication; };
+		A00000000000000000000053 /* ScreenPinImaging */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = ScreenPinImaging; };
+		A00000000000000000000054 /* ScreenPinMacPlatform */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = ScreenPinMacPlatform; };
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000055 /* Test host proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000032 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000030;
+			remoteInfo = ScreenPinApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000056 /* Test host */ = {isa = PBXTargetDependency; target = A00000000000000000000030; targetProxy = A00000000000000000000055; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000061 /* Debug project */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A00000000000000000000014 /* Base.xcconfig */;
+			buildSettings = {ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; };
+			name = Debug;
+		};
+		A00000000000000000000062 /* Release project */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A00000000000000000000014 /* Base.xcconfig */;
+			buildSettings = {SWIFT_COMPILATION_MODE = wholemodule; };
+			name = Release;
+		};
+		A00000000000000000000063 /* Debug app */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "屏笺";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development;
+				PRODUCT_MODULE_NAME = ScreenPinApp;
+				PRODUCT_NAME = Snaprill;
+			};
+			name = Debug;
+		};
+		A00000000000000000000064 /* Release app */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "屏笺";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development;
+				PRODUCT_MODULE_NAME = ScreenPinApp;
+				PRODUCT_NAME = Snaprill;
+			};
+			name = Release;
+		};
+		A00000000000000000000065 /* Debug app tests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Snaprill.app/Contents/MacOS/Snaprill";
+			};
+			name = Debug;
+		};
+		A00000000000000000000066 /* Release app tests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Snaprill.app/Contents/MacOS/Snaprill";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000071 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000061, A00000000000000000000062,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000000000000000000072 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000063, A00000000000000000000064,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000000000000000000073 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000065, A00000000000000000000066,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000032 /* Project object */;
+}

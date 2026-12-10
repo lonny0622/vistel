@@ -2,12 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计权威，未实现 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-10 |
+| 基础像素与错误类型已进入源码，其他契约按阶段实现 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-10 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
 
 本篇定义新应用模块边界的完整提议。签名采用 Swift 记法但不是生产代码；下文记录类型的全部业务字段，内部 helper 不属于公共契约。实现创建公共 Swift 类型后，由同一次变更明确哪些定义转由源码维护，正文保留单位、时序、错误和所有权，不长期复制两份字段表。
+
+P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `ScreenPinError`、`ErrorCode` 的定义交给源码维护。 [像素类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/PixelGeometry.swift) · [错误类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift)
 
 所有 `throws` 操作仅对外抛 ScreenPinError，取消归一为 `.cancelled`。可选字段明确为 `?`；没有声明默认的调用入参必须显式提供。异步方法最多一次终结；不在内部无限重试。下列数字必须有限、非 NaN。数值溢出在分配前返回 `.invalidInput`，不能通过整型环绕绕过上限。
 
@@ -18,9 +20,9 @@
 | Revision、Epoch、Generation | UInt64；从 1 开始，单调增加；失效不复用；溢出结束对应会话 |
 | DisplayID | CGDirectDisplayID 的 UInt32 值，仅当前系统枚举周期可用；恢复不得作为稳定主键 |
 | SystemWindowID | CGWindowID 的 UInt32 值，必须同时核对 pid、epoch 与存在性 |
-| PixelSize | width、height: Int；各 ≥ 1，乘积与上限预校验 |
+| PixelSize | 宽高为正，乘积溢出及源图上限在构造时检查 |
 | PixelPoint | x、y: Double；原图左上原点，单位原图像素；可为亚像素 |
-| PixelRect | x、y、width、height: Double；左上原点，正宽高；crop 必须落整像素 |
+| PixelRect | 左上原点、有限坐标、正宽高；crop 必须落整像素 |
 | LogicalRect / LogicalPoint | 同样的四/二个 Double 字段，单位 point；目标屏局部左上原点 |
 | ScreenRect | x、y、width、height: Double；AppKit 全局 point，左下原点；正宽高 |
 | ColorRGBA | red、green、blue、alpha: Double，范围 0...1，sRGB；默认红色 (1,0,0,1) |
@@ -270,7 +272,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 <a id="errors"></a>
 ## 六、错误分类与处理方
 
-ScreenPinError = `code: ErrorCode`、`operation: String`（稳定操作名）、`retryable: Bool`、`diagnosticID: UUID`。不包含像素、窗口标题、OCR 正文或剪贴板。UI 文案本地化映射，OS 原始错误仅记录 domain/code 与脱敏上下文。
+`ScreenPinError` 携带稳定操作名、可重试信息与脱敏诊断标识。UI 文案本地化映射，OS 原始错误仅记录 domain/code 与脱敏上下文。 [错误字段](../../Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift)
 
 | ErrorCode 枚举值 | 失败后状态与处理方 |
 | --- | --- |

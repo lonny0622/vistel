@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 后续实现采用的工程约束，生产目录尚未创建 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-10 |
+| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-10 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源

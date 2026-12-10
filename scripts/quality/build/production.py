@@ -31,13 +31,17 @@ def run_implementation_gate(root, layout, runner=subprocess.run):
     if "ScreenPinAppTests" not in testables:return ["Scheme must execute ScreenPinAppTests"], []
     errors.extend(check_effective_settings(root))
     if errors:return errors, []
+    derived_data = root.resolve() / "local-results/DerivedData"
+    xcode = [
+        "xcodebuild", "-project", "App/ScreenPin.xcodeproj", "-scheme", "ScreenPin", "-configuration", "Debug",
+        "-destination", "platform=macOS", "-derivedDataPath", str(derived_data), "CODE_SIGNING_ALLOWED=NO",
+        # Xcode's custom Locations preferences can override the DerivedData products and intermediates.
+        f"SYMROOT={derived_data / 'Build/Products'}", f"OBJROOT={derived_data / 'Build/Intermediates.noindex'}",
+    ]
     commands = [
         ["xcrun", "swift", "test", "--package-path", "Packages/ScreenPinKit", "--scratch-path", "local-results/SwiftPM"],
-        ["xcodebuild", "-project", "App/ScreenPin.xcodeproj", "-scheme", "ScreenPin", "-configuration", "Debug",
-         "-destination", "platform=macOS", "-derivedDataPath", "local-results/DerivedData", "CODE_SIGNING_ALLOWED=NO", "build-for-testing"],
-        ["xcodebuild", "-project", "App/ScreenPin.xcodeproj", "-scheme", "ScreenPin", "-configuration", "Debug",
-         "-destination", "platform=macOS", "-derivedDataPath", "local-results/DerivedData", "CODE_SIGNING_ALLOWED=NO",
-         "-only-testing:ScreenPinAppTests", "test-without-building"],
+        [*xcode, "build-for-testing"],
+        [*xcode, "-only-testing:ScreenPinAppTests", "test-without-building"],
     ]
     evidence = []
     for command in commands:

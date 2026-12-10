@@ -93,6 +93,9 @@ class BuildGraphTests(unittest.TestCase):
             errors, evidence = run_implementation_gate(self.root, self.layout, runner)
         self.assertTrue(errors);self.assertEqual(len(evidence), 2)
         self.assertIn("test", calls[0]);self.assertIn("build-for-testing", calls[1])
+        build_root = self.root.resolve() / "local-results/DerivedData/Build"
+        self.assertIn(f"SYMROOT={build_root / 'Products'}", calls[1])
+        self.assertIn(f"OBJROOT={build_root / 'Intermediates.noindex'}", calls[1])
 
     def test_conditional_build_settings_cannot_hide_release_drift(self):
         data = self.package()

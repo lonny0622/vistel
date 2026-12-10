@@ -117,7 +117,7 @@ python3 scripts/run_sdk_probe.py
 
 check_quality 默认只读，核验派生配置、清单 schema、文件归属/容量、全部条件分支 import 与危险语法、固定格式器/lint、实际 target 依赖和文件成员；不联网、不安装、不扫描旧项目。`--fix-format` 只格式化登记范围中的 Swift。修改清单或门槛后用 `--write-generated` 同步派生文档和配置，随后再次检查。首次准备执行 `python3 scripts/bootstrap_quality.py`，仅下载固定版本并核对 policy.json 记录的 SHA256，保存到已忽略的 local-results/tools。日常检查不联网。SwiftLint 依次从 `SWIFTLINT_BIN`、项目本地缓存或 PATH 获取，版本必须与 policy 一致，缺失/错版直接失败，不静默跳过。
 
-当前无生产 app；默认检查应明确报告 production_swift_files=0，而非宣称架构实现通过。P1 创建产品工程后质量门禁用 `python3 scripts/check_quality.py --require-production`，其本身就要求最小工程/scheme/四个模块测试并运行实际 build/test；缺工程时必须失败，不能以一个源文件代替。具体命令见 quality/build/production.py，当前设计阶段不执行产品构建。SDK 探针始终仅做 type-check。
+P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它要求最小应用、四个模块测试与共享 scheme，达到必要文件条件后实际运行 SwiftPM、Xcode 构建与宿主测试。阶段增量可以先单独验证当前目标，再记录整包门禁待补项。门禁通过命令行将 Xcode 的产物与中间文件落到仓库的 `local-results/DerivedData`。SDK 探针只做 type-check。 [门禁命令](../../scripts/quality/build/production.py) · [阶段证据](../06-delivery/20261210-implementation-validation.md#p1-01-evidence)
 
 .gitignore 的产物目录按根路径限定，不能用通用 build/ 把 scripts/quality/build 一并忽略。质量命令逐项核对维护输入在 Git tracked + untracked 非忽略集合内，漏入共享副本/提交即失败；.gitignore 本身也进入指纹。
 
