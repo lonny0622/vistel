@@ -42,7 +42,8 @@
     "/home/claude-dev/workspaces/ScreenPin/screenpin-review-20261210-3d72c1f8/scripts/quality/repository.py",
     "/home/claude-dev/workspaces/ScreenPin/screenpin-review-20261210-3d72c1f8/scripts/quality/build/__init__.py"
   ],
-  "local_commit_created": false,
+  "local_commit_created": true,
   "clean_input_checks": "clean-input-check.json",
-  "commit_authorization": "User explicitly authorized local commit after quota-blocked final review; review remains incomplete."
+  "commit_authorization": "User explicitly authorized local commit after quota-blocked final review; review remains incomplete.",
+  "design_baseline_commit": "c34916e3771bbeb06d1714ef736a6a03c1625b8c"
 }

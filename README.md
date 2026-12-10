@@ -6,7 +6,7 @@
 
 本仓库目前是技术选型与架构设计交付，尚无可运行应用。用户已确认独立重写、完整基础工具栏、贴图恢复可配置且默认关闭、每次仅截一个显示器。技术建议和验收计划不代表功能已实现。
 
-[文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 记录交付状态、依赖和下一步。设计涉及 AppKit、SwiftUI、ScreenCaptureKit、VisionKit 和本地图片处理。
+[文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 集中维护 P0—P7 开发计划、checklist、阶段退出条件与验收完成定义。换机继续前阅读[开发交接说明](docs/06-delivery/20261210-developer-handoff.md)。设计涉及 AppKit、SwiftUI、ScreenCaptureKit、VisionKit 和本地图片处理。
 
 ## 二、维护入口
 

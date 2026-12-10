@@ -168,11 +168,12 @@ Claude 另提出 Identity/单文件 TextRecognition 目录可考虑合并；它�
 
 补查构建检查器时还收紧了 SwiftPM 产品清单、target 类型、无条件并发设置/重复覆盖，以及 Xcode app/test 的 Debug/Release 有效设置，均有隔离负例；这些将在 R4 首次获得外部代码复核。
 
+<a id="final-recheck"></a>
 ### 4.3 最终复核中断与当前交接
 
 R4 已在同一 cwd/session、Claude Code 2.1.311 / claude-opus-5-5 / high / plan 启动，63 个输入逐个 hash 匹配；运行 182.90 s 后 exit 1，原生结果 is_error=true。CLI 仅返回 [会话额度上限](assets/claude-remediation-recheck-en.txt)，不是评审通过。提示重置为纽约 2026-12-10 01:20，即上海当日 14:20；时间来自 CLI 提示，不保证实际额度立即可用。受审输入保存在[本轮冻结清单](assets/claude-remediation-reviewed-baseline.json)，精确读取范围及状态在[元信息](assets/claude-review-metadata.json)。评审期间宿主/VM 文件都未变化；本节与交付状态为中断后的记录更新。
 
-当前所有已报告 P1/P2 均已修订，本地 53 项检查器回归、质量、文档、SDK 编译通过；[干净输入副本验证](assets/clean-input-check.json)进一步确认不依赖宿主被忽略的 helper。应用仍未实现。原六项 P1 的设计闭环已由 R3 确认，但补充修订与实际 build 检查器尚未获得 R4 最终结论，不能写“全部评审通过”。原要求为复核无问题后提交；额度中断后用户进一步明确授权直接本地提交，按此新授权保存设计基线。最终复核状态仍为未完成，不将提交当作 Claude 通过。
+当前所有已报告 P1/P2 均已修订，本地 53 项检查器回归、质量、文档、SDK 编译通过；[干净输入副本验证](assets/clean-input-check.json)进一步确认不依赖宿主被忽略的 helper。应用仍未实现。原六项 P1 的设计闭环已由 R3 确认，但补充修订与实际 build 检查器尚未获得 R4 最终结论，不能写“全部评审通过”。原要求为复核无问题后提交；额度中断后用户进一步明确授权直接本地提交，按此新授权已以 `c34916e` 保存设计基线。最终复核状态仍为未完成，不将提交当作 Claude 通过。
 
 恢复时仍用 native session 3d72c1f8-2bef-471d-8b09-0c81780f002b、工作区 screenpin-review-20261210-3d72c1f8、原模型/effort/plan 续核 R4 未完成部分。先确认额度恢复、原进程退出、当前输入与冻结版本的差异；交付记录变化需受控刷新，不能更换 cwd 来假装续接。当前 CLI 退出状态与全部原始事件已保留在本机 sessions。更换模型/客户端或由主会话接管评审须由用户另行决定。
 

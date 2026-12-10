@@ -1,20 +1,20 @@
 {
   "kind": "static-document-check",
-  "markdown_files": 16,
-  "topics": 13,
-  "local_references": 82,
+  "markdown_files": 17,
+  "topics": 14,
+  "local_references": 109,
   "external_references_not_network_checked": 14,
-  "explicit_anchors": 100,
+  "explicit_anchors": 109,
   "errors": [],
   "application_tested": false,
   "diagrams_rendered": false,
   "input_fingerprint": {
     "algorithm": "sha256",
-    "digest": "a58bf13664cdc7431ac4724d0238afb75174d713ff8d8606137615f43fdc3d67",
+    "digest": "ac4e8437f04b6bad64fa527ff45064f67adb7c2fc44a64ff0c7d6db1d738a281",
     "files": {
-      "AGENTS.md": "c56c0778ff68eeeaf04a322a96abd206c4872bb2509798987b41b8a993245d15",
-      "README.md": "8bdafc743f1ca9549d2051cc0667629773015b9aff77599c52dbff9622ad758d",
-      "docs/00-product/20261210-scope.md": "df426060970f83b3da2e213649d80539087d8d98fba25cc5fee7f7a4a4037f04",
+      "AGENTS.md": "ef6e5e41b47f9ce6c94089e733bcc1c9eb7d28d33f1665cca1fbed66d782fde8",
+      "README.md": "72cfb6f7972e651bac6bcd2a09781bff85460f868457acc257e2dc60a5ebbe88",
+      "docs/00-product/20261210-scope.md": "db232fdefef93dcd6eff512465087deb627d403e88f24cb7197d289f78fe2b4b",
       "docs/01-architecture/20261210-source-layout.md": "7f2e8075cdc263d7441af59b9f12b56e40f012a45b34ddd804041c19a5ada726",
       "docs/01-architecture/20261210-system-design.md": "7f073d3eb93eaabe5c3d60d8971042e7dc89a656e10489c86a461fd5b3757044",
       "docs/02-domains/20261210-capture-edit-pin.md": "f7c2e9797b7d5717697048f3ed2594195ceef8f70a8ad22bd9ea394c26bc4898",
@@ -23,11 +23,12 @@
       "docs/03-contracts/20261210-domain-contracts.md": "cad10b77ae9cda1c3c1447edee1005c002ce576ad4938587bcc08505cbec8166",
       "docs/04-research/20261210-platform-selection.md": "9eec1671b5af049530e7f7fcf3819ef546081e1f88aef723752bfb80d8b9f6e8",
       "docs/05-governance/20261210-coding-standards.md": "6eba6e5845821121da2e4addaeadc0f0b79e48d15ac019d3f983fdf0c6da3beb",
-      "docs/05-governance/20261210-documentation-policy.md": "b197e99cd51f2c1555ebd23dc72387e3565691d758a93658699fdde9ec7d5b4f",
-      "docs/06-delivery/20261210-claude-design-review.md": "7dfdc0d7f9de40cf11c24bff1c5d71b90376df993abaad12a1dd26f96018a6a1",
+      "docs/05-governance/20261210-documentation-policy.md": "37c856bcd17d11d79bc1b2746e06563d4421ceeb57f39157fd758e96df1e02f4",
+      "docs/06-delivery/20261210-claude-design-review.md": "9e7f1b2056213d792374132b305076a0cc6bf97943f7f230f19685e1abb2e77a",
       "docs/06-delivery/20261210-claude-review-workflow.md": "dca412959f8138005f847946bebf91e5f28b70582e21c7438b188da596f6c239",
-      "docs/06-delivery/20261210-implementation-validation.md": "a6177a9ee58e350583f2d62c1e311bf55d5057de36b4bf95611daa49920b1b3b",
-      "docs/README.md": "3d8b33c206846d13ec14fa384bdad9bf0cd70dfdbf688bf412d0e6357ff67192",
+      "docs/06-delivery/20261210-developer-handoff.md": "360a74cde11eacd1510c609ec55d43523dba8b3b307b45aa17264705745d8916",
+      "docs/06-delivery/20261210-implementation-validation.md": "382f5c416a98b7345a00a39c217a47a090d163356826bf951d3fe171fb8e2192",
+      "docs/README.md": "5063a89efc3c4b2323b6b0695e8c1a3f6a76145bd90bd91fd08f2784c57b4bce",
       "scripts/check_docs.py": "22d3b820c28d21d9198832ad1a263281e3d01a40db62d411566737a0347f29c1",
       "scripts/quality/evidence.py": "8820d9c0a74ab9f008ce4c5a22ff01e0484b8abf3e580b42dd83007f30d7b3da"
     },
@@ -54,6 +55,7 @@
     "docs/05-governance/20261210-documentation-policy.md": true,
     "docs/06-delivery/20261210-claude-design-review.md": true,
     "docs/06-delivery/20261210-claude-review-workflow.md": true,
+    "docs/06-delivery/20261210-developer-handoff.md": true,
     "docs/06-delivery/20261210-implementation-validation.md": true,
     "docs/06-delivery/assets/claude-citation-corrections-en.txt": true,
     "docs/06-delivery/assets/claude-design-review-en.txt": true,
@@ -69,5 +71,5 @@
     "docs/README.md": true,
     "research/probes/AppleSDKProbe.swift": true
   },
-  "recorded_at": "2026-12-10T13:38:25.667057+08:00"
+  "recorded_at": "2026-12-10T13:53:30.249180+08:00"
 }
