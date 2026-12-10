@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1-01 至 P1-04 通过，P0 两款客户端延期验证 | 全项目、App、Packages、research、scripts | 2026-12-10 | 2026-12-10 |
+| P1 生产门禁通过，桌面生命周期待验收 | 全项目、App、Packages、research、scripts | 2026-12-10 | 2026-12-10 |
 
 <a id="state"></a>
 ## 一、当前交付与下一步
 
 已建立独立项目、范围、选型、架构、领域机制、跨模块契约和文档维护规则；本轮按用户要求补齐[源码逐文件责任](../01-architecture/20261210-source-layout.md)及[编码规范](../05-governance/20261210-coding-standards.md)，同时落地可执行的质量检查。用户确认了贴图恢复默认关闭及单屏范围；技术基线仍是推荐设计。没有可安装应用，没有修改旧工程或已安装副本，没有迁移激活/私有数据，已初始化独立 Git；Claude 最终复核因额度中断；用户随后明确授权直接本地提交当前设计基线。此授权不改变复核未完成的事实，生产实现与发布仍待后续实施。
 
-开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-01 至 P0-04 和 P0-06 已完成，P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-01 至 P1-04 已完成，接续 P1-05 的正式生产门禁。 [客户端证据](#p0-05-evidence) · [P1-04 应用生命周期证据](#p1-04-evidence)
+开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-01 至 P0-04 和 P0-06 已完成，P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-01 至 P1-05 已完成，接续 P1-06 的签名开发应用桌面回归。 [客户端证据](#p0-05-evidence) · [P1-05 门禁证据](#p1-05-evidence)
 
 <a id="gates"></a>
 ## 二、开发计划与执行 checklist
@@ -27,7 +27,7 @@
 | 工作包 | 依赖与主要产物 | 退出条件 / 验收落点 | 当前状态 |
 | --- | --- | --- | --- |
 | P0 平台风险验证 | 设计基线；自造内容的采集/焦点/Live Text/滚动实验与兼容记录 | 核心路径有真机证据；失败形成明确替代方案与规格修订 | P0-01 至 P0-04 和 P0-06 完成；P0-05 两款客户端待测，按用户决定继续 P1 |
-| P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | P1-01 至 P1-04 通过，接续 P1-05 |
+| P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | P1-01 至 P1-05 通过，接续 P1-06 |
 | P2 三种截图与文档输出 | P1；冻结采集、坐标、文档历史、统一渲染/编码/输出 | A01、A10、A13 中相关路径通过，选区外像素不进入源文档 | 未开始 |
 | P3 完整工具栏与贴图 | P2；全部基础工具、共享 Canvas、贴图与裁剪 | A02、A03、A10、A11 相关路径通过，R02/R03/R10 完整 | 未开始 |
 | P4 OCR 选字 | P2 的版本/渲染和 P3 的 Canvas/贴图；单入口 Live Text | A04、A05 通过，复制后可继续操作，R04/R05 完整 | 未开始 |
@@ -183,7 +183,7 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 - [x] P1-02：实现最小强类型、错误和预算，完成 `DocumentStore` 的 create/openView/closeView/checkout 及 `ImagePipeline` 的预留、实际 RGBA8 缓冲和租约释放，验证并发取消与 owner 关闭。见[生命周期证据](#p1-02-evidence)。
 - [x] P1-03：接入最小真实 `ScreenCaptureService`，验证采集前置检查与自造图像到文档及窗口的链路。开发应用实际取屏和完整三种截图交后续授权场景与 P2。见[窗口与采集证据](#p1-03-evidence)。
 - [x] P1-04：实现单实例、重打开主面板、常驻状态栏、设置入口和会话窗口清理。验证进程锁、重打开和设置窗口复用、取消关闭临时窗口及保留文档。见[应用生命周期证据](#p1-04-evidence)。
-- [ ] P1-05：四个 package targets 各有相关行为测试，app 的 `WindowCleanupTests.swift` 进入共享 scheme；真实运行 `check_quality.py --require-production` 的 SwiftPM 和 Xcode build/test。
+- [x] P1-05：四个 package targets 均有行为测试，`WindowCleanupTests.swift` 进入共享 scheme，`check_quality.py --require-production` 实际完成 SwiftPM、Xcode 构建与宿主测试。见[生产门禁证据](#p1-05-evidence)。
 - [ ] P1-06：在开发身份下反复启动/退出、菜单 tracking、取消、锁屏/换屏，验证 generation 失效、任务/流/timer/observer 终止和窗口清零；不设置自动拉起进程。
 
 完成条件：真实工程可构建启动，菜单与主面板有入口；最小图片/文档/窗口闭环可观测；门禁实际执行而非只统计源文件，A11/A13 相关基础场景通过。不得覆盖旧应用或把生产身份用于反复临时签名。
@@ -219,6 +219,11 @@ AppKit 宿主测试把 2×2 自造图像转成文档并显示，逐字节对比�
 应用以每用户临时文件上的进程锁限制同一 bundle ID 单实例，启动时显示主面板，重打开时优先显示已有文档。状态栏提供打开、截取当前屏幕、设置和退出。设置窗口显示录屏授权状态，权限请求只响应用户按钮。会话失焦或显示器变化时取消任务并清理 session 窗口，文档窗口单独持有像素与文档租约。 [应用入口](../../App/ScreenPin/Composition/AppDelegate.swift) · [会话协调](../../App/ScreenPin/Coordination/SessionCoordinator.swift)
 
 SwiftPM 实测锁占用拒绝另一份打开，释放后可重新取得。宿主测试直接触发 AppKit 重打开和设置菜单动作，核对窗口复用。取消测试确认临时面板移除、延迟返回的图像窗口被释放且已有文档可见。真实双击、多次退出、菜单 tracking、锁屏及换屏仍按 P1-06 验证。R08、A11、A13。 [测试与检查记录](assets/p1-04-lifecycle-result.json)
+
+<a id="p1-05-evidence"></a>
+#### 2.3.5 P1-05 完整生产门禁
+
+`python3 scripts/check_quality.py --require-production` 在本机通过。三个执行命令均返回 0，涵盖四个库的 16 项 SwiftPM 行为测试、共享 scheme 的 Xcode `build-for-testing` 和 7 项 `ScreenPinAppTests` 宿主测试。新增窗口清理测试重复打开和关闭自造文档 12 次，每轮可见窗口均回到基线。关闭两个共享原图的文档窗口后，两个文档和窗口登记均消失，图像仓库可以重新预留全部 512 MiB 预算。该测试只预留预算，未分配 512 MiB 实际内存。R08，A11/A13 的基础回归。开发签名版的真实桌面验证仍在 P1-06。 [门禁命令与结果](assets/p1-05-production-gate-result.json)
 
 ### 2.4 P2：完成冻结截图、文档与输出
 

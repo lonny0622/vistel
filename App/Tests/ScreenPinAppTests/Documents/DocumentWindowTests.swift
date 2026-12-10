@@ -8,7 +8,7 @@ import XCTest
 final class DocumentWindowTests: XCTestCase {
     @MainActor func testSyntheticPixelsOpenAndCloseAnOwnedWindow() async throws {
         let composition = CompositionRoot()
-        let image = try fixtureImage()
+        let image = try DocumentImageFixture.make()
         let window = try await composition.presentImage(image, origin: .screenshot)
         XCTAssertTrue(window.isVisible)
         do {
@@ -19,7 +19,7 @@ final class DocumentWindowTests: XCTestCase {
                 displayed.cgImage(forProposedRect: nil, context: nil, hints: nil)
             )
             let pixels = try XCTUnwrap(cgImage.dataProvider?.data)
-            XCTAssertEqual(pixels as Data, fixtureBytes)
+            XCTAssertEqual(pixels as Data, DocumentImageFixture.bytes)
         } catch {
             await composition.windows.close(window)
             throw error
@@ -55,7 +55,7 @@ final class DocumentWindowTests: XCTestCase {
 
     @MainActor func testCancellingSessionClosesTransientWindowsAndDropsLateDocument() async throws {
         let composition = CompositionRoot()
-        let image = try fixtureImage()
+        let image = try DocumentImageFixture.make()
         let kept = try await composition.presentImage(image, origin: .clipboard)
         let late = try await composition.prepareImage(image, origin: .screenshot)
         let source = DelayedDocumentWindow()
@@ -94,32 +94,6 @@ final class DocumentWindowTests: XCTestCase {
         XCTAssertNil(late.contentView)
         XCTAssertTrue(kept.isVisible)
         await composition.windows.closeAll()
-    }
-
-    private var fixtureBytes: Data {
-        Data([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
-    }
-
-    private func fixtureImage() throws -> CGImage {
-        let provider = try XCTUnwrap(CGDataProvider(data: fixtureBytes as CFData))
-        return try XCTUnwrap(
-            CGImage(
-                width: 2,
-                height: 2,
-                bitsPerComponent: 8,
-                bitsPerPixel: 32,
-                bytesPerRow: 8,
-                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: [
-                    .byteOrder32Big,
-                    CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                ],
-                provider: provider,
-                decode: nil,
-                shouldInterpolate: false,
-                intent: .defaultIntent
-            )
-        )
     }
 }
 

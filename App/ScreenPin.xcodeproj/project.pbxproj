@@ -24,6 +24,8 @@
 		A00000000000000000000080 /* MainMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E; };
 		A00000000000000000000081 /* MainPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F; };
 		A00000000000000000000082 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000024; };
+		A00000000000000000000083 /* WindowCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000025; };
+		A00000000000000000000084 /* DocumentImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000026; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +46,8 @@
 		A0000000000000000000001E /* MainMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/MainMenuBuilder.swift; sourceTree = "<group>"; };
 		A0000000000000000000001F /* MainPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Home/MainPanelController.swift; sourceTree = "<group>"; };
 		A00000000000000000000024 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsWindowController.swift; sourceTree = "<group>"; };
+		A00000000000000000000025 /* WindowCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lifecycle/WindowCleanupTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000026 /* DocumentImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentImageFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -78,7 +82,7 @@
 		};
 		A00000000000000000000022 /* ScreenPinAppTests */ = {
 			isa = PBXGroup;
-			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */,);
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */,);
 			name = ScreenPinAppTests;
 			path = Tests/ScreenPinAppTests;
 			sourceTree = "<group>";
@@ -168,7 +172,7 @@
 		A00000000000000000000041 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */,);
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
