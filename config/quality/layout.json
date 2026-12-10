@@ -10,6 +10,7 @@
         "SwiftUI",
         "Observation",
         "CoreGraphics",
+        "UniformTypeIdentifiers",
         "OSLog",
         "ScreenPinCore",
         "ScreenPinApplication",

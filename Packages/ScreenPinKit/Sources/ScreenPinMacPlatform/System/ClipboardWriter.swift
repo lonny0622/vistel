@@ -1,7 +1,8 @@
 import AppKit
+import ScreenPinApplication
 import ScreenPinCore
 
-@MainActor public struct ClipboardWriter {
+@MainActor public struct ClipboardWriter: ClipboardOutputPort {
     private let pasteboard: NSPasteboard
 
     public init(pasteboard: NSPasteboard = .general) { self.pasteboard = pasteboard }

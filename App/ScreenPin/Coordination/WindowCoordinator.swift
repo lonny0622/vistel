@@ -5,22 +5,31 @@ import ScreenPinImaging
 
 @MainActor final class WindowCoordinator: NSObject, NSWindowDelegate {
     private struct OpenWindow {
-        let window: NSWindow
+        let window: EditorWindow
         let token: ViewToken
     }
 
     private let documents: DocumentStore
     private let images: ImagePipeline
     private let registry: WindowRegistry
+    private let output: ExportService
     private var presenting: Set<ViewTokenID> = []
     private var windows: [ObjectIdentifier: OpenWindow] = [:]
     private var closing: [ViewTokenID: Task<Void, Never>] = [:]
 
-    init(documents: DocumentStore, images: ImagePipeline, registry: WindowRegistry) {
+    init(
+        documents: DocumentStore,
+        images: ImagePipeline,
+        registry: WindowRegistry,
+        output: ExportService
+    ) {
         self.documents = documents
         self.images = images
         self.registry = registry
+        self.output = output
     }
+
+    var hasSavePanel: Bool { windows.values.contains { $0.window.commands?.savePanel != nil } }
 
     /// Takes ownership of the initial view once the window is installed, or closes it on failure.
     func prepare(_ document: DocumentHandle) async throws(ScreenPinError) -> NSWindow {
@@ -44,6 +53,14 @@ import ScreenPinImaging
                 throw ScreenPinError(.cancelled, operation: "presentDocument")
             }
             let window = DocumentWindowFactory.makeWindow(image: image)
+            let controller = EditorController(
+                window: window,
+                token: token,
+                documents: documents,
+                output: output
+            )
+            window.commands = controller
+            window.contentView?.menu = controller.makeContextMenu()
             window.delegate = self
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
             registry.register(window, owner: .document(token.documentID))
@@ -73,6 +90,8 @@ import ScreenPinImaging
         else { return }
         registry.remove(window)
         window.delegate = nil
+        record.window.commands?.invalidate()
+        record.window.commands = nil
         window.contentView = nil
         let token = record.token
         let cleanup = Task { @MainActor [documents, images, weak self] in

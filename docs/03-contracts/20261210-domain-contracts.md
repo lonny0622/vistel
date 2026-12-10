@@ -138,6 +138,7 @@ func apply(_ change: EditTransaction, to id: DocumentID) async throws -> Documen
 func undo(_ id: DocumentID, actionID: ActionID, expectedRevision: Revision) async throws -> DocumentSnapshot
 func redo(_ id: DocumentID, actionID: ActionID, expectedRevision: Revision) async throws -> DocumentSnapshot
 func closeView(_ token: ViewToken) async
+func closeView(_ token: ViewToken, ifRevision revision: Revision) async -> Bool
 // ImagePipeline actor；返回的租约由调用方释放。
 func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner) async throws -> RasterLease
 func renderTile(_ document: DocumentRead, tile: TileRequest, owner: LeaseOwner) async throws -> RasterLease
@@ -151,6 +152,8 @@ func saveImage(_ request: ImageExportRequest, to url: URL) async throws -> Expor
 ```
 
 renderTile 与全图渲染使用同一 source 坐标和内容版本，马赛克网格锚定原图，不在每个 tile 重新布局文字；输出最长边不超过 2048，CPU 可见区域绘制，不要求上传完整长图纹理。
+
+导出请求先取得独立 checkout，并核对 `expectedRevision`。相同 ActionID 和参数的并发请求等待同一份输出，完成后重放原结果。输出成功后，文档 actor 在同一次操作中比较 revision 并移除对应 ViewToken。只有移除成功且窗口仍绑定该 token 时，编辑器才关闭窗口。
 
 首个 contentRevision 为 1；apply/undo/redo 均产生新 revision，不回退版本号。ActionID 在同一 DocumentID 的存活期间去重，重复相同内容返回原 receipt；重复 ID 不同参数 `.invalidInput`。expectedRevision 不匹配返回 `.staleRevision`，不强行重试覆盖。create 的返回包含第一份 ViewToken，创建失败不发布文档或视图并回收内部 retain。openView 在原视图仍存活时递增；closeView 只删除匹配 token，重复关闭不下溢；最后视图关闭使 document owner 关闭，已 checkout 的 operation/view 独立租约仍有效。编辑器转贴图先 open 新 token，装配成功才 close 旧 token；失败只 close 新 token。checkout 在返回前再次核对文档未关闭，否则释放自己取得的租约并返回 cancelled；普通 snapshot 仅供 UI 元数据，不能作为后台像素持有凭证。文档被关闭后新操作返回 `.notFound`。copyAndClose 按领域文档的 revision 复核关闭，剪贴板不能回滚；即使后续关闭失败也不能反向清空用户剪贴板。
 

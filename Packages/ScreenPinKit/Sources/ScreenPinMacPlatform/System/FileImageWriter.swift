@@ -1,8 +1,9 @@
 import Foundation
+import ScreenPinApplication
 import ScreenPinCore
 
 /// Serializes writes to user-selected export destinations separately from application storage.
-public actor FileImageWriter {
+public actor FileImageWriter: FileImageOutputPort {
     private let protectedDirectory: URL
 
     public init(protectedDirectory: URL) { self.protectedDirectory = protectedDirectory }

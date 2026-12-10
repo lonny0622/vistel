@@ -1,7 +1,7 @@
 import AppKit
 
 @MainActor enum DocumentWindowFactory {
-    static func makeWindow(image: CGImage) -> NSWindow {
+    static func makeWindow(image: CGImage) -> EditorWindow {
         let size = NSSize(width: image.width, height: image.height)
         let frame = CGRect(
             x: 0,
@@ -9,7 +9,7 @@ import AppKit
             width: min(768, max(240, size.width)),
             height: min(512, max(160, size.height))
         )
-        let window = NSWindow(
+        let window = EditorWindow(
             contentRect: frame,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,

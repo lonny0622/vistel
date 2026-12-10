@@ -1,0 +1,130 @@
+{
+  "task": "P2-05",
+  "status": "通过",
+  "p2_exit_status": "待测",
+  "requirements": [
+    "R01",
+    "R07"
+  ],
+  "related_scenarios": [
+    "A01",
+    "A10",
+    "A13"
+  ],
+  "base_commit": "6314390c80f8d83ddb2e946acb6d1b3ee2a161bb",
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2"
+  },
+  "commands": [
+    "python3 scripts/check_quality.py --require-production",
+    "python3 scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests",
+    "codesign --verify --strict local-results/development/Snaprill.app",
+    "local-results/p1-06/desktop-lifecycle-trial local-results/development/Snaprill.app cycle",
+    "xcrun swift local-results/p2-acceptance/ActiveDisplayReport.swift",
+    "xcodebuild -xctestrun local-results/p2-acceptance/signed-test/ScreenPin_macosx27.2-arm64.xctestrun -destination platform=macOS,arch=arm64 -only-testing:ScreenPinAppTests/DocumentWindowTests/testInvalidCaptureSpaceFailsBeforeReadingDesktopPixels test-without-building"
+  ],
+  "input_sha256": {
+    "App/ScreenPin.xcodeproj/project.pbxproj": "8d9a4c6f82c1b932f4f97f7770174dd90231ca636c0c99fd45f3e8d7c46ae409",
+    "App/ScreenPin/Composition/AppDelegate.swift": "b3a71fdbbfd0524448324a9369494f066ae7bd1f01b3f67c41238a7c30000e30",
+    "App/ScreenPin/Composition/CompositionRoot.swift": "59160a03941ca53c1cdafa6290379306cd5f2d43113a3e5ef49516942f8881d3",
+    "App/ScreenPin/Coordination/DocumentWindowFactory.swift": "69ca1230cc1de6db65f4700177cb88187e27638a8ecc30da79f8dc4f61711e32",
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "0fd22af63d8a198d1540e388568357494284bcd464c50e58f5584645a735994d",
+    "App/ScreenPin/Features/Editor/EditorController.swift": "4711495409768e9d290ac080f274c01d8ec53335eb2ffaeeb59fbae591673ac8",
+    "App/ScreenPin/Features/Editor/EditorWindow.swift": "1701f3265fc72ff4c44c4ca3dcadeeefd220183e85dd5bdb6371a1c496bd8ff3",
+    "App/Tests/ScreenPinAppTests/Documents/DocumentOutputTests.swift": "8f3e7947f0fb951e817846223df7477edcf60bb976fef7cc8a3dcfedb49f4fdf",
+    "App/Tests/ScreenPinAppTests/Lifecycle/WindowCleanupTests.swift": "6d618aeccd44a98bd2ba935f3b173c0b8f1219bce8ebb4346b29714b1a428e00",
+    "App/Tests/ScreenPinAppTests/Support/DocumentOutputFixture.swift": "d624e292773000f5f6e073d25003fc6df10159680f28e14191f4d3d96e2b24e6",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift": "42587f8a43e0223ef6252a4b432a43f5f1990c52e325b7cc93a4ad113ec4a816",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Export/ExportModels.swift": "5f3f67ce490d717c1d9332da268c9118ca7ae359e2c077d0929153585a09ba0d",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Export/ExportService.swift": "33c80a24e4e24320cf634541dec6ac2662f9e0c6ba6d2e8fa9b6ec349526cc1a",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/OutputPort.swift": "096d92b1db5d4c8c45097ad8f2b2706580acf59933d0560483cdef891764f7ab",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/ClipboardWriter.swift": "0a93ac735e64d07349238fb6f24b18b21f242ca3f8ccd20ab9ed47b69f0ed3b9",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/FileImageWriter.swift": "886a71dcab2feab11dc198ccf10c60ff3ef09a1aa88191db58c68baca4fb633c",
+    "config/quality/layout.json": "9cf3e2d5faf998e1a4a09f520ae69aebfad5df6f6fd210e0d7c1c58a81441a1c"
+  },
+  "production_gate": {
+    "command_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "input_digest": "8ef7c913f0fcffaa44f9eb3442280304af7a3c1cadb8a8e3729c46d76de7c7b6",
+    "package_tests": 25,
+    "app_host_tests": 22,
+    "existing_research_warnings": 3
+  },
+  "document_output_xctest": {
+    "testCancellingNativeSavePanelLeavesTheDocumentOpen()": "Passed",
+    "testClipboardAndDiskFullFailuresKeepDocumentsAndPreviousOutputs()": "Passed",
+    "testCopyAndCloseClosesOnlyTheExportedViewAndKeepsPNG()": "Passed",
+    "testDocumentContextMenuCopiesAndCloses()": "Passed",
+    "testEditDuringExportKeepsTheNewVersionAndMergesDuplicateActions()": "Passed",
+    "testSaveWritesTheGoldenCroppedPNGWithoutClosing()": "Passed"
+  },
+  "observations": [
+    "The editor context menu placed a PNG on a named pasteboard and closed only the matching view after revision validation.",
+    "The same ActionID produced one clipboard write for overlapping calls. An edit committed during checkout left the new revision open while copying the earlier 2 by 2 pixels.",
+    "The simulated clipboard rejection and file port disk-full failure kept the document and earlier outputs. A real PNG save produced the exact green and white crop bytes at 1 by 2 pixels.",
+    "The native save panel returned no destination on cancel; the document stayed open and the fixture folder stayed empty."
+  ],
+  "signed_desktop": {
+    "application_name": "Snaprill.app",
+    "bundle_identifier": "local.snaprill.screenpin.development",
+    "strict_signature_and_designated_requirement_match": true,
+    "lifecycle": [
+      "cycle=1 pid=20214 reopened=20214 rejected_duplicate=20216 live_apps=0",
+      "cycle=2 pid=20220 reopened=20220 rejected_duplicate=20239 live_apps=0",
+      "cycle=3 pid=20242 reopened=20242 rejected_duplicate=20244 live_apps=0",
+      "desktop_launch_cycles=passed count=3"
+    ],
+    "display_report": [
+      "active_status=0 active_displays=1",
+      "online_status=0 online_displays=1",
+      "display_id=2 builtin=0 points=1920x1080 pixels=3840x2160 backing=2.0",
+      "development_instances=0"
+    ],
+    "matching_signed_xctest_host_preflight": "permissionDenied",
+    "signed_xctest_host_captured_pixels": false,
+    "desktop_control_attempts": {
+      "bundle_path": "Sky Computer Use native pipe startup failed",
+      "bundle_identifier": "Sky Computer Use native pipe startup failed"
+    }
+  },
+  "pending": [
+    "A01 and related A13: Real display, reverse-selection and window capture in the signed development product, and a simultaneous physical dual-display mixed-DPI setup with a window crossing displays.",
+    "A10 full scroll-capture right-click workflow: P5-08.",
+    "Real lock-screen regression remains deferred to P7-01."
+  ],
+  "logs": {
+    "production-check.json": {
+      "path": "local-results/p2-05/production-check.json",
+      "sha256": "f630c083c9f5149481191777c8fbb6e2e0a419b5f55f42574814c88cd8d77beb"
+    },
+    "app-tests.json": {
+      "path": "local-results/p2-05/app-tests.json",
+      "sha256": "e44a78f96410a120431c46ef7d8a93a70d354046a42bba4371d453767c1e9bf8"
+    },
+    "display-report.txt": {
+      "path": "local-results/p2-acceptance/display-report.txt",
+      "sha256": "17a72ec3b688cd6d9e431a72f38aacd6ec5c0d8a54cff61d748c224d1f0a9755"
+    },
+    "signed-lifecycle.log": {
+      "path": "local-results/p2-acceptance/signed-lifecycle.log",
+      "sha256": "e56fb660564d7a68e485144c8e87991982a328c959684e264053df9699120075"
+    },
+    "signed-preflight.log": {
+      "path": "local-results/p2-acceptance/signed-preflight.log",
+      "sha256": "4b51fe186a9ac10c4408870d0a5e9c8f15d3dc3c1aede67f04f3a106a001658c"
+    },
+    "diagnostic-build.log": {
+      "path": "local-results/p2-05/diagnostic-build.log",
+      "sha256": "7f52c41a52b90a230a64c3ed0b1b5a16e73fffa466427471fe283c36faa2257a"
+    }
+  },
+  "recorded_at": "2026-12-10T19:17:32.843566+08:00"
+}

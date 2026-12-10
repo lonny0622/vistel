@@ -59,6 +59,7 @@ import ScreenPinMacPlatform
             importing?.cancel()
             await importing?.value
             await composition.windows.closeAll()
+            await composition.output.cancelAndWait()
             composition.registry.close(ownedBy: .application)
             lifecycle.notice(
                 "Application cleaned up \(self.composition.registry.count) registered windows remaining"
@@ -128,7 +129,7 @@ import ScreenPinMacPlatform
     }
 
     @objc private func captureDisplay(_ sender: Any?) {
-        guard shutdown == nil else { return }
+        guard shutdown == nil, !composition.windows.hasSavePanel else { return }
         let tag =
             (sender as? NSButton)?.tag ?? (sender as? NSMenuItem)?.tag
             ?? CaptureMode.display.rawValue

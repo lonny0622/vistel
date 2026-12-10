@@ -7,6 +7,7 @@ import ScreenPinMacPlatform
 @MainActor final class CompositionRoot {
     private let images: ImagePipeline
     private let documents: DocumentStore
+    let output: ExportService
     let capture: any CapturePort
     let windows: WindowCoordinator
     let registry: WindowRegistry
@@ -14,7 +15,8 @@ import ScreenPinMacPlatform
     init(
         makeCapture: @MainActor (ImagePipeline) -> any CapturePort = {
             ScreenCaptureService(images: $0)
-        }
+        },
+        clipboard: any ClipboardOutputPort = ClipboardWriter()
     ) {
         let images = ImagePipeline()
         let documents = DocumentStore(raster: images)
@@ -23,7 +25,22 @@ import ScreenPinMacPlatform
         self.documents = documents
         capture = makeCapture(images)
         self.registry = registry
-        windows = WindowCoordinator(documents: documents, images: images, registry: registry)
+        let support = URL.applicationSupportDirectory.appendingPathComponent(
+            Bundle.main.bundleIdentifier ?? "local.snaprill.screenpin.development",
+            isDirectory: true
+        )
+        output = ExportService(
+            documents: documents,
+            images: images,
+            clipboard: clipboard,
+            files: FileImageWriter(protectedDirectory: support)
+        )
+        windows = WindowCoordinator(
+            documents: documents,
+            images: images,
+            registry: registry,
+            output: output
+        )
     }
 
     /// Transfer a fresh session's frozen display pixels to a document window.

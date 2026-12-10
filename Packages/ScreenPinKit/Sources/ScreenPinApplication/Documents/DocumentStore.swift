@@ -116,11 +116,22 @@ public actor DocumentStore {
     }
 
     /// Closes only the matching view. The final close unpublishes the document before releasing pixels.
-    public func closeView(_ token: ViewToken) async {
-        guard records[token.documentID]?.views.remove(token.id) != nil else { return }
-        guard records[token.documentID]?.views.isEmpty == true else { return }
-        records.removeValue(forKey: token.documentID)
-        await raster.releaseAll(owner: .document(token.documentID))
+    public func closeView(_ token: ViewToken) async { _ = await removeView(token) }
+
+    /// Checks revision and retires the view in the same actor turn before any pixel cleanup awaits.
+    public func closeView(_ token: ViewToken, ifRevision revision: UInt64) async -> Bool {
+        guard !Task.isCancelled, records[token.documentID]?.snapshot.contentRevision == revision
+        else { return false }
+        return await removeView(token)
+    }
+
+    private func removeView(_ token: ViewToken) async -> Bool {
+        guard records[token.documentID]?.views.remove(token.id) != nil else { return false }
+        if records[token.documentID]?.views.isEmpty == true {
+            records.removeValue(forKey: token.documentID)
+            await raster.releaseAll(owner: .document(token.documentID))
+        }
+        return true
     }
 
     private func record(_ id: DocumentID, operation: String) throws(ScreenPinError) -> Record {

@@ -34,6 +34,10 @@
 		A00000000000000000000094 /* DimensionBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A4; };
 		A00000000000000000000095 /* MagnifierView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A5; };
 		A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000028; };
+		A00000000000000000000096 /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A6; };
+		A00000000000000000000097 /* EditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A7; };
+		A00000000000000000000098 /* DocumentOutputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A8; };
+		A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A9; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -64,6 +68,10 @@
 		A000000000000000000000A4 /* DimensionBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/DimensionBadgeView.swift; sourceTree = "<group>"; };
 		A000000000000000000000A5 /* MagnifierView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/MagnifierView.swift; sourceTree = "<group>"; };
 		A00000000000000000000028 /* SelectionInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture/SelectionInteractionTests.swift; sourceTree = "<group>"; };
+		A000000000000000000000A6 /* EditorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorController.swift; sourceTree = "<group>"; };
+		A000000000000000000000A7 /* EditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorWindow.swift; sourceTree = "<group>"; };
+		A000000000000000000000A8 /* DocumentOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/DocumentOutputTests.swift; sourceTree = "<group>"; };
+		A000000000000000000000A9 /* DocumentOutputFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentOutputFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -88,6 +96,8 @@
 				A00000000000000000000018 /* WindowCoordinator.swift */,
 				A00000000000000000000024 /* SettingsWindowController.swift */,
 				A000000000000000000000A5 /* MagnifierView.swift */,
+				A000000000000000000000A6 /* EditorController.swift */,
+				A000000000000000000000A7 /* EditorWindow.swift */,
 				A000000000000000000000A4 /* DimensionBadgeView.swift */,
 				A000000000000000000000A3 /* SelectionContentView.swift */,
 				A000000000000000000000A2 /* SelectionOverlayWindow.swift */,
@@ -104,7 +114,7 @@
 		};
 		A00000000000000000000022 /* ScreenPinAppTests */ = {
 			isa = PBXGroup;
-			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */,);
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */,);
 			name = ScreenPinAppTests;
 			path = Tests/ScreenPinAppTests;
 			sourceTree = "<group>";
@@ -184,6 +194,8 @@
 				A0000000000000000000000C /* CompositionRoot.swift in Sources */,
 				A00000000000000000000082 /* SettingsWindowController.swift in Sources */,
 				A00000000000000000000095 /* MagnifierView.swift in Sources */,
+				A00000000000000000000096 /* EditorController.swift in Sources */,
+				A00000000000000000000097 /* EditorWindow.swift in Sources */,
 				A00000000000000000000094 /* DimensionBadgeView.swift in Sources */,
 				A00000000000000000000093 /* SelectionContentView.swift in Sources */,
 				A00000000000000000000092 /* SelectionOverlayWindow.swift in Sources */,
@@ -200,7 +212,7 @@
 		A00000000000000000000041 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */,);
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
