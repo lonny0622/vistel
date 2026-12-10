@@ -1,6 +1,6 @@
 import Foundation
 
-public enum CaptureMode: Sendable {
+public enum CaptureMode: Int, CaseIterable, Sendable {
     case display
     case rectangle
     case window

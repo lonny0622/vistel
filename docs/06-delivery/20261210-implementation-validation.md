@@ -9,7 +9,7 @@
 
 已建立独立项目、范围、选型、架构、领域机制、跨模块契约和文档维护规则；本轮按用户要求补齐[源码逐文件责任](../01-architecture/20261210-source-layout.md)及[编码规范](../05-governance/20261210-coding-standards.md)，同时落地可执行的质量检查。用户确认了贴图恢复默认关闭及单屏范围；技术基线仍是推荐设计。没有可安装应用，没有修改旧工程或已安装副本，没有迁移激活/私有数据，已初始化独立 Git；Claude 最终复核因额度中断；用户随后明确授权直接本地提交当前设计基线。此授权不改变复核未完成的事实，生产实现与发布仍待后续实施。
 
-开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-06 的真实锁屏回归经用户同意延期。P2-01 冻结采集基础已验证，接续 P2-02 框选和窗口交互。 [客户端证据](#p0-05-evidence) · [P1-06 桌面证据](#p1-06-evidence) · [P2-01 冻结采集证据](#p2-01-evidence)
+开发 checklist、依赖与各包退出条件在[第二节](#gates)，场景在[第三节](#acceptance)，完成与证据规则在[第七节](#definition-of-done)。P0-05 的飞书和 Claude 图形客户端实测延期到 P5。P1-06 的真实锁屏回归经用户同意延期。P2-01 与 P2-02 已完成，接续文档事务和统一渲染。 [客户端证据](#p0-05-evidence) · [P1-06 桌面证据](#p1-06-evidence) · [P2-02 交互证据](#p2-02-evidence)
 
 <a id="gates"></a>
 ## 二、开发计划与执行 checklist
@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | P0 平台风险验证 | 设计基线；自造内容的采集/焦点/Live Text/滚动实验与兼容记录 | 核心路径有真机证据；失败形成明确替代方案与规格修订 | P0-01 至 P0-04 和 P0-06 完成；P0-05 两款客户端待测，按用户决定继续 P1 |
 | P1 工程与生命周期 | P0 可用路径；真实 app/四个 package targets、最小图片/文档骨架、窗口清理与测试 | `--require-production` 真构建/测试通过；最小窗口闭环无残留 | P1-01 至 P1-05 通过，P1-06 实际锁屏延期至 P7-01 补验 |
-| P2 三种截图与文档输出 | P1；冻结采集、坐标、文档历史、统一渲染/编码/输出 | A01、A10、A13 中相关路径通过，选区外像素不进入源文档 | P2-01 通过，接续 P2-02 |
+| P2 三种截图与文档输出 | P1；冻结采集、坐标、文档历史、统一渲染/编码/输出 | A01、A10、A13 中相关路径通过，选区外像素不进入源文档 | P2-01、P2-02 通过，接续 P2-03 |
 | P3 完整工具栏与贴图 | P2；全部基础工具、共享 Canvas、贴图与裁剪 | A02、A03、A10、A11 相关路径通过，R02/R03/R10 完整 | 未开始 |
 | P4 OCR 选字 | P2 的版本/渲染和 P3 的 Canvas/贴图；单入口 Live Text | A04、A05 通过，复制后可继续操作，R04/R05 完整 | 未开始 |
 | P5 长截图产品化 | P0 风险证据与 P2/P3 的输出/Canvas；状态机、驱动、事务拼接与预览 | A06—A10 及相关 A11/A13 通过，兼容范围与回退结果明确 | 未开始 |
@@ -249,7 +249,7 @@ xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Deb
 ### 2.4 P2：完成冻结截图、文档与输出
 
 - [x] P2-01：实现 DisplayCatalog/WindowCatalog、CaptureSpace/ScreenCoordinateMapper；在背景冻结前锁定目标单屏，全屏/矩形/窗口确认共用冻结帧，确认时无需重采。见[冻结采集实测](#p2-01-evidence)。
-- [ ] P2-02：完成反向框选、Space 调整、窗口跨屏交集、候选退出和显示 epoch 失效；尺寸/放大镜只在有效选择模式显示，取消统一清理。
+- [x] P2-02：完成反向框选、Space 调整、窗口跨屏交集、候选退出和显示 epoch 失效。尺寸/放大镜只在矩形选择中显示，取消统一清理。见[框选与窗口交互证据](#p2-02-evidence)。
 - [ ] P2-03：完成 DocumentValidator/CommandHistory、revision/action 去重、事务失败回滚；预览、导出和后续 OCR 共用 DocumentRenderer 的内容与坐标。
 - [ ] P2-04：接入唯一 ImageCodec 和 ClipboardReader/ClipboardWriter/FileImageWriter；PNG 预编码计入预算，JPEG 白底保存，拒绝非法/超大图片，不设置懒剪贴板 provider。
 - [ ] P2-05：实现 ExportService 与 revision 复核的复制并关闭；模拟剪贴板失败、磁盘满、导出期间编辑和重复动作，不丢旧图、不误关新版本。
@@ -262,6 +262,13 @@ xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Deb
 全屏和矩形以同一显示器冻结帧为源。矩形确认按选区像素复制独立原图，释放原背景租约。窗口目录把候选绑定到显示器、epoch、WindowID、PID 和几何，窗口采集只包含该目标屏上的交集，筛选前后复核身份和范围。 [冻结确认入口](../../App/ScreenPin/Composition/CompositionRoot.swift) · [Apple 窗口内容过滤器](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/init%28display%3Aincluding%3A%29)
 
 宿主测试分别确认完整 2×2 帧、从背景裁出的单个绿色像素和窗口的冻结单像素。三个确认均只使用各自已有的帧。几何测试覆盖负坐标及双倍像素网格的跨屏交集。已授权的签名研究构建链接生产采集模块，按 PID 与窗口标识捕获自造滚动窗口，得到 1160×884 px，并核对窗口内容的亮暗像素。该次未保存图像，开发应用的实际三种交互仍在后续阶段验收。R01，A01/A13。 [门禁、研究实测与局限](assets/p2-01-frozen-capture-result.json)
+
+<a id="p2-02-evidence"></a>
+#### 2.4.2 P2-02 框选、窗口预览与会话清理
+
+主面板可指定显示器，菜单栏按鼠标位置选择显示器。矩形蒙层绘制冻结背景，支持反向拖拽、边界限制及按住 Space 移动现有选区。尺寸和放大镜使用同一冻结帧。窗口预览按指针选择最前有效候选，跨屏时提示只截目标屏交集。确认检查候选仍存在且身份/几何匹配，继续使用已展示窗口帧。显示配置变化或退出会话清理蒙层与未交接的图像租约。 [交互控制](../../App/ScreenPin/Features/Capture/CaptureController.swift)
+
+宿主测试使用自造帧和仅交给本应用视图的 AppKit 事件，核对反向拖拽后只输出指定绿色像素、Space 移动不改变选区大小、跨屏起点拒绝、窗口候选退出和显示 epoch 失效。首次宿主运行通过窗口分发键盘事件时有一项超时，复测在已定位的视图上直接投递事件。最终生产门禁通过 18 项 SwiftPM 测试和 14 项宿主测试。真实物理跨屏与签名开发应用的三种录屏路径留在 P2 场景验收。R01、R08，A01/A11/A13。 [测试证据](assets/p2-02-selection-result.json)
 
 ### 2.5 P3：完成基础工具栏和贴图
 

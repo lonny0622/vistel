@@ -18,7 +18,7 @@ import ScreenPinMacPlatform
         settings: #selector(openSettings(_:))
     )
     private lazy var sessions = SessionCoordinator(
-        prepareWindow: composition.prepareDisplay(in:token:),
+        prepareWindow: composition.prepareCapture(in:mode:token:),
         windows: composition.windows,
         registry: composition.registry
     )
@@ -30,6 +30,7 @@ import ScreenPinMacPlatform
         workspace.start { [weak self] interruption in
             self?.handleWorkspaceInterruption(interruption)
         }
+        refreshDisplayChoices()
         mainPanel.show()
         lifecycle.notice("Application launched")
     }
@@ -45,6 +46,7 @@ import ScreenPinMacPlatform
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         sessions.cancelActive()
+        refreshDisplayChoices()
         lifecycle.notice("Display configuration changed")
     }
 
@@ -85,6 +87,7 @@ import ScreenPinMacPlatform
         if let document = composition.registry.foremostDocument {
             document.makeKeyAndOrderFront(nil)
         } else {
+            refreshDisplayChoices()
             mainPanel.show()
         }
     }
@@ -99,18 +102,34 @@ import ScreenPinMacPlatform
 
     @objc private func captureDisplay(_ sender: Any?) {
         guard shutdown == nil else { return }
+        let tag =
+            (sender as? NSButton)?.tag ?? (sender as? NSMenuItem)?.tag
+            ?? CaptureMode.display.rawValue
+        guard let mode = CaptureMode(rawValue: tag) else { return }
         let mouse = NSEvent.mouseLocation
+        let selected = sender is NSButton ? mainPanel.targetDisplay : nil
         do throws(ScreenPinError) {
             let spaces = try composition.capture.captureSpaces()
             guard
-                let space = spaces.first(where: { $0.appKitFrame.contains(x: mouse.x, y: mouse.y) })
+                let space = spaces.first(where: { space in
+                    if let selected { return space.displayID == selected }
+                    return space.appKitFrame.contains(x: mouse.x, y: mouse.y)
+                })
             else {
                 mainPanel.showMessage("找不到可截取的显示器。")
                 return
             }
             NSApplication.shared.activate()
-            try sessions.start(in: space) { [weak self] error in self?.showCaptureError(error) }
+            try sessions.start(in: space, mode: mode) { [weak self] error in
+                self?.showCaptureError(error)
+            }
         } catch { showCaptureError(error) }
+    }
+
+    private func refreshDisplayChoices() {
+        do { mainPanel.updateDisplays(try composition.capture.captureSpaces()) } catch {
+            mainPanel.updateDisplays([])
+        }
     }
 
     private func showCaptureError(_ error: ScreenPinError) {
@@ -118,6 +137,8 @@ import ScreenPinMacPlatform
         case .permissionDenied: mainPanel.showMessage("请在屏笺设置中检查屏幕录制权限。")
         case .busy: mainPanel.showMessage("正在处理截图，请稍后重试。")
         case .displayChanged: mainPanel.showMessage("显示器已变化，请重新截图。")
+        case .targetLost: mainPanel.showMessage("窗口已关闭或移动，请重新选择。")
+        case .notFound: mainPanel.showMessage("当前显示器没有可截取的窗口。")
         default: mainPanel.showMessage("截图未完成，请重试。")
         }
     }

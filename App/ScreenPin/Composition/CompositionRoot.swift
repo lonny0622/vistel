@@ -39,6 +39,25 @@ import ScreenPinMacPlatform
         }
     }
 
+    func prepareCapture(in space: CaptureSpace, mode: CaptureMode, token: SessionToken)
+        async throws(ScreenPinError) -> NSWindow
+    {
+        guard mode != .display else { return try await prepareDisplay(in: space, token: token) }
+        let selection = CaptureController(
+            request: .init(mode: mode, space: space, token: token),
+            capture: capture,
+            images: images,
+            registry: registry
+        )
+        do throws(ScreenPinError) {
+            let result = try await selection.select()
+            return try await prepareFrozenCapture(result.frame, region: result.region)
+        } catch {
+            await images.releaseAll(owner: .session(token))
+            throw error
+        }
+    }
+
     /// Confirm using the exact previewed raster; selection confirmation cannot request a new frame.
     func prepareFrozenCapture(_ frame: FrozenCapture, region: CaptureRegion? = nil)
         async throws(ScreenPinError) -> NSWindow

@@ -14,7 +14,7 @@ final class StatusItemControllerTests: XCTestCase {
         let action = try XCTUnwrap(installed.menu?.items.last)
         XCTAssertEqual(action.action, #selector(NSApplication.terminate(_:)))
         XCTAssertTrue(action.target === NSApplication.shared)
-        XCTAssertEqual(installed.menu?.items.filter { $0.target === delegate }.count, 3)
+        XCTAssertEqual(installed.menu?.items.filter { $0.target === delegate }.count, 5)
         controller.install(menu: NSMenu())
         XCTAssertTrue(controller.item === installed)
         controller.remove()

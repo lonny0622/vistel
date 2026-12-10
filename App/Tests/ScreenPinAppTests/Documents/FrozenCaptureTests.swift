@@ -8,7 +8,7 @@ import XCTest
 
 final class FrozenCaptureTests: XCTestCase {
     @MainActor func testThreeModesConsumeFrozenPixelsWithoutRecapture() async throws {
-        let (composition, fixture, space, crop) = try makeFixture()
+        let (composition, fixture, space, crop) = try Self.makeFixture()
 
         let display = try await composition.prepareDisplay(in: space, token: token())
         XCTAssertEqual(try displayedPixels(in: display), DocumentImageFixture.bytes)
@@ -30,12 +30,12 @@ final class FrozenCaptureTests: XCTestCase {
         await composition.windows.close(window)
     }
 
-    @MainActor private func makeFixture() throws -> (
+    @MainActor static func makeFixture() throws -> (
         CompositionRoot, FixtureCapturePort, CaptureSpace, CaptureRegion
     ) {
         let pixels = try DocumentImageFixture.make()
         let size = try PixelSize(width: 2, height: 2)
-        let bounds = try ScreenRect(x: -20, y: 10, width: 2, height: 2)
+        let bounds = try ScreenRect(x: 40, y: 50, width: 200, height: 160)
         let space = CaptureSpace(
             displayID: DisplayID(rawValue: 41),
             epoch: 1,
@@ -78,11 +78,13 @@ final class FrozenCaptureTests: XCTestCase {
     }
 }
 
-@MainActor private final class FixtureCapturePort: CapturePort {
+@MainActor final class FixtureCapturePort: CapturePort {
     private let images: ImagePipeline
     private let pixels: CGImage
     private let candidate: WindowDescriptor
     private(set) var frameRequests = 0
+    var windowAvailable = true
+    var replacesDisplay = false
 
     init(images: ImagePipeline, pixels: CGImage, candidate: WindowDescriptor) {
         self.images = images
@@ -95,13 +97,21 @@ final class FrozenCaptureTests: XCTestCase {
         guard display == space.displayID else {
             throw ScreenPinError(.displayChanged, operation: "fixtureDisplay")
         }
+        if replacesDisplay {
+            return CaptureSpace(
+                displayID: display,
+                epoch: space.epoch + 1,
+                appKitFrame: space.appKitFrame,
+                pixelSize: space.pixelSize
+            )
+        }
         return space
     }
 
     func captureSpaces() throws(ScreenPinError) -> [CaptureSpace] { [candidate.region.space] }
 
     func captureWindows(in space: CaptureSpace) async throws(ScreenPinError) -> [WindowDescriptor] {
-        space == candidate.region.space ? [candidate] : []
+        windowAvailable && space == candidate.region.space ? [candidate] : []
     }
 
     func captureFrozenDisplay(in space: CaptureSpace, token: SessionToken)
@@ -112,7 +122,7 @@ final class FrozenCaptureTests: XCTestCase {
         async throws(ScreenPinError) -> FrozenCapture
     {
         let rect = window.region.pixels
-        guard candidate.matchesTarget(window),
+        guard windowAvailable, candidate.matchesTarget(window),
             let image = pixels.cropping(
                 to: CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
             )

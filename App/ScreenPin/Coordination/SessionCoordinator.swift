@@ -3,7 +3,8 @@ import ScreenPinCore
 
 @MainActor final class SessionCoordinator {
     typealias PrepareWindow =
-        @MainActor (CaptureSpace, SessionToken) async throws(ScreenPinError) -> NSWindow
+        @MainActor (CaptureSpace, CaptureMode, SessionToken) async throws(ScreenPinError) ->
+        NSWindow
 
     private struct Running {
         let token: SessionToken
@@ -35,6 +36,7 @@ import ScreenPinCore
 
     @discardableResult func start(
         in space: CaptureSpace,
+        mode: CaptureMode = .display,
         onFailure: @escaping @MainActor (ScreenPinError) -> Void
     ) throws(ScreenPinError) -> SessionToken {
         guard case .idle = state, generation < UInt64.max else {
@@ -44,7 +46,7 @@ import ScreenPinCore
         let token = try SessionToken(id: SessionID(), generation: generation)
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
-            await completeCapture(in: space, token: token, onFailure: onFailure)
+            await completeCapture(in: space, mode: mode, token: token, onFailure: onFailure)
         }
         var cleanup = SessionCleanupBag()
         cleanup.add { [registry] in registry.close(ownedBy: .session(token.id)) }
@@ -66,12 +68,13 @@ import ScreenPinCore
 
     private func completeCapture(
         in space: CaptureSpace,
+        mode: CaptureMode,
         token: SessionToken,
         onFailure: @MainActor (ScreenPinError) -> Void
     ) async {
         defer { if case .draining(let cancelled, _) = state, cancelled == token { state = .idle } }
         do throws(ScreenPinError) {
-            let window = try await prepareWindow(space, token)
+            let window = try await prepareWindow(space, mode, token)
             guard finish(token) else {
                 await windows.close(window)
                 return

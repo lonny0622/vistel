@@ -60,7 +60,7 @@ final class DocumentWindowTests: XCTestCase {
         let late = try await composition.prepareImage(image, origin: .screenshot)
         let source = DelayedDocumentWindow()
         let coordinator = SessionCoordinator(
-            prepareWindow: source.prepare(in:token:),
+            prepareWindow: source.prepare(in:mode:token:),
             windows: composition.windows,
             registry: composition.registry
         )
@@ -101,8 +101,8 @@ final class DocumentWindowTests: XCTestCase {
     private var reply: CheckedContinuation<NSWindow, Never>?
     private var observer: CheckedContinuation<Void, Never>?
 
-    func prepare(in space: CaptureSpace, token: SessionToken) async throws(ScreenPinError)
-        -> NSWindow
+    func prepare(in space: CaptureSpace, mode: CaptureMode, token: SessionToken)
+        async throws(ScreenPinError) -> NSWindow
     {
         await withCheckedContinuation { continuation in
             reply = continuation

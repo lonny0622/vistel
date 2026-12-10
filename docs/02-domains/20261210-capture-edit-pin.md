@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计稿，未实现 | ScreenCaptureService、DocumentStore、Canvas、PinWindow | 2026-12-10 | 2026-12-10 |
+| 冻结采集与选择交互已进入开发应用，完整验收待后续阶段 | ScreenCaptureService、DocumentStore、Canvas、PinWindow | 2026-12-10 | 2026-12-10 |
 
 <a id="capture"></a>
 ## 一、单屏截图流程
@@ -14,6 +14,8 @@
 不在其他显示器上接收本次框选起点，也不冻结所有显示器。若要换屏，取消后先在主面板/菜单选屏，或把鼠标移到目标屏再重新呼出；重采新屏快照后才建立新会话，不能沿用旧屏 FrozenCapture。
 
 全屏/矩形以进入选择时的冻结帧为权威；窗口以已展示候选快照为权威。确认仅从 FrozenCapture 裁出原分辨率选区并转为 sRGB RGBA8，再创建文档，不在确认后采屏。选区外桌面像素不保留到文档原图或恢复 blob。菜单/hover 等桌面瞬间状态使用冻结矩形模式；窗口模式只承诺已展示快照的时刻。长截图则把当前矩形和显示器信息交给 ScrollSession，不先生成普通文档。
+
+选择时，矩形用回车确认、Esc 取消，按住 Space 拖动可移动已有选区。窗口在对应快照显示后可点击或按回车确认，候选身份和位置变化时撤销确认。 [选择测试](../06-delivery/20261210-implementation-validation.md#p2-02-evidence)
 
 <a id="coordinates"></a>
 ## 二、坐标与显示缩放

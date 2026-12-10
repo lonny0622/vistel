@@ -1,0 +1,125 @@
+{
+  "task": "P2-02",
+  "status": "通过",
+  "base_commit": "ffb4f497bc2b2c65dabbbc3f0fa0593e6c80e8e7",
+  "requirements": [
+    "R01",
+    "R08"
+  ],
+  "related_product_scenarios_pending": [
+    "A01",
+    "A11",
+    "A13"
+  ],
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "deployment_target": "14.4"
+  },
+  "commands": [
+    "python3 scripts/check_quality.py --require-production",
+    "python3 scripts/check_docs.py"
+  ],
+  "input_sha256": {
+    "App/Configuration/Base.xcconfig": "94d14b59ed2206a1a377628655bcea0e2fc1df49372cd0a6c806aac5c800307d",
+    "App/ScreenPin/Composition/AppDelegate.swift": "2a8f712d26c1eb7a832e823d3fdfa64c15baea0081973fb2d16a4bf0f6388f4f",
+    "App/ScreenPin/Composition/CompositionRoot.swift": "d7c33250a38014d617e2fb3d9a8670467bd909c649755af14a5e801db9261af2",
+    "App/ScreenPin/Composition/ScreenPinApp.swift": "ae141437ca1c942edbe439d2af986e4e964583be2f1f440dd90296d7f23d69a1",
+    "App/ScreenPin/Coordination/DocumentWindowFactory.swift": "db0ccb0ade70a166156f36edf99530c7531f67b83eb0672a03b41b2b73e7b056",
+    "App/ScreenPin/Coordination/SessionCleanupBag.swift": "931d52773cff75d62109ab9ed63d187415f77453987f3f57368c1a21abbd7216",
+    "App/ScreenPin/Coordination/SessionCoordinator.swift": "0f740f8c32f26f5c46bd379260b45fa34caeea3fd8488f16c461063715b3196c",
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "3f67e6b83a7909cda2f74c46c623bf50afa21ad122fceae7e99af8043c4ea23e",
+    "App/ScreenPin/Coordination/WindowRegistry.swift": "89cab652d1d854e909834142b71a0d6b9a08a2228993d4e5a8c73bd0bf515154",
+    "App/ScreenPin/Features/Capture/CaptureController.swift": "082c6566e5c1e0f88507dc7d5ff2febee364a21f727c7412d2b5bae51746ca7e",
+    "App/ScreenPin/Features/Capture/CaptureViewState.swift": "c0d071d083c03fe431e16f8be068bb6f31fb7e2930c7c440acb6f1155c8862ca",
+    "App/ScreenPin/Features/Capture/DimensionBadgeView.swift": "1022e1095f81f3640cb30f2eb0511e950f814420ce724a66ceb85de7de02f98c",
+    "App/ScreenPin/Features/Capture/MagnifierView.swift": "8383759da0bf729fefe883c49a3802d09266bc772c01bb7480a3bb73dde115cb",
+    "App/ScreenPin/Features/Capture/SelectionContentView.swift": "bc7e5e9bae57d1450f53f138049063ca995998763163850c112def8e8d1fd31b",
+    "App/ScreenPin/Features/Capture/SelectionOverlayWindow.swift": "ea3d0adf6483f07c434f4a2b2cb05403a2c56a1b9af976657a6f6d23640c61de",
+    "App/ScreenPin/Features/Home/MainPanelController.swift": "5d166a830abce964fccdce8acff0ce90f537017076d075d82bcee5e1a0e8c8e1",
+    "App/ScreenPin/Features/Settings/SettingsWindowController.swift": "e43badc0ebae98fe0b61afb3c95daaa52d9f998ddca280a1d93aec524ec97769",
+    "App/ScreenPin/Shell/MainMenuBuilder.swift": "66bb7be9b504c5729270ce75ca80d1a2d68f18432226ea50824b44910769ddef",
+    "App/ScreenPin/Shell/StatusItemController.swift": "b5d89fbce1220c378111da07bd5b47dd91f3a44c8337fd26f94f482e1d353445",
+    "App/ScreenPin.xcodeproj/project.pbxproj": "8478f7b555cc6b9d170a22393ed69850df7fc296b42bd3933a38502dac2d72e3",
+    "App/ScreenPin.xcodeproj/xcshareddata/xcschemes/ScreenPin.xcscheme": "fad4620c7269234d725322b01d7172d05a7686aa3b57e94469148a7b7dfbac9c",
+    "App/Tests/ScreenPinAppTests/Capture/SelectionInteractionTests.swift": "3575d91ff562d5aa324ca78ede1f61da7f0fb3e901f5bc4feb3c2fd0aaa02a6b",
+    "App/Tests/ScreenPinAppTests/Documents/DocumentWindowTests.swift": "67bed64227fd664f9a5003676dfed3441a71097ae2799d2cfef39f4e21c17fc2",
+    "App/Tests/ScreenPinAppTests/Documents/FrozenCaptureTests.swift": "1705a42164273d660af3c322814f7f644ab9947e59e6df95f79e93e27755e620",
+    "App/Tests/ScreenPinAppTests/Lifecycle/WindowCleanupTests.swift": "92173dfd9ef247068aeb27faf18010175e90e912c2605b08fc3444ed73e2baef",
+    "App/Tests/ScreenPinAppTests/Shell/StatusItemControllerTests.swift": "5d23f6b29dc5e51fe0299b252d2ebcb8859de5b240dbd4c17cb298bdc95320ff",
+    "App/Tests/ScreenPinAppTests/Support/DocumentImageFixture.swift": "94722ca00eaf827c45444d5cb18cef4f602f4fa277cfd3af509054de7b452c72",
+    "Packages/ScreenPinKit/Package.swift": "15518bab0f96df2ae9d8a38b0defec4df61964c453be1879c3ef35aff86484e2",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift": "606da77aa967e1b3c1f41a365affd10d4bb17f19dc3f6ae46f28e89cbd8e9bfb",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentValidator.swift": "11deebb2ece969f83f43aa33a8f8072774f1966ea614990c8b72ecc6c76858ca",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift": "e102e8c400871c20f86ca372c1bd7c0ddf68bc1caeb1c5819f4b43752a9ce00b",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/RasterPort.swift": "3b39998f9e8fb3a664f78e8165c8cc7b3c92a50527965a91f6e27ed55d837461",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureModels.swift": "97752d26b5e342579587167cff6c720df3a8adf352d9c06646bac797d66b9db5",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureSpace.swift": "0583538bcc313b9c70ddc071e76dd2277e59724196d941dab6f231bc263f35dd",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/DocumentSnapshot.swift": "418a0b4ef8dbe41193c8ffa9034ca91a083545969e95843f13b3c6659608241e",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/PixelGeometry.swift": "f8bbb1f756e0f37cf9b00c2540c81bdf8a0487fc72e98c2becd405616aac2100",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/ScreenGeometry.swift": "458de95ed876fe43543d58b66d8ca5df8ff4a4f7bc6396a960c2cb2e239c7336",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/DocumentIdentity.swift": "85f3bf543ac1a0c525833d3e1e83adc55150e828e0c3b797be1addf03beb5631",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/SessionIdentity.swift": "cae97ae3615c5fe9b9b8cd9e5dc2f869653e7ab94136cb602ca04f5c24b370d2",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Limits.swift": "c9eb358a530fe2d557be8d72a5a028a715a3c6c8c33e9963de9e2f3b155b81b6",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterIdentity.swift": "b4aa8b932de51ed2183e2504e5ef8ab23512818cade142fde9750c33ff53da23",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterLease.swift": "6f95e2397af6a41733a2e8413a48908d6e03a5c8efb571a33f333d47eaa4516a",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift": "39a915896da8db2f5478c9aed088d7c3a73b73d0275bf0a471f49f4d848e3cc3",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift": "a5350e066aa21b41df9b0590f86edc14386792cada9bc2ac40c26e38d6b09bfc",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/RasterBudget.swift": "f6188e0ed716e417812f94c79107cfeef635a7807a76d2ccecf0a4ad687b0121",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/RasterStorage.swift": "d67713f61bf6faadf1cd5b9991361626d686ff4fdf56f80cb297a76f70023667",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/CaptureFrameAdapter.swift": "2106ec9c5fb7af4e3c92aa36e062996e1cf134f1d5b4888040a95fa899f403d3",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/DisplayCatalog.swift": "40fe5a37e13636f7ae65a89a7f6988b02d16fdd31218fd6fd14c0839e5a147ab",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift": "3316bdc5b3b4bd57853e47ed7e3ba6ea6af1fa381c79bf5bebea62a3d81aca0d",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCoordinateMapper.swift": "edf09e78f1d858734b51713f96d5fc049ed30947f618b0f4dd5dc515fe70a0fb",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/WindowCatalog.swift": "5aba48626855ff6202cb6940d3dfe97710beff7f552284e41c8b729ded14b5ef",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/Lifecycle/ApplicationInstanceLock.swift": "9bc4cfd508be4aacfec34bc540c13fcd6f2e685a41c49070410842cf17a404f6",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/Lifecycle/WorkspaceStateObserver.swift": "9044c216e5872181f99b4c9b606b278680a2fde3714156a48bdfb3d810e71437",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/System/PermissionService.swift": "247c3353b2a909f93f008381dcd1cd56c2cdc01a2ff4bcdf4824a3eded0a0b01",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentStoreTests.swift": "deba18fa51dd2b56b936838d0434b09c7d28a68c9e34402e100654c5a5abdffa",
+    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentValidatorTests.swift": "9036f5cebeb00e7c84cee0c0f1624cc4a7b7e448410b964445d6ab764ca63464",
+    "Packages/ScreenPinKit/Tests/ScreenPinCoreTests/Geometry/PixelGeometryTests.swift": "ce998a461322ecb1eb5099295fcefc07e166c7064056dc55e80923cbf34de764",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/ImagePipelineTests.swift": "ee44f38376ef0f10074334ff142e84480b15b66a8258bfc9dd7cb55d5f312427",
+    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/RasterBudgetTests.swift": "aa27cfb76c6df2902280b38d6ba8d2bf19421e540d9efda5bddb5c7f15a4aed9",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/Capture/ScreenCoordinateMapperTests.swift": "01fab3d35339af285862542cb95e177351e79429d2165936030cec2dab583ae6",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/System/ApplicationInstanceLockTests.swift": "ba20fefd13d45fe22f59cfa7c1722518728e0faa16cf6a6aba9dc13f2f2e9d48",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/System/WorkspaceStateObserverTests.swift": "b1e7846b85c76e879599b9711f8e0a7676289fa507b2c2a9730641a8e23c9fc9"
+  },
+  "logs": {
+    "first-host-attempt.json": {
+      "path": "local-results/p2-02/first-host-attempt.json",
+      "sha256": "cbd0da1ad3ec02acadc94448645428063629144e38863672e619a5aecf1efe30"
+    },
+    "production-check.json": {
+      "path": "local-results/p2-02/production-check.json",
+      "sha256": "a091033e6062db5453a9afe17ab2f8376e77597e4b8826e08d0cce51289beeb1"
+    }
+  },
+  "production_gate": {
+    "command_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "input_digest": "3793a0f8caa9d455ee9a85124a5eeca458f94bd8454d0d748fadef4d7069b0f5",
+    "package_tests": 18,
+    "app_host_tests": 14
+  },
+  "selection_tests_passed": [
+    "Test Case '-[ScreenPinAppTests.SelectionInteractionTests testDragStartingOutsideTheTargetDisplayIsIgnored]' passed (0.000 seconds).",
+    "Test Case '-[ScreenPinAppTests.SelectionInteractionTests testEpochChangeRejectsConfirmationOfAnOlderOverlay]' passed (0.014 seconds).",
+    "Test Case '-[ScreenPinAppTests.SelectionInteractionTests testOverlayConfirmsReverseDragUsingLocalAppKitEvents]' passed (0.028 seconds).",
+    "Test Case '-[ScreenPinAppTests.SelectionInteractionTests testReverseDragClampsToScreenAndSpaceRepositionsWithoutResizing]' passed (0.001 seconds).",
+    "Test Case '-[ScreenPinAppTests.SelectionInteractionTests testWindowExitBeforeConfirmationClosesOverlayWithoutNewFrame]' passed (0.034 seconds)."
+  ],
+  "observations": [
+    "A reverse drag and Return delivered to the owned NSView selected only the upper-right green pixel from the frozen fixture.",
+    "Window preview was present before the simulated candidate disappeared; confirmation returned targetLost and requested no additional frame.",
+    "Changing the display epoch before confirming a frozen rectangle returned displayChanged and removed the session overlay.",
+    "The initial host run, which used NSWindow.sendEvent, timed out once. Revalidation delivered NSEvent instances to the explicitly selected view rather than depending on the host process becoming active."
+  ],
+  "limits": "All overlay interaction tests used fixture capture. The P2-01 native test covers the ScreenCaptureKit single-window path under the authorized research identity. Signed desktop capture and physical multi-display scenarios remain pending.",
+  "recorded_at": "2026-12-10T18:48:03.698885+08:00"
+}
