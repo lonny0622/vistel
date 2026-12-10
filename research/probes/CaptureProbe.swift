@@ -64,6 +64,8 @@ struct CaptureProbeFailure: LocalizedError {
     private static func dispatch(_ arguments: [String]) throws {
         switch arguments.first {
         case "--status" where arguments.count == 1: reportStatus()
+        case "--focus", "--focus-desktop-trial", "--focus-fixture", "--focus-trial-fixture":
+            try dispatchFocus(arguments)
         case "--capture"
         where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
             guard reportStatus() else {
@@ -79,7 +81,27 @@ struct CaptureProbeFailure: LocalizedError {
             withExtendedLifetime(fixture) { application.run() }
         default:
             throw CaptureProbeFailure(
-                "Expected --status or --capture <display-id> in the probe bundle"
+                "Expected --status, --capture <display-id>, or --focus <log-directory> in the probe bundle"
+            )
+        }
+    }
+
+    private static func dispatchFocus(_ arguments: [String]) throws {
+        guard arguments.count == 2 else { throw CaptureProbeFailure("Expected a focus log path") }
+        let mode = arguments[0]
+        let fixture = mode == "--focus-fixture" || mode == "--focus-trial-fixture"
+        let identity = fixture ? fixtureBundleID : probeBundleID
+        guard Bundle.main.bundleIdentifier == identity else {
+            throw CaptureProbeFailure("Focus mode requires its matching research bundle")
+        }
+        if fixture {
+            let logURL = URL(fileURLWithPath: arguments[1])
+            try FocusProbeFixture.launch(logURL: logURL, activate: mode == "--focus-trial-fixture")
+        } else {
+            let directory = URL(fileURLWithPath: arguments[1], isDirectory: true)
+            try FocusProbe.launch(
+                directory: directory,
+                desktopTrial: mode == "--focus-desktop-trial"
             )
         }
     }

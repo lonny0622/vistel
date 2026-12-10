@@ -1,0 +1,34 @@
+{
+  "task": "P0-02",
+  "requirement": "R06",
+  "scenarios": [
+    "A06",
+    "A13"
+  ],
+  "status": "受限",
+  "input_and_build_evidence": "p0-02-preflight-result.json",
+  "method": "LaunchServices --status then --focus on the logged-in desktop after the operator granted permissions",
+  "desktop_status_stdout": [
+    "bundle_id=local.snaprill.research.capture",
+    "screen_recording=true accessibility=true",
+    "active_displays=1",
+    "display_id=2 quartz_points=(0.0, 0.0, 1920.0, 1080.0) mode_pixels=3840x2160"
+  ],
+  "focus_probe_stdout": [
+    "uptime=1049340.5705675 state=awaitingTarget posted=0 overlay_ignores_mouse=true pause_hotkey=registered",
+    "uptime=1049520.5937450833 state=finished posted=0"
+  ],
+  "target_wheel_events": 0,
+  "verified": [
+    "Screen Recording and Accessibility granted",
+    "Fixture and control session entered awaitingTarget",
+    "Pause hotkey registration succeeded",
+    "Awaiting session finished after approximately 180 seconds with zero posted inputs"
+  ],
+  "remaining": [
+    "Manual wheel passthrough and movement",
+    "Focus handoff and first automated scroll",
+    "Hotkey and focus-loss pause with zero subsequent posts"
+  ],
+  "recorded_at": "2026-12-10T15:29:13.046366+08:00"
+}

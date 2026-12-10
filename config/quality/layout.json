@@ -426,7 +426,11 @@
     "research/probes/CaptureProbe.swift",
     "research/probes/CaptureFixture.swift",
     "research/probes/CaptureProbeRun.swift",
-    "research/probes/CaptureProbePixels.swift"
+    "research/probes/CaptureProbePixels.swift",
+    "research/probes/FocusProbe.swift",
+    "research/probes/FocusProbeWindows.swift",
+    "research/probes/FocusProbeInput.swift",
+    "research/probes/FocusProbeDesktopTrial.swift"
   ],
   "directory_limits": {
     "swift_files_warning": 8,

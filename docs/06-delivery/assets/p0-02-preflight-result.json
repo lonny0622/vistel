@@ -1,0 +1,66 @@
+{
+  "task": "P0-02",
+  "requirement": "R06",
+  "scenarios": [
+    "A06",
+    "A13"
+  ],
+  "status": "受限",
+  "base_commit": "de4a833ad5b719ec216c7278b5dd51961ee0f3cd",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "probe_input_sha256": {
+    "research/probes/CaptureProbe.swift": "70fd3d00dfc330934f331b2c0376765b4e1ff0a7af07a571dfd2bdb655578acc",
+    "research/probes/CaptureFixture.swift": "82963b4b6334c40e487b7a670853d5fb6f9778187c82483c6d5d4d49c478a1d4",
+    "research/probes/CaptureProbePixels.swift": "de7acd11e233e4b458d3e7bb5b66cbc4a2b3ba2fdf03a7e1f82711b59cb3e743",
+    "research/probes/CaptureProbeRun.swift": "af3461c64af5a7fcdb6b43fb2260548e2a39db619b18926b94207e79ca80685c",
+    "research/probes/FocusProbe.swift": "120c6baf38154ad524f2b36b84c8ef955f0be14be7be6a1a25908c2e5c364646",
+    "research/probes/FocusProbeWindows.swift": "914484ee8af859bed6473b93daa4938534f2204ab11045baec50d5181512cde2",
+    "research/probes/FocusProbeInput.swift": "150ea0e4dd1bf45380d3f4c7a5f6efdc7f32f2c7daad36b053c025502dd12577",
+    "research/probes/build_capture_probe.py": "5ce4d27cc5df1176fbc61db1a14fb3a46e8c7dbc906c91af935edeb31f15c673"
+  },
+  "build": {
+    "command": "python3 -B research/probes/build_capture_probe.py",
+    "exit_code": 0,
+    "signing": "fixed local certificate, same bundle names and IDs",
+    "signed_executable_sha256": {
+      "CaptureProbe": "3352818f237c4572127a8835d1aa4f9474a79d969c0c6f1ccffa442ac6bb2c37",
+      "CaptureFixture": "a2b2f4e829bafb92bbdbc6877016ad8c2642efbf1db1c5983d698cd8c3ee2c82"
+    }
+  },
+  "desktop_status_stdout": [
+    "bundle_id=local.snaprill.research.capture",
+    "screen_recording=false accessibility=false",
+    "active_displays=1",
+    "display_id=2 quartz_points=(0.0, 0.0, 1920.0, 1080.0) mode_pixels=3840x2160"
+  ],
+  "permission_guard_stdout": [
+    "failure=Focus probe needs Screen Recording and Accessibility for its fixture"
+  ],
+  "focus_fixture_launched": false,
+  "input_posted": false,
+  "quality": {
+    "versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "errors": [],
+    "warnings": [
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+    ],
+    "warning_disposition": "Existing CaptureProbeRun.run() sequencing warning recorded under P0-01."
+  },
+  "remaining": [
+    "Authorize Screen Recording and Accessibility for the certificate-signed probe",
+    "Run the controlled wheel, focus handoff and pause interactions on the logged-in desktop"
+  ],
+  "recorded_at": "2026-12-10T15:13:48.996478+08:00"
+}

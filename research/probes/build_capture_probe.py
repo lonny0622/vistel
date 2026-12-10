@@ -13,7 +13,8 @@ from pathlib import Path
 
 PROBES = Path(__file__).resolve().parent
 OUTPUT = PROBES.parents[1] / "local-results/p0-01"
-SOURCES = ("CaptureProbe.swift", "CaptureFixture.swift", "CaptureProbePixels.swift", "CaptureProbeRun.swift")
+SOURCES = ("CaptureProbe.swift", "CaptureFixture.swift", "CaptureProbePixels.swift", "CaptureProbeRun.swift",
+           "FocusProbe.swift", "FocusProbeWindows.swift", "FocusProbeInput.swift", "FocusProbeDesktopTrial.swift")
 BUNDLES = (("CaptureFixture", "local.snaprill.research.capture-fixture"),
            ("CaptureProbe", "local.snaprill.research.capture"))
 

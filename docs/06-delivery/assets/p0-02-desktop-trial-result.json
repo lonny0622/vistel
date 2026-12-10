@@ -1,0 +1,125 @@
+{
+  "task": "P0-02",
+  "requirement": "R06",
+  "scenarios": [
+    "A06",
+    "A13"
+  ],
+  "status": "通过",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "method": "Certificate-signed research probe --focus-desktop-trial. Actual desktop wheel, button and Carbon hotkey routing limited to synthetic windows.",
+  "trial_with_hotkey_pause": {
+    "signed_executable_sha256": {
+      "CaptureProbe": "7da74d1eac30dc7640caf1c0a8374ad063e834cb60a744a681ac334fa811642a",
+      "CaptureFixture": "114d804c694fe3eaff9c5cbb8f4410240391041a18ad9e9823a3a7847a3e5c49"
+    },
+    "stdout": [
+      "uptime=1051653.8762365417 state=awaitingTarget posted=0 overlay_ignores_mouse=true pause_hotkey=registered",
+      "uptime=1051654.5929927917 trial_wheel_passthrough=true awaiting_posts=0",
+      "uptime=1051654.683809875 start_pressed target_frontmost=true controls_key=false posted=0",
+      "uptime=1051654.8208414584 state=running first_frame=160x120 posted=0",
+      "uptime=1051654.98819325 auto_posted=1 target=owned_fixture driver=accessibility",
+      "uptime=1051655.0809104585 trial_auto_movement before=0.024100015062509413 after=0.059303467553070935",
+      "uptime=1051655.10234475 state=paused reason=hotkey posted=1",
+      "uptime=1051657.5242842918 pause_check reason=hotkey posted_before=1 posted_after=1",
+      "uptime=1051657.9938151666 trial_pause=hotkey posted_before=1 posted_after=1",
+      "uptime=1051658.010945375 desktop_trial=failed detail=The owned fixture did not expose its vertical scroll position",
+      "uptime=1051658.0124312085 state=finished posted=1"
+    ],
+    "fixture_wheel_stdout": [
+      "uptime=1051654.3103298333 wheel=manual phase=dispatch before_y=0.0 after_y=0.0",
+      "uptime=1051654.5927494585 wheel=manual phase=settled before_y=0.0 after_y=160.0"
+    ]
+  },
+  "directed_event_observation": {
+    "probe_stdout": [
+      "uptime=1051514.6200157916 state=awaitingTarget posted=0 overlay_ignores_mouse=true pause_hotkey=registered",
+      "uptime=1051515.2993602501 trial_wheel_passthrough=true awaiting_posts=0",
+      "uptime=1051515.381686125 start_pressed target_frontmost=true controls_key=false posted=0",
+      "uptime=1051515.5084135418 state=running first_frame=160x120 posted=0",
+      "uptime=1051515.7232329168 auto_posted=1 target=owned_fixture",
+      "uptime=1051516.8364339585 auto_posted=2 target=owned_fixture",
+      "uptime=1051517.9225715417 auto_posted=3 target=owned_fixture",
+      "uptime=1051519.0317264583 auto_posted=4 target=owned_fixture",
+      "uptime=1051520.1223258334 auto_posted=5 target=owned_fixture",
+      "uptime=1051520.4213929167 desktop_trial=failed detail=Timed out: automatic movement after non-activating handoff",
+      "uptime=1051520.4232540417 state=finished posted=5"
+    ],
+    "fixture_wheel_stdout": [
+      "uptime=1051515.0171522917 wheel=manual phase=dispatch before_y=0.0 after_y=0.0",
+      "uptime=1051515.2989610834 wheel=manual phase=settled before_y=0.0 after_y=160.0"
+    ]
+  },
+  "latest_desktop_status": {
+    "screen_locked": true,
+    "frontmost_bundle": "com.apple.loginwindow",
+    "input_sent_in_locked_retry": 0,
+    "locked_startup_guard_stdout": [
+      "failure=Desktop trial requires an unlocked login session"
+    ]
+  },
+  "recorded_at": "2026-12-10T16:15:15.188341+08:00",
+  "base_commit": "de4a833ad5b719ec216c7278b5dd51961ee0f3cd",
+  "final_trial": {
+    "probe_input_sha256": {
+      "research/probes/FocusProbe.swift": "ea5f1e97c8e0c2cfb266604c954052640c75d1e38fbcc40bce2f110602cd9c16",
+      "research/probes/FocusProbeDesktopTrial.swift": "31915474a10a8dea7237a418fd38aab0931ba628777879896f845c210567a649",
+      "research/probes/FocusProbeInput.swift": "eb5e1db29aeae349be0909c004609655a507f7e035ba192c7d4bea9d854cea12",
+      "research/probes/FocusProbeWindows.swift": "4117f7b0f77d922445a10e4bc874ceb40b19db5ccbcc12be49cc42ce5d58bed6",
+      "research/probes/CaptureProbe.swift": "106b67f76777fc4c747ed2eecfa0421180d5ef9130de2665b61bc1551c580bd7",
+      "research/probes/build_capture_probe.py": "388590abf8113caee422d03ef941e93a6dd80c82a1edca3f14fdbc2248457a7c"
+    },
+    "signed_executable_sha256": {
+      "CaptureProbe": "c468482ad80fee71b0d6f7f089364f1250c11e4ccbd394c68b39b5a19534a8de",
+      "CaptureFixture": "cebbea91a48f01165ee73c0e4897b5bbaa5e9ae9982151ecf2df3f0432508a8d"
+    },
+    "probe_stdout": [
+      "uptime=1052294.7968830834 state=awaitingTarget posted=0 overlay_ignores_mouse=true pause_hotkey=inactive",
+      "uptime=1052295.4208870418 trial_wheel_passthrough=true awaiting_posts=0",
+      "uptime=1052295.4450675 start_pressed target_frontmost=true controls_key=false posted=0",
+      "uptime=1052295.520348 state=running first_frame=160x120 posted=0 pause_hotkey=registered",
+      "uptime=1052295.9028308333 auto_posted=1 target=owned_fixture driver=accessibility",
+      "uptime=1052295.9589287085 trial_auto_movement before=0.024100015062509413 after=0.059303467553070935",
+      "uptime=1052295.964177 state=paused reason=hotkey posted=1 pause_hotkey=inactive",
+      "uptime=1052298.3928448334 pause_check reason=hotkey posted_before=1 posted_after=1",
+      "uptime=1052298.7654681667 trial_pause=hotkey posted_before=1 posted_after=1",
+      "uptime=1052298.7800234167 start_pressed target_frontmost=true controls_key=false posted=1",
+      "uptime=1052298.82843475 state=running first_frame=160x120 posted=1 pause_hotkey=registered",
+      "uptime=1052299.2019937502 auto_posted=2 target=owned_fixture driver=accessibility",
+      "uptime=1052299.290816 trial_auto_movement before=0.059303467553070935 after=0.09444528530346602",
+      "uptime=1052299.3859858334 state=paused reason=focus_changed posted=2 pause_hotkey=inactive",
+      "uptime=1052301.8630842918 pause_check reason=focus_changed posted_before=2 posted_after=2",
+      "uptime=1052302.269165125 trial_pause=focus_changed posted_before=2 posted_after=2",
+      "uptime=1052302.2734780416 desktop_trial=passed",
+      "uptime=1052302.2752219166 state=finished posted=2"
+    ],
+    "fixture_wheel_stdout": [
+      "uptime=1052295.1127342083 wheel=manual phase=dispatch before_y=0.0 after_y=0.0",
+      "uptime=1052295.399188 wheel=manual phase=settled before_y=0.0 after_y=160.0"
+    ],
+    "alternate_fixture_wheel_events": 0,
+    "raw_frames_written": false
+  },
+  "quality_gate": {
+    "versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "errors": [],
+    "warnings": [
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+    ]
+  },
+  "next_validation": "P0-03 frame timing and P0-05 target application driver compatibility remain distinct."
+}
