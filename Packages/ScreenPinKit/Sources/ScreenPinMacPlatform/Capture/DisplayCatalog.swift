@@ -11,17 +11,40 @@ import ScreenPinCore
     private var epoch: UInt64 = 0
 
     func space(for display: DisplayID) throws(ScreenPinError) -> CaptureSpace {
-        let displays = currentDisplays()
-        if displays != previous {
-            guard epoch < UInt64.max else {
-                throw ScreenPinError(.displayChanged, operation: "displayEpoch")
-            }
-            epoch += 1
-            previous = displays
-        }
-        guard let geometry = displays[display] else {
+        try refresh()
+        guard let geometry = previous[display] else {
             throw ScreenPinError(.displayChanged, operation: "displayLookup", retryable: true)
         }
+        return try space(for: display, geometry: geometry)
+    }
+
+    func spaces() throws(ScreenPinError) -> [CaptureSpace] {
+        try refresh()
+        var spaces: [CaptureSpace] = []
+        for (display, geometry) in previous.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+            do throws(ScreenPinError) {
+                spaces.append(try space(for: display, geometry: geometry))
+            } catch  where error.code == .resourceLimit {
+                // An oversized secondary screen must not prevent selecting a supported screen.
+                continue
+            }
+        }
+        return spaces
+    }
+
+    private func refresh() throws(ScreenPinError) {
+        let displays = currentDisplays()
+        guard displays != previous else { return }
+        guard epoch < UInt64.max else {
+            throw ScreenPinError(.displayChanged, operation: "displayEpoch")
+        }
+        epoch += 1
+        previous = displays
+    }
+
+    private func space(for display: DisplayID, geometry: DisplayGeometry) throws(ScreenPinError)
+        -> CaptureSpace
+    {
         let frame = geometry.frame
         let screen = try ScreenRect(
             x: frame.minX,

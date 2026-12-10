@@ -1,6 +1,5 @@
 import AppKit
 import CoreGraphics
-import Dispatch
 import ScreenCaptureKit
 import ScreenPinApplication
 import ScreenPinCore
@@ -23,15 +22,30 @@ import ScreenPinImaging
         try displays.space(for: display)
     }
 
+    public func captureSpaces() throws(ScreenPinError) -> [CaptureSpace] { try displays.spaces() }
+
+    public func captureWindows(in space: CaptureSpace) async throws(ScreenPinError)
+        -> [WindowDescriptor]
+    {
+        try requirePermission()
+        let catalog = try await shareableContent()
+        try validate(space)
+        let display = try captureDisplay(in: catalog, space: space)
+        return WindowCatalog(display: display, space: space).visibleWindows(in: catalog)
+    }
+
     public func captureFrozenDisplay(in space: CaptureSpace, token: SessionToken)
         async throws(ScreenPinError) -> FrozenCapture
+    { try await freeze(in: space, window: nil, token: token) }
+
+    public func captureFrozenWindow(_ window: WindowDescriptor, token: SessionToken)
+        async throws(ScreenPinError) -> FrozenCapture
+    { try await freeze(in: window.region.space, window: window, token: token) }
+
+    private func freeze(in space: CaptureSpace, window: WindowDescriptor?, token: SessionToken)
+        async throws(ScreenPinError) -> FrozenCapture
     {
-        guard !Task.isCancelled else {
-            throw ScreenPinError(.cancelled, operation: "captureDisplay")
-        }
-        guard CGPreflightScreenCaptureAccess() else {
-            throw ScreenPinError(.permissionDenied, operation: "captureDisplay", retryable: true)
-        }
+        try requirePermission()
         guard !isCapturing, !hasSDKRequest else {
             throw ScreenPinError(.busy, operation: "captureDisplay", retryable: true)
         }
@@ -39,15 +53,23 @@ import ScreenPinImaging
         defer { isCapturing = false }
 
         try validate(space)
-        let frame = try await requestFrame(in: space)
+        let frame = try await requestFrame(in: space, window: window)
         try validate(space)
-        let capturedAt = DispatchTime.now().uptimeNanoseconds
-        let lease = try await adapter.importFrame(frame, owner: .session(token))
+        let capture = try await adapter.freeze(frame, in: space, window: window, token: token)
         do { try validate(space) } catch {
-            await images.release(lease.leaseID)
+            await images.release(capture.image.leaseID)
             throw error
         }
-        return FrozenCapture(token: token, space: space, image: lease, monotonicNanos: capturedAt)
+        return capture
+    }
+
+    private func requirePermission() throws(ScreenPinError) {
+        guard !Task.isCancelled else {
+            throw ScreenPinError(.cancelled, operation: "captureDisplay")
+        }
+        guard CGPreflightScreenCaptureAccess() else {
+            throw ScreenPinError(.permissionDenied, operation: "captureDisplay", retryable: true)
+        }
     }
 
     private func validate(_ requested: CaptureSpace) throws(ScreenPinError) {
@@ -59,7 +81,9 @@ import ScreenPinImaging
         }
     }
 
-    private func requestFrame(in space: CaptureSpace) async throws(ScreenPinError) -> CGImage {
+    private func requestFrame(in space: CaptureSpace, window: WindowDescriptor?)
+        async throws(ScreenPinError) -> CGImage
+    {
         let (results, sink) = AsyncStream<Result<CGImage, ScreenPinError>>.makeStream(
             bufferingPolicy: .bufferingOldest(1)
         )
@@ -70,7 +94,7 @@ import ScreenPinImaging
                 sink.finish()
             }
             do throws(ScreenPinError) {
-                sink.yield(.success(try await screenImage(in: space)))
+                sink.yield(.success(try await screenImage(in: space, window: window)))
             } catch { sink.yield(.failure(error)) }
         }
         let timeout = Task { @MainActor in
@@ -92,59 +116,114 @@ import ScreenPinImaging
         return try result.get()
     }
 
-    private func screenImage(in space: CaptureSpace) async throws(ScreenPinError) -> CGImage {
+    private func shareableContent() async throws(ScreenPinError) -> SCShareableContent {
         do {
-            let catalog = try await SCShareableContent.excludingDesktopWindows(
-                false,
+            return try await SCShareableContent.excludingDesktopWindows(
+                true,
                 onScreenWindowsOnly: true
             )
-            try validate(space)
-            let filter = try makeFilter(in: space, catalog: catalog)
-            let config = SCStreamConfiguration()
-            config.width = space.pixelSize.width
-            config.height = space.pixelSize.height
-            config.showsCursor = false
-            config.colorSpaceName = CGColorSpace.sRGB
-            let image = try await SCScreenshotManager.captureImage(
+        } catch { throw sdkFailure() }
+    }
+
+    private func screenImage(in space: CaptureSpace, window: WindowDescriptor?)
+        async throws(ScreenPinError) -> CGImage
+    {
+        let catalog = try await shareableContent()
+        try validate(space)
+        let display = try captureDisplay(in: catalog, space: space)
+        let filter = try makeFilter(
+            display: display,
+            space: space,
+            window: window,
+            catalog: catalog
+        )
+        let config = configuration(space: space, window: window)
+        let image: CGImage
+        do {
+            image = try await SCScreenshotManager.captureImage(
                 contentFilter: filter,
                 configuration: config
             )
-            guard image.width == config.width, image.height == config.height else {
-                throw ScreenPinError(
-                    .displayChanged,
-                    operation: "captureDimensions",
-                    retryable: true
-                )
-            }
-            return image
-        } catch let failure as ScreenPinError { throw failure } catch {
-            let code: ErrorCode =
-                CGPreflightScreenCaptureAccess() ? .captureFailed : .permissionDenied
-            throw ScreenPinError(code, operation: "screenCaptureKit", retryable: true)
+        } catch { throw sdkFailure() }
+        guard image.width == config.width, image.height == config.height else {
+            throw ScreenPinError(.displayChanged, operation: "captureDimensions", retryable: true)
         }
+        if let window {
+            let refreshed = try await shareableContent()
+            try validate(space)
+            let refreshedDisplay = try captureDisplay(in: refreshed, space: space)
+            _ = try WindowCatalog(display: refreshedDisplay, space: space).require(
+                window,
+                in: refreshed
+            )
+        }
+        return image
     }
 
-    private func makeFilter(in space: CaptureSpace, catalog: SCShareableContent)
-        throws(ScreenPinError) -> SCContentFilter
+    private func captureDisplay(in catalog: SCShareableContent, space: CaptureSpace)
+        throws(ScreenPinError) -> SCDisplay
     {
         guard
-            let target = catalog.displays.first(where: { $0.displayID == space.displayID.rawValue })
+            let target = catalog.displays.first(where: { $0.displayID == space.displayID.rawValue }
+            ), target.frame.size == ScreenCoordinateMapper.appKitRect(space.appKitFrame).size
         else { throw ScreenPinError(.displayChanged, operation: "captureFilter", retryable: true) }
+        return target
+    }
+
+    private func makeFilter(
+        display: SCDisplay,
+        space: CaptureSpace,
+        window: WindowDescriptor?,
+        catalog: SCShareableContent
+    ) throws(ScreenPinError) -> SCContentFilter {
+        let filter: SCContentFilter
+        if let window {
+            let captured = try WindowCatalog(display: display, space: space).require(
+                window,
+                in: catalog
+            )
+            filter = SCContentFilter(display: display, including: [captured])
+        } else {
+            filter = try filterExcludingThisApp(display: display, catalog: catalog)
+        }
+        let scale = CGFloat(filter.pointPixelScale)
+        guard filter.contentRect.size == display.frame.size,
+            Int(exactly: (display.frame.width * scale).rounded(.up)) == space.pixelSize.width,
+            Int(exactly: (display.frame.height * scale).rounded(.up)) == space.pixelSize.height
+        else { throw ScreenPinError(.displayChanged, operation: "captureFilter", retryable: true) }
+        return filter
+    }
+
+    private func filterExcludingThisApp(display: SCDisplay, catalog: SCShareableContent)
+        throws(ScreenPinError) -> SCContentFilter
+    {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         guard let app = catalog.applications.first(where: { $0.processID == ownPID }) else {
             throw ScreenPinError(.captureFailed, operation: "excludeOwnApp", retryable: true)
         }
-        let filter = SCContentFilter(
-            display: target,
-            excludingApplications: [app],
-            exceptingWindows: []
-        )
-        let scale = CGFloat(filter.pointPixelScale)
-        guard filter.contentRect.width == space.appKitFrame.width,
-            filter.contentRect.height == space.appKitFrame.height,
-            Int(exactly: (filter.contentRect.width * scale).rounded(.up)) == space.pixelSize.width,
-            Int(exactly: (filter.contentRect.height * scale).rounded(.up)) == space.pixelSize.height
-        else { throw ScreenPinError(.displayChanged, operation: "captureFilter", retryable: true) }
-        return filter
+        return SCContentFilter(display: display, excludingApplications: [app], exceptingWindows: [])
+    }
+
+    private func configuration(space: CaptureSpace, window: WindowDescriptor?)
+        -> SCStreamConfiguration
+    {
+        let config = SCStreamConfiguration()
+        config.showsCursor = false
+        config.colorSpaceName = CGColorSpace.sRGB
+        if let window {
+            config.sourceRect = ScreenCoordinateMapper.sourceRect(for: window.region)
+            config.width = Int(window.region.pixels.width)
+            config.height = Int(window.region.pixels.height)
+            config.ignoreShadowsDisplay = true
+        } else {
+            config.width = space.pixelSize.width
+            config.height = space.pixelSize.height
+        }
+        return config
+    }
+
+    private func sdkFailure() -> ScreenPinError {
+        let code: ErrorCode = CGPreflightScreenCaptureAccess() ? .captureFailed : .permissionDenied
+        return ScreenPinError(code, operation: "screenCaptureKit", retryable: true)
     }
 }

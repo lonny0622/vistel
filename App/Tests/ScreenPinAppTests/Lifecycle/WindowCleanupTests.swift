@@ -2,7 +2,6 @@ import AppKit
 import ScreenPinApplication
 import ScreenPinCore
 import ScreenPinImaging
-import ScreenPinMacPlatform
 import XCTest
 
 @testable import ScreenPinApp
@@ -33,10 +32,7 @@ final class WindowCleanupTests: XCTestCase {
             registry: registry
         )
         let owner = LeaseOwner.operation(OperationID())
-        let source = try await CaptureFrameAdapter(images: images).importFrame(
-            DocumentImageFixture.make(),
-            owner: owner
-        )
+        let source = try await images.importImage(DocumentImageFixture.make(), owner: owner)
         let first = try await documents.create(image: source, origin: .clipboard)
         let second = try await documents.create(image: source, origin: .screenshot)
         await images.releaseAll(owner: owner)

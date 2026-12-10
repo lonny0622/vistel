@@ -21,6 +21,40 @@ public actor ImagePipeline: RasterPort {
 
     init(byteLimit: UInt64) { self.byteLimit = byteLimit }
 
+    /// Copies the input into a distinct, budgeted raster with canonical RGBA8 rows.
+    public func importImage(_ image: CGImage, owner: LeaseOwner) throws(ScreenPinError)
+        -> RasterLease
+    {
+        let size = try PixelSize(width: image.width, height: image.height)
+        let bytesPerRow = size.width * 4
+        let reserved = try reserveBytes(UInt64(bytesPerRow * size.height), owner: owner)
+        do throws(ScreenPinError) {
+            let bytes = try RasterStorage.copyPixels(from: image, bytesPerRow: bytesPerRow)
+            return try adoptRGBA8(
+                bytes,
+                size: size,
+                bytesPerRow: bytesPerRow,
+                reservation: reserved
+            )
+        } catch {
+            release(reserved.leaseID)
+            throw error
+        }
+    }
+
+    /// Creates a new source raster containing only the requested integral top-left rectangle.
+    public func crop(_ source: RasterLease, to rect: PixelRect, owner: LeaseOwner)
+        throws(ScreenPinError) -> RasterLease
+    {
+        let image = try presentationCGImage(source)
+        let bounds = CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+        let canvas = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        guard bounds.integral == bounds, canvas.contains(bounds),
+            let cropped = image.cropping(to: bounds)
+        else { throw ScreenPinError(.invalidInput, operation: "cropRaster") }
+        return try importImage(cropped, owner: owner)
+    }
+
     /// Holds budget before the producer creates a buffer.
     public func reserveBytes(_ count: UInt64, owner: LeaseOwner) throws(ScreenPinError)
         -> ByteReservation

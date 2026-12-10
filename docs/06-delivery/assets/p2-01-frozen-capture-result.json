@@ -1,0 +1,126 @@
+{
+  "task": "P2-01",
+  "status": "通过",
+  "base_commit": "93079a15bbd482935e9dc5d4fe08081d42d58467",
+  "requirements": [
+    "R01"
+  ],
+  "related_product_scenarios_pending": [
+    "A01",
+    "A13"
+  ],
+  "environment": {
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "macos": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "deployment_target": "14.4"
+  },
+  "commands": [
+    "python3 scripts/check_quality.py --require-production",
+    "python3 scripts/run_sdk_probe.py",
+    "python3 scripts/check_docs.py"
+  ],
+  "evidence_sha256": {
+    "production-check.json": "e61e694d984ca7d990fce89668c37a5b9ad793861025d5364973aebb11af629c",
+    "sdk-probe.json": "4aa1504825afc0a0e7f7fff6e4ceeb28de3e87530cac72ba00c869312177d0e4",
+    "native/WindowCaptureEvidence.swift": "a7d156f9c5e931deabbd9fcc06dcf7c2cd2522e535b945a7948486d559b570dd",
+    "native/capture.log": "34189e91748dfda03066595ba12f35f9abbf1364146f9f0ec516325c0ef648c8",
+    "native/CaptureProbe.app/Contents/MacOS/CaptureProbe": "d0d1db63a52b48b9619dd180b0fdb8397a8faf909cc302c44ad36ff229525bf4"
+  },
+  "native_trial": {
+    "bundle": "local.snaprill.research.capture",
+    "signature": "Existing pinned local research certificate",
+    "method": "Link the production four SwiftPM module objects into a temporary copy of CaptureProbe.app. Launch the existing CaptureFixture.app with --focus-fixture. Match its process and window title and call the production WindowCatalog and ScreenCaptureService single-window path.",
+    "stdout": [
+      "owned_window_verified=true display_id=2 width=1160 height=884 mixed_opaque_pixels=true",
+      "window_capture_evidence=passed"
+    ],
+    "image_saved": false,
+    "display_count": 1,
+    "limitations": "The native trial captures only the owned fixture window under the research identity. Product-app capture authorization and actual overlays are verified later."
+  },
+  "fixture_tests": {
+    "three_modes": "Full 2×2 frame, 1×1 rectangle and 1×1 window source were confirmed without an extra frame request.",
+    "retina_cross_display_geometry": "Synthetic window intersected with an above-left display; conversion returned exactly 180×140 px for the 90×70 point intersection."
+  },
+  "production_gate": {
+    "package_test_count": 18,
+    "host_test_count": 9,
+    "commands_executed": [
+      {
+        "command": [
+          "xcrun",
+          "swift",
+          "test",
+          "--package-path",
+          "Packages/ScreenPinKit",
+          "--scratch-path",
+          "local-results/SwiftPM"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "xcodebuild",
+          "-project",
+          "App/ScreenPin.xcodeproj",
+          "-scheme",
+          "ScreenPin",
+          "-configuration",
+          "Debug",
+          "-destination",
+          "platform=macOS",
+          "-derivedDataPath",
+          "local-results/DerivedData",
+          "CODE_SIGNING_ALLOWED=NO",
+          "SYMROOT=local-results/DerivedData/Build/Products",
+          "OBJROOT=local-results/DerivedData/Build/Intermediates.noindex",
+          "build-for-testing"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "xcodebuild",
+          "-project",
+          "App/ScreenPin.xcodeproj",
+          "-scheme",
+          "ScreenPin",
+          "-configuration",
+          "Debug",
+          "-destination",
+          "platform=macOS",
+          "-derivedDataPath",
+          "local-results/DerivedData",
+          "CODE_SIGNING_ALLOWED=NO",
+          "SYMROOT=local-results/DerivedData/Build/Products",
+          "OBJROOT=local-results/DerivedData/Build/Intermediates.noindex",
+          "-only-testing:ScreenPinAppTests",
+          "test-without-building"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "input_digest": "5dcfb154f046541653c375cce4b1c920f6aa99fbe7b1461e1629dcfaedffba69",
+    "warnings": [
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+    ]
+  },
+  "input_sha256": {
+    "App/Tests/ScreenPinAppTests/Documents/FrozenCaptureTests.swift": "d4fc32f0f7ee080a4f78a2561c5a0bbeff9127ccba808e36c850bc32ddcc0c0e",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift": "e102e8c400871c20f86ca372c1bd7c0ddf68bc1caeb1c5819f4b43752a9ce00b",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureModels.swift": "fd57b9f226b7902cc981e4ab5e99400115e82611aacd8030354408ef1f828a30",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Capture/CaptureSpace.swift": "0583538bcc313b9c70ddc071e76dd2277e59724196d941dab6f231bc263f35dd",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/CaptureFrameAdapter.swift": "2106ec9c5fb7af4e3c92aa36e062996e1cf134f1d5b4888040a95fa899f403d3",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/DisplayCatalog.swift": "40fe5a37e13636f7ae65a89a7f6988b02d16fdd31218fd6fd14c0839e5a147ab",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift": "3316bdc5b3b4bd57853e47ed7e3ba6ea6af1fa381c79bf5bebea62a3d81aca0d",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCoordinateMapper.swift": "edf09e78f1d858734b51713f96d5fc049ed30947f618b0f4dd5dc515fe70a0fb",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/WindowCatalog.swift": "5aba48626855ff6202cb6940d3dfe97710beff7f552284e41c8b729ded14b5ef",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/Capture/ScreenCoordinateMapperTests.swift": "01fab3d35339af285862542cb95e177351e79429d2165936030cec2dab583ae6"
+  },
+  "recorded_at": "2026-12-10T18:35:07.429133+08:00"
+}

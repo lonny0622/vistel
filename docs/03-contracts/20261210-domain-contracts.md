@@ -31,7 +31,7 @@ P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `ScreenPinError`、`ErrorCod
 <a id="capture"></a>
 ## 二、采集、权限与临时窗口
 
-P1-03 的单屏入口、显示器 epoch 和冻结图像元数据已实现。此入口根据传入的 `CaptureSpace` 获取冻结帧，框选、窗口模式和滚动流随 P2/P5 增加。采集前只读检查权限，未授权时返回 `permissionDenied`。 [单屏采集 port](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift) · [ScreenCaptureKit 适配](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift)
+P2-01 提供锁定单屏的 `captureFrozenDisplay`、基于窗口目录条目的 `captureFrozenWindow` 和使用原始栅格的确认入口。矩形的交互范围仍以屏幕 point 表示，确认前转换为 `CaptureRegion` 的整数像素矩形。采集前只读检查授权，未授权返回 `permissionDenied`。滚动流仍在 P5 接入。 [采集 port](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift) · [ScreenCaptureKit 适配](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift)
 
 | 类型 | 全部字段及语义 |
 | --- | --- |
@@ -42,14 +42,13 @@ P1-03 的单屏入口、显示器 epoch 和冻结图像元数据已实现。此�
 | CaptureCatalog | epoch: Epoch、displays: [DisplayDescriptor]、windows: [WindowDescriptor]；epoch 仅在显示器/捕获空间配置改变时递增，普通刷新不递增；窗口变化单独验证 |
 | CaptureMode | 枚举 display、rectangle、window |
 | CaptureRequest | mode: CaptureMode、preferredDisplayID: DisplayID? = nil；nil 选鼠标所在屏 |
-| CaptureRegion | space: CaptureSpace、rect: LogicalRect；正面积且完全位于 space 的逻辑边界内 |
-| CaptureSelection | enum display(CaptureSpace)、rectangle(CaptureRegion)、window(region: CaptureRegion, window: WindowDescriptor)；互斥状态不可同时构造 |
+| CaptureRegion | space: CaptureSpace、pixels: PixelRect；正面积、整数边界且完全位于目标屏的像素网格内 |
 | LeaseOwner | enum session(SessionToken)、document(DocumentID)、operation(OperationID)、view(ViewTokenID)；每份租约只有一个 owner |
 | RasterLease | leaseID: LeaseID、rasterID: RasterID、size: PixelSize、byteCount: UInt64、owner: LeaseOwner；RGBA8、sRGB、预乘 alpha、左上逐行；byteCount ≥ width×height×4 |
 | EncodedImageLease | leaseID: LeaseID、format: ImageFormat、size: PixelSize、bytes: Data、owner: LeaseOwner；不可变编码数据，字节数也进入共享预算，不得在 lease 结束后私留 Data |
 | ByteReservation | leaseID: LeaseID、byteCount: UInt64、owner: LeaseOwner；分配前预算凭证，转为真实数据租约时不能重复计费 |
 | EncodedInput | enum external(Data)、reserved(Data, ByteReservation)；前者仅限系统/文件输入边界，进入 app 的额外复制前预留预算；后者要求已覆盖输入 bytes |
-| FrozenCapture | id: CaptureSnapshotID、token: SessionToken、selection: CaptureSelection、image: RasterLease、monotonicNanos: UInt64；确认时只裁此已预览快照，不再采屏 |
+| FrozenCapture | 记录快照与会话标识、目标屏、图像租约、采得帧的单调时间和可选窗口描述；确认消费此快照 |
 | CapturedFrame | token: SessionToken、sequence: UInt64、monotonicNanos: UInt64、region: CaptureRegion、image: RasterLease、streamEpoch: UInt64；sequence 在会话内递增 |
 | FrameHeartbeat | token: SessionToken、sequence: UInt64、monotonicNanos: UInt64、space: CaptureSpace、streamEpoch: UInt64；无新像素，不能伪造 RasterLease |
 | FrameObservation | enum pixels(CapturedFrame)、idle(FrameHeartbeat)、interrupted(ScreenPinError)；只有 complete 且像素有效的 SDK 帧可生成 pixels |
@@ -65,7 +64,8 @@ P1-03 的单屏入口、显示器 epoch 和冻结图像元数据已实现。此�
 // PermissionKind = screenRecording | accessibility；此方法仅打开设置，不代替用户授予。
 func enumerateCaptureCatalog() async throws -> CaptureCatalog
 // Application.CapturePort，由 MacPlatform.ScreenCaptureService 实现。
-func captureFrozen(_ selection: CaptureSelection, token: SessionToken) async throws -> FrozenCapture
+func captureFrozenDisplay(in space: CaptureSpace, token: SessionToken) async throws -> FrozenCapture
+func captureFrozenWindow(_ window: WindowDescriptor, token: SessionToken) async throws -> FrozenCapture
 // CapturePort 的流订阅由 ScrollSession 独占；epoch 由它递增，每个 epoch 有独立 operation owner。
 func startFrames(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64) async throws -> AsyncStream<FrameObservation>
 func verifyFrame(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64) async throws -> CapturedFrame
@@ -76,7 +76,7 @@ func register(_ window: NSWindow, owner: WindowOwner, role: WindowRole) -> Manag
 func endSession(_ token: SessionToken, reason: EndReason) async
 ```
 
-captureFrozen 获取时核对显示器/窗口与 epoch；默认无 cursor、无阴影。rectangle/display 从已显示的冻结帧确认，不在点击确认后调用采集 API；window 模式在候选获取成功并展示后锁定该快照，未取得时按钮不可确认。首次裁出的文档源图只包含选区，不能把选区外桌面作为可恢复原图保存。帧、快照和后续文档的根坐标按裁出结果重新从 (0,0) 开始。
+冻结帧获取时核对显示器或窗口与 epoch。显示模式不采集指针，窗口过滤排除阴影。`rectangle` 和 `display` 从已显示的冻结帧确认，`window` 在候选获取成功并展示后才能确认。首次裁出的文档源图只包含选区，帧与文档的根坐标按裁出结果重新从 (0,0) 开始。 [冻结确认](../../App/ScreenPin/Composition/CompositionRoot.swift)
 
 WindowCoordinator 在 app 层，endSession 对过期 token 无副作用；重复调用安全，只关闭相应 session 的窗口。取消先使 token 失效、停止生产者，清理 UI 的绘制/contents 绑定，再关闭该 owner 的 lease。应用设置与 document 窗口不会随任意采集会话关闭。
 

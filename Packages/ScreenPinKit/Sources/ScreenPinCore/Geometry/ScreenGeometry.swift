@@ -14,4 +14,8 @@ public struct ScreenRect: Equatable, Sendable {
         self.width = width
         self.height = height
     }
+
+    public func contains(x pointX: Double, y pointY: Double) -> Bool {
+        pointX >= x && pointX < x + width && pointY >= y && pointY < y + height
+    }
 }

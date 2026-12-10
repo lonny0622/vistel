@@ -100,18 +100,14 @@ import ScreenPinMacPlatform
     @objc private func captureDisplay(_ sender: Any?) {
         guard shutdown == nil else { return }
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
-        guard
-            let number = screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
-                as? NSNumber
-        else {
-            mainPanel.showMessage("找不到要截取的显示器。")
-            return
-        }
         do throws(ScreenPinError) {
-            let space = try composition.capture.captureSpace(
-                for: DisplayID(rawValue: number.uint32Value)
-            )
+            let spaces = try composition.capture.captureSpaces()
+            guard
+                let space = spaces.first(where: { $0.appKitFrame.contains(x: mouse.x, y: mouse.y) })
+            else {
+                mainPanel.showMessage("找不到可截取的显示器。")
+                return
+            }
             NSApplication.shared.activate()
             try sessions.start(in: space) { [weak self] error in self?.showCaptureError(error) }
         } catch { showCaptureError(error) }

@@ -7,19 +7,21 @@ import ScreenPinMacPlatform
 @MainActor final class CompositionRoot {
     private let images: ImagePipeline
     private let documents: DocumentStore
-    private let frames: CaptureFrameAdapter
     let capture: any CapturePort
     let windows: WindowCoordinator
     let registry: WindowRegistry
 
-    init() {
+    init(
+        makeCapture: @MainActor (ImagePipeline) -> any CapturePort = {
+            ScreenCaptureService(images: $0)
+        }
+    ) {
         let images = ImagePipeline()
         let documents = DocumentStore(raster: images)
         let registry = WindowRegistry()
         self.images = images
         self.documents = documents
-        frames = CaptureFrameAdapter(images: images)
-        capture = ScreenCaptureService(images: images)
+        capture = makeCapture(images)
         self.registry = registry
         windows = WindowCoordinator(documents: documents, images: images, registry: registry)
     }
@@ -30,11 +32,33 @@ import ScreenPinMacPlatform
     {
         do throws(ScreenPinError) {
             let frame = try await capture.captureFrozenDisplay(in: space, token: token)
-            return try await prepareRaster(frame.image, origin: .screenshot)
+            return try await prepareFrozenCapture(frame)
         } catch {
             await images.releaseAll(owner: .session(token))
             throw error
         }
+    }
+
+    /// Confirm using the exact previewed raster; selection confirmation cannot request a new frame.
+    func prepareFrozenCapture(_ frame: FrozenCapture, region: CaptureRegion? = nil)
+        async throws(ScreenPinError) -> NSWindow
+    {
+        guard try capture.captureSpace(for: frame.space.displayID) == frame.space else {
+            throw ScreenPinError(.displayChanged, operation: "confirmCapture", retryable: true)
+        }
+        guard frame.image.owner == .session(frame.token) else {
+            throw ScreenPinError(.invalidInput, operation: "confirmCapture")
+        }
+        guard let region else { return try await prepareRaster(frame.image, origin: .screenshot) }
+        guard frame.window == nil, region.space == frame.space else {
+            throw ScreenPinError(.invalidInput, operation: "confirmCapture")
+        }
+        let cropped = try await images.crop(
+            frame.image,
+            to: region.pixels,
+            owner: frame.image.owner
+        )
+        return try await prepareRaster(cropped, origin: .screenshot)
     }
 
     /// Convert an input image to a document through the same raster and window path as capture.
@@ -49,7 +73,7 @@ import ScreenPinMacPlatform
     func prepareImage(_ image: CGImage, origin: DocumentOrigin) async throws(ScreenPinError)
         -> NSWindow
     {
-        let lease = try await frames.importFrame(image, owner: .operation(OperationID()))
+        let lease = try await images.importImage(image, owner: .operation(OperationID()))
         return try await prepareRaster(lease, origin: origin)
     }
 
