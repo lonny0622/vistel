@@ -17,7 +17,8 @@ SOURCES = ("CaptureProbe.swift", "CaptureFixture.swift", "CaptureProbePixels.swi
            "FocusProbe.swift", "FocusProbeWindows.swift", "FocusProbeInput.swift", "FocusProbeDesktopTrial.swift",
            "ScrollEvidenceOutput.swift", "ScrollEvidenceProbe.swift", "ScrollEvidenceVerification.swift",
            "LiveTextEvidenceFixture.swift", "LiveTextEvidenceCanvas.swift", "LiveTextEvidenceProbe.swift",
-           "LiveTextEvidenceGesture.swift", "LiveTextEvidenceTiledOCR.swift", "LiveTextEvidenceSelection.swift")
+           "LiveTextEvidenceGesture.swift", "LiveTextEvidenceTiledOCR.swift", "LiveTextEvidenceSelection.swift",
+           "ChromeEvidenceProbe.swift", "ChromeEvidenceWindow.swift")
 BUNDLES = (("CaptureFixture", "local.snaprill.research.capture-fixture"),
            ("CaptureProbe", "local.snaprill.research.capture"))
 

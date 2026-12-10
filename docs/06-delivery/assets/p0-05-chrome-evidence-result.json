@@ -1,0 +1,231 @@
+{
+  "task": "P0-05",
+  "requirements": [
+    "R06"
+  ],
+  "scenarios": [
+    "A06",
+    "A07",
+    "A08",
+    "A09"
+  ],
+  "status": "受限",
+  "base_commit": "158df9e0cde37ec608924926792093718cfc3877",
+  "environment": {
+    "macos": "27.2.1",
+    "macos_build": "26B131",
+    "machine": "Apple M4",
+    "architecture": "arm64",
+    "xcode": "27.2 (27B52)",
+    "swift": "6.4.2",
+    "sdk": "macOS 27.2",
+    "target": "arm64-apple-macos14.4"
+  },
+  "commands": [
+    "python3 research/probes/build_capture_probe.py",
+    "python3 research/probes/run_chrome_evidence.py --chrome-app '/Volumes/work/mac_app/Google Chrome.app'"
+  ],
+  "input_sha256": {
+    "research/probes/CaptureFixture.swift": "82963b4b6334c40e487b7a670853d5fb6f9778187c82483c6d5d4d49c478a1d4",
+    "research/probes/CaptureProbe.swift": "cc967716d1127b77f6c68a27a3932d3a4878248ac248339f47eef330c4230eeb",
+    "research/probes/CaptureProbePixels.swift": "de7acd11e233e4b458d3e7bb5b66cbc4a2b3ba2fdf03a7e1f82711b59cb3e743",
+    "research/probes/CaptureProbeRun.swift": "af3461c64af5a7fcdb6b43fb2260548e2a39db619b18926b94207e79ca80685c",
+    "research/probes/ChromeEvidenceProbe.swift": "009ae97bf8411c0cad647365a4ee9bf67d82fa6576110894c2ba5c580e65ec9f",
+    "research/probes/ChromeEvidenceWindow.swift": "b301666cf10e1a65c2a262a3435af4ecb7748fc8c56cfc639f597ab5b450dba4",
+    "research/probes/FocusProbe.swift": "ea5f1e97c8e0c2cfb266604c954052640c75d1e38fbcc40bce2f110602cd9c16",
+    "research/probes/FocusProbeDesktopTrial.swift": "31915474a10a8dea7237a418fd38aab0931ba628777879896f845c210567a649",
+    "research/probes/FocusProbeInput.swift": "0e99c6389f611474fca8fea61ac835cd25928661d2bceacd79608c53f154f00e",
+    "research/probes/FocusProbeWindows.swift": "4117f7b0f77d922445a10e4bc874ceb40b19db5ccbcc12be49cc42ce5d58bed6",
+    "research/probes/LiveTextEvidenceCanvas.swift": "9f5cf085422c1fadadd1db8f7a9f48477d33ddcc89bd04ecb4e447beccfeaff3",
+    "research/probes/LiveTextEvidenceFixture.swift": "e890738d791834b799163bdbb58fad7ccba60a409535b99ab2288c487f5a51d6",
+    "research/probes/LiveTextEvidenceGesture.swift": "6c934c0dff000822d6f5e6fe2586a69a5a2b26983910d92922a75d68ae891b87",
+    "research/probes/LiveTextEvidenceProbe.swift": "a0ee591f2d7494e49571486d17caacfda9261095bbb7bf85dd2b9b11305ad7ee",
+    "research/probes/LiveTextEvidenceSelection.swift": "6fc7e26a5f0c0e0459e7820ad4e28b0a207ee7ce30f9ae621349a91661470e96",
+    "research/probes/LiveTextEvidenceTiledOCR.swift": "162af6921c7cdef0c2e4b77eece7fbfd78041a8e0b6fa73692828fba4f7586b0",
+    "research/probes/ScrollEvidenceOutput.swift": "e370b0d5e6a71775089a76261d3ac7ad5466481e8193a5c8f19d20827eccff23",
+    "research/probes/ScrollEvidenceProbe.swift": "8318e5f1813c278361f4334179e7b698776134a7d6912c156c3f5625fdc627ef",
+    "research/probes/ScrollEvidenceVerification.swift": "78283edad0061a03ee26181e0d32b3aaba75722685c95cd3753662f2605c0be2",
+    "research/probes/build_capture_probe.py": "6c5a17f4f71fa25b759b2bae1d18fcb058b64904e4cc98fd072da809b887c813",
+    "research/probes/chrome-evidence-fixture.html": "017cfa645d2d481cad9bcd4ce7808ec1cab0b196a8b00cd634acae6635ded6ff",
+    "research/probes/run_chrome_evidence.py": "dbda989f7b309984c731ee9c0c1b642d68c7ded037df1ac1c2a74a7be972a249"
+  },
+  "signed_binary_sha256": {
+    "CaptureFixture": "c4d424122f1ce18afdc904441f68d00c6ad9c3bf5821e4398d50ed8dbbbbacaf",
+    "CaptureProbe": "8520ad98c054600fb27f395c254abfd4eafb8f3b2bd1664181c06cf4344de856"
+  },
+  "chrome": {
+    "bundle_id": "com.google.Chrome",
+    "version": "158.0.8127.108",
+    "bundle_path": "/Volumes/work/mac_app/Google Chrome.app",
+    "test_mode": "Native Chrome in a new test process and profile, synthetic loopback virtual list, window-scoped ScreenCaptureKit before/after frames. Checked frontmost PID, window ID, and target bounds before input; checked accessibility ownership at the wheel location for the simulated manual action.",
+    "automated": {
+      "status": "受限",
+      "ax_scroll_down": "Not exposed along the hit element's ancestor chain",
+      "directed_wheel_attempts": 2,
+      "observed_wheel_events": 0,
+      "observed_displacement_css_px": 0,
+      "fallback": "manual"
+    },
+    "manual": {
+      "status": "通过",
+      "test_input": "One simulated desktop wheel event at the center of the owned fixture window",
+      "delta_css_px": 280,
+      "first_virtualized_record": [
+        500,
+        502
+      ],
+      "reflow_count": [
+        1,
+        2
+      ],
+      "earliest_loaded_record": [
+        500,
+        500
+      ],
+      "synthetic_unloaded_records": [
+        1,
+        499
+      ]
+    },
+    "fixture_directory": "local-results/p0-05/chrome-vdma3fu3",
+    "artifacts": {
+      "chrome-before.png": {
+        "sha256": "215a5d705c3fda4055a8968ee425fa2f985fa5a907da276c4efe9688ed68cbb8",
+        "pixel_size": [
+          880,
+          680
+        ]
+      },
+      "chrome-after.png": {
+        "sha256": "502a284ca9421e958ace7cee874200df6b6a8866c8862d9d8d13582fc8cacfd5",
+        "pixel_size": [
+          880,
+          680
+        ]
+      },
+      "probe.log": {
+        "sha256": "e2e5dbbb9f02f77da8b39c428352cf55ef984b4d086d291ee22de14ae675c141"
+      },
+      "page-events.jsonl": {
+        "sha256": "1bbe937772c3c6388656bfc7171fffbbf7287bedfa07d4c3b5074821173124b8"
+      }
+    },
+    "probe_stdout": [
+      "uptime_ns=1055784781898750 client=com.google.Chrome version=158.0.8127.108 isolated_profile=true",
+      "uptime_ns=1055785482302666 chrome_ax_scroll_down=not_exposed",
+      "uptime_ns=1055786674293166 automatic_attempt=1 driver=directed_event before=0 after=0 wheel_events=0",
+      "uptime_ns=1055787881946708 automatic_attempt=2 driver=directed_event before=0 after=0 wheel_events=0",
+      "uptime_ns=1055787882043875 automatic=unsupported fallback=manual reason=no_displacement_after_two_attempts",
+      "uptime_ns=1055788074455083 manual=passed before=0 after=280 first_visible=502 last_visible=516 oldest_loaded=500 reflows=2",
+      "chrome_trial=passed"
+    ],
+    "probe_stderr": [],
+    "page_events": [
+      {
+        "offset": 0,
+        "first": 500,
+        "last": 514,
+        "oldest": 500,
+        "reflows": 1,
+        "wheelEvents": 0,
+        "viewport": 593,
+        "ready": true
+      },
+      {
+        "offset": 280,
+        "first": 500,
+        "last": 514,
+        "oldest": 500,
+        "reflows": 1,
+        "wheelEvents": 1,
+        "viewport": 593,
+        "ready": true
+      },
+      {
+        "offset": 280,
+        "first": 502,
+        "last": 516,
+        "oldest": 500,
+        "reflows": 2,
+        "wheelEvents": 1,
+        "viewport": 593,
+        "ready": true
+      }
+    ],
+    "earlier_runs": [
+      {
+        "directory": "local-results/p0-05/chrome-4b2mtphz",
+        "observation": "Initial frame blank; revised the probe to wait for painted content."
+      },
+      {
+        "directory": "local-results/p0-05/chrome-wkror3bq",
+        "observation": "Painted frames and the same automated/manual outcome before refactoring and retest."
+      }
+    ]
+  },
+  "client_inventory": {
+    "method": "Application bundle inventory on local application roots, Spotlight bundle-ID queries and NSWorkspace application registration probe.",
+    "log": "local-results/p0-05/client-inventory.log",
+    "sha256": "13bd45c661d7a84262c68bbbc48f3cc941b81143dc11d7169c6cd1aef7382145",
+    "observed_registrations": [
+      "bundle=com.google.Chrome registered=true running=1",
+      "bundle=com.bytedance.feishu registered=false running=0",
+      "bundle=com.electron.lark registered=false running=0",
+      "bundle=com.larksuite.lark registered=false running=0",
+      "bundle=com.anthropic.claudefordesktop registered=false running=0",
+      "bundle=com.anthropic.claude registered=false running=0"
+    ],
+    "feishu_desktop": {
+      "status": "未执行",
+      "reason": "No installed Mac desktop client found."
+    },
+    "claude_desktop": {
+      "status": "未执行",
+      "reason": "No installed Mac desktop client found."
+    }
+  },
+  "quality_gate": {
+    "versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "errors": [],
+    "warnings": [
+      "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+      "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+      "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+    ]
+  },
+  "sdk_probe_exit_code": 0,
+  "limits": "Evidence covers this Chrome build and synthetic fixture. Feishu and Claude GUI, actual chat history loading, target-specific settle calibration, and P5 product capture/stitching acceptance remain open.",
+  "recorded_at": "2026-12-10T17:13:48.038741+08:00",
+  "desktop_regressions": {
+    "P0-03": {
+      "status": "通过",
+      "probe_arguments": [
+        "--scroll-evidence",
+        "local-results/p0-05/regression-scroll-evidence-gpoqwb1x"
+      ],
+      "log_sha256": "405b71d0dbb29dec3aacd6019fba835eeb2674f9ed0eb09e60ca609c00e28594",
+      "observations": [
+        "uptime_ns=1055862977270166 verdict=confirmed_bottom independent_zero_displacements=3",
+        "uptime_ns=1055868734724125 verdict=confirmed_bottom independent_zero_displacements=3",
+        "uptime_ns=1055868841163375 target_closed=true stream_interruption_observed=true",
+        "uptime_ns=1055868845149250 frame_trial=passed"
+      ]
+    },
+    "P0-04": {
+      "status": "通过",
+      "probe_arguments": [
+        "--live-text-evidence",
+        "local-results/p0-05/regression-live-text-evidence-q59bt887"
+      ],
+      "log_sha256": "c8508f765a74733774e7365e5c31f48fb77db4a3bef780ab92245155abcd81ff",
+      "observations": [
+        "height=7600 live_text=passed",
+        "height=20000 live_text=passed",
+        "live_text_trial=passed failures=0"
+      ]
+    }
+  }
+}

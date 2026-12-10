@@ -335,6 +335,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | research/probes | `ScrollEvidenceOutput.swift` 分类并记录真实帧流；`ScrollEvidenceProbe.swift` 管理 P0-03 自造目标和流生命周期；`ScrollEvidenceVerification.swift` 核对投递、稳定等待、独立帧和到底证据 | 仅用于研究；原始帧保存在本机忽略目录 |
 | research/probes | `LiveTextEvidenceFixture.swift` 生成自造长图；`LiveTextEvidenceCanvas.swift` 验证可见绘制、坐标与边缘滚动；`LiveTextEvidenceProbe.swift` 检查选字和复制；`LiveTextEvidenceGesture.swift` 在独立测试窗口执行连续拖选 | 仅用于研究；复制使用独立测试剪贴板 |
 | research/probes | `LiveTextEvidenceTiledOCR.swift` 将重叠识别分块映射到原图；`LiveTextEvidenceSelection.swift` 承载整图字符选区和行框 | P0-04 长图替代路线实验 |
+| research/probes | `ChromeEvidenceProbe.swift` 验证实际 Chrome 原生滚动驱动；`ChromeEvidenceWindow.swift` 检查窗口归属、滚轮目标和采集帧；`run_chrome_evidence.py` 和 `chrome-evidence-fixture.html` 提供隔离配置及仅本机可见的自造虚拟列表 | P0-05 研究实验，不接入应用 target |
 | 根工具配置 | .editorconfig、.swift-format、.swiftlint.yml、.gitignore | 工具固定路径例外；规则来源与版本见编码规范 |
 
 构建产物在 .build、DerivedData、build、dist 或 local-results，禁止放 Sources。图片 fixture 归测试，截图原始证据归对应文档主题 assets 或本地忽略的 private 目录；不创建横跨所有用途的根 assets。

@@ -439,7 +439,9 @@
     "research/probes/LiveTextEvidenceProbe.swift",
     "research/probes/LiveTextEvidenceGesture.swift",
     "research/probes/LiveTextEvidenceTiledOCR.swift",
-    "research/probes/LiveTextEvidenceSelection.swift"
+    "research/probes/LiveTextEvidenceSelection.swift",
+    "research/probes/ChromeEvidenceProbe.swift",
+    "research/probes/ChromeEvidenceWindow.swift"
   ],
   "directory_limits": {
     "swift_files_warning": 8,

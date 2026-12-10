@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snaprill P0-05 __FIXTURE_TOKEN__</title>
+<style>
+  body { margin: 0; font: 19px system-ui; background: #fcfaf3; color: #22242a; }
+  header, footer { position: fixed; inset-inline: 0; z-index: 1; padding: 12px 24px; background: #1c2633; color: white; }
+  header { top: 0; } footer { bottom: 0; }
+  #indicator { display: inline-block; width: 44px; height: 7px; margin-left: 12px; background: #ffd084; animation: pulse 850ms infinite alternate; }
+  @keyframes pulse { to { opacity: 0.25; } }
+  #list { position: relative; margin: 46px 0; height: 8712px; }
+  .row { position: absolute; inset-inline: 18px; height: 71px; box-sizing: border-box; border-bottom: 1px solid #cfcac0; padding: 14px; }
+  .even { background: #ecf1f2; }
+</style>
+<header>Snaprill · 自造滚动样例 <i id="indicator"></i></header>
+<main id="list" aria-label="自造虚拟列表，仅载入 500 至 620"></main>
+<footer>历史记录 1–499 尚未载入</footer>
+<script>
+  const endpoint = `${window.location.pathname}/state`;
+  const list = document.querySelector('#list');
+  const height = 72;
+  const oldest = 500;
+  const count = 121;
+  let first = -1;
+  let reflows = 0;
+  let wheelEvents = 0;
+
+  function publish() {
+    void fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        offset: Math.round(window.scrollY),
+        first: oldest + first,
+        last: oldest + Math.min(count - 1, first + 14),
+        oldest,
+        reflows,
+        wheelEvents,
+        viewport: window.innerHeight,
+        ready: true,
+      }),
+    });
+  }
+
+  function render() {
+    const start = Math.max(0, Math.floor(window.scrollY / height) - 1);
+    if (first !== start) {
+      first = start;
+      reflows += 1;
+      const visible = document.createDocumentFragment();
+      for (let i = start; i < Math.min(count, start + 15); i++) {
+        const row = document.createElement('article');
+        row.className = i % 2 === 0 ? 'row even' : 'row';
+        row.style.top = `${i * height}px`;
+        row.textContent = `${oldest + i} · 自造记录 · ${i % 4 === 0 ? '重复样例' : '滚动锚点'}`;
+        visible.append(row);
+      }
+      list.replaceChildren(visible);
+    }
+    publish();
+  }
+
+  window.addEventListener('scroll', render, { passive: true });
+  window.addEventListener('wheel', () => { wheelEvents += 1; publish(); }, { passive: true });
+  render();
+</script>

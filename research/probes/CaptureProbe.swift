@@ -66,16 +66,8 @@ struct CaptureProbeFailure: LocalizedError {
         case "--status" where arguments.count == 1: reportStatus()
         case "--focus", "--focus-desktop-trial", "--focus-fixture", "--focus-trial-fixture":
             try dispatchFocus(arguments)
-        case "--scroll-evidence"
-        where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
-            try ScrollEvidenceProbe.launch(
-                directory: URL(fileURLWithPath: arguments[1], isDirectory: true)
-            )
-        case "--live-text-evidence"
-        where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
-            try LiveTextEvidenceProbe.launch(
-                directory: URL(fileURLWithPath: arguments[1], isDirectory: true)
-            )
+        case "--scroll-evidence", "--live-text-evidence", "--chrome-evidence":
+            try dispatchEvidence(arguments)
         case "--capture"
         where arguments.count == 2 && Bundle.main.bundleIdentifier == probeBundleID:
             guard reportStatus() else {
@@ -91,8 +83,21 @@ struct CaptureProbeFailure: LocalizedError {
             withExtendedLifetime(fixture) { application.run() }
         default:
             throw CaptureProbeFailure(
-                "Expected --status, --capture <display-id>, or --focus <log-directory> in the probe bundle"
+                "Expected a status, capture, focus, or evidence command in the research bundle"
             )
+        }
+    }
+
+    private static func dispatchEvidence(_ arguments: [String]) throws {
+        guard arguments.count == 2, Bundle.main.bundleIdentifier == probeBundleID else {
+            throw CaptureProbeFailure("Evidence mode requires a directory and the probe bundle")
+        }
+        let directory = URL(fileURLWithPath: arguments[1], isDirectory: true)
+        switch arguments[0] {
+        case "--scroll-evidence": try ScrollEvidenceProbe.launch(directory: directory)
+        case "--live-text-evidence": try LiveTextEvidenceProbe.launch(directory: directory)
+        case "--chrome-evidence": try ChromeEvidenceProbe.launch(directory: directory)
+        default: throw CaptureProbeFailure("Unknown evidence command")
         }
     }
 

@@ -2,16 +2,16 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计/计划已交接；本轮不启动开发或桌面测试 | Snaprill 独立 Git（技术工作名 ScreenPin）、docs、scripts、research、tools | 2026-12-10 | 2026-12-10 |
+| 设计交接已完成，后续进度见实施清单 | Snaprill 独立 Git（技术工作名 ScreenPin）、docs、scripts、research、tools | 2026-12-10 | 2026-12-10 |
 
 <a id="checkpoint"></a>
 ## 一、当前停在什么位置
 
-用户要求在当前电脑完成文档和提交后停止，因为截图界面与测试输入会干扰日常工作；换电脑后再继续。读取或搬迁本项目不代表启动应用、触发截图/滚动、打开权限页或执行桌面测试的授权。本轮没有创建或启动新应用。
+原电脑在完成设计文档和提交后按用户要求停止。后续在开发电脑执行截图、滚动、打开权限页或桌面测试，按用户对该电脑和任务范围的授权进行。
 
 已提交设计基线 `c34916e`；后续开发计划和本交接说明作为另一笔本地提交保存，最新版本以 `git log -2 --oneline` 为准。正式产品名为 Snaprill（屏笺）；用户已创建并接入远端 `git@github.com:lonny0622/snaprill.git`。获取版本以该仓库的 main 为准。没有 `App/`、`Packages/` 生产工程或可安装产品；不能把源码仓库当应用安装包。
 
-已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。P0—P7 的 48 个开发任务尚未开始，唯一进度权威为[开发 checklist](20261210-implementation-validation.md#gates)；任务/工作包/完整发布的完成条件在[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
+已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。接续时从[开发 checklist](20261210-implementation-validation.md#gates) 找到第一个未完成任务。任务、工作包和完整发布的完成条件见[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
 
 上一电脑完成过 53 项检查器回归、文档/质量检查、SDK type-check 和干净 Git 可见输入副本验证。原始 JSON 见[实施检查结果](20261210-implementation-validation.md#results)，仅证明其记录的环境与输入；不是新应用功能验收，也不是新电脑已经通过。
 
@@ -28,7 +28,7 @@
 | 6 | [领域索引](../README.md)、[文档维护](../05-governance/20261210-documentation-policy.md) | 捕获/编辑/贴图、OCR、滚动机制及同次更新规则 |
 | 7 | [评审交接](20261210-claude-design-review.md#final-recheck) | Claude 已闭环部分、后续修订和最终复核未完成事实 |
 
-下一步是 P0 平台风险实验，不是直接铺满所有模块或批量制作图标。关键风险为非激活焦点/输入、idle 与到底证据、长图 Live Text 跨视口选择，以及目标客户端虚拟滚动兼容。
+P0 的关键风险为非激活焦点和输入、idle 与到底证据、长图跨视口选择，以及目标客户端虚拟滚动兼容。各项研究结果和当前缺口见[实施与验证](20261210-implementation-validation.md#gates)。
 
 <a id="transfer"></a>
 ## 三、通过 GitHub 迁移到另一台电脑
@@ -101,7 +101,7 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 <a id="resume"></a>
 ## 六、恢复工作时可直接给接手 Agent 的指令
 
-> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。设计和计划已提交，P0—P7 尚未开始，Claude 最终复核仍未完成。本轮先只读核对 Git/环境并汇报，不运行截图、滚动、权限页面或桌面测试，不改动旧 SnipasteEnhanced。等我明确说开始 P0 后再按 checklist 推进；每个任务按完成定义留证据并更新原文，不另建重复计划。
+> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。换机先只读核对 Git 和环境，桌面测试按当前设备授权进行。按实施清单从第一个未完成任务继续，每个任务按完成定义留证据并更新原文。保留旧 SnipasteEnhanced。Claude 最终复核状态见评审交接。
 
 开始实施后一次推进一个可验证增量：先 P0 风险证据，随后 P1 真工程/窗口生命周期，再按依赖推进。不要继承旧 SnipasteEnhanced 的授权、进程或安装流程；新应用单进程，不注入闭源宿主，不反复重签正式副本。
 
@@ -110,4 +110,4 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
-| 2026-12-10 | 按用户要求停在文档/提交阶段，落实 Snaprill 产品名和真实 GitHub 远端，整理克隆/环境预检、评审续接边界与恢复入口 | ScreenPin；开发计划和验收证据权威保持原位 |
+| 2026-12-10 | 登记原电脑设计交接和 GitHub 远端，整理换机预检、授权边界与恢复入口 | 开发状态以实施清单为准 |
