@@ -8,7 +8,7 @@ import ScreenPinCore
 
     init(registry: WindowRegistry, target: AnyObject, capture: Selector, settings: Selector) {
         window = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 155),
+            contentRect: NSRect(x: 0, y: 0, width: 500, height: 155),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false

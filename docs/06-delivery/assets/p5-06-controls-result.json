@@ -1,0 +1,66 @@
+{
+  "recorded_at": "2026-12-22T01:13:28.554455+08:00",
+  "base_commit": "2c22936e2f6f9797e7a6edcfdbeabe637f12e22c",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "8dcef39e415e4ecaf0ba5de876851010b78de0d6672da44d5a29c59a0efeed8f",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 CODE_SIGNING_ALLOWED=NO -only-testing:ScreenPinAppTests/ScrollControlsTests test",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter Scroll"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "host_passed": 66,
+  "log_sha256": {
+    "production-check.json": "23227cff820302dcd212f7b05740b75b0f7fd5e773e24a31d6ea0b247256d1c6",
+    "app-tests.json": "5090efbac12aa16efa9019c9cd780c8b47c07e89b9a6431dc567504972324c03",
+    "targeted.json": "b3c483d21ca256c4c8059d5ecb1d677b955ad517d0a177e372d7b07f5da92edd",
+    "host.log": "155f7ab384b009229b3f467b76512a0d307c478234fb40755098a1885ae59f9a",
+    "all.log": "95df01b0865a173bf028d8c1643c4f0a7ca2b37e0ee504f921207ff75cf6bbc6",
+    "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "swift.log": "bd1ed65f0dfc989655bb6bbac69f47b25506f72870fa78488404e5d83d351eaa"
+  },
+  "task": "P5-06",
+  "requirements": [
+    "R06",
+    "A06",
+    "A09",
+    "A13"
+  ],
+  "status": "受限",
+  "actual": "6 项 AppKit 宿主用例通过，含实际 NSPanel、控制按钮与合成流。未在目标客户端上投递滚动，未发送系统快捷键。",
+  "expected": "控制条不抢焦点，选区内不出现边框，预览仅使用已提交结果。切换前台暂停，取消清除会话窗口。",
+  "swiftpm_passed": 72,
+  "ui_targeted": [
+    "ScrollControlsTests/testDiscardBeforeConfirmationClosesEveryPanelWithoutFrames()",
+    "ScrollControlsTests/testFocusChangePausesAndCancellationReclaimsPanels()",
+    "ScrollControlsTests/testManualFlowPreviewsPausesResumesAndCreatesDocument()",
+    "ScrollControlsTests/testNoShortcutKeepsPauseAvailableWithCommittedHeight()",
+    "ScrollControlsTests/testPanelAndOutlineStayOutsideCaptureAndDoNotBecomeKey()",
+    "ScrollControlsTests/testToolbarStartsNewSelectionWithoutReplacingDocument()"
+  ],
+  "limitations": [
+    "真实捕获与快捷键投递待授权验证。",
+    "客户端兼容性与菜单实际操作另验。"
+  ],
+  "fixture_sha256": "1876c19d6c7df7f7eba81d19c67180e52687af0e78bd371e28cef97448e069d8"
+}

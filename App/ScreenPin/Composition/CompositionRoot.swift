@@ -11,6 +11,7 @@ import ScreenPinMacPlatform
     let capture: any CapturePort
     let windows: WindowCoordinator
     let registry: WindowRegistry
+    private(set) var scrolling: ScrollController?
 
     init(
         makeCapture: @MainActor (ImagePipeline) -> any CapturePort = {
@@ -61,18 +62,71 @@ import ScreenPinMacPlatform
     {
         guard mode != .display else { return try await prepareDisplay(in: space, token: token) }
         let selection = CaptureController(
-            request: .init(mode: mode, space: space, token: token),
+            request: .init(mode: mode == .scroll ? .rectangle : mode, space: space, token: token),
             capture: capture,
             images: images,
             registry: registry
         )
         do throws(ScreenPinError) {
             let result = try await selection.select()
+            if mode == .scroll { return try await prepareScroll(result) }
             return try await prepareFrozenCapture(result.frame, region: result.region)
         } catch {
             await images.releaseAll(owner: .session(token))
             throw error
         }
+    }
+
+    private func prepareScroll(_ choice: CaptureController.Choice) async throws(ScreenPinError)
+        -> NSWindow
+    {
+        guard let capture = capture as? ScreenCaptureService, let region = choice.region,
+            region.space == choice.frame.space, scrolling == nil
+        else { throw ScreenPinError(.invalidInput, operation: "scrollSelection") }
+        let request = ScrollRequest(token: choice.frame.token, region: region, mode: .automatic)
+        let controller = try makeScrollController(capture: capture, request: request)
+        scrolling = controller
+        defer { scrolling = nil }
+        let owner = LeaseOwner.operation(OperationID())
+        let handle: DocumentHandle
+        do throws(ScreenPinError) {
+            let reference = try await images.crop(
+                choice.frame.image,
+                to: region.pixels,
+                owner: owner
+            )
+            await images.release(choice.frame.image.leaseID)
+            handle = try await controller.run(reference: images.presentationCGImage(reference))
+        } catch {
+            await images.releaseAll(owner: owner)
+            throw error
+        }
+        await images.releaseAll(owner: owner)
+        let window = try await windows.prepare(handle)
+        window.subtitle = controller.completionText
+        return window
+    }
+
+    private func makeScrollController(capture: ScreenCaptureService, request: ScrollRequest)
+        throws(ScreenPinError) -> ScrollController
+    {
+        let live = ScrollLiveInput(
+            frames: capture.makeStreamSource(),
+            scroll: ScrollTargetResolver(capture: capture),
+            raster: images
+        )
+        let resources = ScrollResources(
+            source: live,
+            raster: images,
+            documents: documents,
+            makeEngine: { [images] in StitchEngine(images: images) }
+        )
+        return try ScrollController(
+            session: ScrollSession(resources: resources),
+            images: images,
+            request: request,
+            registry: registry
+        )
     }
 
     /// Confirm using the exact previewed raster; selection confirmation cannot request a new frame.

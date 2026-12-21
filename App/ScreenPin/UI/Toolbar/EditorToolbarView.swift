@@ -44,6 +44,11 @@ import AppKit
         addSubview(button)
     }
 
+    func setScrollAvailable(_ available: Bool) {
+        state.scrollAvailable = available
+        refresh()
+    }
+
     func setPinned(_ active: Bool) {
         state.pinned = active
         refresh()

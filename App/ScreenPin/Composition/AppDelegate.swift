@@ -27,6 +27,8 @@ import ScreenPinMacPlatform
     private var shutdown: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        composition.windows.startScroll = { [weak self] in self?.captureDisplay(CaptureMode.scroll)
+        }
         statusItem.install(menu: makeStatusMenu())
         workspace.start { [weak self] interruption in
             self?.handleWorkspaceInterruption(interruption)
@@ -43,10 +45,16 @@ import ScreenPinMacPlatform
 
     func applicationDidBecomeActive(_ notification: Notification) { settingsPanel?.refresh() }
 
-    func applicationDidResignActive(_ notification: Notification) { sessions.cancelActive() }
+    func applicationDidResignActive(_ notification: Notification) {
+        if composition.scrolling == nil { sessions.cancelActive() }
+    }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
-        sessions.cancelActive()
+        if let scrolling = composition.scrolling {
+            scrolling.pause()
+        } else {
+            sessions.cancelActive()
+        }
         refreshDisplayChoices()
         lifecycle.notice("Display configuration changed")
     }
@@ -72,7 +80,11 @@ import ScreenPinMacPlatform
     func applicationWillTerminate(_ notification: Notification) { statusItem.remove() }
 
     private func handleWorkspaceInterruption(_ interruption: WorkspaceStateObserver.Interruption) {
-        sessions.cancelActive()
+        if interruption == .workspaceChanged, let scrolling = composition.scrolling {
+            scrolling.pause()
+        } else {
+            sessions.cancelActive()
+        }
         lifecycle.notice("Workspace interruption: \(interruption.rawValue, privacy: .public)")
     }
 
@@ -122,6 +134,7 @@ import ScreenPinMacPlatform
 
     @objc private func openSettings(_ sender: Any?) {
         guard shutdown == nil else { return }
+        composition.scrolling?.pause()
         NSApplication.shared.activate()
         let controller = settingsPanel ?? SettingsWindowController(registry: composition.registry)
         settingsPanel = controller
@@ -131,8 +144,8 @@ import ScreenPinMacPlatform
     @objc private func captureDisplay(_ sender: Any?) {
         guard shutdown == nil, !composition.windows.hasSavePanel else { return }
         let tag =
-            (sender as? NSButton)?.tag ?? (sender as? NSMenuItem)?.tag
-            ?? CaptureMode.display.rawValue
+            (sender as? CaptureMode)?.rawValue ?? (sender as? NSButton)?.tag
+            ?? (sender as? NSMenuItem)?.tag ?? CaptureMode.display.rawValue
         guard let mode = CaptureMode(rawValue: tag) else { return }
         let mouse = NSEvent.mouseLocation
         let selected = sender is NSButton ? mainPanel.targetDisplay : nil
@@ -166,6 +179,8 @@ import ScreenPinMacPlatform
         case .busy: mainPanel.showMessage("正在处理截图，请稍后重试。")
         case .displayChanged: mainPanel.showMessage("显示器已变化，请重新截图。")
         case .targetLost: mainPanel.showMessage("窗口已关闭或移动，请重新选择。")
+        case .invalidInput where error.operation == "scrollControlsSpace":
+            mainPanel.showMessage("请缩小选区，在旁边为长截图控制条留出空间。")
         case .notFound: mainPanel.showMessage("当前显示器没有可截取的窗口。")
         default: mainPanel.showMessage("截图未完成，请重试。")
         }

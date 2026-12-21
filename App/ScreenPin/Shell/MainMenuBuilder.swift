@@ -49,6 +49,7 @@ extension CaptureMode {
         case .display: "截取全屏"
         case .rectangle: "截取矩形"
         case .window: "截取窗口"
+        case .scroll: "长截图"
         }
     }
 }

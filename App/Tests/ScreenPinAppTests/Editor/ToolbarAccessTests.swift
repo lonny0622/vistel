@@ -19,7 +19,7 @@ final class ToolbarAccessTests: XCTestCase {
         content.layoutSubtreeIfNeeded()
         let toolbar = content.toolbar
         XCTAssertEqual(toolbar.buttons.count, 23)
-        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 22)
+        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 23)
         for action in ToolbarAction.allCases {
             let button = try XCTUnwrap(toolbar.buttons[action])
             XCTAssertNotNil(button.image, action.symbol)

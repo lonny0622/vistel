@@ -67,10 +67,14 @@ public actor ScrollSession {
         }
     }
 
-    public func confirmScrollTarget(_ token: SessionToken) async throws(ScreenPinError) {
+    public func confirmScrollTarget(_ token: SessionToken, mode: ScrollMode? = nil)
+        async throws(ScreenPinError)
+    {
         let request = try validated(token)
         guard state == .awaitingTarget else { throw invalidState() }
-        try await open(request)
+        try await open(
+            ScrollRequest(token: token, region: request.region, mode: mode ?? request.mode)
+        )
     }
 
     public func resumeScroll(_ token: SessionToken, mode: ScrollMode) async throws(ScreenPinError) {

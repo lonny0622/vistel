@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
         case edit(EditMutation)
         case undo, redo
     }
+    var startScroll: (() -> Void)?
     var transfer: (() async throws(ScreenPinError) -> Void)?
     private(set) var transferring = false
     var ocr: OCRCoordinator?
@@ -76,6 +77,9 @@ import UniformTypeIdentifiers
 
     private func dispatch(_ command: ToolbarAction, in window: EditorWindow, canvas: CanvasView) {
         switch command {
+        case .scrollCapture:
+            ocr?.stop()
+            startScroll?()
         case .zoomIn: canvas.zoomBy(1.25)
         case .zoomOut: canvas.zoomBy(0.8)
         case .fit: canvas.setZoom(nil)

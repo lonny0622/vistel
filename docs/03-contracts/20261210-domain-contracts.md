@@ -40,7 +40,7 @@ P2-01 提供锁定单屏的 `captureFrozenDisplay`、基于窗口目录条目的
 | DisplayDescriptor | space: CaptureSpace、name: String、isMain: Bool；不持久化对象引用 |
 | WindowDescriptor | id: SystemWindowID、pid: Int32、bounds: ScreenRect、title: String?、ownerName: String；title 只在 UI 临时使用，不写日志 |
 | CaptureCatalog | epoch: Epoch、displays: [DisplayDescriptor]、windows: [WindowDescriptor]；epoch 仅在显示器/捕获空间配置改变时递增，普通刷新不递增；窗口变化单独验证 |
-| CaptureMode | 枚举 display、rectangle、window |
+| CaptureMode | 枚举 display、rectangle、window、scroll。scroll 复用矩形框选，确认后不建立普通截图文档 |
 | CaptureRequest | mode: CaptureMode、preferredDisplayID: DisplayID? = nil；nil 选鼠标所在屏 |
 | CaptureRegion | space: CaptureSpace、pixels: PixelRect；正面积、整数边界且完全位于目标屏的像素网格内 |
 | LeaseOwner | enum session(SessionToken)、document(DocumentID)、operation(OperationID)、view(ViewTokenID)；每份租约只有一个 owner |
@@ -191,7 +191,7 @@ func scrollOnce(target: ScrollTarget, distance: Double, token: SessionToken) asy
 // Application.ScrollSession actor 拥有这些操作和进度；app.ScrollController 仅转发 UI 动作。
 func startScroll(_ request: ScrollRequest) async throws
 func scrollProgress(for token: SessionToken) throws -> AsyncStream<ScrollProgress>
-func confirmScrollTarget(_ token: SessionToken) async throws
+func confirmScrollTarget(_ token: SessionToken, mode: ScrollMode? = nil) async throws
 func previewScroll(_ token: SessionToken, at revision: Revision, owner: LeaseOwner) async throws -> RasterLease
 func step(_ token: SessionToken) async throws
 func pauseScroll(_ token: SessionToken) async
@@ -338,6 +338,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 补充长截图入口和确认时选定手动或自动 | P5-06 |
 | 2026-12-22 | 补充会话单步调度、无副作用测量和滚动位置证据 | P5-05 |
 | 2026-12-22 | 说明候选领用、重放及有界预览 | P5-04 |
 | 2026-12-22 | 登记 FrameStreamPort 接口、独立验证和一次性领取 | P5-03 |

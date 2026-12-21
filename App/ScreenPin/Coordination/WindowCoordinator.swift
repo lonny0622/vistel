@@ -29,6 +29,7 @@ import ScreenPinImaging
         self.output = output
     }
 
+    var startScroll: (() -> Void)?
     var hasSavePanel: Bool { windows.values.contains { $0.window.commands?.savePanel != nil } }
 
     /// Takes ownership of the initial view once the window is installed, or closes it on failure.
@@ -83,6 +84,8 @@ import ScreenPinImaging
             documents: documents,
             output: output
         )
+        controller.startScroll = startScroll
+        window.editorContent?.toolbar.setScrollAvailable(startScroll != nil)
         controller.ocr = OCRCoordinator(documents: documents, images: images)
         window.commands = controller
         window.editorContent?.canvas.router.commit = { [weak controller] mutation in

@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-12-21T17:11:52Z",
+  "folders": [
+    "/Applications",
+    "~/Applications",
+    "/Volumes/work/Applications"
+  ],
+  "installed_candidates": [
+    {
+      "bundle_id": "com.google.Chrome.appports.stub",
+      "name": "Google Chrome.app",
+      "version": "148.0.7778.216"
+    },
+    {
+      "bundle_id": "com.google.Chrome",
+      "name": "Google Chrome.app",
+      "version": "159.0.8154.108"
+    }
+  ],
+  "launched": false,
+  "searched_bundle_ids": [
+    "com.google.Chrome",
+    "com.electron.lark",
+    "com.bytedance.feishu",
+    "com.anthropic.claudefordesktop"
+  ],
+  "task": "P5-07",
+  "status": "待测",
+  "scope": "只读查询指定应用的 LaunchServices 标识及列出的应用目录。未启动或接触客户端内容。",
+  "method": "NSWorkspace.urlsForApplications(withBundleIdentifier:) 与应用名称匹配，读取 Bundle CFBundleIdentifier 和 CFBundleShortVersionString。",
+  "actual": "Chrome 主应用与 appports.stub 分开登记。未找到飞书和 Claude 图形客户端。",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09"
+  ]
+}

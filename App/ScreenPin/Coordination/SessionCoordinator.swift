@@ -79,6 +79,7 @@ import ScreenPinCore
                 await windows.close(window)
                 return
             }
+            if mode == .scroll { NSApplication.shared.activate() }
             window.makeKeyAndOrderFront(nil)
         } catch { if finish(token), error.code != .cancelled { onFailure(error) } }
     }

@@ -1,0 +1,148 @@
+import AppKit
+import ScreenPinCore
+import ScreenPinMacPlatform
+
+@MainActor final class ScrollControlsPanel: NSPanel {
+    enum Action { case automatic, manual, pause, finish, discard }
+    var invoke: ((Action) -> Void)?
+    let preview = ScrollPreviewView(frame: CGRect(x: 14, y: 49, width: 108, height: 134))
+    let primary = NSButton()
+    let manual = NSButton()
+    let finish = NSButton()
+    let discard = NSButton()
+    let heading = NSTextField(labelWithString: "")
+    let detail = NSTextField(wrappingLabelWithString: "")
+    let height = NSTextField(labelWithString: "选区参考")
+    private var running = false
+    private static let size = CGSize(width: 344, height: 198)
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+
+    init(origin: CGPoint) {
+        super.init(
+            contentRect: CGRect(origin: origin, size: Self.size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        level = .floating
+        isFloatingPanel = true
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
+        title = "屏笺长截图"
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.state = .active
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 14
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = true
+        contentView = view
+        view.addSubview(preview)
+        heading.font = .systemFont(ofSize: 15, weight: .semibold)
+        heading.frame = CGRect(x: 138, y: 156, width: 195, height: 23)
+        detail.font = .systemFont(ofSize: 12)
+        detail.textColor = .secondaryLabelColor
+        detail.frame = CGRect(x: 138, y: 101, width: 186, height: 48)
+        height.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        height.frame = CGRect(x: 16, y: 17, width: 116, height: 21)
+        for field in [heading, detail, height] { view.addSubview(field) }
+        install(primary, title: "自动开始", at: CGPoint(x: 134, y: 65))
+        install(manual, title: "手动开始", at: CGPoint(x: 234, y: 65))
+        install(finish, title: "完成", at: CGPoint(x: 134, y: 12))
+        install(discard, title: "放弃", at: CGPoint(x: 234, y: 12))
+    }
+
+    private func install(_ button: NSButton, title: String, at origin: CGPoint) {
+        button.frame = CGRect(origin: origin, size: CGSize(width: 98, height: 32))
+        button.bezelStyle = .rounded
+        button.title = title
+        button.target = self
+        button.action = #selector(clicked(_:))
+        button.refusesFirstResponder = true
+        contentView?.addSubview(button)
+    }
+
+    @objc private func clicked(_ sender: NSButton) {
+        guard sender.isEnabled, !sender.isHidden else { return }
+        if sender === primary { invoke?(running ? .pause : .automatic) }
+        if sender === manual { invoke?(.manual) }
+        if sender === finish { invoke?(.finish) }
+        if sender === discard { invoke?(.discard) }
+    }
+
+    func update(_ state: ScrollViewState, shortcut: Bool) {
+        running = state.running
+        heading.stringValue = state.title
+        detail.stringValue = running && !shortcut ? "快捷键不可用，请点击暂停按钮。" : state.hint
+        height.stringValue = state.selectionLabel
+        primary.isHidden = state.primary == nil
+        primary.title = state.primary ?? ""
+        manual.title = state.state == .awaitingTarget ? "手动开始" : "手动继续"
+        manual.isHidden = running || state.primary == nil
+        finish.isEnabled = state.image != nil && state.primary != nil
+        discard.isEnabled = state.state != .cancelled && !isFinalizing(state.state)
+    }
+
+    private func isFinalizing(_ state: ScrollState) -> Bool {
+        if case .finalizing = state { return true }
+        return false
+    }
+
+    static func origin(avoiding area: CGRect, visible: CGRect) -> CGPoint? {
+        guard visible.width >= size.width, visible.height >= size.height else { return nil }
+        let left = min(max(area.midX - size.width / 2, visible.minX), visible.maxX - size.width)
+        let bottom = min(max(area.midY - size.height / 2, visible.minY), visible.maxY - size.height)
+        let choices = [
+            CGPoint(x: area.maxX + 12, y: bottom),
+            CGPoint(x: area.minX - size.width - 12, y: bottom),
+            CGPoint(x: left, y: area.minY - size.height - 12), CGPoint(x: left, y: area.maxY + 12),
+        ]
+        return choices.first { visible.contains(CGRect(origin: $0, size: size)) }
+    }
+
+    static func frame(for region: CaptureRegion) -> CGRect {
+        let space = region.space
+        let display = ScreenCoordinateMapper.appKitRect(space.appKitFrame)
+        let horizontal = display.width / CGFloat(space.pixelSize.width)
+        let vertical = display.height / CGFloat(space.pixelSize.height)
+        let rect = region.pixels
+        return CGRect(
+            x: display.minX + rect.x * horizontal,
+            y: display.maxY - (rect.y + rect.height) * vertical,
+            width: rect.width * horizontal,
+            height: rect.height * vertical
+        )
+    }
+
+    static func outline(_ selection: CGRect) -> [NSPanel] {
+        // Keep a point of clearance when AppKit snaps a fractional Retina edge to a window frame.
+        let area = selection.integral.insetBy(dx: -1, dy: -1)
+        let bounds = area.insetBy(dx: -2, dy: -2)
+        let strips = [
+            CGRect(x: bounds.minX, y: bounds.minY, width: bounds.width, height: 2),
+            CGRect(x: bounds.minX, y: area.maxY, width: bounds.width, height: 2),
+            CGRect(x: bounds.minX, y: area.minY, width: 2, height: area.height),
+            CGRect(x: area.maxX, y: area.minY, width: 2, height: area.height),
+        ]
+        return strips.map { frame in
+            let panel = NSPanel(
+                contentRect: frame,
+                styleMask: [.nonactivatingPanel, .borderless],
+                backing: .buffered,
+                defer: false
+            )
+            panel.isReleasedWhenClosed = false
+            panel.ignoresMouseEvents = true
+            panel.hidesOnDeactivate = false
+            panel.hasShadow = false
+            panel.level = .floating
+            panel.backgroundColor = .controlAccentColor
+            panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+            return panel
+        }
+    }
+}

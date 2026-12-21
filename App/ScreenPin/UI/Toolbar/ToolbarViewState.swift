@@ -3,6 +3,7 @@ import AppKit
 struct ToolbarViewState {
     var selected = ToolbarAction.select
     var pinned: Bool?
+    var scrollAvailable = false
     var canUndo = false
     var canRedo = false
 
@@ -17,7 +18,7 @@ struct ToolbarViewState {
 
     func unavailable(_ action: ToolbarAction) -> String? {
         switch action {
-        case .scrollCapture: "此版本尚未提供滚动截图"
+        case .scrollCapture where !scrollAvailable: "无法启动长截图选区"
         case .undo where !canUndo: "没有可撤销的编辑"
         case .redo where !canRedo: "没有可重做的编辑"
         default: nil
@@ -34,8 +35,8 @@ struct ToolbarViewState {
     static let keys: [ToolbarAction: String] = [
         .select: "v", .pan: "h", .rectangle: "r", .ellipse: "e", .line: "l", .arrow: "a", .pen: "p",
         .text: "t", .mosaic: "m", .crop: "x", .zoomOut: "-", .zoomIn: "=", .fit: "0", .ocr: "o",
-        .actualSize: "1", .pin: "i", .saveJPEG: "j", .copyImage: "⌘c", .savePNG: "⌘s", .close: "⌘w",
-        .undo: "⌘z", .redo: "⇧⌘z",
+        .scrollCapture: "s", .actualSize: "1", .pin: "i", .saveJPEG: "j", .copyImage: "⌘c",
+        .savePNG: "⌘s", .close: "⌘w", .undo: "⌘z", .redo: "⇧⌘z",
     ]
 
     static func shortcut(_ event: NSEvent) -> ToolbarAction? {

@@ -4,6 +4,7 @@ public enum CaptureMode: Int, CaseIterable, Sendable {
     case display
     case rectangle
     case window
+    case scroll
 }
 
 public struct SystemWindowID: RawRepresentable, Hashable, Sendable {
