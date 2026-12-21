@@ -19,8 +19,10 @@ struct CommandHistory {
         let snapshot: DocumentSnapshot
     }
 
-    private var undoCrops: [PixelRect] = []
-    private var redoCrops: [PixelRect] = []
+    private var undoStack: [DocumentContent] = []
+    private var redoStack: [DocumentContent] = []
+    var canUndo: Bool { !undoStack.isEmpty }
+    var canRedo: Bool { !redoStack.isEmpty }
     private var receipts: [ActionID: Receipt] = [:]
 
     mutating func execute(_ command: Command, on current: DocumentSnapshot) throws(ScreenPinError)
@@ -39,39 +41,40 @@ struct CommandHistory {
             throw ScreenPinError(.resourceLimit, operation: "documentRevision")
         }
 
-        let crop = try nextCrop(for: command.change, in: current)
+        let state = try nextContent(for: command.change, in: current)
         let content = DocumentContent(
             source: current.source,
-            crop: crop,
-            contentRevision: current.contentRevision + 1
+            crop: state.crop,
+            contentRevision: current.contentRevision + 1,
+            annotations: state.annotations
         )
         let result = DocumentSnapshot(metadata: current.metadata, content: content)
         receipts[command.id] = Receipt(command: command, snapshot: result)
         return result
     }
 
-    private mutating func nextCrop(for change: Change, in current: DocumentSnapshot)
-        throws(ScreenPinError) -> PixelRect
+    private mutating func nextContent(for change: Change, in current: DocumentSnapshot)
+        throws(ScreenPinError) -> DocumentContent
     {
         switch change {
         case .apply(let mutations):
-            let crop = try DocumentValidator.crop(after: mutations, in: current)
-            undoCrops.append(current.crop)
-            if undoCrops.count > Limits.maxHistoryCommands { undoCrops.removeFirst() }
-            redoCrops.removeAll()
-            return crop
+            let state = try DocumentValidator.content(after: mutations, in: current)
+            undoStack.append(current.content)
+            if undoStack.count > Limits.maxHistoryCommands { undoStack.removeFirst() }
+            redoStack.removeAll()
+            return state
         case .undo:
-            guard let crop = undoCrops.popLast() else {
+            guard let state = undoStack.popLast() else {
                 throw ScreenPinError(.notFound, operation: "undoDocument")
             }
-            redoCrops.append(current.crop)
-            return crop
+            redoStack.append(current.content)
+            return state
         case .redo:
-            guard let crop = redoCrops.popLast() else {
+            guard let state = redoStack.popLast() else {
                 throw ScreenPinError(.notFound, operation: "redoDocument")
             }
-            undoCrops.append(current.crop)
-            return crop
+            undoStack.append(current.content)
+            return state
         }
     }
 }

@@ -1,5 +1,15 @@
 import Foundation
 
+public struct PixelPoint: Sendable, Equatable {
+    public let x: Double
+    public let y: Double
+
+    public init(x: Double, y: Double) {
+        self.x = x
+        self.y = y
+    }
+}
+
 /// Bounded pixel dimensions. Successful construction guarantees the pixel count fits in an Int.
 public struct PixelSize: Sendable, Equatable {
     public let width: Int

@@ -42,11 +42,7 @@ import ScreenPinImaging
         let owner = LeaseOwner.view(token.id)
         do throws(ScreenPinError) {
             let read = try await documents.checkout(document.documentID, owner: owner)
-            let preview = try await images.render(
-                read,
-                purpose: .preview(maxLongEdge: Limits.maxPreviewEdge),
-                owner: owner
-            )
+            let preview = try await images.canvasBackground(read, owner: owner)
             await images.release(read.source.leaseID)
             let image = try await images.presentationCGImage(preview)
             guard !Task.isCancelled else {
@@ -54,6 +50,8 @@ import ScreenPinImaging
             }
             let window = DocumentWindowFactory.makeWindow(image: image, crop: read.snapshot.crop)
             bindCommands(to: window, token: token)
+            let history = try await documents.historyState(token.documentID)
+            window.commands?.display(read.snapshot, history: history)
             window.delegate = self
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
             registry.register(window, owner: .document(token.documentID))
@@ -73,6 +71,9 @@ import ScreenPinImaging
             output: output
         )
         window.commands = controller
+        window.editorContent?.canvas.router.commit = { [weak controller] mutation in
+            controller?.enqueue(.edit(mutation))
+        }
         let menu = controller.makeContextMenu()
         window.editorContent?.menu = menu
         window.editorContent?.canvas.menu = menu

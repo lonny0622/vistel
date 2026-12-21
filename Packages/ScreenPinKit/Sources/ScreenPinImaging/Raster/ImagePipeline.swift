@@ -30,16 +30,20 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         return try importImage(image, size: size, owner: owner)
     }
 
-    private func importImage(_ image: CGImage, size: PixelSize, owner: LeaseOwner)
-        throws(ScreenPinError) -> RasterLease
-    {
+    private func importImage(
+        _ image: CGImage,
+        size: PixelSize,
+        owner: LeaseOwner,
+        content: DocumentContent? = nil
+    ) throws(ScreenPinError) -> RasterLease {
         let bytesPerRow = size.width * 4
         let reserved = try reserveBytes(UInt64(bytesPerRow * size.height), owner: owner)
         do throws(ScreenPinError) {
             let bytes = try RasterStorage.copyPixels(
                 from: image,
                 size: size,
-                bytesPerRow: bytesPerRow
+                bytesPerRow: bytesPerRow,
+                content: content
             )
             return try adoptRGBA8(
                 bytes,
@@ -64,7 +68,25 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
 
     public func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner)
         throws(ScreenPinError) -> RasterLease
+    { try render(document, purpose: purpose, owner: owner, includeAnnotations: true) }
+
+    public func canvasBackground(_ document: DocumentRead, owner: LeaseOwner) throws(ScreenPinError)
+        -> RasterLease
     {
+        try render(
+            document,
+            purpose: .preview(maxLongEdge: Limits.maxPreviewEdge),
+            owner: owner,
+            includeAnnotations: false
+        )
+    }
+
+    private func render(
+        _ document: DocumentRead,
+        purpose: RenderPurpose,
+        owner: LeaseOwner,
+        includeAnnotations: Bool
+    ) throws(ScreenPinError) -> RasterLease {
         let source = document.source
         guard source.rasterID == document.snapshot.source,
             source.size == document.snapshot.sourceSize
@@ -72,8 +94,17 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         let image = try presentationCGImage(source)
         let crop = try DocumentRenderer.clip(image, to: document.snapshot.crop)
         let size = try DocumentRenderer.outputSize(for: crop, purpose: purpose)
-        if crop === image, size == source.size { return try retain(source.leaseID, owner: owner) }
-        return try importImage(crop, size: size, owner: owner)
+        if crop === image, size == source.size,
+            !includeAnnotations || document.snapshot.annotations.isEmpty
+        {
+            return try retain(source.leaseID, owner: owner)
+        }
+        return try importImage(
+            crop,
+            size: size,
+            owner: owner,
+            content: includeAnnotations ? document.snapshot.content : nil
+        )
     }
 
     public func decode(_ input: EncodedInput, owner: LeaseOwner) throws(ScreenPinError)

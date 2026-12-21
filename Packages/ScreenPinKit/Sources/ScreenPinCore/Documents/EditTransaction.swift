@@ -1,4 +1,9 @@
-public enum EditMutation: Sendable, Equatable { case setCrop(PixelRect) }
+public enum EditMutation: Sendable, Equatable {
+    case setCrop(PixelRect)
+    case add(Annotation)
+    case replace(Annotation)
+    case remove(AnnotationID)
+}
 
 /// All mutations apply to a single expected revision and publish together.
 public struct EditTransaction: Sendable, Equatable {

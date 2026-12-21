@@ -17,3 +17,9 @@ public struct ActionID: Hashable, Sendable {
 
     public init() { rawValue = UUID() }
 }
+
+public struct AnnotationID: Hashable, Sendable {
+    public let rawValue: UUID
+
+    public init() { rawValue = UUID() }
+}

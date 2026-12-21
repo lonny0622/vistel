@@ -7,9 +7,12 @@ struct RasterStorage {
     let size: PixelSize
     let byteCount: UInt64
 
-    static func copyPixels(from image: CGImage, size: PixelSize, bytesPerRow: Int)
-        throws(ScreenPinError) -> Data
-    {
+    static func copyPixels(
+        from image: CGImage,
+        size: PixelSize,
+        bytesPerRow: Int,
+        content: DocumentContent? = nil
+    ) throws(ScreenPinError) -> Data {
         var bytes = Data(count: bytesPerRow * size.height)
         let drawn = bytes.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
             guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
@@ -27,6 +30,15 @@ struct RasterStorage {
             context.setBlendMode(.copy)
             context.interpolationQuality = .high
             context.draw(image, in: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+            if let content, !content.annotations.isEmpty {
+                context.translateBy(x: 0, y: CGFloat(size.height))
+                context.scaleBy(
+                    x: CGFloat(size.width) / content.crop.width,
+                    y: -CGFloat(size.height) / content.crop.height
+                )
+                context.translateBy(x: -content.crop.x, y: -content.crop.y)
+                AnnotationRenderer.draw(content.annotations, in: context)
+            }
             return true
         }
         guard drawn else { throw ScreenPinError(.captureFailed, operation: "normalizeFrame") }

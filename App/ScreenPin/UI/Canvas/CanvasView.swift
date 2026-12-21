@@ -3,6 +3,7 @@ import ScreenPinCore
 
 @MainActor final class CanvasView: NSView {
     let router = CanvasEventRouter()
+    private let handles = SelectionHandlesView()
     let preview = NSImageView()
     private(set) var transform: CanvasTransform
     private(set) var zoom: CGFloat?
@@ -19,6 +20,8 @@ import ScreenPinCore
         )
         preview.setAccessibilityLabel("图像预览")
         addSubview(preview)
+        addSubview(handles)
+        router.redraw = { [weak self] in self?.handles.needsDisplay = true }
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
@@ -38,6 +41,8 @@ import ScreenPinCore
         )
         setFrameSize(transform.documentSize)
         preview.frame = transform.imageFrame
+        handles.frame = bounds
+        handles.needsDisplay = true
         window?.invalidateCursorRects(for: self)
     }
 
@@ -69,18 +74,19 @@ import ScreenPinCore
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        if let clip = enclosingScrollView?.contentView {
-            router.begin(at: event.locationInWindow, in: clip)
-        }
+        router.begin(event, on: self)
     }
 
-    override func mouseDragged(with event: NSEvent) {
-        if let clip = enclosingScrollView?.contentView {
-            router.drag(to: event.locationInWindow, in: clip)
+    override func mouseDragged(with event: NSEvent) { router.drag(event, on: self) }
+    override func mouseUp(with event: NSEvent) { router.endDrag(event, on: self) }
+
+    override func keyDown(with event: NSEvent) {
+        if [51, 117].contains(event.keyCode), router.selected != nil {
+            router.deleteSelection()
+        } else {
+            super.keyDown(with: event)
         }
     }
-
-    override func mouseUp(with event: NSEvent) { router.endDrag() }
 
     override func cancelOperation(_ sender: Any?) { router.select(.select) }
 }

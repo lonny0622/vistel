@@ -3,6 +3,7 @@ import ScreenPinCore
 
 @MainActor final class EditorContentView: NSView {
     let toolbar = EditorToolbarView(frame: .zero)
+    let options = ToolOptionsView(frame: .zero)
     let canvas: CanvasView
     private let scroll = NSScrollView()
 
@@ -18,8 +19,12 @@ import ScreenPinCore
         scroll.documentView = canvas
         addSubview(scroll)
         addSubview(toolbar)
+        addSubview(options)
+        options.didChange = { [weak canvas] style in canvas?.router.setStyle(style) }
         canvas.router.modeChanged = { [weak self] in
             guard let self else { return }
+            options.update(canvas.router)
+            needsLayout = true
             toolbar.updateSelection(canvas.router.mode)
             window?.invalidateCursorRects(for: canvas)
         }
@@ -31,11 +36,18 @@ import ScreenPinCore
         super.layout()
         let height: CGFloat = 44
         toolbar.frame = CGRect(x: 0, y: bounds.maxY - height, width: bounds.width, height: height)
+        let optionsHeight: CGFloat = canvas.router.mode == .pan ? 0 : 32
+        options.frame = CGRect(
+            x: 0,
+            y: toolbar.frame.minY - optionsHeight,
+            width: bounds.width,
+            height: optionsHeight
+        )
         scroll.frame = CGRect(
             x: 0,
             y: 0,
             width: bounds.width,
-            height: max(0, bounds.height - height)
+            height: max(0, bounds.height - height - optionsHeight)
         )
         scroll.layoutSubtreeIfNeeded()
         canvas.updateLayout()

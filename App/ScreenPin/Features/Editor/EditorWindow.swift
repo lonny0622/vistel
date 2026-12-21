@@ -6,6 +6,13 @@ import AppKit
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        if let commands, attachedSheet == nil, !(firstResponder is NSText),
+            event.charactersIgnoringModifiers?.lowercased() == "z",
+            modifiers == .command || modifiers == [.command, .shift]
+        {
+            commands.perform(modifiers.contains(.shift) ? .redo : .undo)
+            return true
+        }
         guard let commands, modifiers == .command, attachedSheet == nil else {
             return super.performKeyEquivalent(with: event)
         }

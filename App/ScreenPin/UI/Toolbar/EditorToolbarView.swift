@@ -37,7 +37,7 @@ import AppKit
     }
 
     func updateSelection(_ mode: CanvasEventRouter.Mode) {
-        selected = mode == .pan ? .pan : .select
+        selected = ToolbarAction.allCases.first { $0.mode == mode } ?? .select
         for (action, button) in buttons {
             button.state = action == selected ? .on : .off
             button.contentTintColor = action == selected ? .controlAccentColor : .labelColor
@@ -64,12 +64,14 @@ import AppKit
 
     func overflowMenu() -> NSMenu {
         let menu = NSMenu(title: "更多操作")
+        menu.autoenablesItems = false
         for action in ToolbarAction.allCases where buttons[action]?.isHidden == true {
             let item = menu.addItem(
                 withTitle: action.label,
                 action: #selector(performAction(_:)),
                 keyEquivalent: ""
             )
+            item.isEnabled = buttons[action]?.isEnabled == true
             item.target = self
             item.tag = action.rawValue
             item.state = action == selected ? .on : .off

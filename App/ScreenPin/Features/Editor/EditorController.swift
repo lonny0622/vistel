@@ -8,6 +8,12 @@ import UniformTypeIdentifiers
     private let token: ViewToken
     private let documents: DocumentStore
     private let output: ExportService
+    enum Change {
+        case edit(EditMutation)
+        case undo, redo
+    }
+    private var revision: UInt64 = 0
+    private(set) var pending: Task<Void, Never>?
     private var action: Task<Void, Never>?
     private(set) var savePanel: NSSavePanel?
 
@@ -31,18 +37,65 @@ import UniformTypeIdentifiers
     func perform(_ command: ToolbarAction) {
         guard let window, window.attachedSheet == nil, let canvas = window.editorContent?.canvas
         else { return }
+        if let mode = command.mode {
+            canvas.router.select(mode)
+            return
+        }
+        if command == .undo || command == .redo {
+            enqueue(command == .undo ? .undo : .redo)
+            return
+        }
         dispatch(command, in: window, canvas: canvas)
     }
 
     private func dispatch(_ command: ToolbarAction, in window: EditorWindow, canvas: CanvasView) {
         switch command {
-        case .select, .pan: canvas.router.select(command == .pan ? .pan : .select)
         case .fit: canvas.setZoom(nil)
         case .actualSize: canvas.setZoom(1)
         case .copyImage: copyImage(nil)
         case .savePNG: savePNG(nil)
         case .saveJPEG: saveJPEG(nil)
         case .close: window.performClose(nil)
+        default: return
+        }
+    }
+
+    func display(_ snapshot: DocumentSnapshot, history: (canUndo: Bool, canRedo: Bool)) {
+        revision = snapshot.contentRevision
+        let content = window?.editorContent
+        content?.canvas.router.load(snapshot.annotations)
+        content?.toolbar.buttons[.undo]?.isEnabled = history.canUndo
+        content?.toolbar.buttons[.redo]?.isEnabled = history.canRedo
+    }
+
+    func enqueue(_ change: Change) {
+        let previous = pending
+        pending = Task { @MainActor [weak self] in
+            await previous?.value
+            guard let self, window != nil, !Task.isCancelled else { return }
+            do throws(ScreenPinError) {
+                let snapshot = try await apply(change)
+                let history = try await documents.historyState(token.documentID)
+                display(snapshot, history: history)
+                window?.subtitle = ""
+            } catch { window?.subtitle = "编辑未完成，请检查当前图像后重试。" }
+        }
+    }
+
+    private func apply(_ change: Change) async throws(ScreenPinError) -> DocumentSnapshot {
+        let id = token.documentID
+        switch change {
+        case .edit(let mutation):
+            let transaction = EditTransaction(
+                actionID: ActionID(),
+                expectedRevision: revision,
+                mutations: [mutation]
+            )
+            return try await documents.apply(transaction, to: id)
+        case .undo:
+            return try await documents.undo(id, actionID: ActionID(), expectedRevision: revision)
+        case .redo:
+            return try await documents.redo(id, actionID: ActionID(), expectedRevision: revision)
         }
     }
 
@@ -59,6 +112,7 @@ import UniformTypeIdentifiers
     }
 
     func invalidate() {
+        pending?.cancel()
         action?.cancel()
         savePanel?.cancel(nil)
         window = nil
@@ -109,6 +163,8 @@ import UniformTypeIdentifiers
         guard window != nil, action == nil else { return }
         action = Task { @MainActor in
             defer { action = nil }
+            await pending?.value
+            guard window != nil, !Task.isCancelled else { return }
             do throws(ScreenPinError) {
                 let snapshot = try await documents.snapshot(token.documentID)
                 let request = ImageExportRequest(

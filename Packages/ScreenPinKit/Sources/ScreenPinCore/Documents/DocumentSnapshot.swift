@@ -38,11 +38,18 @@ public struct DocumentContent: Sendable, Equatable {
     public let source: RasterID
     public let crop: PixelRect
     public let contentRevision: UInt64
+    public let annotations: [Annotation]
 
-    public init(source: RasterID, crop: PixelRect, contentRevision: UInt64) {
+    public init(
+        source: RasterID,
+        crop: PixelRect,
+        contentRevision: UInt64,
+        annotations: [Annotation] = []
+    ) {
         self.source = source
         self.crop = crop
         self.contentRevision = contentRevision
+        self.annotations = annotations
     }
 }
 
@@ -56,6 +63,7 @@ public struct DocumentSnapshot: Sendable, Equatable {
     public var sourceSize: PixelSize { metadata.sourceSize }
     public var source: RasterID { content.source }
     public var crop: PixelRect { content.crop }
+    public var annotations: [Annotation] { content.annotations }
     public var contentRevision: UInt64 { content.contentRevision }
 
     public init(metadata: DocumentMetadata, content: DocumentContent) {

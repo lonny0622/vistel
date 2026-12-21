@@ -53,9 +53,12 @@ import XCTest
         )
     }
 
-    func openDocument() async throws -> Target {
+    func openDocument(image: CGImage? = nil) async throws -> Target {
         let owner = LeaseOwner.operation(OperationID())
-        let source = try await images.importImage(DocumentImageFixture.make(), owner: owner)
+        let source = try await images.importImage(
+            image ?? DocumentImageFixture.make(),
+            owner: owner
+        )
         let document = try await documents.create(image: source, origin: .clipboard)
         await images.releaseAll(owner: owner)
         let opened = try await windows.prepare(document)

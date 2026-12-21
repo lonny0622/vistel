@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-10 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-21 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -135,12 +135,15 @@ func openView(of id: DocumentID) async throws -> ViewToken
 func checkout(_ id: DocumentID, owner: LeaseOwner) async throws -> DocumentRead
 func snapshot(_ id: DocumentID) async throws -> DocumentSnapshot
 func apply(_ change: EditTransaction, to id: DocumentID) async throws -> DocumentSnapshot
+func historyState(_ id: DocumentID) async throws -> (canUndo: Bool, canRedo: Bool)
 func undo(_ id: DocumentID, actionID: ActionID, expectedRevision: Revision) async throws -> DocumentSnapshot
 func redo(_ id: DocumentID, actionID: ActionID, expectedRevision: Revision) async throws -> DocumentSnapshot
 func closeView(_ token: ViewToken) async
 func closeView(_ token: ViewToken, ifRevision revision: Revision) async -> Bool
 // ImagePipeline actor；返回的租约由调用方释放。
 func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner) async throws -> RasterLease
+// 编辑画布底图不含可编辑矢量对象，仅供叠加同版本对象，不用于复制或 OCR。
+func canvasBackground(_ document: DocumentRead, owner: LeaseOwner) async throws -> RasterLease
 func renderTile(_ document: DocumentRead, tile: TileRequest, owner: LeaseOwner) async throws -> RasterLease
 // Imaging 的 SDK bridge，仅 app/MacPlatform 使用，不进入 Application port；借用期由 view lease 保护。
 func presentationCGImage(_ image: RasterLease) async throws -> CGImage
@@ -321,4 +324,5 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-21 | 登记历史可用状态与画布底图接口 | P3-02 |
 | 2026-12-10 | 定义完整契约并按 Claude P1/P2 补齐所有权、ports、互斥状态、恢复保护及统一输出 | 各领域设计；当前设计权威 |

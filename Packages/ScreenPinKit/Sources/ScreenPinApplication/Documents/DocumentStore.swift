@@ -67,6 +67,13 @@ public actor DocumentStore {
         try record(id, operation: "documentSnapshot").snapshot
     }
 
+    public func historyState(_ id: DocumentID) throws(ScreenPinError) -> (
+        canUndo: Bool, canRedo: Bool
+    ) {
+        let history = try record(id, operation: "historyState").history
+        return (history.canUndo, history.canRedo)
+    }
+
     public func apply(_ change: EditTransaction, to id: DocumentID) throws(ScreenPinError)
         -> DocumentSnapshot
     {
