@@ -31,4 +31,93 @@ import XCTest
         }
         return try XCTUnwrap(context.makeImage())
     }
+
+    // Render only the owned synthetic view, including its normally transparent toolbar.
+    static func render(_ content: NSView) throws -> NSImage {
+        let bitmap = try XCTUnwrap(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+        content.cacheDisplay(in: content.bounds, to: bitmap)
+        let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: bitmap))
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = context
+        content.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            content.bounds.fill(using: .destinationOver)
+        }
+        let image = NSImage(size: content.bounds.size)
+        image.addRepresentation(bitmap)
+        return image
+    }
+
+    static func activateTestHost(_ window: NSWindow) async throws {
+        // The menu-bar host may be launched in the background by XCTest.
+        if !NSApp.isActive, NSApp.activationPolicy() == .accessory {
+            try XCTSkipUnless(NSApp.setActivationPolicy(.regular), "Host cannot accept activation.")
+        }
+        if !NSApp.isActive {
+            let own = NSRunningApplication.current
+            let id = try XCTUnwrap(own.bundleIdentifier)
+            let peers = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            try XCTSkipUnless(
+                peers.count == 1 && peers.first?.processIdentifier == own.processIdentifier,
+                "Another ScreenPin instance is running."
+            )
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = true
+            configuration.createsNewApplicationInstance = false
+            configuration.promptsUserIfNeeded = false
+            let reopened = try await NSWorkspace.shared.openApplication(
+                at: Bundle.main.bundleURL,
+                configuration: configuration
+            )
+            XCTAssertEqual(reopened.processIdentifier, own.processIdentifier)
+        }
+        NSApp.activate()
+        for _ in 0..<30 where !NSApp.isActive { try await Task.sleep(for: .milliseconds(40)) }
+        try await Task.sleep(for: .milliseconds(200))
+        window.makeKeyAndOrderFront(nil)
+        try await Task.sleep(for: .milliseconds(100))
+    }
+
+    static func dragInWindow(_ view: NSView, from start: CGPoint, to end: CGPoint) async throws {
+        let window = try XCTUnwrap(view.window)
+        let down = try mouse(.leftMouseDown, view.convert(start, to: nil), view)
+        let hit = view.hitTest(view.convert(start, to: view.superview))
+        XCTAssertNotNil(hit)
+        XCTAssertFalse(hit === view)
+        try XCTSkipUnless(
+            NSApp.isActive && window.isKeyWindow,
+            "VisionKit requires foreground. Active \(NSApp.isActive), key \(window.isKeyWindow), policy \(NSApp.activationPolicy().rawValue)."
+        )
+        NSApp.sendEvent(down)
+        try await Task.sleep(for: .milliseconds(100))
+        for step in 1...10 {
+            let fraction = CGFloat(step) / 10
+            let point = CGPoint(
+                x: start.x + fraction * (end.x - start.x),
+                y: start.y + fraction * (end.y - start.y)
+            )
+            NSApp.sendEvent(try mouse(.leftMouseDragged, view.convert(point, to: nil), view))
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        NSApp.sendEvent(try mouse(.leftMouseUp, view.convert(end, to: nil), view))
+        try await Task.sleep(for: .milliseconds(250))
+    }
+
+    static func mouse(_ type: NSEvent.EventType, _ point: CGPoint, _ view: NSView) throws -> NSEvent
+    {
+        try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: type,
+                location: point,
+                modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: view.window?.windowNumber ?? 0,
+                context: nil,
+                eventNumber: 1,
+                clickCount: 1,
+                pressure: 1
+            )
+        )
+    }
 }

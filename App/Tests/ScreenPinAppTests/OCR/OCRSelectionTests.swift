@@ -80,9 +80,9 @@ import XCTest
         let rect = view.map.analysisFrame(last.rect, size: view.size)
         let left = view.convert(CGPoint(x: rect.minX + 1, y: rect.midY), to: nil)
         let right = view.convert(CGPoint(x: rect.maxX - 1, y: rect.midY), to: nil)
-        view.mouseDown(with: try mouse(.leftMouseDown, right, view))
-        view.mouseDragged(with: try mouse(.leftMouseDragged, left, view))
-        view.mouseUp(with: try mouse(.leftMouseUp, left, view))
+        view.mouseDown(with: try OCRImageFixture.mouse(.leftMouseDown, right, view))
+        view.mouseDragged(with: try OCRImageFixture.mouse(.leftMouseDragged, left, view))
+        view.mouseUp(with: try OCRImageFixture.mouse(.leftMouseUp, left, view))
         XCTAssertEqual(view.selectedText, last.text)
     }
 
@@ -95,19 +95,21 @@ import XCTest
         let start = view.convert(CGPoint(x: x, y: origin.midY), to: nil)
         let initial = view.visibleRect
         let bottom = view.convert(CGPoint(x: origin.maxX, y: initial.maxY - 1), to: nil)
-        view.mouseDown(with: try mouse(.leftMouseDown, start, view))
-        view.mouseDragged(with: try mouse(.leftMouseDragged, bottom, view))
+        view.mouseDown(with: try OCRImageFixture.mouse(.leftMouseDown, start, view))
+        view.mouseDragged(with: try OCRImageFixture.mouse(.leftMouseDragged, bottom, view))
         XCTAssertTrue(view.scrolling)
         for _ in 0..<120 where view.visibleRect.minY < initial.height * 3 {
             try await Task.sleep(for: .milliseconds(50))
         }
-        view.mouseUp(with: try mouse(.leftMouseUp, bottom, view))
+        view.mouseUp(with: try OCRImageFixture.mouse(.leftMouseUp, bottom, view))
         XCTAssertFalse(view.scrolling)
         XCTAssertGreaterThanOrEqual(view.visibleRect.minY, initial.height * 3)
     }
 
     private func checkMenu(_ view: OCRViewState, board: NSPasteboard) throws {
-        let menu = try XCTUnwrap(view.menu(for: mouse(.rightMouseDown, .zero, view)))
+        let menu = try XCTUnwrap(
+            view.menu(for: OCRImageFixture.mouse(.rightMouseDown, .zero, view))
+        )
         let item = try XCTUnwrap(menu.item(withTitle: "复制所选文字"))
         XCTAssertNotNil(menu.item(withTitle: "复制图片"))
         XCTAssertNotNil(menu.item(withTitle: "复制并关闭图片"))
@@ -175,17 +177,16 @@ import XCTest
         let view = try XCTUnwrap(ocr.view)
         XCTAssertNotNil(view.native)
         target.window.contentView?.layoutSubtreeIfNeeded()
-        NSApp.activate()
-        target.window.makeKeyAndOrderFront(nil)
-        for _ in 0..<30 where !target.window.isKeyWindow {
-            try await Task.sleep(for: .milliseconds(40))
-        }
-        try await Task.sleep(for: .milliseconds(200))
+        let policy = NSApp.activationPolicy()
+        defer { if policy != NSApp.activationPolicy() { NSApp.setActivationPolicy(policy) } }
+        try await OCRImageFixture.activateTestHost(target.window)
         let start = view.map.viewPoint(for: CGPoint(x: 42, y: 60))
         let end = view.map.viewPoint(for: CGPoint(x: 275, y: 180))
         XCTAssertEqual(view.cursor(at: start), .iBeam)
-        try await dragInWindow(view, from: start, to: end)
+        try await OCRImageFixture.dragInWindow(view, from: start, to: end)
+        try checkForeground(view, at: start)
         let selection = view.selectedText
+        XCTAssertTrue(selection.contains("irst"))
         XCTAssertTrue(selection.contains("Second"))
         XCTAssertTrue(selection.contains("Third"))
         XCTAssertFalse(selection.contains("Fourth"))
@@ -195,31 +196,29 @@ import XCTest
         XCTAssertTrue(target.window.isVisible)
     }
 
-    private func dragInWindow(_ view: OCRViewState, from start: CGPoint, to end: CGPoint)
-        async throws
-    {
+    private func checkForeground(_ view: OCRViewState, at text: CGPoint) throws {
         let window = try XCTUnwrap(view.window)
-        let down = try mouse(.leftMouseDown, view.convert(start, to: nil), view)
-        let hit = view.hitTest(view.convert(start, to: view.superview))
-        XCTAssertNotNil(hit)
-        XCTAssertFalse(hit === view)
-        try XCTSkipUnless(
-            NSApp.isActive && window.isKeyWindow,
-            "VisionKit drag requires the test host in the foreground with the editor as key window."
+        let content = try XCTUnwrap(window.contentView)
+        XCTAssertTrue(window.isKeyWindow)
+        let previous = NSCursor.current
+        defer { previous.set() }
+        let blank = view.map.viewPoint(for: CGPoint(x: 400, y: 350))
+        view.mouseMoved(
+            with: try OCRImageFixture.mouse(.mouseMoved, view.convert(blank, to: nil), view)
         )
-        NSApp.sendEvent(down)
-        try await Task.sleep(for: .milliseconds(100))
-        for step in 1...10 {
-            let fraction = CGFloat(step) / 10
-            let point = CGPoint(
-                x: start.x + fraction * (end.x - start.x),
-                y: start.y + fraction * (end.y - start.y)
-            )
-            NSApp.sendEvent(try mouse(.leftMouseDragged, view.convert(point, to: nil), view))
-            try await Task.sleep(for: .milliseconds(25))
-        }
-        NSApp.sendEvent(try mouse(.leftMouseUp, view.convert(end, to: nil), view))
-        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertEqual(NSCursor.current, .arrow)
+        view.mouseMoved(
+            with: try OCRImageFixture.mouse(.mouseMoved, view.convert(text, to: nil), view)
+        )
+        XCTAssertEqual(NSCursor.current, .iBeam)
+        XCTAssertTrue(try XCTUnwrap(view.native).supplementalHidden)
+        XCTAssertFalse(
+            NSApp.windows.contains { $0.isVisible && $0.contentView is SelectionContentView }
+        )
+        let attachment = XCTAttachment(image: try OCRImageFixture.render(content))
+        attachment.name = "Synthetic foreground OCR selection"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private func keyPress(_ key: String, in window: NSWindow) throws {
@@ -238,23 +237,5 @@ import XCTest
             )
         )
         XCTAssertTrue(window.performKeyEquivalent(with: event))
-    }
-
-    private func mouse(_ type: NSEvent.EventType, _ point: CGPoint, _ view: NSView) throws
-        -> NSEvent
-    {
-        try XCTUnwrap(
-            NSEvent.mouseEvent(
-                with: type,
-                location: point,
-                modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: view.window?.windowNumber ?? 0,
-                context: nil,
-                eventNumber: 1,
-                clickCount: 1,
-                pressure: 1
-            )
-        )
     }
 }

@@ -1,0 +1,166 @@
+{
+  "task": "P4-05",
+  "related": [
+    "P2 A01",
+    "A04",
+    "A05",
+    "R04",
+    "R05"
+  ],
+  "status": "受限",
+  "prior_evidence": "p4-05-regression-result.json",
+  "source_commit": "8d36b6b657c5202944cc02635e429a1ed2da2f80",
+  "test_changes": "测试宿主恢复焦点、原生三行拖选、光标及自造图视图附件",
+  "recorded_at": "2026-12-21T19:02:01.422055+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "display": {
+    "count": 1,
+    "type": "external",
+    "points": [
+      2048,
+      1152
+    ],
+    "pixels": [
+      4096,
+      2304
+    ],
+    "scale": 2
+  },
+  "signed_development_app": {
+    "checked_at": "2026-12-21T19:01:47.508516+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "team_matches_user_confirmed": true,
+    "pinned_certificate_matches": true,
+    "strict_code_verification": true,
+    "designated_requirement_changed": true,
+    "screen_recording_preflight": false,
+    "preflight_method": "CGPreflightScreenCaptureAccess",
+    "permission_requested": false,
+    "frame_capture_attempted": false,
+    "display_count": 1,
+    "app_instances_before_after": [
+      0,
+      0
+    ],
+    "output_sha256": "b11cf52f9593a798842abc037de78ca24be41a061d634857804826c479291ae9",
+    "signed_executable_sha256": "3b89101ae2cefea1e149301b2b56b608be9aefea53e200c694f4bbae0c608afe",
+    "version": "0.1.0",
+    "build": "1",
+    "runtime": true,
+    "previous_app_backed_up": true,
+    "launch_reopen_duplicate_exit_cycles": 3
+  },
+  "permission_checks": [
+    {
+      "checked_at": "2026-12-21T18:52:39.444393+08:00",
+      "screen_recording_preflight": false,
+      "app_instances_before_after": [
+        0,
+        0
+      ]
+    },
+    {
+      "checked_at": "2026-12-21T18:53:35.653823+08:00",
+      "screen_recording_preflight": false,
+      "app_instances_before_after": [
+        0,
+        0
+      ]
+    },
+    {
+      "checked_at": "2026-12-21T18:58:14.232611+08:00",
+      "screen_recording_preflight": false,
+      "app_instances_before_after": [
+        0,
+        0
+      ]
+    },
+    {
+      "checked_at": "2026-12-21T19:01:47.508516+08:00",
+      "screen_recording_preflight": false,
+      "app_instances_before_after": [
+        0,
+        0
+      ]
+    }
+  ],
+  "commands": [
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build",
+    "codesign --force --options runtime --timestamp=none --sign <confirmed-local-identity> <staged-development-app>",
+    "codesign --verify --strict local-results/development/Snaprill.app",
+    "open -n -g -W --stdout <result-file> local-results/development/Snaprill.app --args --check-screen-recording",
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "xcrun xcresulttool export attachments --path <xcresult> --output-path <destination> --test-id OCRSelectionTests/testNativeWindowDragThreeLines()",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "input_digest": "5144e3a825e1eb3a9b92ddec1859c43e1f1052aef9d20c452b46a4cfd461a0f1",
+  "sha256": {
+    "App/Tests/ScreenPinAppTests/OCR/OCRSelectionTests.swift": "48fe10afd183927315704eb7977eb794a7471605c3235408a6de2f42469fd68c",
+    "App/Tests/ScreenPinAppTests/Support/OCRImageFixture.swift": "7d1e558a076dc369ee25c11504ed90d60d958230b9ce2e6cb8f95320ae13e4ec",
+    "local-results/p4-foreground/app-tests.json": "97992ef90c2b23c82be8ba279bbd078f9e0384b9d8bbbdf7ed28b3957486ded7",
+    "local-results/p4-foreground/production-check.json": "fce65413f149bc6e509a34127d5d8c1b52dc6dda16a3ba210ef466f06109ca04",
+    "local-results/p4-sign/lifecycle.log": "158dd8f7973a104ba6b5119ca81c32c623dfc479449aa79edbe14157c17e1fc6",
+    "docs/06-delivery/assets/p4-05-foreground.png": "26011f7734ad5cb58f0494052305340650d49d5f52560a61d94425708cc40706"
+  },
+  "host_tests": {
+    "passed": 60,
+    "failed": 0,
+    "skipped": 0,
+    "ocr": {
+      "ImageAnalysisQueueTests/testCancellationDoesNotPublishLateResult()": "Passed",
+      "ImageAnalysisQueueTests/testRealEmptyImageAndGenerationRejection()": "Passed",
+      "ImageAnalysisQueueTests/testTimeoutKeepsSlotUntilLateResultReturns()": "Passed",
+      "ImageAnalysisQueueTests/testTransparentEmptyImage()": "Passed",
+      "OCRMappingTests/testLongVisibleTilesAndScaledCoordinates()": "Passed",
+      "OCRMappingTests/testNativeOverlayUsesFlattenedRevisionAndCrop()": "Passed",
+      "OCRMappingTests/testOverlapCentersAndCharges()": "Passed",
+      "OCRModeTests/testPinSelectionZoomAndCrop()": "Passed",
+      "OCRModeTests/testSingleButtonAndEscapeBackToArrow()": "Passed",
+      "OCRRegressionTests/testCompetingWindowsAndCloseDuringVision()": "Passed",
+      "OCRRegressionTests/testEditUndoAndCloseWhilePreparingSnapshot()": "Passed",
+      "OCRRegressionTests/testEmptyReturnsToEditingAndFinePrintHasHint()": "Passed",
+      "OCRSelectionTests/testLongContinuousSelectionAndCopy()": "Passed",
+      "OCRSelectionTests/testNativeSelectionAndFailure()": "Passed",
+      "OCRSelectionTests/testNativeWindowDragThreeLines()": "Passed",
+      "OCRSelectionTests/testTwentyThousandMixedSelectionAndZoom()": "Passed"
+    }
+  },
+  "foreground": {
+    "fixture": "680x480 four synthetic English lines",
+    "start": [
+      42,
+      60
+    ],
+    "end": [
+      275,
+      180
+    ],
+    "drag_steps": 10,
+    "expected": "First three lines selected in part, fourth excluded, text copied exactly, selection and window retained",
+    "pasteboard": "unique named NSPasteboard",
+    "cursor_checks": [
+      "NSCursor.arrow",
+      "NSCursor.iBeam"
+    ],
+    "appkit_attachment": "p4-05-foreground.png",
+    "result": "Passed"
+  },
+  "limitations": [
+    "原始未激活宿主的拖选失败与跳过见前次记录。复验仅切换测试宿主激活方式，开发包保持菜单栏模式。",
+    "未验证通用剪贴板与实体跨屏",
+    "截图权限与 OCR 独立，签名开发包未采集桌面",
+    "P3 剩余桌面回归、真实锁屏和两款客户端待测"
+  ]
+}
