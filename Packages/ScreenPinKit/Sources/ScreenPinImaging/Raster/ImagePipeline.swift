@@ -91,13 +91,16 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         guard source.rasterID == document.snapshot.source,
             source.size == document.snapshot.sourceSize
         else { throw ScreenPinError(.invalidInput, operation: "renderDocument") }
-        let image = try presentationCGImage(source)
+        let masks = document.snapshot.annotations.filter { $0.kind.isMosaic }
+        let temporary = masks.isEmpty ? nil : try pixelate(source, masks: masks, owner: owner)
+        defer { if let temporary { release(temporary.leaseID) } }
+        let image = try presentationCGImage(temporary ?? source)
         let crop = try DocumentRenderer.clip(image, to: document.snapshot.crop)
         let size = try DocumentRenderer.outputSize(for: crop, purpose: purpose)
         if crop === image, size == source.size,
             !includeAnnotations || document.snapshot.annotations.isEmpty
         {
-            return try retain(source.leaseID, owner: owner)
+            return try retain((temporary ?? source).leaseID, owner: owner)
         }
         return try importImage(
             crop,

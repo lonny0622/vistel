@@ -5,7 +5,9 @@ import ScreenPinCore
     let color = NSColorWell()
     let width = NSStepper()
     private let label = NSTextField(labelWithString: "")
-    var didChange: ((StrokeStyle) -> Void)?
+    private weak var router: CanvasEventRouter?
+    private enum Tool { case stroke, text, mosaic }
+    private var tool: Tool = .stroke
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -31,25 +33,74 @@ import ScreenPinCore
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
     func update(_ router: CanvasEventRouter) {
-        let style = router.selection?.kind.stroke ?? router.style
-        if case .shape = router.mode {
-            isHidden = false
-        } else {
-            isHidden = router.selection == nil
+        self.router = router
+        let kind = router.selection?.kind
+        isHidden = kind == nil && (router.mode == .select || router.mode == .pan)
+        color.isHidden = false
+        if isHidden {
+            color.deactivate()
+            return
         }
-        if isHidden { color.deactivate() }
-        let tint = style.color
+        switch kind {
+        case .text(_, _, let style): showText(style)
+        case .mosaic(_, let block): showMask(block)
+        default:
+            if router.mode == .text {
+                showText(router.textStyle)
+            } else if router.mode == .mosaic {
+                showMask(router.blockSize)
+            } else {
+                tool = .stroke
+                let style = kind?.stroke ?? router.style
+                showColor(style.color)
+                configure("线宽", value: style.width, range: 0.5...64)
+            }
+        }
+    }
+
+    private func showText(_ style: TextStyle) {
+        tool = .text
+        showColor(style.color)
+        configure("字号", value: style.size, range: 8...256)
+    }
+
+    private func showMask(_ block: Int) {
+        tool = .mosaic
+        color.deactivate()
+        color.isHidden = true
+        configure("仅底图 · 块", value: Double(block), range: 4...64)
+    }
+
+    private func configure(_ title: String, value: Double, range: ClosedRange<Double>) {
+        width.minValue = range.lowerBound
+        width.maxValue = range.upperBound
+        width.increment = tool == .stroke ? 0.5 : 1
+        width.doubleValue = value
+        width.setAccessibilityLabel(title + "，单位为原图像素")
+        label.frame = CGRect(
+            x: color.isHidden ? 8 : 54,
+            y: 6,
+            width: color.isHidden ? 126 : 82,
+            height: 20
+        )
+        label.stringValue = "\(title) \(value.formatted()) px"
+    }
+
+    private func showColor(_ tint: ColorRGBA) {
+        color.setAccessibilityLabel(tool == .text ? "文字颜色" : "描边颜色")
         color.color = NSColor(
             srgbRed: tint.red,
             green: tint.green,
             blue: tint.blue,
             alpha: tint.alpha
         )
-        width.doubleValue = style.width
-        label.stringValue = "线宽 \(style.width.formatted()) px"
     }
 
     @objc private func changed() {
+        if tool == .mosaic {
+            router?.setBlockSize(width.integerValue)
+            return
+        }
         guard let value = color.color.usingColorSpace(.sRGB) else { return }
         let tint = ColorRGBA(
             red: value.redComponent,
@@ -57,6 +108,10 @@ import ScreenPinCore
             blue: value.blueComponent,
             alpha: value.alphaComponent
         )
-        didChange?(StrokeStyle(color: tint, width: width.doubleValue))
+        if tool == .text {
+            router?.setTextStyle(TextStyle(color: tint, size: width.doubleValue))
+        } else {
+            router?.setStyle(StrokeStyle(color: tint, width: width.doubleValue))
+        }
     }
 }

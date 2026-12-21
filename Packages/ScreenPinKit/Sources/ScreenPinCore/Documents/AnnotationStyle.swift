@@ -23,3 +23,15 @@ public struct StrokeStyle: Sendable, Equatable {
         self.width = width
     }
 }
+
+public enum FontChoice: Sendable, Equatable { case system }
+
+public struct TextStyle: Sendable, Equatable {
+    public let font: FontChoice = .system
+    public var color: ColorRGBA
+    public var size: Double
+    public init(color: ColorRGBA = ColorRGBA(), size: Double = 20) {
+        self.color = color
+        self.size = size
+    }
+}

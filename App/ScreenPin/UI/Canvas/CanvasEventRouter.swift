@@ -3,11 +3,13 @@ import ScreenPinCore
 
 @MainActor final class CanvasEventRouter {
     enum Mode: Equatable {
-        case select, pan
+        case select, pan, pen, text, mosaic
         case shape(ShapeTool)
     }
     private enum Gesture {
         case draw(ShapeInteraction)
+        case pen(PenInteraction)
+        case mosaic(CGPoint)
         case resize(ShapeInteraction)
         case move(SelectionInteraction)
         case pan(CGPoint, CGPoint)
@@ -15,6 +17,12 @@ import ScreenPinCore
     private(set) var mode: Mode = .select
     private(set) var selected: AnnotationID?
     private(set) var style = StrokeStyle()
+    private(set) var textStyle = TextStyle()
+    private(set) var blockSize = 12
+    var maskDraft: PixelRect? {
+        if case .mosaic(let rect, _) = draft?.kind { return rect }
+        return nil
+    }
     private var gesture: Gesture?
     private var draft: Annotation?
     private var objects: [Annotation] = []
@@ -25,7 +33,7 @@ import ScreenPinCore
     var selection: Annotation? { objects.first { $0.id == selected } }
     var visibleObjects: [Annotation] {
         guard let draft else { return objects }
-        if case .draw = gesture { return objects + [draft] }
+        if !objects.contains(where: { $0.id == draft.id }) { return objects + [draft] }
         return objects.map { $0.id == draft.id ? draft : $0 }
     }
 
@@ -45,6 +53,35 @@ import ScreenPinCore
         draft = nil
         selected = nil
         mode = next
+        refresh()
+    }
+
+    func setTextStyle(_ value: TextStyle) {
+        if let selection, case .text(let origin, let string, let current) = selection.kind {
+            if current == value { return }
+            commit?(
+                .replace(
+                    Annotation(
+                        id: selection.id,
+                        kind: .text(origin: origin, value: string, style: value)
+                    )
+                )
+            )
+        } else {
+            textStyle = value
+        }
+        refresh()
+    }
+
+    func setBlockSize(_ value: Int) {
+        if let selection, case .mosaic(let rect, let current) = selection.kind {
+            if current == value { return }
+            commit?(
+                .replace(Annotation(id: selection.id, kind: .mosaic(rect: rect, blockSize: value)))
+            )
+        } else {
+            blockSize = value
+        }
         refresh()
     }
 
@@ -80,19 +117,28 @@ import ScreenPinCore
         case .pan: return
         case .shape(let tool):
             gesture = .draw(ShapeInteraction(tool: tool, start: point, style: style))
-        case .select:
-            if let selection,
-                let resize = AnnotationHitTester.resize(selection, at: point, scale: map.scale)
-            {
-                gesture = .resize(resize)
-            } else {
-                selected = AnnotationHitTester.hit(point, in: objects, scale: map.scale)?.id
-                if let selection {
-                    gesture = .move(SelectionInteraction(item: selection, anchor: point))
-                }
-            }
+        case .select: beginSelection(point, scale: map.scale)
+        case .pen:
+            let pen = PenInteraction(stroke: style)
+            gesture = .pen(pen)
+            draft = pen.append(point.pixelPoint)
+        case .text: _ = TextInteraction(at: point, style: textStyle, canvas: canvas)
+        case .mosaic: gesture = .mosaic(point)
         }
         refresh()
+    }
+
+    private func beginSelection(_ point: CGPoint, scale: CGFloat) {
+        if let selection,
+            let resize = AnnotationHitTester.resize(selection, at: point, scale: scale)
+        {
+            gesture = .resize(resize)
+        } else {
+            selected = AnnotationHitTester.hit(point, in: objects, scale: scale)?.id
+            if let selection {
+                gesture = .move(SelectionInteraction(item: selection, anchor: point))
+            }
+        }
     }
 
     func drag(_ event: NSEvent, on canvas: CanvasView) {
@@ -116,9 +162,18 @@ import ScreenPinCore
                 shift: event.modifierFlags.contains(.shift),
                 bounds: map.crop.cgRect
             )
+        case .pen(let pen): draft = pen.append(map.crop.cgRect.clamp(point).pixelPoint)
+        case .mosaic(let start): draft = mosaic(from: start, to: map.crop.cgRect.clamp(point))
         case .move(let move): draft = move.moved(to: point, in: map.crop.cgRect)
         }
         redraw?()
+    }
+
+    private func mosaic(from start: CGPoint, to end: CGPoint) -> Annotation? {
+        guard let box = ShapeInteraction.rect(start, end)?.cgRect.integral,
+            let rect = ShapeInteraction.rect(box.origin, CGPoint(x: box.maxX, y: box.maxY))
+        else { return nil }
+        return Annotation(kind: .mosaic(rect: rect, blockSize: blockSize))
     }
 
     func endDrag(_ event: NSEvent, on canvas: CanvasView) {
@@ -129,6 +184,6 @@ import ScreenPinCore
             redraw?()
         }
         guard let draft, draft != selection else { return }
-        if case .draw = gesture { commit?(.add(draft)) } else { commit?(.replace(draft)) }
+        if draft.id == selected { commit?(.replace(draft)) } else { commit?(.add(draft)) }
     }
 }

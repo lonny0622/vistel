@@ -20,10 +20,12 @@ import ScreenPinImaging
         context.translateBy(x: -map.crop.x, y: -map.crop.y)
         let objects = router.visibleObjects
         AnnotationRenderer.draw(objects, in: context)
-        guard let item = objects.first(where: { $0.id == router.selected }) else { return }
+
         context.setStrokeColor(NSColor.controlAccentColor.cgColor)
         context.setFillColor(NSColor.white.cgColor)
         context.setLineWidth(1.5 / map.scale)
+        if let rect = router.maskDraft { context.stroke(rect.cgRect) }
+        guard let item = objects.first(where: { $0.id == router.selected }) else { return }
         let radius = 4 / map.scale
         for point in AnnotationHitTester.handles(item.kind) {
             let box = CGRect(

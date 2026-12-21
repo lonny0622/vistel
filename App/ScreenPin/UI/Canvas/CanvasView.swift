@@ -2,6 +2,7 @@ import AppKit
 import ScreenPinCore
 
 @MainActor final class CanvasView: NSView {
+    var textInput: TextInteraction? { subviews.compactMap { $0 as? TextInteraction }.first }
     let router = CanvasEventRouter()
     private let handles = SelectionHandlesView()
     let preview = NSImageView()
@@ -31,6 +32,20 @@ import ScreenPinCore
         return hit === preview ? self : hit
     }
 
+    func replaceBackground(_ image: CGImage, crop: PixelRect) {
+        preview.image = NSImage(
+            cgImage: image,
+            size: NSSize(width: image.width, height: image.height)
+        )
+        transform = CanvasTransform(
+            crop: crop,
+            viewport: bounds.size,
+            backingScale: window?.backingScaleFactor ?? 1,
+            zoom: zoom
+        )
+        updateLayout()
+    }
+
     func updateLayout() {
         guard let clip = enclosingScrollView?.contentView, !clip.bounds.isEmpty else { return }
         transform = CanvasTransform(
@@ -41,6 +56,7 @@ import ScreenPinCore
         )
         setFrameSize(transform.documentSize)
         preview.frame = transform.imageFrame
+        textInput?.reposition(transform)
         handles.frame = bounds
         handles.needsDisplay = true
         window?.invalidateCursorRects(for: self)
@@ -73,6 +89,7 @@ import ScreenPinCore
     }
 
     override func mouseDown(with event: NSEvent) {
+        guard textInput?.finish() != false else { return }
         window?.makeFirstResponder(self)
         router.begin(event, on: self)
     }

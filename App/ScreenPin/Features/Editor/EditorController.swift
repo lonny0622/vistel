@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
         case edit(EditMutation)
         case undo, redo
     }
+    var viewState: EditorViewState?
     private var revision: UInt64 = 0
     private(set) var pending: Task<Void, Never>?
     private var action: Task<Void, Never>?
@@ -37,6 +38,7 @@ import UniformTypeIdentifiers
     func perform(_ command: ToolbarAction) {
         guard let window, window.attachedSheet == nil, let canvas = window.editorContent?.canvas
         else { return }
+        guard canvas.textInput?.finish() != false else { return }
         if let mode = command.mode {
             canvas.router.select(mode)
             return
@@ -78,6 +80,19 @@ import UniformTypeIdentifiers
                 let history = try await documents.historyState(token.documentID)
                 display(snapshot, history: history)
                 window?.subtitle = ""
+                if let canvas = window?.editorContent?.canvas {
+                    do {
+                        try await viewState?.refresh(
+                            snapshot,
+                            documents: documents,
+                            canvas: canvas,
+                            token: token
+                        )
+                    } catch {
+                        canvas.preview.image = nil
+                        window?.subtitle = "无法更新底图，请撤销或重试。"
+                    }
+                }
             } catch { window?.subtitle = "编辑未完成，请检查当前图像后重试。" }
         }
     }
@@ -160,7 +175,9 @@ import UniformTypeIdentifiers
         format: ImageFormat = .png,
         operation: @escaping @MainActor (ImageExportRequest) async throws(ScreenPinError) -> Void
     ) {
-        guard window != nil, action == nil else { return }
+        guard window?.editorContent?.canvas.textInput?.finish() != false, window != nil,
+            action == nil
+        else { return }
         action = Task { @MainActor in
             defer { action = nil }
             await pending?.value

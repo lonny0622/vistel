@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 冻结采集与选择交互已进入开发应用，完整验收待后续阶段 | ScreenCaptureService、DocumentStore、Canvas、PinWindow | 2026-12-10 | 2026-12-10 |
+| 冻结采集与选择交互已进入开发应用，完整验收待后续阶段 | ScreenCaptureService、DocumentStore、Canvas、PinWindow | 2026-12-10 | 2026-12-21 |
 
 <a id="capture"></a>
 ## 一、单屏截图流程
@@ -47,7 +47,7 @@ Canvas 使用左上原点的原图像素坐标。100% 定义为 1 个源像素�
 | 贴图 | 截图编辑器转为贴图；剪贴板图像可新建贴图 | 先 openView 取新 token 并装配贴图，成功后 closeView 旧 token；同一 DocumentID，不复制原图 |
 | 复制、保存、关闭 | 统一输出命令，右键含“复制并关闭” | 语义见输出章节；复制默认保留界面 |
 
-描边和文字颜色使用 RGBA 的 sRGB 值，默认红色、不透明；线宽默认 3 原图像素，文字默认 20 原图像素，马赛克默认 12 原图像素。参数限制在 [契约](../03-contracts/20261210-domain-contracts.md#document)。控件显示像素单位，防止 Retina 下参数含义漂移。初版不增加专业图层面板；选择工具可更改对象参数和删除。
+描边和文字颜色使用 RGBA 的 sRGB 值，默认红色、不透明；线宽默认 3 原图像素，文字默认 20 原图像素，马赛克默认 12 原图像素。参数限制在 [契约](../03-contracts/20261210-domain-contracts.md#document)。控件显示像素单位，防止 Retina 下参数含义漂移。输入文字时 Return 换行，Command-Return 完成，组合文字尚未确认时交由输入法处理。初版不增加专业图层面板；选择工具可更改对象参数和删除。
 
 图标采用 SF Symbols 中适用且允许分发的系统符号，缺失图形用原创矢量图补齐。统一单色、20 point 图形框、可点击区域至少 28 point；选中有底色，禁用有原因，所有按钮有 VoiceOver 名称和键盘入口。原版界面仅作用户习惯参考，不复制其图标文件。首版按模式屏蔽无效动作，例如长截图运行时禁用普通标注而保留暂停、完成与放弃。
 
@@ -60,7 +60,7 @@ DocumentStore 保存不可变原图、当前 crop、按顺序排列的 Annotatio
 
 预览、导出和 OCR 统一使用同一 contentRevision 的扁平渲染结果，区别只是预览可用缩略缓存。精确裁剪与导出不得基于缩略图。字体排版采用同一 Core Text 路径，避免 Canvas 与 PNG 换行差异；编辑时输入控件的确认结果转换为相同文字样式。
 
-当前渲染实现通过 checkout 固定同一版本和原图租约，先按原图整数像素坐标裁剪，再按预览用途缩放。导出与 OCR 保留裁剪后的像素尺寸。 [共享裁剪与尺寸](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Rendering/DocumentRenderer.swift)
+当前渲染实现通过 checkout 固定同一版本和原图租约。马赛克在原图坐标中按块计算预乘 RGBA 均值，网格锚定原图左上角，边缘块只统计选中区域内的像素。每个区域按提交顺序处理，画布底图包含马赛克。矢量对象和 Core Text 多行文字按原图坐标绘制到裁剪后的目标，预览可按比例缩小。导出与 OCR 保留裁剪后的像素尺寸。 [共享裁剪与尺寸](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Rendering/DocumentRenderer.swift)
 
 <a id="pin"></a>
 ## 五、贴图与窗口交互
@@ -87,4 +87,5 @@ DocumentStore 保存不可变原图、当前 crop、按顺序排列的 Annotatio
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-21 | 记录文字提交、马赛克网格及矢量绘制顺序 | P3-03 |
 | 2026-12-10 | 明确冻结截图、视图 token 交接、编码预算及提前写 PNG | R01、R02、R03、R07、R10 |

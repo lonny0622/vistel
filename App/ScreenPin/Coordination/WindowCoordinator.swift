@@ -50,6 +50,11 @@ import ScreenPinImaging
             }
             let window = DocumentWindowFactory.makeWindow(image: image, crop: read.snapshot.crop)
             bindCommands(to: window, token: token)
+            window.commands?.viewState = EditorViewState(
+                images: images,
+                preview: preview,
+                snapshot: read.snapshot
+            )
             let history = try await documents.historyState(token.documentID)
             window.commands?.display(read.snapshot, history: history)
             window.delegate = self

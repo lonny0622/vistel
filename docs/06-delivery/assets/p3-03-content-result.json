@@ -1,0 +1,59 @@
+{
+  "task": "P3-03",
+  "status": "通过",
+  "recorded_at": "2026-12-21T16:19:08.833304+08:00",
+  "base_commit": "cf48930018f2f806b3c3aeb53fe96407335241bd",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>"
+  ],
+  "input_digest": "aaed57f3b95388945423883f5c44c775fbb7b8d7c28e6c42ee3b1fe78da25833",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 33,
+  "host_cases": {
+    "AnnotationContentTests/testCancelDuringCompositionKeepsEditorAndCancelAfterwardsDiscardsDraft()": "Passed",
+    "AnnotationContentTests/testMarkedTextAndSingleMultilineCommit()": "Passed",
+    "AnnotationContentTests/testMosaicOnlyAffectsBaseAndUndoRestoresPixels()": "Passed",
+    "AnnotationContentTests/testSingleStrokeSamplingAndInvalidEdits()": "Passed",
+    "AnnotationInteractionTests/testAtomicValidationAndCroppedOutputPixels()": "Passed",
+    "AnnotationInteractionTests/testEscapeDiscardsDraftAndLateMouseUp()": "Passed",
+    "AnnotationInteractionTests/testGestureCommitsOnceAndSelectionHistory()": "Passed",
+    "AnnotationInteractionTests/testShapesConstrainHitMoveAndResize()": "Passed"
+  },
+  "logs": {
+    "local-results/p3-03/app-tests.json": "7081089f916f391863739875e33b5a49e0dd5e5c1eea9b6d54f5ddc3facb2a68",
+    "local-results/p3-03/production-check.json": "7f751d868ae3f55eabec877c7d985276866d24fbc2a978824945adf918c35164"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "真实中文输入法候选窗口操作仍需在 A02 场景核对"
+  ],
+  "regression": {
+    "failure": "初次宿主运行未保留 marked text，文档未产生新版本",
+    "log_sha256": "29c452fb0b829d409073be1ecea625db6c60ee058e69cc3112ff3502c2d80fdb",
+    "fix": "显式配置 NSTextStorage、NSLayoutManager 和 NSTextContainer，复验组字、撤销及取消"
+  },
+  "composition_cancel": {
+    "failure": "宿主测试在组合输入期间调用取消操作时发生 SIGABRT，栈顶为 XCTest 错误观察器，根因未定",
+    "log_sha256": "5ef22bdeaa6741d5d4f9c8faa893109cbe302af85d14cbbaf377c28eb9d8384e",
+    "change": "通过输入上下文丢弃组合文字，复验 4 项定向测试和整组测试"
+  }
+}

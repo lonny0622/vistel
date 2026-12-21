@@ -68,8 +68,8 @@ final class AnnotationInteractionTests: XCTestCase {
         XCTAssertNotEqual(canvas.router.selection, item)
         canvas.router.setStyle(StrokeStyle(color: ColorRGBA(red: 0, blue: 1), width: 7))
         await target.editor.pending?.value
-        XCTAssertEqual(canvas.router.selection?.kind.stroke.width, 7)
-        XCTAssertEqual(canvas.router.selection?.kind.stroke.color.blue, 1)
+        XCTAssertEqual(canvas.router.selection?.kind.stroke?.width, 7)
+        XCTAssertEqual(canvas.router.selection?.kind.stroke?.color.blue, 1)
         canvas.router.deleteSelection()
         await target.editor.pending?.value
         XCTAssertTrue(canvas.router.visibleObjects.isEmpty)

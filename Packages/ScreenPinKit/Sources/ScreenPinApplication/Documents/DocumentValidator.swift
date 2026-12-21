@@ -50,13 +50,36 @@ enum DocumentValidator {
     private static func validate(_ annotation: Annotation, in size: PixelSize)
         throws(ScreenPinError)
     {
-        let stroke = annotation.kind.stroke
-        guard stroke.color.isValid, (0.5...64).contains(stroke.width) else {
+        if let stroke = annotation.kind.stroke,
+            !stroke.color.isValid || !(0.5...64).contains(stroke.width)
+        {
             throw ScreenPinError(.invalidInput, operation: "annotationStyle")
         }
         let width = Double(size.width)
         let height = Double(size.height)
         switch annotation.kind {
+        case .mosaic(let rect, let block):
+            guard (4...64).contains(block) else {
+                throw ScreenPinError(.invalidInput, operation: "mosaicBlock")
+            }
+            try validateCrop(rect, in: size)
+        case .pen(let points, _):
+            guard (1...10000).contains(points.count),
+                points.allSatisfy({ (0...width).contains($0.x) && (0...height).contains($0.y) })
+            else { throw ScreenPinError(.invalidInput, operation: "penPoints") }
+        case .text(let origin, let value, let style):
+            guard style.color.isValid, (8...256).contains(style.size),
+                (1...10000).contains(value.unicodeScalars.count), (0..<width).contains(origin.x),
+                (0..<height).contains(origin.y)
+            else { throw ScreenPinError(.invalidInput, operation: "textContent") }
+        default: try validateShape(annotation.kind, width: width, height: height)
+        }
+    }
+
+    private static func validateShape(_ kind: AnnotationKind, width: Double, height: Double)
+        throws(ScreenPinError)
+    {
+        switch kind {
         case .ellipse(let rect, _), .rectangle(let rect, _):
             guard rect.x < width, rect.y < height, rect.x + rect.width > 0, rect.y + rect.height > 0
             else { throw ScreenPinError(.invalidInput, operation: "annotationRect") }
@@ -66,6 +89,7 @@ enum DocumentValidator {
                     (0...width).contains($0.x) && (0...height).contains($0.y)
                 })
             else { throw ScreenPinError(.invalidInput, operation: "annotationEndpoints") }
+        default: throw ScreenPinError(.invalidInput, operation: "shapeKind")
         }
     }
 

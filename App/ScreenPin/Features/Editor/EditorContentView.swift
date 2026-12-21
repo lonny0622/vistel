@@ -20,10 +20,10 @@ import ScreenPinCore
         addSubview(scroll)
         addSubview(toolbar)
         addSubview(options)
-        options.didChange = { [weak canvas] style in canvas?.router.setStyle(style) }
         canvas.router.modeChanged = { [weak self] in
             guard let self else { return }
             options.update(canvas.router)
+            canvas.textInput?.updateStyle(canvas.router.textStyle, map: canvas.transform)
             needsLayout = true
             toolbar.updateSelection(canvas.router.mode)
             window?.invalidateCursorRects(for: canvas)

@@ -1,8 +1,8 @@
 import AppKit
 
 enum ToolbarAction: Int, CaseIterable {
-    case select, pan, rectangle, ellipse, line, arrow, fit, actualSize, undo, redo, copyImage,
-        savePNG, saveJPEG, close
+    case select, pan, rectangle, ellipse, line, arrow, pen, text, mosaic, fit, actualSize, undo,
+        redo, copyImage, savePNG, saveJPEG, close
 
     var mode: CanvasEventRouter.Mode? {
         switch self {
@@ -12,6 +12,14 @@ enum ToolbarAction: Int, CaseIterable {
         case .ellipse: .shape(.ellipse)
         case .line: .shape(.line)
         case .arrow: .shape(.arrow)
+        default: extendedMode
+        }
+    }
+    private var extendedMode: CanvasEventRouter.Mode? {
+        switch self {
+        case .pen: .pen
+        case .text: .text
+        case .mosaic: .mosaic
         default: nil
         }
     }
@@ -27,6 +35,14 @@ enum ToolbarAction: Int, CaseIterable {
         case .ellipse: ("椭圆", "oval")
         case .line: ("直线", "line.diagonal")
         case .arrow: ("箭头", "arrow.up.right")
+        default: extraDefinition
+        }
+    }
+    private var extraDefinition: (String, String) {
+        switch self {
+        case .pen: ("画笔", "pencil")
+        case .text: ("文字", "textformat")
+        case .mosaic: ("马赛克，仅处理底图", "square.grid.3x3.fill")
         default: commandDefinition
         }
     }

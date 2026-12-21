@@ -7,7 +7,23 @@ public enum AnnotationRenderer {
     public static func path(for kind: AnnotationKind) -> CGPath {
         let path = CGMutablePath()
         switch kind {
-        case .rectangle(let rect, _):
+        case .text(let origin, let value, let style):
+            path.addRect(TextRenderer.bounds(origin: origin, value: value, style: style))
+        case .pen(let points, let stroke):
+            if points.count == 1, let point = points.first {
+                let radius = stroke.width / 2
+                path.addEllipse(
+                    in: CGRect(
+                        x: point.x - radius,
+                        y: point.y - radius,
+                        width: stroke.width,
+                        height: stroke.width
+                    )
+                )
+            } else {
+                path.addLines(between: points.map { CGPoint(x: $0.x, y: $0.y) })
+            }
+        case .rectangle(let rect, _), .mosaic(let rect, _):
             path.addRect(CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height))
         case .ellipse(let rect, _):
             path.addEllipse(
@@ -38,7 +54,11 @@ public enum AnnotationRenderer {
         context.setLineCap(.round)
         context.setLineJoin(.round)
         for annotation in annotations {
-            let stroke = annotation.kind.stroke
+            if case .text(let origin, let value, let style) = annotation.kind {
+                TextRenderer.draw(origin: origin, value: value, style: style, in: context)
+                continue
+            }
+            guard let stroke = annotation.kind.stroke else { continue }
             let color = stroke.color
             context.setStrokeColor(
                 CGColor(
@@ -50,7 +70,19 @@ public enum AnnotationRenderer {
             )
             context.setLineWidth(stroke.width)
             context.addPath(path(for: annotation.kind))
-            context.strokePath()
+            if case .pen(let points, _) = annotation.kind, points.count == 1 {
+                context.setFillColor(
+                    CGColor(
+                        srgbRed: color.red,
+                        green: color.green,
+                        blue: color.blue,
+                        alpha: color.alpha
+                    )
+                )
+                context.fillPath()
+            } else {
+                context.strokePath()
+            }
         }
     }
 }
