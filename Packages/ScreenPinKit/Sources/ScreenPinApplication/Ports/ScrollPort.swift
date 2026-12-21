@@ -1,8 +1,12 @@
 import ScreenPinCore
 
+public enum ScrollPosition: Equatable, Sendable { case unknown, belowMaximum, maximum }
+
 @MainActor public protocol ScrollPort: Sendable {
     func resolveScrollTarget(for region: CaptureRegion, token: SessionToken)
         async throws(ScreenPinError) -> ScrollTarget?
+    func position(of target: ScrollTarget, token: SessionToken) throws(ScreenPinError)
+        -> ScrollPosition
     func releaseTarget(_ id: ScrollTargetToken) async
     func scrollOnce(target: ScrollTarget, distance: Double, token: SessionToken)
         async throws(ScreenPinError)

@@ -1,0 +1,93 @@
+{
+  "recorded_at": "2026-12-22T01:02:39.344191+08:00",
+  "base_commit": "473969a9c76c88cc5a8443ecad2a94f93f0bafcd",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "4ca2a5288c8d45f8d12495e934ca134cf241d7de2068ff58052cc57c89e67c6f",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter Scroll"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "1e862971243d8b4956bdd5dc90b58d5e805d4c84896421fa677583064149e5c5",
+    "app-tests.json": "1e207ad65b7c6b81527210d13121215082864f487a6ff3e4749d647c30ce9178",
+    "swift.log": "c8207106fb948e009b326da86d08078d53520d7498801c77190c4b92a258bfab",
+    "all.log": "906f0274a1a999c8c3209af900df0f6cdb2ea67af9e1bafd24598e5aa3ab82f1",
+    "self-test.log": "2c3dc6e9257ce0949f3b359de28717ead35a14b0731703964d9c31c1ad0b476f"
+  },
+  "task": "P5-05",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13"
+  ],
+  "status": "通过",
+  "swiftpm_passed": 72,
+  "targeted": [
+    "scrollTargetOcclusionCannotSelectUnderlyingWindow",
+    "scrollTargetUntrustedDoesNotInspectOrPost",
+    "scrollTargetBuildsOnlyDownwardPixelWheelWithoutPosting",
+    "scrollTargetDriverFailureDoesNotReplayOnAnotherChannel",
+    "scrollTargetDisallowsStaleRegistryAndForeignSession",
+    "scrollTargetCancellationAtLastCheckPreventsDelivery",
+    "scrollTargetHonorsPointDistancesAndDisplayEpoch",
+    "scrollTargetRejectsChangedOrHiddenWindowBeforeDelivery",
+    "stitchScrollMeasurementDoesNotConsumeCandidateOrPublishUntilCommitted",
+    "scrollTerminationRequiresThreeConsecutiveMaximumObservations",
+    "scrollRoundSilentStreamDefersUntilEightHundredMilliseconds",
+    "scrollTerminationInitialImmobilityIsManualEvenWithAXMaximum",
+    "scrollTerminationProbableNeedsTimeAndMovementRestartsEvidence",
+    "scrollTerminationCalibratesDistanceFromMeasuredPixels",
+    "scrollTerminationPauseDoesNotConsumeActiveDuration",
+    "scrollIgnoresOldEpochAndPausesWhenProgressConsumerLeaves",
+    "scrollFirstFinisherWinsAgainstCancelAndRepeatedFinish",
+    "scrollLatePreviewCannotEscapeClosedSession",
+    "scrollRoundIdleStillNeedsDelayAndIndependentVerification",
+    "scrollFailureRetainsPartialUntilExplicitDiscard",
+    "scrollStopsOnLostPermissionAndRetainsOnlyLastCommit",
+    "scrollCorruptFrameEndsCaptureWithReadablePartial",
+    "scrollDenialAndEarlyCancellationLeaveNoFrames",
+    "scrollPauseCancelsDelayedProposalAndSerializesResume",
+    "scrollWaitsForConfirmationAndPublishesOnlyCommits",
+    "scrollLiveActiveLimitStopsBeforeNextDelivery",
+    "scrollLiveNoTargetNeverSendsInputOrTimesOutAsBottom",
+    "scrollLiveFocusLostBeforeVerificationPausesAndReleases",
+    "scrollLiveIdleChecksIndependentFramesThenDisablesDriver"
+  ],
+  "expected": "首次不动转手动。稳定之前不判到底。计时排除等待和暂停。测量不写入候选。",
+  "actual": "29 项定向测试通过，新增 12 项。含驱动模拟、独立验证、会话终止与真实拼接测量。",
+  "thresholds_ms": {
+    "stable": 200,
+    "silent": 800,
+    "round": 1200,
+    "probable": 1500,
+    "active": 120000
+  },
+  "limitations": [
+    "客户端和系统输入均未实测，时序参数仍需真实应用校准。"
+  ],
+  "quality_self_tests": 53
+}

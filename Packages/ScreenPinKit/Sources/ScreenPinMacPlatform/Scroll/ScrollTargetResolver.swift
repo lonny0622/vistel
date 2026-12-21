@@ -62,6 +62,18 @@ typealias ScrollDelivery = @MainActor () -> Bool
         return target
     }
 
+    public func position(of target: ScrollTarget, token: SessionToken) throws(ScreenPinError)
+        -> ScrollPosition
+    {
+        try requireActive()
+        guard let binding = bindings[token], binding.target == target, desktop.trusted,
+            let fresh = try desktop.observe(target.region), binding.observation.matches(fresh)
+        else { throw lost() }
+        let value = AXScrollDriver.position(fresh.focus.control)
+        guard desktop.isCurrent(fresh) else { throw lost() }
+        return value
+    }
+
     public func releaseTarget(_ id: ScrollTargetToken) async {
         if let key = bindings.first(where: { $0.value.target.id == id })?.key {
             bindings[key] = nil

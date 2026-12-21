@@ -58,6 +58,10 @@ import ScreenPinImaging
         }
     }
 
+    public func validate(_ region: CaptureRegion) throws(ScreenPinError) {
+        try driver.validate(region)
+    }
+
     public func startFrames(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64)
         async throws(ScreenPinError) -> AsyncStream<FrameObservation>
     {

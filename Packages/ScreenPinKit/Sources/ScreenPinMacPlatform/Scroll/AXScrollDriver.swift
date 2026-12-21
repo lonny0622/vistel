@@ -1,5 +1,6 @@
 import ApplicationServices
 import Foundation
+import ScreenPinApplication
 import ScreenPinCore
 
 struct ScrollFocus {
@@ -37,6 +38,16 @@ struct ScrollFocus {
         else { return nil }
         let control = ancestor(of: hit, window: window, pid: pid, selection: selection)
         return ScrollFocus(window: window, control: control)
+    }
+
+    static func position(_ control: AXUIElement?) -> ScrollPosition {
+        guard let control, let bar = element(kAXVerticalScrollBarAttribute, of: control),
+            let current = attribute(kAXValueAttribute, of: bar) as? Double,
+            let minimum = attribute(kAXMinValueAttribute, of: bar) as? Double,
+            let maximum = attribute(kAXMaxValueAttribute, of: bar) as? Double, minimum.isFinite,
+            maximum.isFinite, maximum > minimum, (minimum...maximum).contains(current)
+        else { return .unknown }
+        return current == maximum ? .maximum : .belowMaximum
     }
 
     static func delivery(_ control: AXUIElement) -> ScrollDelivery {

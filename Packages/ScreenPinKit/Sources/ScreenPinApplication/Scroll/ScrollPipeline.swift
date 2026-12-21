@@ -34,6 +34,25 @@ actor ScrollPipeline {
         self.documents = documents
     }
 
+    func step(_ input: ScrollLiveInput, request: ScrollRequest, epoch: UInt64, mode: ScrollMode)
+        async throws(ScreenPinError) -> ScrollScheduler.Update
+    {
+        guard let current, let measuring = engine as? any ScrollMeasuring else {
+            throw ScreenPinError(.invalidInput, operation: "scrollStep")
+        }
+        do throws(ScreenPinError) {
+            switch try await input.step(epoch: epoch, mode: mode, measuring: measuring) {
+            case .frame(let frame):
+                return try await ingest(frame, request: request, epoch: epoch, mode: mode)
+            case .waiting: return .ignored
+            case .manual: return .observed(current, .manual, nil)
+            case .finish(let reason): return .stop(reason)
+            }
+        } catch  where error.code == .resourceLimit {
+            return .stop(error.operation == "pixelSize" ? .pixelLimit : .memoryLimit)
+        }
+    }
+
     func ingest(_ frame: CapturedFrame, request: ScrollRequest, epoch: UInt64, mode: ScrollMode)
         async throws(ScreenPinError) -> ScrollScheduler.Update
     {

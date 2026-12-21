@@ -11,3 +11,8 @@ public protocol StitchPort: Sendable {
     func finalize(owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease
     func end() async
 }
+
+/// Measures without proposing, committing or retaining the borrowed input past the call.
+public protocol ScrollMeasuring: Sendable {
+    func measure(_ frame: CapturedFrame) async throws(ScreenPinError) -> StitchAlignment
+}

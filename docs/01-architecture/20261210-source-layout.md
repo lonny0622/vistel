@@ -213,6 +213,8 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── ScrollSession.swift  # 无界面采集状态机
 │   ├── ScrollPipeline.swift  # 帧与候选租约交接及已提交结果转交文档
 │   ├── ScrollScheduler.swift  # 单个在途动作及取消
+│   ├── ScrollLiveInput.swift  # 目标绑定、首帧与单批次观察消费
+│   ├── ScrollVerification.swift  # 投递后稳定观察与独立验证帧
 │   └── ScrollTerminationPolicy.swift  # 到底证据与时限
 ├── Recovery/
 │   ├── RecoveryService.swift  # 设置驱动的快照恢复流程

@@ -2,7 +2,7 @@ import ScreenPinApplication
 import ScreenPinCore
 
 /// One engine per capture. Only a successful commit can replace the current pixels.
-public actor StitchEngine: StitchPort {
+public actor StitchEngine: StitchPort, ScrollMeasuring {
     private let images: ImagePipeline
     private let owner = LeaseOwner.operation(OperationID())
     private var canvas: StitchCanvas?
@@ -30,6 +30,22 @@ public actor StitchEngine: StitchPort {
         sequence = frame.sequence
         epoch = frame.streamEpoch
         return first
+    }
+
+    public func measure(_ frame: CapturedFrame) async throws(ScreenPinError) -> StitchAlignment {
+        try enter()
+        defer { leave() }
+        guard let canvas, frame.token == canvas.latest.token, frame.region == canvas.latest.region,
+            frame.image.owner == .session(frame.token), frame.sequence > sequence,
+            frame.streamEpoch >= epoch
+        else { throw stale() }
+        let proposal = try await canvas.propose(frame, images: images)
+        guard !ended, !Task.isCancelled else { throw cancelled() }
+        if case .reject(let reason) = proposal.decision {
+            let code: ErrorCode = reason == .layoutChanged ? .layoutChanged : .ambiguousAlignment
+            throw ScreenPinError(code, operation: "scrollMeasure")
+        }
+        return proposal.candidate.alignment
     }
 
     public func propose(_ frame: CapturedFrame) async throws(ScreenPinError) -> StitchCandidate {

@@ -171,3 +171,21 @@ import Testing
     #expect(after == before)
     await fixture.end()
 }
+
+@Test func stitchScrollMeasurementDoesNotConsumeCandidateOrPublishUntilCommitted() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start()
+    let engine = fixture.engine
+    let image = try await fixture.frame(33, sequence: 2)
+    let estimate = try await engine.measure(image)
+    #expect(estimate.shiftY == 33)
+    let before = try await fixture.result()
+    #expect(before == fixture.rows(offset: 0, content: .texture))
+    let candidate = try await engine.propose(image)
+    #expect(candidate.alignment == estimate)
+    await fixture.images.release(image.image.leaseID)
+    _ = try await engine.commit(candidate.id, expectedRevision: 1)
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .texture, length: 153))
+    await fixture.end()
+}

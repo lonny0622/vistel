@@ -11,8 +11,7 @@ public actor ScrollSession {
     private var mode: ScrollMode = .manual
     private var transition: Task<Void, Never>?
     private var document: DocumentHandle?
-    private var subscriber: AsyncStream<ScrollProgress>.Continuation?
-    private var subscriptionID: OperationID?
+    private var feed = ScrollProgressFeed()
     public private(set) var state: ScrollState = .preparing
 
     public init(resources: ScrollResources, clock: any ScrollClock = MonotonicScrollClock()) {
@@ -30,7 +29,7 @@ public actor ScrollSession {
         guard self.request == nil else { throw ScreenPinError(.busy, operation: "scrollStart") }
         self.request = request
         mode = request.mode
-        timer.start()
+        startTimer()
         try await execute { [source] () async throws(ScreenPinError) in
             try await source.prepare(request)
             return .prepared
@@ -41,33 +40,30 @@ public actor ScrollSession {
         ScrollProgress
     > {
         _ = try validated(token)
-        guard subscriber == nil else { throw ScreenPinError(.busy, operation: "scrollSubscriber") }
-        let pair = AsyncStream<ScrollProgress>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let id = OperationID()
-        subscriptionID = id
-        subscriber = pair.continuation
-        pair.continuation.onTermination = { [weak self] termination in
-            if case .cancelled = termination { Task { await self?.unsubscribe(id, token: token) } }
+        let stream = try feed.subscribe { [weak self] id in
+            await self?.unsubscribe(id, token: token)
         }
-        publish(state)
-        return pair.stream
+        feed.send(state, token: token)
+        return stream
     }
 
     private func unsubscribe(_ id: OperationID, token: SessionToken) async {
-        guard subscriptionID == id else { return }
-        subscriber = nil
-        subscriptionID = nil
-        await pauseScroll(token)
+        if feed.remove(id) { await pauseScroll(token) }
     }
 
     private func publish(_ next: ScrollState) {
         state = next
-        guard let request else { return }
-        subscriber?.yield(ScrollProgress(token: request.token, state: next))
-        if next.isTerminal {
-            subscriber?.finish()
-            subscriber = nil
-            subscriptionID = nil
+        if let request { feed.send(next, token: request.token) }
+    }
+
+    private func startTimer() { timer.start { [weak self] in await self?.expire() } }
+
+    private func expire() async {
+        guard transition == nil, timer.nanos >= ScrollTerminationPolicy.activeLimit else { return }
+        switch state {
+        case .running: await settle(.finish(.durationLimit))
+        case .preparing: await settle(.fail(ScreenPinError(.timeout, operation: "scrollPrepare")))
+        default: break
         }
     }
 
@@ -97,6 +93,21 @@ public actor ScrollSession {
         }
     }
 
+    /// Drive one observation. The controller may request another step only while running.
+    public func step(_ token: SessionToken) async throws(ScreenPinError) {
+        let request = try validated(token)
+        guard case .running = state, transition == nil, let input = source as? ScrollLiveInput
+        else { throw invalidState() }
+        if timer.nanos >= ScrollTerminationPolicy.activeLimit {
+            await expire()
+            return
+        }
+        let epoch = scheduler.epoch
+        try await execute { [mode, pipeline] () async throws(ScreenPinError) in
+            try await pipeline.step(input, request: request, epoch: epoch, mode: mode)
+        }
+    }
+
     /// The observation and any preceding delivery share a single cancellable slot.
     func advance(
         _ token: SessionToken,
@@ -113,21 +124,12 @@ public actor ScrollSession {
     }
 
     private func execute(_ work: @escaping ScrollScheduler.Work) async throws(ScreenPinError) {
-        let job = try scheduler.start(work)
-        let result = await withTaskCancellationHandler {
-            await job.task.value
-        } onCancel: {
-            job.task.cancel()
-        }
-        guard scheduler.accept(job) else {
+        let result = await ScrollScheduler.wait(try scheduler.start(work))
+        guard scheduler.accept(result.job) else {
             throw ScreenPinError(.cancelled, operation: "scrollJob")
         }
-        if Task.isCancelled {
-            let cancelled = ScreenPinError(.cancelled, operation: "scrollAction")
-            await handleFailure(cancelled)
-            throw cancelled
-        }
-        switch result {
+        switch result.value {
+        case .success(.stop(let reason)): await settle(.finish(reason))
         case .success(.ignored):
             guard case .running = state else {
                 let stale = ScreenPinError(.staleRevision, operation: "scrollOpen")
@@ -139,7 +141,7 @@ public actor ScrollSession {
             publish(.awaitingTarget)
         case .success(.observed(let image, let effective, let reason)):
             mode = effective
-            timer.start()
+            startTimer()
             if let reason {
                 await settle(.pause(reason))
             } else {
@@ -236,7 +238,7 @@ public actor ScrollSession {
                 publish(.cancelled)
                 return
             }
-            timer.start()
+            startTimer()
             publish(.finalizing(image))
             do throws(ScreenPinError) {
                 let handle = try await pipeline.makeDocument()
