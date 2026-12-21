@@ -12,6 +12,7 @@ import ScreenPinMacPlatform
     private(set) var snapshot: OCRSnapshot?
     private(set) var result: LiveTextResult?
     private(set) weak var view: OCRViewState?
+    var writeText: @MainActor (String) throws(ScreenPinError) -> Int = ClipboardWriter().writeText
     private var attempt: OperationID?
     private var lastGeneration: UInt64 = 0
     private var analysis: Task<Result<LiveTextResult, ScreenPinError>, Never>?
@@ -44,6 +45,7 @@ import ScreenPinMacPlatform
             else { throw ScreenPinError(.staleRevision, operation: "ocrCanvas") }
             let bound = OCRViewState(input: input, image: image, result: result, canvas: canvas)
             view = bound
+            bound.bind(self)
             return key
         } catch {
             if attempt == token {
@@ -75,6 +77,20 @@ import ScreenPinMacPlatform
             await images.releaseAll(owner: owner)
             throw error
         }
+    }
+
+    func selectedText(for key: OCRSessionKey) throws(ScreenPinError) -> String {
+        guard snapshot?.key == key, let view, view.key == key else {
+            throw ScreenPinError(.staleRevision, operation: "ocrSelection")
+        }
+        return view.selectedText
+    }
+
+    func copySelectedText(for key: OCRSessionKey) throws(ScreenPinError) -> Bool {
+        let value = try selectedText(for: key)
+        guard !value.isEmpty else { return false }
+        _ = try writeText(value)
+        return true
     }
 
     func stop() {

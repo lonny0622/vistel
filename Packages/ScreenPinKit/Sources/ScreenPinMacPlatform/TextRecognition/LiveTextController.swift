@@ -42,7 +42,24 @@ import VisionKit
         overlay.hasText(at: overlay.convert(point, from: overlay.superview))
     }
 
+    public var updateMenu: ((NSMenu) -> NSMenu)?
+
+    public func overlayView(
+        _ overlayView: ImageAnalysisOverlayView,
+        updatedMenuFor menu: NSMenu,
+        for event: NSEvent,
+        at point: CGPoint
+    ) -> NSMenu { updateMenu?(menu) ?? menu }
+
+    public func selectAllText() {
+        guard let value = overlay.analysis?.transcript, !value.isEmpty else { return }
+        overlay.selectedRanges = [value.startIndex..<value.endIndex]
+    }
+
+    public func clearSelection() { overlay.selectedRanges = [] }
+
     public func clear() {
+        updateMenu = nil
         overlay.selectedRanges = []
         overlay.analysis = nil
         overlay.delegate = nil

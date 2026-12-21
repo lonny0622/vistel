@@ -30,12 +30,16 @@ import UniformTypeIdentifiers
 
     func makeContextMenu() -> NSMenu {
         let menu = NSMenu()
-        add("复制图片", action: #selector(copyImage(_:)), to: menu)
-        add("复制并关闭", action: #selector(copyImageAndClose(_:)), to: menu)
+        addImageActions(to: menu, closeTitle: "复制并关闭")
         menu.addItem(.separator())
         add("保存 PNG…", action: #selector(savePNG(_:)), to: menu)
         add("保存 JPEG…", action: #selector(saveJPEG(_:)), to: menu)
         return menu
+    }
+
+    func addImageActions(to menu: NSMenu, closeTitle: String) {
+        add("复制图片", action: #selector(copyImage(_:)), to: menu)
+        add(closeTitle, action: #selector(copyImageAndClose(_:)), to: menu)
     }
 
     func perform(_ command: ToolbarAction) {

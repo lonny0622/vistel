@@ -5,6 +5,9 @@ import AppKit
     var editorContent: EditorContentView? { contentView as? EditorContentView }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if attachedSheet == nil, editorContent?.canvas.ocr?.commands?.handle(event) == true {
+            return true
+        }
         guard let commands, attachedSheet == nil, let command = ToolbarViewState.shortcut(event)
         else { return super.performKeyEquivalent(with: event) }
         if let text = firstResponder as? NSText {

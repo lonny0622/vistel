@@ -1,0 +1,49 @@
+{
+  "task": "P4-03",
+  "status": "通过",
+  "recorded_at": "2026-12-21T17:13:10.757083+08:00",
+  "base_commit": "1447462938df71432016b4e154af53a032284cdf",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "python3 -B scripts/run_sdk_probe.py"
+  ],
+  "input_digest": "8f7bece882ba5e8de69b93d64a2a941fda66bb50a72296737f9d79c002918a04",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 53,
+  "host_cases": {
+    "OCRMappingTests/testLongVisibleTilesAndScaledCoordinates()": "Passed",
+    "OCRMappingTests/testNativeOverlayUsesFlattenedRevisionAndCrop()": "Passed",
+    "OCRMappingTests/testOverlapCentersAndCharges()": "Passed",
+    "OCRSelectionTests/testLongContinuousSelectionAndCopy()": "Passed",
+    "OCRSelectionTests/testNativeSelectionAndFailure()": "Passed"
+  },
+  "logs": {
+    "local-results/p4-03/app-tests.json": "3e130f60b558cdf9c28cb466cf42b9ceb0e6767cea774dc9b1eb2dab2aab4ba5",
+    "local-results/p4-03/sdk-check.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "local-results/p4-03/production-check.json": "14c7718e97627298de3198194ad1194ff1dd47f87adbd6f4e5971f8d4ba97aaa"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "P3 剩余桌面回归待测"
+  ],
+  "sdk_probe_exit": 0
+}
