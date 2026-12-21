@@ -87,6 +87,7 @@
           "path": "Features/OCR",
           "files": {
             "OCRCoordinator.swift": "文档模式及识别版本核验",
+            "OCRLineSelection.swift": "分块文字的整图锚点、字符选区与高亮",
             "OCRViewState.swift": "识别进度与选区状态",
             "TextSelectionCommands.swift": "选字键盘与复制动作"
           }

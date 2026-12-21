@@ -3,7 +3,7 @@ import ScreenPinCore
 
 @MainActor final class CanvasEventRouter {
     enum Mode: Equatable {
-        case select, pan, pen, text, mosaic, crop
+        case select, pan, pen, text, mosaic, crop, ocr
         case shape(ShapeTool)
     }
     private enum Gesture {
@@ -137,7 +137,7 @@ import ScreenPinCore
 
     private func beginDrawing(_ point: CGPoint, on canvas: CanvasView) {
         switch mode {
-        case .pan, .crop: return
+        case .pan, .crop, .ocr: return
         case .shape(let tool):
             gesture = .draw(ShapeInteraction(tool: tool, start: point, style: style))
         case .select: beginSelection(point, scale: canvas.transform.scale)

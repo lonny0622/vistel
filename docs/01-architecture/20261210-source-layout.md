@@ -119,6 +119,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   │   └── ScrollPreviewView.swift  # 缩略预览与高度
 │   ├── OCR/
 │   │   ├── OCRCoordinator.swift  # 文档模式及识别版本核验
+│   │   ├── OCRLineSelection.swift  # 分块文字的整图锚点、字符选区与高亮
 │   │   ├── OCRViewState.swift  # 识别进度与选区状态
 │   │   └── TextSelectionCommands.swift  # 选字键盘与复制动作
 │   ├── Settings/

@@ -48,7 +48,8 @@ import ScreenPinCore
     func update(_ router: CanvasEventRouter) {
         self.router = router
         let kind = router.selection?.kind
-        isHidden = kind == nil && (router.mode == .select || router.mode == .pan)
+        isHidden =
+            kind == nil && (router.mode == .select || router.mode == .pan || router.mode == .ocr)
         let cropping = router.mode == .crop
         confirm.isHidden = !cropping
         cancel.isHidden = !cropping

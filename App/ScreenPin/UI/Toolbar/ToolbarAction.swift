@@ -17,6 +17,7 @@ enum ToolbarAction: Int, CaseIterable {
     }
     private var extendedMode: CanvasEventRouter.Mode? {
         switch self {
+        case .ocr: .ocr
         case .crop: .crop
         case .pen: .pen
         case .text: .text

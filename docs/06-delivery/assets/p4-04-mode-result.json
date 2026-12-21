@@ -1,0 +1,52 @@
+{
+  "task": "P4-04",
+  "status": "通过",
+  "recorded_at": "2026-12-21T17:18:19.929300+08:00",
+  "base_commit": "a966f139f89c7d5a02867f945a43ecbd5ae3cfe3",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "python3 -B scripts/run_sdk_probe.py",
+    "python3 -B scripts/check_quality.py --self-test"
+  ],
+  "input_digest": "1f8c046ea05e02f466f8660c73138426f8c726d393617be2849f0bda82642e7a",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "app_host_tests": 55,
+  "host_cases": {
+    "OCRModeTests/testPinSelectionZoomAndCrop()": "Passed",
+    "OCRModeTests/testSingleButtonAndEscapeBackToArrow()": "Passed",
+    "OCRSelectionTests/testLongContinuousSelectionAndCopy()": "Passed",
+    "OCRSelectionTests/testNativeSelectionAndFailure()": "Passed",
+    "ToolbarAccessTests/testNarrowKeyboardAndOverflowUseSingleSelection()": "Passed",
+    "ToolbarAccessTests/testToolbarLabelsSymbolsAndDisabledReasonsOnEditorAndPin()": "Passed"
+  },
+  "logs": {
+    "local-results/p4-04/app-tests.json": "c3b330f1bf4e2de49b7f3cc7daaa823fd7bd4813d927fce2b62a0dcbcaa20730",
+    "local-results/p4-04/sdk-check.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "local-results/p4-04/production-check.json": "32e35cdd079362b8c2e599c4da1ca328849dc95129c18302c34723b279172745"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "P3 剩余桌面回归待测"
+  ],
+  "sdk_probe_exit": 0,
+  "quality_self_tests": 53
+}

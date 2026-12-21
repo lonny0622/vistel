@@ -36,7 +36,7 @@ import ScreenPinCore
         super.layout()
         let height: CGFloat = 44
         toolbar.frame = CGRect(x: 0, y: bounds.maxY - height, width: bounds.width, height: height)
-        let optionsHeight: CGFloat = canvas.router.mode == .pan ? 0 : 32
+        let optionsHeight: CGFloat = [.pan, .ocr].contains(canvas.router.mode) ? 0 : 32
         options.frame = CGRect(
             x: 0,
             y: toolbar.frame.minY - optionsHeight,

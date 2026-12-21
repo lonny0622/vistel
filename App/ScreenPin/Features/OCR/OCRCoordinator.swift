@@ -13,6 +13,8 @@ import ScreenPinMacPlatform
     private(set) var result: LiveTextResult?
     private(set) weak var view: OCRViewState?
     var writeText: @MainActor (String) throws(ScreenPinError) -> Int = ClipboardWriter().writeText
+    private(set) var presentation: Task<Void, Never>?
+    private weak var activeCanvas: CanvasView?
     private var attempt: OperationID?
     private var lastGeneration: UInt64 = 0
     private var analysis: Task<Result<LiveTextResult, ScreenPinError>, Never>?
@@ -24,10 +26,60 @@ import ScreenPinMacPlatform
         adapter = LiveTextImageAdapter(images: images)
     }
 
+    func toggle(_ id: DocumentID, on canvas: CanvasView, after pending: Task<Void, Never>?) {
+        if canvas.router.mode == .ocr {
+            stop()
+            return
+        }
+        stop()
+        activeCanvas = canvas
+        canvas.router.select(.ocr)
+        canvas.window?.makeFirstResponder(canvas)
+        canvas.window?.subtitle = "正在识别文字…"
+        presentation = Task { @MainActor [weak self, weak canvas] in
+            await pending?.value
+            guard let self, let canvas, !Task.isCancelled, canvas.router.mode == .ocr else {
+                return
+            }
+            do throws(ScreenPinError) {
+                _ = try await present(id, on: canvas)
+                guard !Task.isCancelled, let view else { return }
+                canvas.window?.makeFirstResponder(view)
+                canvas.window?.subtitle =
+                    status == .noText ? "未识别到文字，可裁剪后重试或返回编辑。" : "拖动选择文字，⌘C 复制。细字可能漏识，可放大查看。"
+            } catch {
+                guard !Task.isCancelled else { return }
+                stop()
+                canvas.window?.subtitle = message(error)
+            }
+        }
+    }
+
+    private func message(_ error: ScreenPinError) -> String {
+        switch error.code {
+        case .busy: "另一项识别仍在进行，请稍后重试。"
+        case .timeout: "文字识别超时，请重试。"
+        case .resourceLimit: "图像超出识别预算，请裁剪后重试。"
+        case .unsupported: "当前设备不支持文字识别。"
+        case .staleRevision: "图像已更新，请重新识别。"
+        case .cancelled: ""
+        default: "未能识别文字，请重试。"
+        }
+    }
+
+    func escape() {
+        if let view, !view.selectedText.isEmpty {
+            view.clearSelection()
+            view.window?.subtitle = "已取消文字选择"
+        } else {
+            stop()
+        }
+    }
+
     func present(_ id: DocumentID, on canvas: CanvasView) async throws(ScreenPinError)
         -> OCRSessionKey
     {
-        stop()
+        discardAnalysis()
         guard lastGeneration < UInt64.max else {
             throw ScreenPinError(.resourceLimit, operation: "ocrGeneration")
         }
@@ -49,7 +101,7 @@ import ScreenPinMacPlatform
             return key
         } catch {
             if attempt == token {
-                stop()
+                discardAnalysis()
                 status = error.code == .cancelled ? .idle : .failed(error)
             }
             throw error
@@ -94,6 +146,19 @@ import ScreenPinMacPlatform
     }
 
     func stop() {
+        presentation?.cancel()
+        presentation = nil
+        discardAnalysis()
+        if let canvas = activeCanvas, canvas.router.mode == .ocr {
+            canvas.router.select(.select)
+            canvas.window?.subtitle = ""
+            canvas.window?.makeFirstResponder(canvas)
+            canvas.window?.invalidateCursorRects(for: canvas)
+        }
+        activeCanvas = nil
+    }
+
+    private func discardAnalysis() {
         attempt = nil
         if let snapshot { exitOCR(snapshot.key) }
         status = .idle

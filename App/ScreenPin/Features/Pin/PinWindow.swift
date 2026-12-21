@@ -36,7 +36,19 @@ import ScreenPinCore
             spaceHeld = true
             return
         }
-        super.sendEvent(event)
+        if !handleOCRDrag(event) { super.sendEvent(event) }
+    }
+
+    private func handleOCRDrag(_ event: NSEvent) -> Bool {
+        guard let canvas = editorContent?.canvas, canvas.router.mode == .ocr else { return false }
+        switch event.type {
+        case .leftMouseDown where spaceHeld:
+            return canvas.visibleRect.contains(canvas.convert(event.locationInWindow, from: nil))
+                && beginDrag(event, canvas: canvas)
+        case .leftMouseDragged: return dragPin(event)
+        case .leftMouseUp: return endDrag()
+        default: return false
+        }
     }
 
     override func resignKey() {

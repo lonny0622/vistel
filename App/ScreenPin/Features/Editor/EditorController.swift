@@ -49,6 +49,11 @@ import UniformTypeIdentifiers
         guard window.editorContent?.toolbar.isEnabled(command) == true,
             canvas.textInput?.finish() != false
         else { return }
+        if command == .ocr {
+            ocr?.toggle(token.documentID, on: canvas, after: pending)
+            return
+        }
+        if command.mode != nil || (command == .pin && !(window is PinWindow)) { ocr?.stop() }
         if command == .crop {
             if canvas.router.mode == .crop {
                 canvas.router.confirmCrop()

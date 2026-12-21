@@ -16,6 +16,7 @@ import VisionKit
         overlay.preferredInteractionTypes = [.textSelection]
         overlay.isSupplementaryInterfaceHidden = true
         host.addSubview(overlay)
+        update(imageFrame: host.bounds)
         overlay.analysis = native
     }
 
@@ -39,7 +40,10 @@ import VisionKit
     }
 
     public func hasText(at point: CGPoint) -> Bool {
-        overlay.hasText(at: overlay.convert(point, from: overlay.superview))
+        // VisionKit hit testing uses a top-left origin, even on an unflipped NSView.
+        var local = overlay.convert(point, from: overlay.superview)
+        if !overlay.isFlipped { local.y = overlay.bounds.maxY - (local.y - overlay.bounds.minY) }
+        return overlay.hasText(at: local)
     }
 
     public var updateMenu: ((NSMenu) -> NSMenu)?
@@ -52,7 +56,8 @@ import VisionKit
     ) -> NSMenu { updateMenu?(menu) ?? menu }
 
     public func selectAllText() {
-        guard let value = overlay.analysis?.transcript, !value.isEmpty else { return }
+        guard !overlay.text.isEmpty else { return }
+        let value = overlay.text
         overlay.selectedRanges = [value.startIndex..<value.endIndex]
     }
 

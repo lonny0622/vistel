@@ -19,7 +19,7 @@ final class ToolbarAccessTests: XCTestCase {
         content.layoutSubtreeIfNeeded()
         let toolbar = content.toolbar
         XCTAssertEqual(toolbar.buttons.count, 23)
-        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 21)
+        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 22)
         for action in ToolbarAction.allCases {
             let button = try XCTUnwrap(toolbar.buttons[action])
             XCTAssertNotNil(button.image, action.symbol)
@@ -31,7 +31,7 @@ final class ToolbarAccessTests: XCTestCase {
             let help = try XCTUnwrap(button.toolTip)
             XCTAssertTrue(help.contains(name))
             XCTAssertEqual(button.accessibilityHelp(), help)
-            if [.ocr, .scrollCapture, .undo, .redo].contains(action) {
+            if [.scrollCapture, .undo, .redo].contains(action) {
                 XCTAssertFalse(button.isEnabled)
                 XCTAssertTrue(help.contains("·"))
             } else {
@@ -72,7 +72,7 @@ final class ToolbarAccessTests: XCTestCase {
         XCTAssertEqual(content.canvas.router.mode, .shape(.arrow))
         let menu = toolbar.overflowMenu()
         XCTAssertEqual(menu.item(withTitle: "箭头")?.state, .on)
-        XCTAssertEqual(menu.item(withTitle: "识别文字")?.isEnabled, false)
+        XCTAssertEqual(menu.item(withTitle: "识别文字")?.isEnabled, true)
         XCTAssertEqual(menu.item(withTitle: "长截图")?.isEnabled, false)
         let index = menu.indexOfItem(withTitle: "画笔")
         XCTAssertGreaterThanOrEqual(index, 0)
@@ -81,7 +81,7 @@ final class ToolbarAccessTests: XCTestCase {
         XCTAssertEqual(toolbar.buttons[.arrow]?.state, .off)
         XCTAssertEqual(toolbar.buttons[.pen]?.state, .on)
         XCTAssertNil(toolbar.buttons[.arrow]?.layer?.backgroundColor)
-        target.editor.perform(.ocr)
+        target.editor.perform(.scrollCapture)
         XCTAssertEqual(content.canvas.router.mode, .pen)
     }
 }

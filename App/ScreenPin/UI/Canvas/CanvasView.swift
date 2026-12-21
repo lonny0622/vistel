@@ -159,5 +159,11 @@ import ScreenPinCore
         }
     }
 
-    override func cancelOperation(_ sender: Any?) { router.select(.select) }
+    override func cancelOperation(_ sender: Any?) {
+        if router.mode == .ocr {
+            (window as? EditorWindow)?.commands?.ocr?.escape()
+        } else {
+            router.select(.select)
+        }
+    }
 }
