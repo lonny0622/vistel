@@ -54,6 +54,7 @@ import XCTest
         try keyPress("c", in: target.window)
         XCTAssertEqual(board.string(forType: .string), text)
         XCTAssertEqual(view.selectedText, text)
+        try checkGeneralIfRequested(target, expected: text)
     }
 
     private func checkMixed(_ view: OCRViewState, canvas: CanvasView) throws {
@@ -192,6 +193,7 @@ import XCTest
         XCTAssertFalse(selection.contains("Fourth"))
         try keyPress("c", in: target.window)
         XCTAssertEqual(fixture.board.string(forType: .string), selection)
+        try checkGeneralIfRequested(target, expected: selection)
         XCTAssertEqual(view.selectedText, selection)
         XCTAssertTrue(target.window.isVisible)
     }
@@ -237,5 +239,46 @@ import XCTest
             )
         )
         XCTAssertTrue(window.performKeyEquivalent(with: event))
+    }
+}
+
+// Explicit integration trial only. Standard gate runs never access the general pasteboard.
+extension OCRSelectionTests {
+    private func checkGeneralIfRequested(_ target: DocumentOutputFixture.Target, expected: String)
+        throws
+    {
+        guard ProcessInfo.processInfo.environment["SCREENPIN_EMPTY_CLIPBOARD_TRIAL"] == "1" else {
+            return
+        }
+        let ocr = try XCTUnwrap(target.editor.ocr)
+        let original = ocr.writeText
+        let board = NSPasteboard.general
+        let before = board.changeCount
+        var written: Int?
+        defer {
+            ocr.writeText = original
+            if let written, written == board.changeCount { board.clearContents() }
+        }
+        ocr.writeText = { text throws(ScreenPinError) in
+            guard (board.types ?? []).isEmpty, (board.pasteboardItems ?? []).isEmpty,
+                board.changeCount == before
+            else { throw ScreenPinError(.clipboardFailed, operation: "clipboardNotEmpty") }
+            let count = try ClipboardWriter().writeText(text)
+            written = count
+            return count
+        }
+        try keyPress("c", in: target.window)
+        let count = try XCTUnwrap(written)
+        guard count == board.changeCount, count != before else {
+            return XCTFail("Pasteboard ownership changed")
+        }
+        XCTAssertTrue(board.string(forType: .string) == expected)
+        XCTAssertEqual(ocr.view?.selectedText, expected)
+        let proof = XCTAttachment(
+            string: "general pasteboard round trip, characters=\(expected.count)"
+        )
+        proof.name = "General pasteboard verified"
+        proof.lifetime = .keepAlways
+        add(proof)
     }
 }

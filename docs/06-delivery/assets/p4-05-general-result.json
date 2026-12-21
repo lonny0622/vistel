@@ -1,0 +1,86 @@
+{
+  "recorded_at": "2026-12-22T00:21:28.916952+08:00",
+  "base_commit": "08734aa921a40b9861a2bf5619131e7a2b5a94a4",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "2358cb9b5a221abe54adf4966e76e402cd0516348998426af9b3bef522902c3e",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild build-for-testing -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=local.snaprill.ocrtests.$(PRODUCT_NAME:rfc1034identifier)",
+    "在独立 xctestrun 副本的 ScreenPinAppTests.EnvironmentVariables 设置 SCREENPIN_EMPTY_CLIPBOARD_TRIAL=1，运行上述三个用例",
+    "xcodebuild test-without-building -xctestrun EmptyTrial.xctestrun -destination platform=macOS,arch=arm64 -resultBundlePath Final.xcresult",
+    "xcrun xcresulttool export attachments --path Final.xcresult --output-path final"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "05685e5b6d9af44e3192268386a6437ba1e2622a779355b8424883f3b94b0283",
+    "app-tests.json": "f1cea66355b78f1b9a79d0ea27bc037de1937a8b46425ca98b97a3be3030aa7c",
+    "trial-tests.json": "e1dfb86e4fc0d2eeccc7ccd59f528bcd12c45bdbf98673faa4154aef6417ae2b"
+  },
+  "task": "P4-05",
+  "requirements": [
+    "R04",
+    "R05",
+    "A04",
+    "A05"
+  ],
+  "status": "受限",
+  "general_clipboard": "通过",
+  "characters_copied": {
+    "OCRSelectionTests/testLongContinuousSelectionAndCopy()": 382,
+    "OCRSelectionTests/testNativeWindowDragThreeLines()": 52,
+    "OCRSelectionTests/testTwentyThousandMixedSelectionAndZoom()": 385
+  },
+  "expected": "Cmd-C 写入文字与非全文选区逐字一致，窗口和选区保留。只操作空剪贴板，测试后恢复为空。",
+  "clipboard_empty_after": true,
+  "fixture_sha256": "d3f9e78c2100ce0959d358f200cbc52497a7c48fc41727985a65a37a99f2c30c",
+  "host_sha256": "91bfb5062ff485c7fd688c7cf87780e878aefa7b80ed9ed904dd08ba170a17cd",
+  "host_id": "local.snaprill.ocrtests.Snaprill",
+  "version": "0.1.0 (1)",
+  "display_count": 1,
+  "prior_evidence": "p4-05-foreground-result.json",
+  "signed_app_preflight": {
+    "checked_at": "2026-12-22T00:16:13.577760+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "team_matches_user_confirmed": true,
+    "pinned_certificate_matches": true,
+    "strict_code_verification": true,
+    "designated_requirement_changed": true,
+    "screen_recording_preflight": false,
+    "preflight_method": "CGPreflightScreenCaptureAccess",
+    "permission_requested": false,
+    "frame_capture_attempted": false,
+    "display_count": 1,
+    "app_instances_before_after": [
+      1,
+      1
+    ],
+    "output_sha256": "b11cf52f9593a798842abc037de78ca24be41a061d634857804826c479291ae9",
+    "signed_executable_sha256": "3b89101ae2cefea1e149301b2b56b608be9aefea53e200c694f4bbae0c608afe"
+  },
+  "limitations": [
+    "单屏，实体跨屏待测",
+    "开发包录屏预检与宿主自造图选字为不同验证，未采集桌面"
+  ]
+}
