@@ -1,0 +1,72 @@
+{
+  "recorded_at": "2026-12-22T00:39:16.291509+08:00",
+  "base_commit": "97b6aa2520563b70fe36e0abdf9953c1db1dc398",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "523b5b2ea00859e1f7acf423ad080c3d839a53b8a8a66b8b1b68ba43132127c3",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter ScrollTarget",
+    "python3 -B scripts/run_sdk_probe.py"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "4f37d6c0dfd606f06d9f94786275428de3bb24992bd46fbf52202d600311160a",
+    "app-tests.json": "e87599958b1ca9b7be72dafa80398f682fbcf28ff3593c405d67b7b637fa9742",
+    "swift.log": "d317f0182e96ee94697f8545760b641c44530bebfe6aa8c763faedb83b8020c2",
+    "all.log": "0d4e726922af74d48cfb0b8d8fc9bc76a1fd77fdda421dd1d39c5936ec71115e",
+    "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "task": "P5-02",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13"
+  ],
+  "status": "受限",
+  "swiftpm_passed": 42,
+  "targeted": [
+    "scrollTargetOcclusionCannotSelectUnderlyingWindow",
+    "scrollTargetUntrustedDoesNotInspectOrPost",
+    "scrollTargetBuildsOnlyDownwardPixelWheelWithoutPosting",
+    "scrollTargetDriverFailureDoesNotReplayOnAnotherChannel",
+    "scrollTargetCancellationAtLastCheckPreventsDelivery",
+    "scrollTargetDisallowsStaleRegistryAndForeignSession",
+    "scrollTargetHonorsPointDistancesAndDisplayEpoch",
+    "scrollTargetRejectsChangedOrHiddenWindowBeforeDelivery"
+  ],
+  "expected": "只有已核验的同一窗口允许自动投递。失权和驱动失败转手动，目标变更或取消时停止。",
+  "actual": "8 项投递边界测试通过，包含 CGEvent 只构造不投递及注入式驱动。",
+  "limitations": [
+    "系统输入未投递，尚未完成真实客户端兼容性验证。",
+    "临时 Swift 宿主的权限与开发包分开记录。"
+  ],
+  "swift_process_only": {
+    "ax": false,
+    "post_event": false
+  },
+  "sdk_typecheck_exit_code": 0
+}

@@ -12,6 +12,14 @@ import ScreenPinMacPlatform
             print("screen_recording_allowed=\(allowed)")
             return
         }
+        if identifier == "local.snaprill.screenpin.development",
+            CommandLine.arguments.dropFirst().contains("--check-scroll-access")
+        {
+            let service = PermissionService()
+            print("accessibility_allowed=\(service.accessibilityAllowed)")
+            print("directed_events_allowed=\(service.directedEventsAllowed)")
+            return
+        }
         let lockURL = FileManager.default.temporaryDirectory.appendingPathComponent(
             "\(identifier).lock"
         )
