@@ -1,0 +1,68 @@
+{
+  "recorded_at": "2026-12-22T00:46:57.544213+08:00",
+  "base_commit": "08134af499da85e3234ce98c2ed93dd9dadc4c4c",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "419e3e9791890b134e713f78b1faa047d7467400693556ede5639176e87fec8e",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter ScreenStream",
+    "python3 -B scripts/run_sdk_probe.py"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "ac66a5ff6b14511e67879ebe1258569e479f050ff980e30edc17ad203c69d504",
+    "app-tests.json": "2d6ea06e40264dcae6db4b88d1e7792b20aed2da5182fca8daa874fd2cc16a3f",
+    "swift.log": "64cfeee098122d88db6b8ecfb162cc19f7c1589566ac4b8c36a507f01637a0be",
+    "all.log": "4a7b981af008fc66b9f983893d829924fec638964a5e565028b55e33b175d1b2",
+    "self-test.log": "b4ea339debba2fc0a17e4fc59e881298d5449c508c17d4a9756222856667d1d4",
+    "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "task": "P5-03",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13"
+  ],
+  "status": "受限",
+  "swiftpm_passed": 50,
+  "targeted": [
+    "screenStreamBGRAProviderSurvivesCallbackAndPreservesColors",
+    "screenStreamSourceTeardownClosesAbandonedEpoch",
+    "screenStreamFailedStartAndInterruptionReleaseEpoch",
+    "screenStreamConsumerCancellationReleasesUnacceptedFrame",
+    "screenStreamStopReleasesUnclaimedBufferAndJoinsOnce",
+    "screenStreamLatestIdleReleasesOverwrittenPixels",
+    "screenStreamVerificationIsIndependentAndLateResultIsDiscarded",
+    "screenStreamTransfersOnceAndRejectsOldEpoch"
+  ],
+  "expected": "规范化像素只交接一次，停止收回未确认批次缓冲，已交接图像独立存活。",
+  "actual": "8 项通过。BGRA → RGBA 逐字节比对，未领取/取消/迟到帧清理后计费归零。",
+  "limitations": [
+    "实际 SCStream 采集待授权。测试输入为自造图与 CVPixelBuffer，SDK 探针仅做类型检查。"
+  ],
+  "quality_self_tests": 53
+}

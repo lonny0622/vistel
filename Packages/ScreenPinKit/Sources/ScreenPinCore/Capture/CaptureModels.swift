@@ -132,3 +132,10 @@ public struct CapturedFrame: Equatable, Sendable {
         self.image = image
     }
 }
+
+/// An idle notification carries no new image and cannot establish a new committed revision.
+public enum FrameObservation: Equatable, Sendable {
+    case pixels(CapturedFrame)
+    case idle(FrameHeartbeat)
+    case interrupted(ScreenPinError)
+}

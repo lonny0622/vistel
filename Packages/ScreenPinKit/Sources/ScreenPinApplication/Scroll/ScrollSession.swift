@@ -2,12 +2,6 @@ import ScreenPinCore
 
 /// One actor per immutable request. Terminal operations serialize with pause and session cleanup.
 public actor ScrollSession {
-    private enum Intent: Sendable {
-        case pause(ScrollPauseReason)
-        case finish(StopReason)
-        case cancel
-        case fail(ScreenPinError)
-    }
     private let source: any ScrollCapturePort
     private let raster: any RasterPort
     private let pipeline: ScrollPipeline
@@ -212,7 +206,7 @@ public actor ScrollSession {
         throw ScreenPinError(.cancelled, operation: "scrollFinish")
     }
 
-    private func settle(_ intent: Intent) async {
+    private func settle(_ intent: ScrollScheduler.Intent) async {
         guard let request, transition == nil else { return }
         let epoch = scheduler.isOpen ? scheduler.epoch : nil
         let job = scheduler.interrupt()
@@ -227,7 +221,7 @@ public actor ScrollSession {
         await task.value
     }
 
-    private func complete(_ intent: Intent, token: SessionToken) async {
+    private func complete(_ intent: ScrollScheduler.Intent, token: SessionToken) async {
         let image = await pipeline.current
         if case .pause(let reason) = intent, let image {
             publish(.paused(progress: progress(image), reason: reason))
@@ -267,9 +261,6 @@ public actor ScrollSession {
         return request
     }
 
-}
-
-extension ScrollSession {
     private func progress(_ image: CommittedImage) -> RunningProgress {
         RunningProgress(mode: mode, image: image, activeDurationNanos: timer.nanos)
     }

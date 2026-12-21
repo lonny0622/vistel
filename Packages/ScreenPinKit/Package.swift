@@ -52,7 +52,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ScreenPinMacPlatformTests",
-            dependencies: ["ScreenPinMacPlatform", "ScreenPinCore"],
+            dependencies: ["ScreenPinMacPlatform", "ScreenPinCore", "ScreenPinImaging"],
             swiftSettings: concurrencySettings
         ),
     ],

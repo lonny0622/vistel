@@ -20,3 +20,13 @@ public protocol ScrollCapturePort: Sendable {
     func stop(_ token: SessionToken, epoch: UInt64) async
     func end(_ token: SessionToken) async
 }
+
+/// Each subscription belongs to a single session and epoch. Accept pixels before using them.
+@MainActor public protocol FrameStreamPort: Sendable {
+    func startFrames(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64)
+        async throws(ScreenPinError) -> AsyncStream<FrameObservation>
+    func accept(_ frame: CapturedFrame) async throws(ScreenPinError) -> CapturedFrame
+    func verifyFrame(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64)
+        async throws(ScreenPinError) -> CapturedFrame
+    func stopFrames(_ token: SessionToken, streamEpoch: UInt64) async
+}

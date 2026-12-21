@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-12-22T00:45:53.361759+08:00",
+  "app_info": {
+    "CFBundleDisplayName": "屏笺",
+    "CFBundleName": "Snaprill",
+    "CFBundleIdentifier": "local.snaprill.screenpin.development",
+    "CFBundleExecutable": "Snaprill"
+  },
+  "strict_verified": true,
+  "unchanged_leaf_and_requirement": true,
+  "executable_sha256": "e4a66171edd78412f5288872aba8ba7360a3f7c9d59b4c4258fec13d01bf3926",
+  "requested": false,
+  "captured": false,
+  "input_sent": false,
+  "screen_recording_allowed": false,
+  "accessibility_allowed": false,
+  "directed_events_allowed": false,
+  "task": "P5-02",
+  "source_commit": "08134af",
+  "commands": [
+    "xcodebuild build -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO",
+    "codesign --force --options runtime --timestamp=none --sign <fixed identity> Snaprill.app",
+    "codesign --verify --strict Snaprill.app",
+    "open -n -g -W --stdout <output> Snaprill.app --args --check-screen-recording",
+    "open -n -g -W --stdout <output> Snaprill.app --args --check-scroll-access"
+  ]
+}

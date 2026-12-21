@@ -2,6 +2,13 @@ import ScreenPinCore
 
 /// Mutated only by ScrollSession. An interrupted job cannot take a later job's slot.
 struct ScrollScheduler {
+    enum Intent: Sendable {
+        case pause(ScrollPauseReason)
+        case finish(StopReason)
+        case cancel
+        case fail(ScreenPinError)
+    }
+
     enum Update: Sendable {
         case prepared, ignored
         case observed(CommittedImage, ScrollMode, ScrollPauseReason?)

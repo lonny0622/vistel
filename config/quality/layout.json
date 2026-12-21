@@ -367,7 +367,8 @@
           "path": "Capture",
           "files": {
             "ScreenCaptureService.swift": "冻结单帧、像素流、epoch owner 与停止回收适配",
-            "ScreenStreamSource.swift": "SCStream 生命周期及最新帧缓冲",
+            "ScreenStreamSource.swift": "采集批次、最新帧缓冲及租约交接",
+            "ScreenStreamDriver.swift": "SCStream 启停、回调排空与只读像素桥接",
             "DisplayCatalog.swift": "显示器枚举与 epoch",
             "WindowCatalog.swift": "窗口枚举和有效性",
             "ScreenCoordinateMapper.swift": "AppKit 与系统坐标桥接",

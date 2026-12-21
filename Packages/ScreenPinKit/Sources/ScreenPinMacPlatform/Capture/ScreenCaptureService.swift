@@ -42,6 +42,38 @@ import ScreenPinImaging
         async throws(ScreenPinError) -> FrozenCapture
     { try await freeze(in: window.region.space, window: window, token: token) }
 
+    /// Use the same display catalog and budget for the streaming and verification paths.
+    public func makeStreamSource() -> ScreenStreamSource {
+        ScreenStreamSource(images: images, driver: ScreenStreamDriver(capture: self))
+    }
+
+    func streamPlan(_ region: CaptureRegion) async throws(ScreenPinError) -> (
+        SCContentFilter, SCStreamConfiguration
+    ) {
+        try requirePermission()
+        let catalog = try await shareableContent()
+        try validate(region.space)
+        let display = try captureDisplay(in: catalog, space: region.space)
+        let filter = try makeFilter(
+            display: display,
+            space: region.space,
+            window: nil,
+            catalog: catalog
+        )
+        return (filter, configuration(space: region.space, region: region))
+    }
+
+    func verifyRegion(_ region: CaptureRegion) async throws(ScreenPinError) -> CGImage {
+        try requirePermission()
+        guard !hasSDKRequest, !isCapturing else {
+            throw ScreenPinError(.busy, operation: "verifyRegion")
+        }
+        try validate(region.space)
+        let image = try await requestFrame(in: region.space, window: nil, crop: region)
+        try validate(region.space)
+        return image
+    }
+
     private func freeze(in space: CaptureSpace, window: WindowDescriptor?, token: SessionToken)
         async throws(ScreenPinError) -> FrozenCapture
     {
@@ -81,9 +113,11 @@ import ScreenPinImaging
         }
     }
 
-    private func requestFrame(in space: CaptureSpace, window: WindowDescriptor?)
-        async throws(ScreenPinError) -> CGImage
-    {
+    private func requestFrame(
+        in space: CaptureSpace,
+        window: WindowDescriptor?,
+        crop: CaptureRegion? = nil
+    ) async throws(ScreenPinError) -> CGImage {
         let (results, sink) = AsyncStream<Result<CGImage, ScreenPinError>>.makeStream(
             bufferingPolicy: .bufferingOldest(1)
         )
@@ -94,7 +128,7 @@ import ScreenPinImaging
                 sink.finish()
             }
             do throws(ScreenPinError) {
-                sink.yield(.success(try await screenImage(in: space, window: window)))
+                sink.yield(.success(try await screenImage(in: space, window: window, crop: crop)))
             } catch { sink.yield(.failure(error)) }
         }
         let timeout = Task { @MainActor in
@@ -125,9 +159,11 @@ import ScreenPinImaging
         } catch { throw sdkFailure() }
     }
 
-    private func screenImage(in space: CaptureSpace, window: WindowDescriptor?)
-        async throws(ScreenPinError) -> CGImage
-    {
+    private func screenImage(
+        in space: CaptureSpace,
+        window: WindowDescriptor?,
+        crop: CaptureRegion?
+    ) async throws(ScreenPinError) -> CGImage {
         let catalog = try await shareableContent()
         try validate(space)
         let display = try captureDisplay(in: catalog, space: space)
@@ -137,7 +173,8 @@ import ScreenPinImaging
             window: window,
             catalog: catalog
         )
-        let config = configuration(space: space, window: window)
+        let config = configuration(space: space, region: window?.region ?? crop)
+        config.ignoreShadowsDisplay = window != nil
         let image: CGImage
         do {
             image = try await SCScreenshotManager.captureImage(
@@ -204,17 +241,15 @@ import ScreenPinImaging
         return SCContentFilter(display: display, excludingApplications: [app], exceptingWindows: [])
     }
 
-    private func configuration(space: CaptureSpace, window: WindowDescriptor?)
-        -> SCStreamConfiguration
+    private func configuration(space: CaptureSpace, region: CaptureRegion?) -> SCStreamConfiguration
     {
         let config = SCStreamConfiguration()
         config.showsCursor = false
         config.colorSpaceName = CGColorSpace.sRGB
-        if let window {
-            config.sourceRect = ScreenCoordinateMapper.sourceRect(for: window.region)
-            config.width = Int(window.region.pixels.width)
-            config.height = Int(window.region.pixels.height)
-            config.ignoreShadowsDisplay = true
+        if let region {
+            config.sourceRect = ScreenCoordinateMapper.sourceRect(for: region)
+            config.width = Int(region.pixels.width)
+            config.height = Int(region.pixels.height)
         } else {
             config.width = space.pixelSize.width
             config.height = space.pixelSize.height

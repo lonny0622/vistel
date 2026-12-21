@@ -90,6 +90,8 @@ FrameObservation 区分 pixels、idle 心跳与 interrupted。idle 表示显示�
 
 采样、队列和图像预算统一见 [契约限制](../03-contracts/20261210-domain-contracts.md#limits)。SCStream 回调只保留最新待处理帧；分析串行且不堆积所有历史帧。每个 streamEpoch 独立 operation owner，暂停停止流后统一回收未接收的缓冲；消费者 retain 的 session lease 不受影响。用于动画判断的缩略序列单独限额。预览是最近一次提交结果的缩略渲染，显示总高度和当前接缝，支持查看头尾，不在主线程合成全图。
 
+ScreenStreamSource 在同一会话内按递增批次启动。ScreenStreamDriver 在串行队列上接收回调，complete 帧的 BGRA 缓冲由只读 provider 持有，转换后释放锁。原始回调和已规范化观察各保留最新一条，覆盖时释放旧内容。会话领取像素前调用 accept 获取独立租约。停止先停止生产并排空回调，等待转换任务退出，再收回该批次所有未领取图像。取消订阅和销毁采集对象也会触发清理。
+
 120 s 为 preparing/running/finalizing 的累计活跃时间，单调计时；awaitingTarget/paused 不计。达到时长、内存、像素、磁盘或高度上限时停止滚动并完成可用部分，显示停止原因。流中断则暂停并保留已提交结果，不能创建自动重启进程循环。前台焦点变化立刻停止下一输入；只有用户恢复才继续。
 
 <a id="update-log"></a>
@@ -97,6 +99,7 @@ FrameObservation 区分 pixels、idle 心跳与 interrupted。idle 表示显示�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 补充帧流持有、消费与停止流程 | P5-03 |
 | 2026-12-22 | 补充自动目标的命中、空间失效与回退规则 | P5-02 |
 | 2026-12-22 | 明确单个在途动作、终态竞争和失败预览的释放时点 | P5-01 |
 | 2026-12-10 | 修正焦点、穿透、非激活控件、暂停输入、idle 验证、计时和位移校准，关联 Chrome 驱动回退记录 | R06，A06–A09 |

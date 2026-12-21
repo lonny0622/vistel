@@ -66,8 +66,9 @@ func enumerateCaptureCatalog() async throws -> CaptureCatalog
 // Application.CapturePort，由 MacPlatform.ScreenCaptureService 实现。
 func captureFrozenDisplay(in space: CaptureSpace, token: SessionToken) async throws -> FrozenCapture
 func captureFrozenWindow(_ window: WindowDescriptor, token: SessionToken) async throws -> FrozenCapture
-// CapturePort 的流订阅由 ScrollSession 独占；epoch 由它递增，每个 epoch 有独立 operation owner。
+// ScreenCaptureService.makeStreamSource() 返回独立 FrameStreamPort 实现，流由单个会话独占。
 func startFrames(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64) async throws -> AsyncStream<FrameObservation>
+func accept(_ frame: CapturedFrame) async throws -> CapturedFrame
 func verifyFrame(in region: CaptureRegion, token: SessionToken, streamEpoch: UInt64) async throws -> CapturedFrame
 func stopFrames(_ token: SessionToken, streamEpoch: UInt64) async
 // WindowCoordinator / SessionCoordinator，均 MainActor
@@ -94,7 +95,7 @@ func crop(_ image: RasterLease, rect: PixelRect, owner: LeaseOwner) async throws
 
 retain 只接受仍存活的 raster lease，生成独立 LeaseID；release 幂等。releaseAll 关闭 owner，释放它已提交的图像租约，其他 owner 的独立租约保持有效。关闭的 owner 拒绝新分配和 retain，晚到导入返回 cancelled。在途预留持续计费，生产者须在缓冲解除引用后释放预留。预留成功转成图像时以新 LeaseID 交付，只计一次预算。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。 [ImagePipeline](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift)
 
-startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧先归该 epoch operation owner。bufferingNewest(1) 覆盖/丢弃/终止时处理 yield 的 dropped/terminated 并 release；取消消费者时已经入 buffer 的元素不能只依靠 yield 回收。消费者收到帧后先 retain 到 session owner，再 release 原 epoch lease；retain 若与 stop 竞争失败即丢弃，不借用失效像素。stopFrames 先停止生产者并 join 回调队列，再 releaseAll(epoch owner)，包括缓冲中从未被消费者确认的 lease；不会影响已 retain 的 session lease。恢复创建全新 epoch owner，不能累积上轮缓冲。独立 verifyFrame 直接返回 session owner 租约，由调用者释放，同样受取消与预算限制。该像素流与仅传纯值的 ScrollProgress 不同，不能套用其无资源清理语义。
+startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧先归该 epoch operation owner。bufferingNewest(1) 覆盖/丢弃/终止时处理 yield 的 dropped/terminated 并 release；取消消费者时已经入 buffer 的元素不能只依靠 yield 回收。消费者收到帧后必须调用 accept，核对完整帧与未领取记录，仅允许一次。先 retain 到 session owner，再 release 原 epoch lease；retain 若与 stop 竞争失败即丢弃，不借用失效像素。stopFrames 先停止生产者并 join 回调队列，再 releaseAll(epoch owner)，包括缓冲中从未被消费者确认的 lease；不会影响已 retain 的 session lease。恢复创建全新 epoch owner，不能累积上轮缓冲。独立 verifyFrame 直接返回 session owner 租约，由调用者释放，同样受取消与预算限制。该像素流与仅传纯值的 ScrollProgress 不同，不能套用其无资源清理语义。
 
 采集流先归 epoch operation owner；接收者与拼接内部独立持有 session 租约；预览由 view owner 拉取并独立持有；识别/输出用 operation owner；原图由 document owner 独立持有。UI 先停止绘制、清除引用，再释放 view 租约；跨独立 Task 或超过借用调用的存活期先 retain，不能由父任务 releaseAll 释放消费者还在使用的同一份租约。开始新任务必须用新 OperationID。正常清理以具体 lease 为粒度；releaseAll 是 owner 终止时的兜底，不能当成另一持有者的 release。
 
@@ -328,6 +329,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 登记 FrameStreamPort 接口、独立验证和一次性领取 | P5-03 |
 | 2026-12-22 | 登记滚动驱动降级与目标失效的区别 | P5-02 |
 | 2026-12-22 | 补充会话与首帧交接、时钟及 partial 生命周期 | P5-01 |
 | 2026-12-21 | 登记历史可用状态与画布底图接口 | P3-02 |
