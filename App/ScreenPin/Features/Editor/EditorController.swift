@@ -12,6 +12,8 @@ import UniformTypeIdentifiers
         case edit(EditMutation)
         case undo, redo
     }
+    var transfer: (() async throws(ScreenPinError) -> Void)?
+    private(set) var transferring = false
     var viewState: EditorViewState?
     private var revision: UInt64 = 0
     private(set) var pending: Task<Void, Never>?
@@ -36,7 +38,8 @@ import UniformTypeIdentifiers
     }
 
     func perform(_ command: ToolbarAction) {
-        guard let window, window.attachedSheet == nil, let canvas = window.editorContent?.canvas
+        guard !transferring, let window, window.attachedSheet == nil,
+            let canvas = window.editorContent?.canvas
         else { return }
         guard canvas.textInput?.finish() != false else { return }
         if command == .crop {
@@ -71,11 +74,26 @@ import UniformTypeIdentifiers
 
     private func dispatchOutput(_ command: ToolbarAction, in window: EditorWindow) {
         switch command {
+        case .pin: if let pin = window as? PinWindow { pin.toggleTop() } else { transferToPin() }
         case .copyImage: copyImage(nil)
         case .savePNG: savePNG(nil)
         case .saveJPEG: saveJPEG(nil)
         case .close: window.performClose(nil)
         default: return
+        }
+    }
+
+    private func transferToPin() {
+        guard action == nil, let transfer else { return }
+        transferring = true
+        action = Task { @MainActor in
+            defer {
+                transferring = false
+                action = nil
+            }
+            await pending?.value
+            guard !Task.isCancelled, window != nil else { return }
+            do { try await transfer() } catch { window?.subtitle = "无法转为贴图，原图仍可编辑。" }
         }
     }
 
@@ -92,6 +110,7 @@ import UniformTypeIdentifiers
     }
 
     func enqueue(_ change: Change) {
+        guard !transferring else { return }
         let previous = pending
         pending = Task { @MainActor [weak self] in
             await previous?.value

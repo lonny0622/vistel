@@ -23,6 +23,8 @@ final class DocumentWindowTests: XCTestCase {
         let window = try await composition.prepareClipboardImage(
             from: ClipboardReader(pasteboard: board)
         )
+        XCTAssertTrue(window is PinWindow)
+        XCTAssertEqual(window.level, .floating)
         let imageView = try XCTUnwrap((window.contentView as? EditorContentView)?.canvas.preview)
         let rendered = try XCTUnwrap(
             imageView.image?.cgImage(forProposedRect: nil, context: nil, hints: nil)

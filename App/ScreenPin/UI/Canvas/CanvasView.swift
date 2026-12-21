@@ -128,11 +128,16 @@ import ScreenPinCore
     override func mouseDown(with event: NSEvent) {
         guard textInput?.finish() != false else { return }
         window?.makeFirstResponder(self)
+        if (window as? PinWindow)?.beginDrag(event, canvas: self) == true { return }
         router.begin(event, on: self)
     }
 
-    override func mouseDragged(with event: NSEvent) { router.drag(event, on: self) }
-    override func mouseUp(with event: NSEvent) { router.endDrag(event, on: self) }
+    override func mouseDragged(with event: NSEvent) {
+        if (window as? PinWindow)?.dragPin(event) != true { router.drag(event, on: self) }
+    }
+    override func mouseUp(with event: NSEvent) {
+        if (window as? PinWindow)?.endDrag() != true { router.endDrag(event, on: self) }
+    }
 
     override func keyDown(with event: NSEvent) {
         if router.mode == .crop, [36, 76].contains(event.keyCode) {

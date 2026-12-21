@@ -115,6 +115,8 @@ private struct OutOfSpaceFileOutput: FileImageOutputPort {
 actor PausingCheckoutRaster: RasterPort {
     private let images: ImagePipeline
     private var shouldPause = false
+    private var rejectPreview = false
+    func failNextPreview() { rejectPreview = true }
     private var waiting: CheckedContinuation<Void, Never>?
     private var arrival: CheckedContinuation<Void, Never>?
 
@@ -125,6 +127,10 @@ actor PausingCheckoutRaster: RasterPort {
     { try await images.reserveBytes(count, owner: owner) }
 
     func retain(_ leaseID: LeaseID, owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease {
+        if rejectPreview, case .view = owner {
+            rejectPreview = false
+            throw ScreenPinError(.resourceLimit, operation: "testPinPreview")
+        }
         if shouldPause, case .operation = owner {
             shouldPause = false
             await withCheckedContinuation { continuation in

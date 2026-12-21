@@ -5,6 +5,7 @@ import AppKit
     private(set) var buttons: [ToolbarAction: NSButton] = [:]
     var invoke: ((ToolbarAction) -> Void)?
     private var visibleCount = -1
+    private var pinned: Bool?
     private var selected: ToolbarAction = .select
     private static let step: CGFloat = 34
 
@@ -36,9 +37,18 @@ import AppKit
         addSubview(button)
     }
 
+    func setPinned(_ active: Bool) {
+        pinned = active
+        let button = buttons[.pin]
+        button?.setAccessibilityLabel("置顶")
+        button?.state = active ? .on : .off
+        button?.contentTintColor = active ? .controlAccentColor : .labelColor
+    }
+
     func updateSelection(_ mode: CanvasEventRouter.Mode) {
         selected = ToolbarAction.allCases.first { $0.mode == mode } ?? .select
         for (action, button) in buttons {
+            if action == .pin, pinned != nil { continue }
             button.state = action == selected ? .on : .off
             button.contentTintColor = action == selected ? .controlAccentColor : .labelColor
         }
@@ -67,14 +77,14 @@ import AppKit
         menu.autoenablesItems = false
         for action in ToolbarAction.allCases where buttons[action]?.isHidden == true {
             let item = menu.addItem(
-                withTitle: action.label,
+                withTitle: action == .pin && pinned != nil ? "置顶" : action.label,
                 action: #selector(performAction(_:)),
                 keyEquivalent: ""
             )
             item.isEnabled = buttons[action]?.isEnabled == true
             item.target = self
             item.tag = action.rawValue
-            item.state = action == selected ? .on : .off
+            item.state = buttons[action]?.state ?? .off
         }
         return menu
     }

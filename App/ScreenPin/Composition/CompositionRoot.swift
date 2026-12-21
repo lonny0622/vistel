@@ -132,6 +132,6 @@ import ScreenPinMacPlatform
             throw error
         }
         await images.releaseAll(owner: lease.owner)
-        return try await windows.prepare(document)
+        return try await windows.prepare(document, pinned: origin == .clipboard)
     }
 }

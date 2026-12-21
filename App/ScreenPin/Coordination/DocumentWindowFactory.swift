@@ -2,7 +2,7 @@ import AppKit
 import ScreenPinCore
 
 @MainActor enum DocumentWindowFactory {
-    static func makeWindow(image: CGImage, crop: PixelRect) -> EditorWindow {
+    static func makeWindow(image: CGImage, crop: PixelRect, pinned: Bool = false) -> EditorWindow {
         let size = NSSize(width: image.width, height: image.height)
         let frame = CGRect(
             x: 0,
@@ -10,12 +10,11 @@ import ScreenPinCore
             width: min(900, max(360, size.width)),
             height: min(620, max(220, size.height + 44))
         )
-        let window = EditorWindow(
-            contentRect: frame,
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
+        let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
+        let window: EditorWindow =
+            pinned
+            ? PinWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
+            : EditorWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
         window.title = "屏笺"
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 160, height: 120)

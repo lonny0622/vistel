@@ -1,6 +1,6 @@
 import AppKit
 
-@MainActor final class EditorWindow: NSWindow {
+@MainActor class EditorWindow: NSWindow {
     var commands: EditorController?
     var editorContent: EditorContentView? { contentView as? EditorContentView }
 

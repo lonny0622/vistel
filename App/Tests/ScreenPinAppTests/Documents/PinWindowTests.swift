@@ -1,0 +1,109 @@
+import AppKit
+import ScreenPinCore
+import XCTest
+
+@testable import ScreenPinApp
+
+final class PinWindowTests: XCTestCase {
+    @MainActor func testTransferPreservesDocumentUndoZoomAndLastRelease() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        let before = try await fixture.documents.snapshot(target.id)
+        let crop = try PixelRect(x: 0, y: 0, width: 1, height: 2)
+        target.editor.enqueue(.edit(.setCrop(crop)))
+        await target.editor.pending?.value
+        target.editor.perform(.actualSize)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        XCTAssertTrue(pin.isVisible)
+        XCTAssertFalse(target.window.isVisible)
+        XCTAssertEqual(pin.level, .floating)
+        let current = try await fixture.documents.snapshot(target.id)
+        XCTAssertEqual(current.source, before.source)
+        let canvas = try XCTUnwrap(pin.editorContent?.canvas)
+        XCTAssertEqual(canvas.transform.crop, crop)
+        XCTAssertEqual(canvas.zoom, 1)
+        pin.commands?.perform(.undo)
+        await pin.commands?.pending?.value
+        XCTAssertEqual(canvas.transform.crop, before.crop)
+        await fixture.windows.close(pin)
+        do {
+            _ = try await fixture.documents.snapshot(target.id)
+            XCTFail("最后贴图关闭后文档仍在")
+        } catch { XCTAssertEqual(error.code, .notFound) }
+    }
+
+    @MainActor func testFailedPinPreparationRetainsEditableWindow() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        await fixture.gate.failNextPreview()
+        do {
+            _ = try await fixture.windows.transferToPin(target.window)
+            XCTFail()
+        } catch { XCTAssertEqual(error.code, .resourceLimit) }
+        XCTAssertTrue(target.window.isVisible)
+        target.editor.perform(.pan)
+        XCTAssertEqual(target.window.editorContent?.canvas.router.mode, .pan)
+        await fixture.windows.close(target.window)
+        do {
+            _ = try await fixture.documents.snapshot(target.id)
+            XCTFail("失败的贴图不得持有新 token")
+        } catch { XCTAssertEqual(error.code, .notFound) }
+    }
+
+    @MainActor func testIndependentTopDragAndContextCopyClose() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let first = try await fixture.openDocument()
+        let second = try await fixture.openDocument()
+        let pin = try await fixture.windows.transferToPin(first.window)
+        let other = try await fixture.windows.transferToPin(second.window)
+        XCTAssertNotEqual(pin.pinID, other.pinID)
+        XCTAssertNotEqual(first.id, second.id)
+        pin.commands?.perform(.pin)
+        XCTAssertEqual(pin.level, .normal)
+        XCTAssertEqual(other.level, .floating)
+        let canvas = try XCTUnwrap(pin.editorContent?.canvas)
+        let origin = pin.frame.origin
+        let previous = other.frame
+        try drag(canvas, in: pin)
+        XCTAssertEqual(pin.frame.minX, origin.x + 20, accuracy: 1)
+        XCTAssertEqual(pin.frame.minY, origin.y + 10, accuracy: 1)
+        XCTAssertEqual(other.frame, previous)
+        let menu = try XCTUnwrap(canvas.menu)
+        let item = try XCTUnwrap(menu.item(withTitle: "复制并关闭"))
+        menu.performActionForItem(at: menu.index(of: item))
+        let limit = ContinuousClock.now + .seconds(3)
+        while pin.isVisible, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertFalse(pin.isVisible)
+        XCTAssertEqual(fixture.clipboard.writes, 1)
+        XCTAssertTrue(other.isVisible)
+    }
+
+    @MainActor private func drag(_ canvas: CanvasView, in pin: PinWindow) throws {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseDragged, .leftMouseUp] {
+            let point = type == .leftMouseDragged ? CGPoint(x: 120, y: 80) : CGPoint(x: 100, y: 70)
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type,
+                    location: point,
+                    modifierFlags: [],
+                    timestamp: 0,
+                    windowNumber: pin.windowNumber,
+                    context: nil,
+                    eventNumber: 1,
+                    clickCount: 1,
+                    pressure: 1
+                )
+            )
+            switch type {
+            case .leftMouseDown: canvas.mouseDown(with: event)
+            case .leftMouseDragged: canvas.mouseDragged(with: event)
+            default: canvas.mouseUp(with: event)
+            }
+        }
+    }
+}

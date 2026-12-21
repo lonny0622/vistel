@@ -32,7 +32,9 @@ import ScreenPinImaging
     var hasSavePanel: Bool { windows.values.contains { $0.window.commands?.savePanel != nil } }
 
     /// Takes ownership of the initial view once the window is installed, or closes it on failure.
-    func prepare(_ document: DocumentHandle) async throws(ScreenPinError) -> NSWindow {
+    func prepare(_ document: DocumentHandle, pinned: Bool = false) async throws(ScreenPinError)
+        -> NSWindow
+    {
         let token = document.initialView
         guard !windows.values.contains(where: { $0.token == token }), closing[token.id] == nil,
             presenting.insert(token.id).inserted
@@ -48,7 +50,11 @@ import ScreenPinImaging
             guard !Task.isCancelled else {
                 throw ScreenPinError(.cancelled, operation: "presentDocument")
             }
-            let window = DocumentWindowFactory.makeWindow(image: image, crop: read.snapshot.crop)
+            let window = DocumentWindowFactory.makeWindow(
+                image: image,
+                crop: read.snapshot.crop,
+                pinned: pinned
+            )
             bindCommands(to: window, token: token)
             window.commands?.viewState = EditorViewState(
                 images: images,
@@ -80,11 +86,41 @@ import ScreenPinImaging
             controller?.enqueue(.edit(mutation))
         }
         let menu = controller.makeContextMenu()
+        if let pin = window as? PinWindow {
+            pin.configurePin(menu: menu)
+        } else {
+            controller.transfer = { [weak self, weak window] () async throws(ScreenPinError) in
+                guard let self, let window else {
+                    throw ScreenPinError(.cancelled, operation: "pin")
+                }
+                _ = try await self.transferToPin(window)
+            }
+        }
         window.editorContent?.menu = menu
         window.editorContent?.canvas.menu = menu
         window.editorContent?.toolbar.invoke = { [weak controller] action in
             controller?.perform(action)
         }
+    }
+
+    func transferToPin(_ window: EditorWindow) async throws(ScreenPinError) -> PinWindow {
+        let key = ObjectIdentifier(window)
+        guard let record = windows[key], !(window is PinWindow) else {
+            throw ScreenPinError(.invalidInput, operation: "pinWindow")
+        }
+        let newToken = try await documents.openView(of: record.token.documentID)
+        let prepared = try await prepare(DocumentHandle(initialView: newToken), pinned: true)
+        guard let pin = prepared as? PinWindow, windows[key]?.token == record.token,
+            !Task.isCancelled
+        else {
+            await close(prepared)
+            throw ScreenPinError(.cancelled, operation: "pinWindow")
+        }
+        pin.setFrame(window.frame, display: false)
+        pin.editorContent?.canvas.setZoom(window.editorContent?.canvas.zoom)
+        pin.makeKeyAndOrderFront(nil)
+        await close(window)
+        return pin
     }
 
     /// Closes this coordinator's window and awaits release of its document and pixel ownership.

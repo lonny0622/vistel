@@ -23,3 +23,8 @@ public struct AnnotationID: Hashable, Sendable {
 
     public init() { rawValue = UUID() }
 }
+
+public struct PinID: Hashable, Sendable {
+    public let rawValue: UUID
+    public init() { rawValue = UUID() }
+}
