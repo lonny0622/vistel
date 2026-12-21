@@ -1,0 +1,49 @@
+{
+  "task": "P3-06",
+  "status": "通过",
+  "recorded_at": "2026-12-21T16:28:15.198330+08:00",
+  "base_commit": "29dd95407eaddfb4c410246366a750a8a23f7940",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>"
+  ],
+  "input_digest": "09a4cf61562b710a66339638a04b1d667f068c3ef22fe1a7fd406ba960f3c68d",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 41,
+  "host_cases": {
+    "EditorCanvasTests/testCopyShortcutRespectsTextResponderAndExplicitImageCopy()": "Passed",
+    "EditorCanvasTests/testCropCoordinatesRoundTripAtBackingScaleAndFit()": "Passed",
+    "EditorCanvasTests/testToolbarAndEscapeUseTheSameModeAndOverflowKeepsClose()": "Passed",
+    "PinWindowTests/testFailedPinPreparationRetainsEditableWindow()": "Passed",
+    "PinWindowTests/testIndependentTopDragAndContextCopyClose()": "Passed",
+    "PinWindowTests/testTransferPreservesDocumentUndoZoomAndLastRelease()": "Passed",
+    "ToolbarAccessTests/testNarrowKeyboardAndOverflowUseSingleSelection()": "Passed",
+    "ToolbarAccessTests/testToolbarLabelsSymbolsAndDisabledReasonsOnEditorAndPin()": "Passed"
+  },
+  "logs": {
+    "local-results/p3-06/app-tests.json": "37724aef5ae4a24d6eb392da261950693e41d5b577c27b081e37c2c57ef1b665",
+    "local-results/p3-06/production-check.json": "4954d9269e2d3e2c17b8b2cb260d7b127c14b30ad9166f017518980088b4427b"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "已读 AppKit 辅助功能属性，未实听 VoiceOver 或人工观察悬停气泡。"
+  ]
+}

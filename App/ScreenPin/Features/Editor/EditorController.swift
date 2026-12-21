@@ -41,7 +41,9 @@ import UniformTypeIdentifiers
         guard !transferring, let window, window.attachedSheet == nil,
             let canvas = window.editorContent?.canvas
         else { return }
-        guard canvas.textInput?.finish() != false else { return }
+        guard window.editorContent?.toolbar.isEnabled(command) == true,
+            canvas.textInput?.finish() != false
+        else { return }
         if command == .crop {
             if canvas.router.mode == .crop {
                 canvas.router.confirmCrop()
@@ -105,8 +107,7 @@ import UniformTypeIdentifiers
         revision = snapshot.contentRevision
         let content = window?.editorContent
         content?.canvas.router.load(snapshot.annotations)
-        content?.toolbar.buttons[.undo]?.isEnabled = history.canUndo
-        content?.toolbar.buttons[.redo]?.isEnabled = history.canRedo
+        content?.toolbar.updateHistory(canUndo: history.canUndo, canRedo: history.canRedo)
     }
 
     func enqueue(_ change: Change) {

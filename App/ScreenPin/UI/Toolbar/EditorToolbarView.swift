@@ -5,8 +5,7 @@ import AppKit
     private(set) var buttons: [ToolbarAction: NSButton] = [:]
     var invoke: ((ToolbarAction) -> Void)?
     private var visibleCount = -1
-    private var pinned: Bool?
-    private var selected: ToolbarAction = .select
+    private var state = ToolbarViewState()
     private static let step: CGFloat = 34
 
     override init(frame: NSRect) {
@@ -30,7 +29,15 @@ import AppKit
         button.bezelStyle = .accessoryBarAction
         button.setButtonType(.momentaryPushIn)
         button.setAccessibilityLabel(title)
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+        button.toolTip = title
+        button.setAccessibilityHelp(title)
+        button.wantsLayer = true
+        button.layer?.cornerRadius = 6
+        let configuration = NSImage.SymbolConfiguration(pointSize: 20, weight: .regular).applying(
+            .preferringMonochrome()
+        )
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
+            .withSymbolConfiguration(configuration)
         button.imagePosition = .imageOnly
         button.imageScaling = .scaleProportionallyDown
         button.refusesFirstResponder = false
@@ -38,20 +45,41 @@ import AppKit
     }
 
     func setPinned(_ active: Bool) {
-        pinned = active
-        let button = buttons[.pin]
-        button?.setAccessibilityLabel("置顶")
-        button?.state = active ? .on : .off
-        button?.contentTintColor = active ? .controlAccentColor : .labelColor
+        state.pinned = active
+        refresh()
     }
 
     func updateSelection(_ mode: CanvasEventRouter.Mode) {
-        selected = ToolbarAction.allCases.first { $0.mode == mode } ?? .select
+        state.selected = ToolbarAction.allCases.first { $0.mode == mode } ?? .select
+        refresh()
+    }
+
+    func updateHistory(canUndo: Bool, canRedo: Bool) {
+        state.canUndo = canUndo
+        state.canRedo = canRedo
+        refresh()
+    }
+
+    func isEnabled(_ action: ToolbarAction) -> Bool { state.unavailable(action) == nil }
+
+    private func refresh() {
         for (action, button) in buttons {
-            if action == .pin, pinned != nil { continue }
-            button.state = action == selected ? .on : .off
-            button.contentTintColor = action == selected ? .controlAccentColor : .labelColor
+            let active = state.isSelected(action)
+            button.isEnabled = isEnabled(action)
+            button.toolTip = state.help(action)
+            button.setAccessibilityLabel(state.title(action))
+            button.setAccessibilityHelp(button.toolTip)
+            button.setAccessibilitySelected(active)
+            button.state = active ? .on : .off
+            button.contentTintColor = active ? .controlAccentColor : .labelColor
+            button.layer?.backgroundColor =
+                active ? NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor : nil
         }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refresh()
     }
 
     override func layout() {
@@ -77,11 +105,12 @@ import AppKit
         menu.autoenablesItems = false
         for action in ToolbarAction.allCases where buttons[action]?.isHidden == true {
             let item = menu.addItem(
-                withTitle: action == .pin && pinned != nil ? "置顶" : action.label,
+                withTitle: state.title(action),
                 action: #selector(performAction(_:)),
                 keyEquivalent: ""
             )
             item.isEnabled = buttons[action]?.isEnabled == true
+            item.toolTip = state.help(action)
             item.target = self
             item.tag = action.rawValue
             item.state = buttons[action]?.state ?? .off
