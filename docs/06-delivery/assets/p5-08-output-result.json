@@ -1,0 +1,86 @@
+{
+  "recorded_at": "2026-12-22T01:18:05.837006+08:00",
+  "base_commit": "c0adbe6fe578a0c6cc5c1f895a0addf992165c47",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "f70f3d052ebad954be5845a251b4bd8425496d0107686efa23ac0a6f21bb406b",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 CODE_SIGNING_ALLOWED=NO -only-testing:ScreenPinAppTests/ScrollOutputTests test",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter Scroll"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "host_passed": 69,
+  "log_sha256": {
+    "production-check.json": "a3c82ae129669d91bdd0ae43be5cc7a12763cfef2f9a32177e0fd05b71928b84",
+    "app-tests.json": "f0e8caefcc67fc07603f971b89d661a258f0809e9e2dc41d4d80905e4b3489f1",
+    "targeted.json": "52368e4fbd9a0198d11bc2a534a70b1f61e1a8febb2ce8e2e1acbe3145e8b0f0",
+    "host.log": "5a3c0007d22810bcde60b7edc5a4228be8ea8d029f0fd0ee88fd625f330afb05",
+    "all.log": "0f78e0b7b12b556234c51b45d489a151d24f8ec016b16c8632e94cada0fb8f24",
+    "swift.log": "32cd6a8db3c3f0cec0d9c7953311d4d5f47ea0487071db9902eb991cb2d93f26"
+  },
+  "task": "P5-08",
+  "requirements": [
+    "R06",
+    "R07",
+    "A09",
+    "A10",
+    "A13"
+  ],
+  "status": "宿主通过",
+  "actual": "7 帧自造输入经过手动会话、拼接引擎、文档和真实编辑器。NSMenu 执行复制并关闭，写入失败保留窗口，导出后修改保留窗口，重试成功只关目标。窗口丢失、无重叠暂停后均生成最后已拼图。",
+  "expected": "失败或版本不符保留编辑器；成功只关闭对应视图。目标丢失和大跳保留上次提交。",
+  "swiftpm_passed": 72,
+  "ui_targeted": [
+    "ScrollOutputTests/testJumpWithoutOverlapPausesAndPreservesCommittedRows()",
+    "ScrollOutputTests/testLostWindowPausesAndCanExportLastCommit()",
+    "ScrollOutputTests/testStitchedDocumentContextMenuHandlesFailureRevisionRaceAndClose()"
+  ],
+  "frame_size": [
+    128,
+    800
+  ],
+  "offsets": [
+    0,
+    280,
+    560,
+    840,
+    1120,
+    1400,
+    1680
+  ],
+  "earlier_png": [
+    128,
+    2480
+  ],
+  "final_png": [
+    120,
+    2400
+  ],
+  "writes": 2,
+  "limitations": [
+    "自造帧及目标丢失信号，不是真实客户端采集。菜单动作由 NSMenu.performActionForItem 触发，使用独立命名剪贴板。未模拟系统鼠标右键。"
+  ],
+  "fixture_sha256": "e59039bc6180085b08006b8dccb86610f863025ade6a548df4b16c312d4e7472",
+  "partial_document_dimensions": [
+    128,
+    1080
+  ]
+}

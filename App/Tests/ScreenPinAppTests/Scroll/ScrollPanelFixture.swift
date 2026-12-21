@@ -125,6 +125,25 @@ import XCTest
         return pair.stream
     }
 
+    func emit(_ pixels: CGImage, sequence: UInt64) async throws {
+        let stamp = try FrameHeartbeat(
+            request: request,
+            sequence: sequence,
+            monotonicNanos: sequence,
+            streamEpoch: 1
+        )
+        let lease = try await images.importImage(pixels, owner: .session(request.token))
+        let frame = try CapturedFrame(stamp: stamp, region: request.region, image: lease)
+        guard case .enqueued = sink?.yield(.pixels(frame)) else {
+            await images.release(lease.leaseID)
+            throw ScreenPinError(.cancelled, operation: "fixtureStream")
+        }
+    }
+
+    func loseWindow() {
+        sink?.yield(.interrupted(ScreenPinError(.targetLost, operation: "fixtureWindow")))
+    }
+
     func accept(_ frame: CapturedFrame) -> CapturedFrame { frame }
 
     func stopFrames(_ token: SessionToken, streamEpoch: UInt64) {
