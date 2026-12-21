@@ -4,6 +4,7 @@ import ScreenPinCore
 
 struct RasterStorage {
     let image: CGImage
+    let rows: Data
     let size: PixelSize
     let byteCount: UInt64
 
@@ -47,9 +48,10 @@ struct RasterStorage {
 
     init(size: PixelSize, bytesPerRow: Int, data: Data) throws(ScreenPinError) {
         let byteCount = try RasterBudget.byteCount(for: size, bytesPerRow: bytesPerRow)
+        let shared = data as NSData
         guard byteCount == UInt64(data.count),
             let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
-            let provider = CGDataProvider(data: data as CFData),
+            let provider = CGDataProvider(data: shared),
             let image = CGImage(
                 width: size.width,
                 height: size.height,
@@ -69,6 +71,7 @@ struct RasterStorage {
         else { throw ScreenPinError(.invalidInput, operation: "makeRaster") }
         self.size = size
         self.byteCount = byteCount
+        rows = Data(referencing: shared)
         self.image = image
     }
 }

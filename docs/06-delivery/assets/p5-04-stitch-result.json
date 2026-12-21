@@ -1,0 +1,88 @@
+{
+  "recorded_at": "2026-12-22T00:53:56.517125+08:00",
+  "base_commit": "b6f8c66061655aa0d4adfd9d032d1056b964470a",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "59c68e55df9f0e11a582efb15dc83dc56799b0662b2750e2231b71a388325baa",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter Stitch"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "afca541b8b4084c0ea6a6d96764dd23b625bec71a9f4249b752d12b9aa57285c",
+    "app-tests.json": "717eec119d38f4cb4622335c15fc645e553ee36c6ee41fd85e94cffd9e24840d",
+    "swift.log": "6b591c265398d9e3e893bb34b7a4cb54f32cf99244b5f7c7650fba00f37ab9ad",
+    "all.log": "5905c076df1493095ba1589f409d639478714bbc2af78e0dc7fc5242dc92afb1"
+  },
+  "task": "P5-04",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13"
+  ],
+  "status": "通过",
+  "swiftpm_passed": 60,
+  "targeted": [
+    "stitchAmbiguousRowsNeverUseEstimatedStep",
+    "stitchSparseContentStillRequiresDistributedMatches",
+    "stitchPreviewBoundedIndependentOfSessionAndEngine",
+    "stitchBudgetFailureRollsBackAndAllowsFinalize",
+    "stitchDiscardAndStaleRevisionCannotPublishPixels",
+    "stitchReverseJumpAnimationAndDuplicateKeepLastImage",
+    "stitchLocalMotionCannotGrowUntilBodyMoves",
+    "stitchConfirmedFixedEdgesRejectDisappearingHeader",
+    "stitchKnownRowsPreserveOneHeaderAndLastFooter",
+    "stitchPixelLimitRejectsProposalBeforeAllocatingResult"
+  ],
+  "expected": "固定头尾仅出现一次，所有新增行与预期一致。重复、拒绝、取消和资源超限不覆盖原图。",
+  "actual": "10 项拼接测试通过，逐字节比较固定头尾及稀疏图。单帧局部变化不增长。每项结束后无活动租约、计费为零。",
+  "fixture": "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Stitching/StitchFixture.swift",
+  "frame_size": [
+    96,
+    120
+  ],
+  "fixed_header_footer": [
+    10,
+    8
+  ],
+  "offsets": [
+    24,
+    60,
+    95,
+    120
+  ],
+  "expected_heights": [
+    144,
+    180,
+    215,
+    240
+  ],
+  "byte_limit_trial": 92160,
+  "edge_limit_trial": 60000,
+  "limitations": [
+    "合成像素测试，不含真实聊天内容或客户端兼容结论。"
+  ]
+}

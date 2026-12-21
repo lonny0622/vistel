@@ -1,0 +1,173 @@
+import Foundation
+import ScreenPinCore
+import Testing
+
+@testable import ScreenPinImaging
+
+@Test func stitchKnownRowsPreserveOneHeaderAndLastFooter() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .fixed)
+    var revision: UInt64 = 1
+    for offset in [24, 60, 95, 120] {
+        let candidate = try await fixture.propose(offset, sequence: revision + 1, content: .fixed)
+        let expected = try PixelSize(width: 96, height: 120 + offset)
+        #expect(candidate.projectedSize == expected)
+        let receipt = try await fixture.engine.commit(candidate.id, expectedRevision: revision)
+        #expect(receipt == .committed(revision: revision + 1, size: expected))
+        #expect(
+            try await fixture.engine.commit(candidate.id, expectedRevision: revision) == receipt
+        )
+        revision += 1
+        let output = try await fixture.result()
+        let golden = fixture.rows(offset: 0, content: .fixed, length: expected.height)
+        #expect(output == golden)
+    }
+    await fixture.end()
+}
+
+@Test func stitchSparseContentStillRequiresDistributedMatches() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .sparse)
+    let candidate = try await fixture.propose(31, sequence: 2, content: .sparse)
+    #expect(candidate.shiftY == 31)
+    _ = try await fixture.engine.commit(candidate.id, expectedRevision: 1)
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .sparse, length: 151))
+    await fixture.end()
+}
+
+@Test func stitchLocalMotionCannotGrowUntilBodyMoves() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start()
+    let engine = fixture.engine
+    let local = try await fixture.propose(0, sequence: 2, content: .local)
+    #expect(try await engine.commit(local.id, expectedRevision: 1) == .duplicate)
+    let next = try await fixture.propose(29, sequence: 3, content: .local)
+    #expect(next.shiftY == 29)
+    _ = try await engine.commit(next.id, expectedRevision: 1)
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .texture, length: 149))
+    await fixture.end()
+}
+
+@Test func stitchReverseJumpAnimationAndDuplicateKeepLastImage() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(120)
+    let golden = try await fixture.result()
+    let engine = fixture.engine
+    let same = try await fixture.propose(120, sequence: 2)
+    #expect(try await engine.commit(same.id, expectedRevision: 1) == .duplicate)
+    var sequence: UInt64 = 3
+    for (offset, content) in [
+        (89, StitchFixture.Content.texture), (270, .texture), (180, .allChanged), (185, .texture),
+    ] {
+        let candidate = try await fixture.propose(offset, sequence: sequence, content: content)
+        let receipt = try await engine.commit(candidate.id, expectedRevision: 1)
+        #expect(receipt == .rejected(.ambiguousAlignment))
+        let output = try await fixture.result()
+        #expect(output == golden)
+        sequence += 1
+    }
+    await fixture.end()
+}
+
+@Test func stitchAmbiguousRowsNeverUseEstimatedStep() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .repeated)
+    let candidate = try await fixture.propose(17, sequence: 2, content: .repeated)
+    let outcome = try await fixture.engine.commit(candidate.id, expectedRevision: 1)
+    #expect(outcome == .rejected(.ambiguousAlignment))
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .repeated))
+    await fixture.end()
+}
+
+@Test func stitchDiscardAndStaleRevisionCannotPublishPixels() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start()
+    let engine = fixture.engine
+    let first = try await fixture.propose(15, sequence: 2)
+    let second = try await fixture.propose(25, sequence: 3)
+    let obsolete = await #expect(throws: ScreenPinError.self) {
+        try await engine.commit(first.id, expectedRevision: 1)
+    }
+    #expect(obsolete?.code == .staleRevision)
+    let mismatch = await #expect(throws: ScreenPinError.self) {
+        try await engine.commit(second.id, expectedRevision: 2)
+    }
+    #expect(mismatch?.code == .staleRevision)
+    let pending = await #expect(throws: ScreenPinError.self) {
+        try await engine.finalize(owner: .operation(OperationID()))
+    }
+    #expect(pending?.code == .staleRevision)
+    await engine.discard(second.id)
+    await engine.discard(second.id)
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .texture))
+    await fixture.end()
+}
+
+@Test func stitchBudgetFailureRollsBackAndAllowsFinalize() async throws {
+    let fixture = try StitchFixture(budget: 96 * 120 * 8)
+    try await fixture.start()
+    let next = try await fixture.propose(30, sequence: 2)
+    let failure = await #expect(throws: ScreenPinError.self) {
+        try await fixture.engine.commit(next.id, expectedRevision: 1)
+    }
+    #expect(failure?.code == .resourceLimit)
+    #expect(await fixture.images.chargedBytes == 96 * 120 * 4)
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .texture))
+    await fixture.end()
+}
+
+@Test func stitchPreviewBoundedIndependentOfSessionAndEngine() async throws {
+    let fixture = try StitchFixture(width: 32, height: 2150)
+    try await fixture.start()
+    await fixture.images.releaseAll(owner: .session(fixture.request.token))
+    let owner = LeaseOwner.view(ViewTokenID())
+    let preview = try await fixture.engine.preview(at: 1, owner: owner)
+    #expect(preview.size.height == Limits.maxPreviewEdge && preview.owner == owner)
+    let final = try await fixture.engine.finalize(owner: .operation(OperationID()))
+    await fixture.engine.end()
+    #expect(try await fixture.images.presentationCGImage(final).height == 2150)
+    #expect(try await fixture.images.presentationCGImage(preview).height == 2048)
+    await fixture.images.release(preview.leaseID)
+    await fixture.images.release(final.leaseID)
+    await fixture.end()
+}
+
+@Test func stitchPixelLimitRejectsProposalBeforeAllocatingResult() async throws {
+    let fixture = try StitchFixture(width: 17, height: Limits.maxImageEdge)
+    try await fixture.start()
+    let before = await fixture.images.chargedBytes
+    let failure = await #expect(throws: ScreenPinError.self) {
+        try await fixture.propose(45, sequence: 2)
+    }
+    #expect(failure?.code == .resourceLimit)
+    #expect(await fixture.images.chargedBytes == before)
+    let result = try await fixture.engine.finalize(owner: .operation(OperationID()))
+    #expect(result.size == fixture.size)
+    await fixture.images.release(result.leaseID)
+    await fixture.end()
+}
+
+@Test func stitchConfirmedFixedEdgesRejectDisappearingHeader() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .fixed)
+    for index in 1...3 {
+        let candidate = try await fixture.propose(
+            25 * index,
+            sequence: UInt64(index + 1),
+            content: .fixed
+        )
+        _ = try await fixture.engine.commit(candidate.id, expectedRevision: UInt64(index))
+    }
+    let before = try await fixture.result()
+    let changed = try await fixture.propose(97, sequence: 5)
+    let outcome = try await fixture.engine.commit(changed.id, expectedRevision: 4)
+    #expect(outcome == .rejected(.layoutChanged))
+    let after = try await fixture.result()
+    #expect(after == before)
+    await fixture.end()
+}

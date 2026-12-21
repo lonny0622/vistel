@@ -220,6 +220,8 @@ ScrollSession 向 UI 提供 AsyncStream<ScrollProgress>，最多一个订阅者�
 
 StitchPort.begin 独立 retain 首帧，建立 revision=1；后续 propose 也独立 retain 候选但不修改累计图，一次只保留一个候选。新候选先 discard 旧的；commit 校验 token/revision/预算，成功原子递增 revision，重复 candidate 返回原结果，失败无修改。finalize 仅在已停止采集、无候选时返回调用者 owner 的独立结果租约；end 幂等释放引擎内部租约。UI 不直接操作 engine，ScrollSession 通过 ports 管理它，避免 Application 反向导入 Imaging。
 
+StitchEngine 仅接收同会话同选区、批次不回退且序号递增的会话帧。提议时先检查投影尺寸，提交前预留实际行字节数。拒绝候选的 shiftY、overlap 和 confidence 均为零，重复帧为零位移且有重叠；两者均维持原图及 revision。提交回执按候选与基础版本重放。preview 按最长边 2048 像素等比缩小，finalize 保留原尺寸，二者都向调用方交付独立租约。
+
 ScrollPort 在 MainActor 隔离。attemptScroll 是 scrollOnce 的封装，成功返回 automatic，驱动不可用或辅助功能权限丢失时释放目标并返回 manual。遇到 targetLost、displayChanged 或取消向上传递错误，不能重新定位或重投。调用方在暂停或结束时 releaseTarget。实际投递在最后一次取消检查之后同步执行。
 
 ScrollTargetToken 只在当前 session 存活；AX/事件 driver 每步通过 registry 核对 session、pid/window/边界/前台，旧元素或移动触发 targetLost。重开采集递增 streamEpoch，旧 epoch 事件仅释放不处理。暂停可保留但不得使用缓存，恢复必须重验证；重新解析先 release 旧 token，结束时清除该 session 的所有缓存。输入距离是请求，不等于实际位移，调度只根据测得位移校准。具体焦点与静止证据规则见长截图主题。
@@ -329,6 +331,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 说明候选领用、重放及有界预览 | P5-04 |
 | 2026-12-22 | 登记 FrameStreamPort 接口、独立验证和一次性领取 | P5-03 |
 | 2026-12-22 | 登记滚动驱动降级与目标失效的区别 | P5-02 |
 | 2026-12-22 | 补充会话与首帧交接、时钟及 partial 生命周期 | P5-01 |

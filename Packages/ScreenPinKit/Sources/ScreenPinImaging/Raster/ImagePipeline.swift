@@ -259,11 +259,16 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
 
     /// Borrows a read-only image. Callers keep the input lease alive until they drop the image.
     public func presentationCGImage(_ lease: RasterLease) throws(ScreenPinError) -> CGImage {
+        try storage(for: lease).image
+    }
+
+    /// Borrowed rows share the charged CGImage backing. Keep the lease alive until done.
+    func storage(for lease: RasterLease) throws(ScreenPinError) -> RasterStorage {
         try requireOpen(lease.owner, operation: "presentRaster")
         guard leases[lease.leaseID] == lease, let entry = rasters[lease.rasterID] else {
             throw ScreenPinError(.notFound, operation: "presentRaster")
         }
-        return entry.storage.image
+        return entry.storage
     }
 
     private func requireOpen(_ owner: LeaseOwner, operation: String) throws(ScreenPinError) {
