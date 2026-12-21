@@ -1,0 +1,70 @@
+{
+  "recorded_at": "2026-12-22T00:32:57.653174+08:00",
+  "base_commit": "ee1e2ca5cb49c10a8dd3a40de0fd3da59acfd319",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "0a2c9658689e9b5d309edd82a9ad7f08efd7384cbab81cc757da86c105bb5c59",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter Scroll",
+    "python3 -B scripts/check_quality.py --write-generated",
+    "python3 -B scripts/check_quality.py --self-test"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+  ],
+  "host_passed": 60,
+  "log_sha256": {
+    "production-check.json": "185494c0cdf6ad453ebcdb7ae0a23823aa40ea41bec4d2aadba14a2201f92a6e",
+    "app-tests.json": "cde1d6471d4927288ea6134526a63a949f52e8f0c1154434bd9f8789a5d7f7d0",
+    "swift.log": "648cb0a4fc90f3a711c210d35ddf1757e1b48f5efc5ad8b4ab6e2ce7a9769a6e",
+    "all.log": "b4566ab2df5718635e8709b65f5c810eb65586447ea1ece1a4fa10aec9f95c1c",
+    "self-test.log": "9e0e8f9612a0c2804a4d3c47a7cb8177ae6d66e78fa8a2c291d51206129306f5"
+  },
+  "task": "P5-01",
+  "requirements": [
+    "R06",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13"
+  ],
+  "status": "通过",
+  "swiftpm_passed": 34,
+  "targeted": [
+    "scrollFirstFinisherWinsAgainstCancelAndRepeatedFinish",
+    "scrollIgnoresOldEpochAndPausesWhenProgressConsumerLeaves",
+    "scrollCorruptFrameEndsCaptureWithReadablePartial",
+    "scrollLatePreviewCannotEscapeClosedSession",
+    "scrollFailureRetainsPartialUntilExplicitDiscard",
+    "scrollDenialAndEarlyCancellationLeaveNoFrames",
+    "scrollStopsOnLostPermissionAndRetainsOnlyLastCommit",
+    "scrollPauseCancelsDelayedProposalAndSerializesResume",
+    "scrollWaitsForConfirmationAndPublishesOnlyCommits"
+  ],
+  "expected": "确认前不采集。一次一个在途操作。暂停撤销旧批次并等待候选释放。终态不可变。已提交结果可独立转交文档或在失败后预览并放弃。",
+  "actual": "9 项会话断言通过，含过期预览、损坏帧、权限撤回、取消竞态、重复完成和资源回收。",
+  "limitations": [
+    "自造帧与注入式采集、拼接端口，仅验收会话层。未向桌面发送输入，未验证目标客户端或实际拼接。"
+  ],
+  "quality_self_tests": 53
+}

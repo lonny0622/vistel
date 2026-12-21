@@ -87,3 +87,48 @@ public struct FrozenCapture: Sendable {
         self.window = window
     }
 }
+
+public struct FrameHeartbeat: Equatable, Sendable {
+    public let token: SessionToken
+    public let sequence: UInt64
+    public let monotonicNanos: UInt64
+    public let space: CaptureSpace
+    public let streamEpoch: UInt64
+
+    public init(
+        request: ScrollRequest,
+        sequence: UInt64,
+        monotonicNanos: UInt64,
+        streamEpoch: UInt64
+    ) throws(ScreenPinError) {
+        guard sequence > 0, streamEpoch > 0 else {
+            throw ScreenPinError(.invalidInput, operation: "frameSequence")
+        }
+        token = request.token
+        space = request.region.space
+        self.sequence = sequence
+        self.monotonicNanos = monotonicNanos
+        self.streamEpoch = streamEpoch
+    }
+}
+
+public struct CapturedFrame: Equatable, Sendable {
+    public let stamp: FrameHeartbeat
+    public let region: CaptureRegion
+    public let image: RasterLease
+    public var token: SessionToken { stamp.token }
+    public var sequence: UInt64 { stamp.sequence }
+    public var monotonicNanos: UInt64 { stamp.monotonicNanos }
+    public var streamEpoch: UInt64 { stamp.streamEpoch }
+
+    public init(stamp: FrameHeartbeat, region: CaptureRegion, image: RasterLease)
+        throws(ScreenPinError)
+    {
+        guard stamp.space == region.space, Double(image.size.width) == region.pixels.width,
+            Double(image.size.height) == region.pixels.height
+        else { throw ScreenPinError(.invalidInput, operation: "frameRegion") }
+        self.stamp = stamp
+        self.region = region
+        self.image = image
+    }
+}

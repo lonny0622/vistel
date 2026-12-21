@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-21 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-22 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -209,6 +209,8 @@ func end() async
 @MainActor func exitOCR(_ key: OCRSessionKey)
 ```
 
+每个 ScrollSession 独占一套 ScrollResources，含 ScrollCapturePort、RasterPort、DocumentStore 与独立 StitchPort 工厂。ScrollClock.nowNanos() 提供单调时间。ScrollCapturePort.prepare(_:) 只检查请求，open(_:epoch:) 返回首帧及实际模式，交出一份 session 租约。调用者用完释放。stop(_:epoch:) 只停止对应批次，end(_:) 终结该会话输入。引擎持有独立租约，终结时即使 session owner 已释放，仍可交付普通文档或预览失败时的 partial。失败后调用 cancelScroll 仅释放结果，不改变终态。
+
 startScroll 只准备并进入 awaitingTarget；用户激活目标后由非激活控制条调用 confirmScrollTarget，验证成功且取得首帧才 running。resumeScroll 仅从 paused 恢复。
 
 scrollOnce.distance 单位为目标屏局部 point，正数向下，范围 (0, 有效选区高×0.5]；返回仅代表动作已投递，移动结果由后续图像确认。每次重新验证 pid/window/空间和前台焦点，不匹配返回 targetLost 且不投递。resolveScrollTarget 不申请权限，不可验证时返回 nil；无辅助功能时不试探发送事件。
@@ -324,5 +326,6 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 补充会话与首帧交接、时钟及 partial 生命周期 | P5-01 |
 | 2026-12-21 | 登记历史可用状态与画布底图接口 | P3-02 |
 | 2026-12-10 | 定义完整契约并按 Claude P1/P2 补齐所有权、ports、互斥状态、恢复保护及统一输出 | 各领域设计；当前设计权威 |

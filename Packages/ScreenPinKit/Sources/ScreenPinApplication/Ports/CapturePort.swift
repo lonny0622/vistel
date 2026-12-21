@@ -10,3 +10,13 @@ import ScreenPinCore
     func captureFrozenWindow(_ window: WindowDescriptor, token: SessionToken)
         async throws(ScreenPinError) -> FrozenCapture
 }
+
+/// Session-facing input. Returning a frame transfers one session lease to the caller.
+public protocol ScrollCapturePort: Sendable {
+    func prepare(_ request: ScrollRequest) async throws(ScreenPinError)
+    func open(_ request: ScrollRequest, epoch: UInt64) async throws(ScreenPinError) -> (
+        frame: CapturedFrame, mode: ScrollMode
+    )
+    func stop(_ token: SessionToken, epoch: UInt64) async
+    func end(_ token: SessionToken) async
+}

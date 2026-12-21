@@ -256,6 +256,7 @@
           "path": "Scroll",
           "files": {
             "ScrollSession.swift": "无界面采集状态机",
+            "ScrollPipeline.swift": "帧与候选租约交接及已提交结果转交文档",
             "ScrollScheduler.swift": "单个在途动作及取消",
             "ScrollTerminationPolicy.swift": "到底证据与时限"
           }
