@@ -17,6 +17,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     private var encoded: [LeaseID: ByteReservation] = [:]
     private var closedOwners: Set<LeaseOwner> = []
     private(set) var chargedBytes: UInt64 = 0
+    var activeLeaseCount: Int { leases.count + reserves.count + encoded.count }
 
     public init() { byteLimit = Limits.rasterBudgetBytes }
 

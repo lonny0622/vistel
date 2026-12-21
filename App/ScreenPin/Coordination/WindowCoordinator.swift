@@ -64,6 +64,8 @@ import ScreenPinImaging
             let history = try await documents.historyState(token.documentID)
             window.commands?.display(read.snapshot, history: history)
             window.delegate = self
+            window.initialFirstResponder = window.editorContent?.canvas
+            window.makeFirstResponder(window.editorContent?.canvas)
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
             registry.register(window, owner: .document(token.documentID))
             return window
@@ -119,6 +121,12 @@ import ScreenPinImaging
         pin.setFrame(window.frame, display: false)
         pin.editorContent?.canvas.setZoom(window.editorContent?.canvas.zoom)
         pin.makeKeyAndOrderFront(nil)
+        pin.displayIfNeeded()
+        guard windows[key]?.token == record.token, !Task.isCancelled, pin.isVisible else {
+            if windows[key]?.token == record.token { window.makeKeyAndOrderFront(nil) }
+            await close(pin)
+            throw ScreenPinError(.cancelled, operation: "showPin")
+        }
         await close(window)
         return pin
     }
@@ -141,6 +149,10 @@ import ScreenPinImaging
         else { return }
         registry.remove(window)
         window.delegate = nil
+        window.initialFirstResponder = nil
+        window.makeFirstResponder(nil)
+        window.discardCursorRects()
+        record.window.editorContent?.toolbar.removeAllToolTips()
         record.window.commands?.invalidate()
         record.window.commands = nil
         window.contentView = nil

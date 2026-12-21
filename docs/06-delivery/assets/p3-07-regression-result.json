@@ -1,0 +1,608 @@
+{
+  "task": "P3-07",
+  "status": "受限",
+  "recorded_at": "2026-12-21T16:43:04.391000+08:00",
+  "base_commit": "39a2b5ef0b6489ef4b85b650d6a47cec1442b84f",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "xcrun xcresulttool export attachments --path <xcresult> --test-id EditorRegressionTests/<method>() --output-path <folder>"
+  ],
+  "input_digest": "04689c2fe77df34adb615c262c46cf0449985d2e9c0c703f3c9c0921ec47c384",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 44,
+  "host_cases": {
+    "AnnotationContentTests/testCancelDuringCompositionKeepsEditorAndCancelAfterwardsDiscardsDraft()": "Passed",
+    "AnnotationContentTests/testMarkedTextAndSingleMultilineCommit()": "Passed",
+    "AnnotationContentTests/testMosaicOnlyAffectsBaseAndUndoRestoresPixels()": "Passed",
+    "AnnotationContentTests/testSingleStrokeSamplingAndInvalidEdits()": "Passed",
+    "CropViewportTests/testCropCancelConfirmCopyAndUndo()": "Passed",
+    "CropViewportTests/testReverseCropMoveEdgesAndCorner()": "Passed",
+    "CropViewportTests/testViewportZoomAndBackingScaleKeepSourceAnchor()": "Passed",
+    "DocumentOutputTests/testCancellingNativeSavePanelLeavesTheDocumentOpen()": "Passed",
+    "DocumentOutputTests/testClipboardAndDiskFullFailuresKeepDocumentsAndPreviousOutputs()": "Passed",
+    "DocumentOutputTests/testCopyAndCloseClosesOnlyTheExportedViewAndKeepsPNG()": "Passed",
+    "DocumentOutputTests/testDocumentContextMenuCopiesAndCloses()": "Passed",
+    "DocumentOutputTests/testEditDuringExportKeepsTheNewVersionAndMergesDuplicateActions()": "Passed",
+    "DocumentOutputTests/testSaveWritesTheGoldenCroppedPNGWithoutClosing()": "Passed",
+    "EditorRegressionTests/testCombinedDrawingGoldenPreviewUndoAndPinCopy()": "Passed",
+    "EditorRegressionTests/testHundredEditorPinCleanups()": "Passed",
+    "EditorRegressionTests/testLongPinContextCopyFailureStaleAndSuccess()": "Passed",
+    "PinWindowTests/testFailedPinPreparationRetainsEditableWindow()": "Passed",
+    "PinWindowTests/testIndependentTopDragAndContextCopyClose()": "Passed",
+    "PinWindowTests/testTransferPreservesDocumentUndoZoomAndLastRelease()": "Passed",
+    "ToolbarAccessTests/testNarrowKeyboardAndOverflowUseSingleSelection()": "Passed",
+    "ToolbarAccessTests/testToolbarLabelsSymbolsAndDisabledReasonsOnEditorAndPin()": "Passed"
+  },
+  "logs": {
+    "local-results/p3-07/app-tests.json": "07db5489cd67f9c60b7bba0e031bdb6f7effade41b8ac998c29bd095faeff6f8",
+    "local-results/p3-07/production-check.json": "18e92f2b8a80b5bd6659b250f533c966a58cda04334ef8f2441c91089292374b"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "A02 真实中文输入法及悬停、A03 物理跨屏和 A11 实际桌面路径待测。"
+  ],
+  "rss_unit": "bytes",
+  "samples": [
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 1,
+      "rss": 199524352,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 10,
+      "rss": 199835648,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 20,
+      "rss": 199999488,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 30,
+      "rss": 200343552,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 40,
+      "rss": 200359936,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 50,
+      "rss": 200507392,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 60,
+      "rss": 195690496,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 70,
+      "rss": 195887104,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 80,
+      "rss": 195788800,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 90,
+      "rss": 196116480,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "charged": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "leases": 0,
+      "listed": 0,
+      "pins": 0,
+      "round": 100,
+      "rss": 195641344,
+      "visible": 0,
+      "windows": 0
+    },
+    {
+      "bars": 0,
+      "canvases": 0,
+      "controllers": 0,
+      "hasContent": 0,
+      "idleMs": 1000,
+      "listed": 0,
+      "pins": 0,
+      "round": 100,
+      "rss": 195510272,
+      "windows": 0
+    }
+  ],
+  "experiments": {
+    "focused": {
+      "first": {
+        "charged": 0,
+        "leases": 0,
+        "round": 1,
+        "rss": 124469248,
+        "visible": 0
+      },
+      "last": {
+        "charged": 0,
+        "leases": 0,
+        "round": 100,
+        "rss": 168820736,
+        "visible": 0
+      }
+    },
+    "probes": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "leases": 0,
+        "round": 1,
+        "rss": 120717312,
+        "visible": 0,
+        "windows": 1
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "leases": 0,
+        "round": 100,
+        "rss": 172736512,
+        "visible": 0,
+        "windows": 71
+      }
+    },
+    "animation": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "leases": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 120160256,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "idleMs": 1000,
+        "pins": 0,
+        "round": 100,
+        "rss": 119013376,
+        "windows": 2
+      }
+    },
+    "ordering": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "leases": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 122880000,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "idleMs": 1000,
+        "pins": 0,
+        "round": 100,
+        "rss": 123207680,
+        "windows": 4
+      }
+    },
+    "full": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "leases": 0,
+        "newest": 1,
+        "oldest": 1,
+        "pins": 0,
+        "round": 1,
+        "rss": 205324288,
+        "visible": 0,
+        "windows": 1
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "idleMs": 1000,
+        "newest": 159,
+        "oldest": 1,
+        "pins": 0,
+        "round": 100,
+        "rss": 202440704,
+        "windows": 7
+      }
+    },
+    "release": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 120127488,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 3,
+        "newest": 197,
+        "oldest": 41,
+        "pins": 0,
+        "round": 100,
+        "rss": 120504320,
+        "windows": 3
+      }
+    },
+    "handover": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 116817920,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 7,
+        "newest": 71,
+        "oldest": 3,
+        "pins": 0,
+        "round": 100,
+        "rss": 126468096,
+        "windows": 7
+      }
+    },
+    "controller": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 1,
+        "newest": 1,
+        "oldest": 1,
+        "pins": 0,
+        "round": 1,
+        "rss": 120340480,
+        "visible": 0,
+        "windows": 1
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 5,
+        "newest": 125,
+        "oldest": 1,
+        "pins": 0,
+        "round": 100,
+        "rss": 122306560,
+        "windows": 5
+      }
+    },
+    "display": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 120127488,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 2,
+        "newest": 173,
+        "oldest": 97,
+        "pins": 0,
+        "round": 100,
+        "rss": 120635392,
+        "windows": 2
+      }
+    },
+    "queue": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 123846656,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 13,
+        "newest": 153,
+        "oldest": 5,
+        "pins": 0,
+        "round": 100,
+        "rss": 132694016,
+        "windows": 13
+      }
+    },
+    "responder": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 120356864,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 5,
+        "newest": 111,
+        "oldest": 53,
+        "pins": 0,
+        "round": 100,
+        "rss": 123142144,
+        "windows": 5
+      }
+    },
+    "pool": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 120422400,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 0,
+        "newest": 0,
+        "oldest": 0,
+        "pins": 0,
+        "round": 100,
+        "rss": 118718464,
+        "windows": 0
+      }
+    },
+    "final": {
+      "first": {
+        "bars": 0,
+        "canvases": 0,
+        "charged": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "leases": 0,
+        "listed": 0,
+        "pins": 0,
+        "round": 1,
+        "rss": 206290944,
+        "visible": 0,
+        "windows": 0
+      },
+      "last": {
+        "bars": 0,
+        "canvases": 0,
+        "controllers": 0,
+        "hasContent": 0,
+        "idleMs": 1000,
+        "listed": 0,
+        "pins": 0,
+        "round": 100,
+        "rss": 194822144,
+        "windows": 0
+      }
+    }
+  },
+  "golden_png_sha256": "2e5d2c3173b614b524496913563809714ad58661ec779ab1c61ade684e585c77",
+  "observations": [
+    "100 次用自造 128×160 底图在窗口内画矩形、交接贴图、生成溢出菜单、进入裁剪并取消、关闭。每轮检查文档删除、登记窗口与图像租约。",
+    "128×7600 图像在命名剪贴板写入失败后保留窗口。重试期间裁剪，旧版本仅复制不关闭。当前版本复制 100×7000 后关闭。",
+    "组合图的预览与复制 PNG 解码结果逐字节相同。"
+  ]
+}

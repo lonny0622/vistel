@@ -17,6 +17,10 @@ import ScreenPinCore
             : EditorWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
         window.title = "屏笺"
         window.isReleasedWhenClosed = false
+        // Editor windows are transient. AppKit restoration must not retain captured documents.
+        window.isRestorable = false
+        window.tabbingMode = .disallowed
+        window.animationBehavior = .none
         window.contentMinSize = NSSize(width: 160, height: 120)
         window.contentView = EditorContentView(frame: frame, image: image, crop: crop)
         window.center()

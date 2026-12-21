@@ -21,6 +21,7 @@ import XCTest
     let board = NSPasteboard.withUniqueName()
     let clipboard: RecordingClipboardOutput
     let output: ExportService
+    let registry = WindowRegistry()
     let windows: WindowCoordinator
     let directory: URL
 
@@ -48,7 +49,7 @@ import XCTest
         windows = WindowCoordinator(
             documents: documents,
             images: images,
-            registry: WindowRegistry(),
+            registry: registry,
             output: output
         )
     }
