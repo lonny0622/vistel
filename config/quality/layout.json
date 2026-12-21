@@ -347,6 +347,7 @@
         "AppKit",
         "ScreenCaptureKit",
         "VisionKit",
+        "Vision",
         "CoreGraphics",
         "CoreMedia",
         "CoreVideo",
@@ -383,6 +384,7 @@
         {
           "path": "TextRecognition",
           "files": {
+            "TiledTextRecognizer.swift": "Vision 分块识别及行和字符定位",
             "ImageAnalysisQueue.swift": "共享分析器队列",
             "LiveTextController.swift": "SDK overlay 绑定选择和清理",
             "LiveTextImageAdapter.swift": "图像及内容坐标适配"
@@ -478,6 +480,7 @@
     "SwiftSyntax",
     "SwiftUI",
     "UniformTypeIdentifiers",
+    "Vision",
     "VisionKit"
   ],
   "artifact_roots": [

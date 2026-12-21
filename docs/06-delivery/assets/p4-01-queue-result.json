@@ -1,0 +1,56 @@
+{
+  "task": "P4-01",
+  "status": "通过",
+  "recorded_at": "2026-12-21T17:03:59.323756+08:00",
+  "base_commit": "fac0b9e48a23379e3f045168b94c4b4e3bd37f5a",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "python3 -B scripts/run_sdk_probe.py",
+    "python3 -B scripts/check_quality.py --self-test"
+  ],
+  "input_digest": "b7e6152751214fe4bb2fe35907b5ff03279e5c3e6fb220a416c9d6b31b7899ed",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 48,
+  "host_cases": {
+    "ImageAnalysisQueueTests/testCancellationDoesNotPublishLateResult()": "Passed",
+    "ImageAnalysisQueueTests/testRealEmptyImageAndGenerationRejection()": "Passed",
+    "ImageAnalysisQueueTests/testTimeoutKeepsSlotUntilLateResultReturns()": "Passed",
+    "ImageAnalysisQueueTests/testTransparentEmptyImage()": "Passed"
+  },
+  "logs": {
+    "local-results/p4-01/app-tests.json": "22dc456a4d6c30324d661872bc438ae37e35248dffd4579d641f4a2a3fffb73f",
+    "local-results/p4-01/sdk-check.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "local-results/p4-01/production-check.json": "837bb73d2c73541bf17df1899101eb29946c15f2f5f439d1b3ed37bec02affbb"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "P3 剩余桌面回归待测"
+  ],
+  "sdk_probe_exit": 0,
+  "checker_tests": 53,
+  "initial_failure": {
+    "message": "Underlying connection interrupted",
+    "fixture": "360x256 transparent",
+    "retested": "transparent and white",
+    "sha256": "19e55dd98e9021579bcac670ce0d6b33dbaeecc5499819150dbcb632e83ea529"
+  }
+}

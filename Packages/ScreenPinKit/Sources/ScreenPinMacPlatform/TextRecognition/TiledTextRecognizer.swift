@@ -1,0 +1,125 @@
+import CoreGraphics
+import Foundation
+import ScreenPinCore
+import ScreenPinImaging
+import Vision
+
+public struct RecognizedLine: Sendable {
+    public let text: String
+    public let rect: CGRect
+    public let carets: [CGFloat]
+}
+
+/// Original-pixel coordinates with a top-left origin. The core owns centers, overlap only supplies context.
+enum TiledTextRecognizer {
+    static func recognize(_ image: CGImage, images: ImagePipeline, owner: LeaseOwner)
+        async throws(ScreenPinError) -> [RecognizedLine]
+    {
+        var lines: [RecognizedLine] = []
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        for row in stride(from: 0, to: image.height, by: 1024) {
+            for column in stride(from: 0, to: image.width, by: 3584) {
+                if Task.isCancelled { throw ScreenPinError(.cancelled, operation: "visionTile") }
+                let core = CGRect(x: column, y: row, width: 3584, height: 1024).intersection(bounds)
+                let tile = core.insetBy(dx: -128, dy: -120).intersection(bounds)
+                let pixels = Int(tile.width) * Int(tile.height)
+                guard pixels <= Limits.maxOCRPixels else {
+                    throw ScreenPinError(.resourceLimit, operation: "visionTile")
+                }
+                let charge = try await images.reserveBytes(UInt64(pixels * 4), owner: owner)
+                let result = autoreleasepool { read(image, core: core, tile: tile) }
+                await images.release(charge.leaseID)
+                lines.append(contentsOf: try result.get())
+            }
+        }
+        return sortLines(lines)
+    }
+
+    private static func read(_ image: CGImage, core: CGRect, tile: CGRect) -> Result<
+        [RecognizedLine], ScreenPinError
+    > {
+        guard let crop = image.cropping(to: tile) else {
+            return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
+        }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["zh-Hans", "en-US"]
+        request.usesLanguageCorrection = false
+        do { try VNImageRequestHandler(cgImage: crop, orientation: .up).perform([request]) } catch {
+            return .failure(
+                ScreenPinError(.analysisFailed, operation: "visionTile", retryable: true)
+            )
+        }
+        let lines: [RecognizedLine] = (request.results ?? []).compactMap { observation in
+            let rect = sourceRect(observation.boundingBox, in: tile)
+            guard core.contains(CGPoint(x: rect.midX, y: rect.midY)), !rect.isEmpty,
+                let best = observation.topCandidates(1).first, !best.string.isEmpty
+            else { return nil }
+            return RecognizedLine(
+                text: best.string,
+                rect: rect,
+                carets: caretPositions(text: best, body: rect, tile: tile)
+            )
+        }
+        return .success(lines)
+    }
+
+    private static func sourceRect(_ normalized: CGRect, in tile: CGRect) -> CGRect {
+        CGRect(
+            x: tile.minX + normalized.minX * tile.width,
+            y: tile.minY + (1 - normalized.maxY) * tile.height,
+            width: normalized.width * tile.width,
+            height: normalized.height * tile.height
+        )
+    }
+
+    private static func caretPositions(text: VNRecognizedText, body: CGRect, tile: CGRect)
+        -> [CGFloat]
+    {
+        let characters = text.string
+        let indices = Array(characters.indices) + [characters.endIndex]
+        var boxes: [CGRect] = []
+        do {
+            for (index, next) in zip(indices, indices.dropFirst()) {
+                guard let box = try text.boundingBox(for: index..<next) else {
+                    return evenlySpaced(count: characters.count, in: body)
+                }
+                boxes.append(sourceRect(box.boundingBox, in: tile))
+            }
+        } catch { return evenlySpaced(count: characters.count, in: body) }
+
+        var positions = [body.minX]
+        var index = 0
+        while index < boxes.count {
+            let box = boxes[index]
+            var end = index + 1
+            while end < boxes.count, boxes[end] == box { end += 1 }
+            let width = box.width / CGFloat(end - index)
+            for step in 1...(end - index) {
+                let next = min(body.maxX, box.minX + CGFloat(step) * width)
+                positions.append(max(positions[positions.count - 1], next))
+            }
+            index = end
+        }
+        return positions
+    }
+
+    private static func evenlySpaced(count: Int, in rect: CGRect) -> [CGFloat] {
+        (0...count).map { rect.minX + rect.width * CGFloat($0) / CGFloat(count) }
+    }
+
+    private static func sortLines(_ lines: [RecognizedLine]) -> [RecognizedLine] {
+        var groups: [[RecognizedLine]] = []
+        for line in lines.sorted(by: { $0.rect.midY < $1.rect.midY }) {
+            if let first = groups.last?.first,
+                abs(first.rect.midY - line.rect.midY) <= min(first.rect.height, line.rect.height)
+                    / 2
+            {
+                groups[groups.count - 1].append(line)
+            } else {
+                groups.append([line])
+            }
+        }
+        return groups.flatMap { $0.sorted { $0.rect.minX < $1.rect.minX } }
+    }
+}

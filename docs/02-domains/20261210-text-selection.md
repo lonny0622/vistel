@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P0 确认短图映射与长图替代路线，产品交互待 P4 | OCRCoordinator、ImageAnalyzer、Vision 分块、选字视图 | 2026-12-10 | 2026-12-10 |
+| P4 识别队列和本地分析适配已接入 | OCRCoordinator、ImageAnalyzer、Vision 分块、选字视图 | 2026-12-10 | 2026-12-21 |
 
 <a id="overview"></a>
 ## 一、识别对象与技术路线
 
 用户需要在截图或贴图上像 PDF 一样选中文字，复制后保持界面并继续其他操作。ImagePipeline 提供与当前可见内容一致的本地扁平图像。短图可走 VisionKit ImageAnalyzer 和 ImageAnalysisOverlayView。长图采用本地 Vision 分块识别，在统一原图坐标中合并结果并由应用维护连续选区。用户仍使用同一个 OCR 入口。 [选型研究](../04-research/20261210-platform-selection.md#selection)
 
-短图尝试 VisionKit 前检查 ImageAnalyzer.isSupported。遇到平台不支持、尺寸限制或整图未检出文字时，可交给 Vision 路线继续分析。两条路线均无结果时按对应空图或失败状态处理，保持普通编辑入口。第一版平台能力仍须在 P4/P7 核实。
+开发版限制短图最长边 4096 px、最多 1200 万像素，尝试 VisionKit 前检查 ImageAnalyzer.isSupported。遇到平台不支持、尺寸限制或整图未检出文字时，可交给 Vision 路线继续分析。两条路线均无结果时按对应空图或失败状态处理，保持普通编辑入口。第一版平台能力仍须在 P4/P7 核实。
 
 <a id="interaction"></a>
 ## 二、模式、选区与复制
@@ -32,7 +32,7 @@ OCR 输入是 current crop 和全部已提交编辑的扁平结果，防止识�
 <a id="long-image"></a>
 ## 四、长图与跨行边界
 
-P0-04 在本机观察到 VisionKit 拒绝 16,384 px 和 8,192 px 的分析输入。两张长图的整图分析及降采样到 4,096 px 后都没有文本，930 px 对照裁切可识别。长图按原像素抽取有重叠的有界识别分块，将 Vision 返回的行与字符矩形映射到原图坐标。用分块核心区的行中心归属消除重叠重复，再按阅读顺序建立整图索引。单次识别的像素上限和临时缓冲继续受[契约](../03-contracts/20261210-domain-contracts.md#limits)限制。 [P0-04 实验和限制](../06-delivery/20261210-implementation-validation.md#p0-04-evidence)
+P0-04 在本机观察到 VisionKit 拒绝 16,384 px 和 8,192 px 的分析输入。两张长图的整图分析及降采样到 4,096 px 后都没有文本，930 px 对照裁切可识别。长图按原像素抽取最多 3584×1024 的核心区，左右各留 128 px、上下各留 120 px 重叠边距并夹到图像范围，将 Vision 返回的行与字符矩形映射到原图坐标。用分块核心区的行中心归属消除重叠重复，再按阅读顺序建立整图索引。单次识别的像素上限和临时缓冲继续受[契约](../03-contracts/20261210-domain-contracts.md#limits)限制。 [P0-04 实验和限制](../06-delivery/20261210-implementation-validation.md#p0-04-evidence)
 
 Canvas 不将整个长图上传到单个 layer。ImagePipeline 根据可见源 rect 生成最长边 2048 px 的展示 tile，缓存受总预算约束；缩放先用缩略图再替换可见 tile，导出仍用原图。展示分块不拆 OCR 的逻辑选择范围。
 
@@ -50,4 +50,5 @@ Canvas 不将整个长图上传到单个 layer。ImagePipeline 根据可见源 r
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-21 | 记录双路径调度、图像限制与分块重叠 | P4-01 |
 | 2026-12-10 | 明确画布映射和统一复制路由；依据 P0-04 实测确定长图分块识别及连续选区路线 | R04、R05；VisionKit 短图映射、Vision 长图识别 |

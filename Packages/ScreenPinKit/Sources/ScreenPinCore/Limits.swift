@@ -8,5 +8,8 @@ public enum Limits {
     public static let maxHistoryCommands = 100
     public static let maxAnnotations = 2_000
     public static let maxPreviewEdge = 2_048
+    public static let maxOCRPixels = 12_000_000
+    public static let maxLiveTextEdge = 4096
+    public static let analysisTimeout: Duration = .seconds(10)
     public static let singleFrameTimeout: Duration = .seconds(3)
 }
