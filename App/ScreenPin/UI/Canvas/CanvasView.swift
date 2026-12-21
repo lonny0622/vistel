@@ -14,7 +14,7 @@ import ScreenPinCore
     init(image: CGImage, crop: PixelRect) {
         transform = CanvasTransform(crop: crop, viewport: .zero, backingScale: 1, zoom: nil)
         super.init(frame: .zero)
-        preview.imageScaling = .scaleProportionallyUpOrDown
+        preview.imageScaling = .scaleAxesIndependently
         preview.image = NSImage(
             cgImage: image,
             size: NSSize(width: image.width, height: image.height)
@@ -63,7 +63,7 @@ import ScreenPinCore
     }
 
     func setZoom(_ next: CGFloat?) {
-        zoom = next
+        zoom = next.map { min(8, max(0.1, $0)) }
         updateLayout()
         scrollToCenter()
     }
@@ -79,9 +79,46 @@ import ScreenPinCore
         enclosingScrollView?.reflectScrolledClipView(clip)
     }
 
+    func zoomBy(_ factor: CGFloat, at point: CGPoint? = nil) {
+        let current = zoom ?? transform.scale * (window?.backingScaleFactor ?? 1)
+        guard factor.isFinite, factor > 0 else { return }
+        remap(zoom: min(8, max(0.1, current * factor)), at: point)
+    }
+
+    private func remap(zoom next: CGFloat?, at point: CGPoint?) {
+        guard let clip = enclosingScrollView?.contentView else { return }
+        let anchor = point ?? CGPoint(x: clip.bounds.midX, y: clip.bounds.midY)
+        let source = transform.sourcePoint(for: anchor)
+        let offset = CGPoint(x: anchor.x - clip.bounds.minX, y: anchor.y - clip.bounds.minY)
+        zoom = next
+        updateLayout()
+        let mapped = transform.viewPoint(for: source)
+        let origin = CGPoint(x: mapped.x - offset.x, y: mapped.y - offset.y)
+        clip.scroll(
+            to: clip.constrainBoundsRect(CGRect(origin: origin, size: clip.bounds.size)).origin
+        )
+        enclosingScrollView?.reflectScrolledClipView(clip)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        if event.hasPreciseScrollingDeltas && !event.modifierFlags.contains(.command) {
+            super.scrollWheel(with: event)
+            return
+        }
+        guard event.scrollingDeltaY != 0 else { return }
+        zoomBy(
+            event.scrollingDeltaY > 0 ? 1.1 : 1 / 1.1,
+            at: convert(event.locationInWindow, from: nil)
+        )
+    }
+
+    override func magnify(with event: NSEvent) {
+        zoomBy(1 + event.magnification, at: convert(event.locationInWindow, from: nil))
+    }
+
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        updateLayout()
+        remap(zoom: zoom, at: nil)
     }
 
     override func resetCursorRects() {
@@ -98,7 +135,9 @@ import ScreenPinCore
     override func mouseUp(with event: NSEvent) { router.endDrag(event, on: self) }
 
     override func keyDown(with event: NSEvent) {
-        if [51, 117].contains(event.keyCode), router.selected != nil {
+        if router.mode == .crop, [36, 76].contains(event.keyCode) {
+            router.confirmCrop()
+        } else if [51, 117].contains(event.keyCode), router.selected != nil {
             router.deleteSelection()
         } else {
             super.keyDown(with: event)

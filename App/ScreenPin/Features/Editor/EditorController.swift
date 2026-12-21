@@ -39,6 +39,15 @@ import UniformTypeIdentifiers
         guard let window, window.attachedSheet == nil, let canvas = window.editorContent?.canvas
         else { return }
         guard canvas.textInput?.finish() != false else { return }
+        if command == .crop {
+            if canvas.router.mode == .crop {
+                canvas.router.confirmCrop()
+            } else {
+                canvas.router.beginCrop(canvas.transform.crop)
+            }
+            window.makeFirstResponder(canvas)
+            return
+        }
         if let mode = command.mode {
             canvas.router.select(mode)
             return
@@ -52,8 +61,16 @@ import UniformTypeIdentifiers
 
     private func dispatch(_ command: ToolbarAction, in window: EditorWindow, canvas: CanvasView) {
         switch command {
+        case .zoomIn: canvas.zoomBy(1.25)
+        case .zoomOut: canvas.zoomBy(0.8)
         case .fit: canvas.setZoom(nil)
         case .actualSize: canvas.setZoom(1)
+        default: dispatchOutput(command, in: window)
+        }
+    }
+
+    private func dispatchOutput(_ command: ToolbarAction, in window: EditorWindow) {
+        switch command {
         case .copyImage: copyImage(nil)
         case .savePNG: savePNG(nil)
         case .saveJPEG: saveJPEG(nil)
@@ -63,6 +80,10 @@ import UniformTypeIdentifiers
     }
 
     func display(_ snapshot: DocumentSnapshot, history: (canUndo: Bool, canRedo: Bool)) {
+        if revision != snapshot.contentRevision, window?.editorContent?.canvas.router.mode == .crop
+        {
+            window?.editorContent?.canvas.router.select(.select)
+        }
         revision = snapshot.contentRevision
         let content = window?.editorContent
         content?.canvas.router.load(snapshot.annotations)

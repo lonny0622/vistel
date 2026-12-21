@@ -4,6 +4,8 @@ import ScreenPinCore
 @MainActor final class ToolOptionsView: NSView {
     let color = NSColorWell()
     let width = NSStepper()
+    private let confirm = NSButton(title: "确认裁剪", target: nil, action: nil)
+    private let cancel = NSButton(title: "取消", target: nil, action: nil)
     private let label = NSTextField(labelWithString: "")
     private weak var router: CanvasEventRouter?
     private enum Tool { case stroke, text, mosaic }
@@ -24,6 +26,14 @@ import ScreenPinCore
             addSubview(control)
         }
         addSubview(label)
+        confirm.target = self
+        confirm.action = #selector(confirmCrop)
+        cancel.target = self
+        cancel.action = #selector(cancelCrop)
+        confirm.frame = CGRect(x: 2, y: 1, width: 94, height: 30)
+        cancel.frame = CGRect(x: 96, y: 1, width: 64, height: 30)
+        addSubview(confirm)
+        addSubview(cancel)
         color.frame = CGRect(x: 10, y: 3, width: 36, height: 26)
         label.frame = CGRect(x: 54, y: 6, width: 82, height: 20)
         width.frame = CGRect(x: 136, y: 2, width: 20, height: 28)
@@ -32,11 +42,23 @@ import ScreenPinCore
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
+    @objc private func confirmCrop() { router?.confirmCrop() }
+    @objc private func cancelCrop() { router?.select(.select) }
+
     func update(_ router: CanvasEventRouter) {
         self.router = router
         let kind = router.selection?.kind
         isHidden = kind == nil && (router.mode == .select || router.mode == .pan)
-        color.isHidden = false
+        let cropping = router.mode == .crop
+        confirm.isHidden = !cropping
+        cancel.isHidden = !cropping
+        width.isHidden = cropping
+        label.isHidden = cropping
+        color.isHidden = cropping
+        if cropping {
+            color.deactivate()
+            return
+        }
         if isHidden {
             color.deactivate()
             return

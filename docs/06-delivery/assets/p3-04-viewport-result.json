@@ -1,0 +1,48 @@
+{
+  "task": "P3-04",
+  "status": "通过",
+  "recorded_at": "2026-12-21T16:22:32.594909+08:00",
+  "base_commit": "d295a6b59a34c91d94ae910124380f5915379b70",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>"
+  ],
+  "input_digest": "ca969973e00aef002af0c545801ba916bde2eefdb5be7046cbe054270ae3d4f4",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "app_host_tests": 36,
+  "host_cases": {
+    "AnnotationContentTests/testCancelDuringCompositionKeepsEditorAndCancelAfterwardsDiscardsDraft()": "Passed",
+    "AnnotationContentTests/testMarkedTextAndSingleMultilineCommit()": "Passed",
+    "AnnotationContentTests/testMosaicOnlyAffectsBaseAndUndoRestoresPixels()": "Passed",
+    "AnnotationContentTests/testSingleStrokeSamplingAndInvalidEdits()": "Passed",
+    "CropViewportTests/testCropCancelConfirmCopyAndUndo()": "Passed",
+    "CropViewportTests/testReverseCropMoveEdgesAndCorner()": "Passed",
+    "CropViewportTests/testViewportZoomAndBackingScaleKeepSourceAnchor()": "Passed"
+  },
+  "logs": {
+    "local-results/p3-04/app-tests.json": "c3516dde3585a7cecbef0263a6fe5ad72b258d5f6075302802e07194ce1c6f89",
+    "local-results/p3-04/production-check.json": "1ad51d25285e25d904cc549c067e856b7bbce9ccbff83c2f022d8c8f9070de60"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "A03 物理跨屏 DPI 切换待测，当前只验证两组坐标变换"
+  ]
+}

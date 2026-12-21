@@ -20,6 +20,7 @@ import ScreenPinImaging
         context.translateBy(x: -map.crop.x, y: -map.crop.y)
         let objects = router.visibleObjects
         AnnotationRenderer.draw(objects, in: context)
+        router.crop?.draw(in: context, scale: map.scale)
 
         context.setStrokeColor(NSColor.controlAccentColor.cgColor)
         context.setFillColor(NSColor.white.cgColor)

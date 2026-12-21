@@ -3,7 +3,7 @@ import ScreenPinCore
 
 @MainActor final class CanvasEventRouter {
     enum Mode: Equatable {
-        case select, pan, pen, text, mosaic
+        case select, pan, pen, text, mosaic, crop
         case shape(ShapeTool)
     }
     private enum Gesture {
@@ -23,6 +23,7 @@ import ScreenPinCore
         if case .mosaic(let rect, _) = draft?.kind { return rect }
         return nil
     }
+    private(set) var crop: CropInteraction?
     private var gesture: Gesture?
     private var draft: Annotation?
     private var objects: [Annotation] = []
@@ -48,7 +49,20 @@ import ScreenPinCore
         redraw?()
     }
 
+    func beginCrop(_ bounds: PixelRect) {
+        select(.crop)
+        crop = CropInteraction(crop: bounds)
+        refresh()
+    }
+
+    func confirmCrop() {
+        guard mode == .crop else { return }
+        if let result = crop?.result { commit?(.setCrop(result)) }
+        select(.select)
+    }
+
     func select(_ next: Mode) {
+        crop = nil
         gesture = nil
         draft = nil
         selected = nil
@@ -103,6 +117,10 @@ import ScreenPinCore
         let point = map.sourcePoint(for: location)
         draft = nil
         gesture = nil
+        if mode == .crop {
+            crop?.begin(point, scale: map.scale)
+            return
+        }
         if mode == .pan {
             gesture = .pan(
                 event.locationInWindow,
@@ -113,11 +131,16 @@ import ScreenPinCore
         guard map.imageFrame.contains(location) || (mode == .select && selection != nil) else {
             return
         }
+        beginDrawing(point, on: canvas)
+        refresh()
+    }
+
+    private func beginDrawing(_ point: CGPoint, on canvas: CanvasView) {
         switch mode {
-        case .pan: return
+        case .pan, .crop: return
         case .shape(let tool):
             gesture = .draw(ShapeInteraction(tool: tool, start: point, style: style))
-        case .select: beginSelection(point, scale: map.scale)
+        case .select: beginSelection(point, scale: canvas.transform.scale)
         case .pen:
             let pen = PenInteraction(stroke: style)
             gesture = .pen(pen)
@@ -125,7 +148,6 @@ import ScreenPinCore
         case .text: _ = TextInteraction(at: point, style: textStyle, canvas: canvas)
         case .mosaic: gesture = .mosaic(point)
         }
-        refresh()
     }
 
     private func beginSelection(_ point: CGPoint, scale: CGFloat) {
@@ -142,9 +164,14 @@ import ScreenPinCore
     }
 
     func drag(_ event: NSEvent, on canvas: CanvasView) {
-        guard let gesture else { return }
         let map = canvas.transform
         let point = map.sourcePoint(for: canvas.convert(event.locationInWindow, from: nil))
+        if mode == .crop {
+            crop?.drag(point)
+            redraw?()
+            return
+        }
+        guard let gesture else { return }
         switch gesture {
         case .pan(let origin, let scroll):
             guard let clip = canvas.enclosingScrollView?.contentView else { return }
@@ -178,6 +205,7 @@ import ScreenPinCore
 
     func endDrag(_ event: NSEvent, on canvas: CanvasView) {
         drag(event, on: canvas)
+        crop?.end()
         defer {
             gesture = nil
             draft = nil
