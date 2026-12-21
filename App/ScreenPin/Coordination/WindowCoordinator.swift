@@ -52,15 +52,8 @@ import ScreenPinImaging
             guard !Task.isCancelled else {
                 throw ScreenPinError(.cancelled, operation: "presentDocument")
             }
-            let window = DocumentWindowFactory.makeWindow(image: image)
-            let controller = EditorController(
-                window: window,
-                token: token,
-                documents: documents,
-                output: output
-            )
-            window.commands = controller
-            window.contentView?.menu = controller.makeContextMenu()
+            let window = DocumentWindowFactory.makeWindow(image: image, crop: read.snapshot.crop)
+            bindCommands(to: window, token: token)
             window.delegate = self
             windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
             registry.register(window, owner: .document(token.documentID))
@@ -69,6 +62,22 @@ import ScreenPinImaging
             await images.releaseAll(owner: owner)
             await documents.closeView(token)
             throw error
+        }
+    }
+
+    private func bindCommands(to window: EditorWindow, token: ViewToken) {
+        let controller = EditorController(
+            window: window,
+            token: token,
+            documents: documents,
+            output: output
+        )
+        window.commands = controller
+        let menu = controller.makeContextMenu()
+        window.editorContent?.menu = menu
+        window.editorContent?.canvas.menu = menu
+        window.editorContent?.toolbar.invoke = { [weak controller] action in
+            controller?.perform(action)
         }
     }
 

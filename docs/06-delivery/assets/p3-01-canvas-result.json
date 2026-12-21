@@ -1,0 +1,46 @@
+{
+  "task": "P3-01",
+  "status": "通过",
+  "recorded_at": "2026-12-21T16:00:50.375787+08:00",
+  "base_commit": "cfd59f1f2bafb2da5ede912a4b80af2595a02e69",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "python3 -B scripts/run_sdk_probe.py"
+  ],
+  "input_digest": "26297e9495a9a33301bbc21a0c695ea44085c1f9acc21bd9966d554f7372e423",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+  ],
+  "app_host_tests": 25,
+  "host_cases": {
+    "EditorCanvasTests/testCopyShortcutRespectsTextResponderAndExplicitImageCopy()": "Passed",
+    "EditorCanvasTests/testCropCoordinatesRoundTripAtBackingScaleAndFit()": "Passed",
+    "EditorCanvasTests/testToolbarAndEscapeUseTheSameModeAndOverflowKeepsClose()": "Passed"
+  },
+  "logs": {
+    "local-results/p3-01/app-tests.json": "888643253ae599717b2014943b8af6cd8ad2c4aaff863a2f9f16de7b206d2d47",
+    "local-results/p3-01/sdk-check.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "local-results/p3-01/production-check.json": "b8a44ebfe0a95465eab2529760e9188372f9071f4b26a60b13116ebd94d2c03f"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板"
+  ],
+  "sdk_probe_exit": 0
+}

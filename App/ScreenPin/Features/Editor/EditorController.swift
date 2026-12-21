@@ -28,6 +28,24 @@ import UniformTypeIdentifiers
         return menu
     }
 
+    func perform(_ command: ToolbarAction) {
+        guard let window, window.attachedSheet == nil, let canvas = window.editorContent?.canvas
+        else { return }
+        dispatch(command, in: window, canvas: canvas)
+    }
+
+    private func dispatch(_ command: ToolbarAction, in window: EditorWindow, canvas: CanvasView) {
+        switch command {
+        case .select, .pan: canvas.router.select(command == .pan ? .pan : .select)
+        case .fit: canvas.setZoom(nil)
+        case .actualSize: canvas.setZoom(1)
+        case .copyImage: copyImage(nil)
+        case .savePNG: savePNG(nil)
+        case .saveJPEG: saveJPEG(nil)
+        case .close: window.performClose(nil)
+        }
+    }
+
     func copyAndClose(_ request: ImageExportRequest) async throws(ScreenPinError) -> ExportReceipt {
         guard request.documentID == token.documentID else {
             throw ScreenPinError(.invalidInput, operation: "copyAndCloseDocument")

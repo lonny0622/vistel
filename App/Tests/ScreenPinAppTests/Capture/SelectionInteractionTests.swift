@@ -39,7 +39,7 @@ final class SelectionInteractionTests: XCTestCase {
         try sendReturn(to: overlay)
         try await waitFor { root.registry.windows(ownedBy: .session(token.id)).isEmpty }
         let document = try await pending.value
-        let view = try XCTUnwrap(document.contentView as? NSImageView)
+        let view = try XCTUnwrap((document.contentView as? EditorContentView)?.canvas.preview)
         let image = try XCTUnwrap(
             view.image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         )

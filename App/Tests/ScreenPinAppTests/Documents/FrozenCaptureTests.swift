@@ -70,7 +70,7 @@ final class FrozenCaptureTests: XCTestCase {
     }
 
     @MainActor private func displayedPixels(in window: NSWindow) throws -> Data {
-        let view = try XCTUnwrap(window.contentView as? NSImageView)
+        let view = try XCTUnwrap((window.contentView as? EditorContentView)?.canvas.preview)
         let image = try XCTUnwrap(
             view.image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         )

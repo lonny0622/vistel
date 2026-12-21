@@ -1,0 +1,90 @@
+import AppKit
+import ScreenPinCore
+import XCTest
+
+@testable import ScreenPinApp
+
+final class EditorCanvasTests: XCTestCase {
+    func testCropCoordinatesRoundTripAtBackingScaleAndFit() throws {
+        let crop = try PixelRect(x: 42, y: 13, width: 800, height: 400)
+        let frame = CGSize(width: 600, height: 360)
+        let retina = CanvasTransform(crop: crop, viewport: frame, backingScale: 2, zoom: 1)
+        XCTAssertEqual(retina.imageFrame, CGRect(x: 100, y: 80, width: 400, height: 200))
+        let point = CGPoint(x: 130, y: 213)
+        XCTAssertEqual(retina.sourcePoint(for: retina.viewPoint(for: point)), point)
+        let fit = CanvasTransform(crop: crop, viewport: frame, backingScale: 1, zoom: nil)
+        XCTAssertEqual(fit.imageFrame, CGRect(x: 0, y: 30, width: 600, height: 300))
+        XCTAssertEqual(fit.sourcePoint(for: fit.viewPoint(for: point)), point)
+    }
+
+    @MainActor func testToolbarAndEscapeUseTheSameModeAndOverflowKeepsClose() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        let content = try XCTUnwrap(target.window.editorContent)
+        content.layoutSubtreeIfNeeded()
+        let toolbar = content.toolbar
+        let pan = try XCTUnwrap(toolbar.buttons[.pan])
+        pan.performClick(nil)
+        XCTAssertEqual(content.canvas.router.mode, .pan)
+        XCTAssertEqual(pan.state, .on)
+        XCTAssertEqual(toolbar.buttons[.select]?.state, .off)
+        content.canvas.cancelOperation(nil)
+        XCTAssertEqual(content.canvas.router.mode, .select)
+        XCTAssertEqual(toolbar.buttons[.select]?.state, .on)
+        target.window.setContentSize(NSSize(width: 164, height: 220))
+        content.layoutSubtreeIfNeeded()
+        let close = try XCTUnwrap(toolbar.buttons[.close])
+        XCTAssertFalse(close.isHidden)
+        XCTAssertTrue(toolbar.bounds.contains(close.frame))
+        let menu = toolbar.overflowMenu()
+        XCTAssertTrue(menu.items.contains { $0.title == "复制图片" })
+        XCTAssertTrue(menu.items.contains { $0.title == "保存 JPEG…" })
+        close.performClick(nil)
+        XCTAssertFalse(target.window.isVisible)
+    }
+
+    @MainActor func testCopyShortcutRespectsTextResponderAndExplicitImageCopy() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        let text = CopyRecordingTextView(frame: NSRect(x: 0, y: 0, width: 150, height: 44))
+        text.string = "屏笺"
+        target.window.contentView?.addSubview(text)
+        XCTAssertTrue(target.window.makeFirstResponder(text))
+        let event = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: .command,
+                timestamp: 0,
+                windowNumber: target.window.windowNumber,
+                context: nil,
+                characters: "c",
+                charactersIgnoringModifiers: "c",
+                isARepeat: false,
+                keyCode: 8
+            )
+        )
+        text.setSelectedRange(NSRange(location: 0, length: 0))
+        XCTAssertTrue(target.window.performKeyEquivalent(with: event))
+        XCTAssertEqual(text.copies, 0)
+        text.setSelectedRange(NSRange(location: 0, length: 2))
+        XCTAssertTrue(target.window.performKeyEquivalent(with: event))
+        XCTAssertEqual(text.copies, 1)
+        XCTAssertEqual(fixture.clipboard.writes, 0)
+        target.editor.perform(.copyImage)
+        let deadline = ContinuousClock.now + .seconds(3)
+        while fixture.clipboard.writes == 0, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(fixture.clipboard.writes, 1)
+        XCTAssertTrue(target.window.isVisible)
+    }
+}
+
+@MainActor private final class CopyRecordingTextView: NSTextView {
+    private(set) var copies = 0
+
+    override func copy(_ sender: Any?) { copies += 1 }
+}

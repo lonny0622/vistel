@@ -1,13 +1,14 @@
 import AppKit
+import ScreenPinCore
 
 @MainActor enum DocumentWindowFactory {
-    static func makeWindow(image: CGImage) -> EditorWindow {
+    static func makeWindow(image: CGImage, crop: PixelRect) -> EditorWindow {
         let size = NSSize(width: image.width, height: image.height)
         let frame = CGRect(
             x: 0,
             y: 0,
-            width: min(768, max(240, size.width)),
-            height: min(512, max(160, size.height))
+            width: min(900, max(360, size.width)),
+            height: min(620, max(220, size.height + 44))
         )
         let window = EditorWindow(
             contentRect: frame,
@@ -17,11 +18,8 @@ import AppKit
         )
         window.title = "屏笺"
         window.isReleasedWhenClosed = false
-        let imageView = NSImageView(frame: frame)
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        imageView.image = NSImage(cgImage: image, size: size)
-        imageView.setAccessibilityLabel("图像预览")
-        window.contentView = imageView
+        window.contentMinSize = NSSize(width: 160, height: 120)
+        window.contentView = EditorContentView(frame: frame, image: image, crop: crop)
         window.center()
         return window
     }

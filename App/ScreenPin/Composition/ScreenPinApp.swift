@@ -5,6 +5,13 @@ import ScreenPinMacPlatform
     static func main() {
         let application = NSApplication.shared
         guard let identifier = Bundle.main.bundleIdentifier else { return }
+        if identifier == "local.snaprill.screenpin.development",
+            CommandLine.arguments.dropFirst().contains("--check-screen-recording")
+        {
+            let allowed = PermissionService().screenRecordingAllowed
+            print("screen_recording_allowed=\(allowed)")
+            return
+        }
         let lockURL = FileManager.default.temporaryDirectory.appendingPathComponent(
             "\(identifier).lock"
         )

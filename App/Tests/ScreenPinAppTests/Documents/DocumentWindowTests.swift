@@ -23,7 +23,7 @@ final class DocumentWindowTests: XCTestCase {
         let window = try await composition.prepareClipboardImage(
             from: ClipboardReader(pasteboard: board)
         )
-        let imageView = try XCTUnwrap(window.contentView as? NSImageView)
+        let imageView = try XCTUnwrap((window.contentView as? EditorContentView)?.canvas.preview)
         let rendered = try XCTUnwrap(
             imageView.image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         )
@@ -70,7 +70,9 @@ final class DocumentWindowTests: XCTestCase {
         let window = try await composition.presentImage(image, origin: .screenshot)
         XCTAssertTrue(window.isVisible)
         do {
-            let imageView = try XCTUnwrap(window.contentView as? NSImageView)
+            let imageView = try XCTUnwrap(
+                (window.contentView as? EditorContentView)?.canvas.preview
+            )
             let displayed = try XCTUnwrap(imageView.image)
             XCTAssertEqual(displayed.size, NSSize(width: 2, height: 2))
             let cgImage = try XCTUnwrap(
