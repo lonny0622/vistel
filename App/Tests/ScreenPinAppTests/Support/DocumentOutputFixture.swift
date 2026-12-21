@@ -147,6 +147,8 @@ actor PausingCheckoutRaster: RasterPort {
 
     func releaseAll(owner: LeaseOwner) async { await images.releaseAll(owner: owner) }
 
+    var checkoutPaused: Bool { waiting != nil }
+
     func pauseNextCheckout() { shouldPause = true }
 
     func waitForCheckout() async {

@@ -1,0 +1,97 @@
+{
+  "task": "P4-05",
+  "status": "受限",
+  "recorded_at": "2026-12-21T17:25:54.110865+08:00",
+  "base_commit": "54ad452a414d27a615219d63e905e381cd53b9dc",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>"
+  ],
+  "input_digest": "f1a7b8f1ecc4547891d8ab38da7824928daf54666ac6c6bd7a51cfb70a64ab72",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines"
+  ],
+  "app_host_tests": 60,
+  "host_cases": {
+    "ImageAnalysisQueueTests/testCancellationDoesNotPublishLateResult()": "Passed",
+    "ImageAnalysisQueueTests/testRealEmptyImageAndGenerationRejection()": "Passed",
+    "ImageAnalysisQueueTests/testTimeoutKeepsSlotUntilLateResultReturns()": "Passed",
+    "ImageAnalysisQueueTests/testTransparentEmptyImage()": "Passed",
+    "OCRMappingTests/testLongVisibleTilesAndScaledCoordinates()": "Passed",
+    "OCRMappingTests/testNativeOverlayUsesFlattenedRevisionAndCrop()": "Passed",
+    "OCRMappingTests/testOverlapCentersAndCharges()": "Passed",
+    "OCRModeTests/testPinSelectionZoomAndCrop()": "Passed",
+    "OCRModeTests/testSingleButtonAndEscapeBackToArrow()": "Passed",
+    "OCRRegressionTests/testCompetingWindowsAndCloseDuringVision()": "Passed",
+    "OCRRegressionTests/testEditUndoAndCloseWhilePreparingSnapshot()": "Passed",
+    "OCRRegressionTests/testEmptyReturnsToEditingAndFinePrintHasHint()": "Passed",
+    "OCRSelectionTests/testLongContinuousSelectionAndCopy()": "Passed",
+    "OCRSelectionTests/testNativeSelectionAndFailure()": "Passed",
+    "OCRSelectionTests/testNativeWindowDragThreeLines()": "Skipped",
+    "OCRSelectionTests/testTwentyThousandMixedSelectionAndZoom()": "Passed"
+  },
+  "logs": {
+    "local-results/p4-05/app-tests.json": "db853f51100a79957517e0c6badaf2fb2bf5255b8501c47904886746a891fe87",
+    "local-results/p4-05/production-check.json": "4f90ae7baa1e7c31371952a037ce76d36ecbb9339e19ba52adddafbd9d234e1b",
+    "local-results/p4-05/foreground-attempt.json": "bc1effbb091f060866fac7c7030ba8b54f00df4b85b589966b38622e91796456"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "P3 剩余桌面回归待测",
+    "前台 VisionKit 短图三行拖选待复验",
+    "通用剪贴板非空，未覆盖其内容",
+    "光标及放大镜桌面目视确认待测",
+    "单屏环境，物理换屏待测",
+    "复杂分栏、细字准确率及比例字体的插入点位置仍有限制"
+  ],
+  "app_host_results": {
+    "passed": 59,
+    "skipped": 1,
+    "failed": 0
+  },
+  "initial_native_drag": {
+    "result": "Failed",
+    "app_active": false,
+    "editor_key_window": false,
+    "hit_text_view": true,
+    "selection_empty": true,
+    "final_gate": "Skipped"
+  },
+  "samples": {
+    "long_image_heights_px": [
+      7600,
+      20000
+    ],
+    "minimum_scroll_viewports": 3,
+    "last_line_display_zooms": [
+      0.1,
+      1,
+      2
+    ],
+    "fine_font_size": 14,
+    "measured_screen_count": 1
+  },
+  "signing_recheck": {
+    "pinned_leaf_match": true,
+    "old_bundle_strict_verify_exit": 0,
+    "apple_development_expiry_utc": "2026-12-16T06:09:33Z",
+    "valid_code_signing_identities": 0,
+    "replacement_installed": false
+  }
+}
