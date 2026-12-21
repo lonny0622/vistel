@@ -11,6 +11,8 @@ import ScreenPinMacPlatform
     private(set) var status: OCRStatus = .idle
     private(set) var snapshot: OCRSnapshot?
     private(set) var result: LiveTextResult?
+    private(set) weak var view: OCRViewState?
+    private var attempt: OperationID?
     private var lastGeneration: UInt64 = 0
     private var analysis: Task<Result<LiveTextResult, ScreenPinError>, Never>?
 
@@ -19,6 +21,66 @@ import ScreenPinMacPlatform
         self.images = images
         self.queue = queue
         adapter = LiveTextImageAdapter(images: images)
+    }
+
+    func present(_ id: DocumentID, on canvas: CanvasView) async throws(ScreenPinError)
+        -> OCRSessionKey
+    {
+        stop()
+        guard lastGeneration < UInt64.max else {
+            throw ScreenPinError(.resourceLimit, operation: "ocrGeneration")
+        }
+        let token = OperationID()
+        attempt = token
+        status = .analyzing
+        do throws(ScreenPinError) {
+            let input = try await prepare(id, token: token)
+            let key = try await enterOCR(input)
+            let image = try await images.presentationCGImage(input.image)
+            let current = try await documents.snapshot(id)
+            try validate(input, current: current)
+            guard let result, attempt == token, canvas.window != nil,
+                canvas.transform.crop == input.sourceCrop
+            else { throw ScreenPinError(.staleRevision, operation: "ocrCanvas") }
+            let bound = OCRViewState(input: input, image: image, result: result, canvas: canvas)
+            view = bound
+            return key
+        } catch {
+            if attempt == token {
+                stop()
+                status = error.code == .cancelled ? .idle : .failed(error)
+            }
+            throw error
+        }
+    }
+
+    private func prepare(_ id: DocumentID, token: OperationID) async throws(ScreenPinError)
+        -> OCRSnapshot
+    {
+        let owner = LeaseOwner.operation(token)
+        do throws(ScreenPinError) {
+            let read = try await documents.checkout(id, owner: owner)
+            let image = try await images.render(read, purpose: .ocr, owner: owner)
+            await images.release(read.source.leaseID)
+            guard !Task.isCancelled, attempt == token else {
+                throw ScreenPinError(.cancelled, operation: "prepareOCR")
+            }
+            let key = OCRSessionKey(
+                documentID: id,
+                contentRevision: read.snapshot.contentRevision,
+                generation: lastGeneration + 1
+            )
+            return OCRSnapshot(key: key, image: image, sourceCrop: read.snapshot.crop)
+        } catch {
+            await images.releaseAll(owner: owner)
+            throw error
+        }
+    }
+
+    func stop() {
+        attempt = nil
+        if let snapshot { exitOCR(snapshot.key) }
+        status = .idle
     }
 
     /// Consumes the snapshot's lease, including on rejection. Worker owns an independent retain.
@@ -84,6 +146,8 @@ import ScreenPinMacPlatform
 
     func exitOCR(_ key: OCRSessionKey) {
         guard let snapshot, snapshot.key == key else { return }
+        view?.clear()
+        view = nil
         analysis?.cancel()
         analysis = nil
         result = nil

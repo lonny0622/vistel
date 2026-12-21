@@ -83,6 +83,7 @@ import ScreenPinImaging
             documents: documents,
             output: output
         )
+        controller.ocr = OCRCoordinator(documents: documents, images: images)
         window.commands = controller
         window.editorContent?.canvas.router.commit = { [weak controller] mutation in
             controller?.enqueue(.edit(mutation))

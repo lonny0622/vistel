@@ -3,6 +3,7 @@ import ScreenPinCore
 
 @MainActor final class CanvasView: NSView {
     var textInput: TextInteraction? { subviews.compactMap { $0 as? TextInteraction }.first }
+    private(set) weak var ocr: OCRViewState?
     let router = CanvasEventRouter()
     private let handles = SelectionHandlesView()
     let preview = NSImageView()
@@ -46,6 +47,14 @@ import ScreenPinCore
         updateLayout()
     }
 
+    func installOCR(_ view: OCRViewState?) {
+        ocr?.removeFromSuperview()
+        ocr = view
+        preview.isHidden = view != nil
+        handles.isHidden = view != nil
+        if let view { addSubview(view) }
+    }
+
     func updateLayout() {
         guard let clip = enclosingScrollView?.contentView, !clip.bounds.isEmpty else { return }
         transform = CanvasTransform(
@@ -57,6 +66,7 @@ import ScreenPinCore
         setFrameSize(transform.documentSize)
         preview.frame = transform.imageFrame
         textInput?.reposition(transform)
+        ocr?.update(transform)
         handles.frame = bounds
         handles.needsDisplay = true
         window?.invalidateCursorRects(for: self)

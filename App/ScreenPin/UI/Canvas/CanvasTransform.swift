@@ -39,3 +39,58 @@ struct CanvasTransform {
         )
     }
 }
+
+extension CanvasTransform {
+    func analysisPoint(_ point: CGPoint, size: PixelSize) -> CGPoint {
+        let pixel = sourcePoint(for: point)
+        return CGPoint(
+            x: (pixel.x - crop.x) * Double(size.width) / crop.width,
+            y: (pixel.y - crop.y) * Double(size.height) / crop.height
+        )
+    }
+
+    func analysisFrame(_ rect: CGRect, size: PixelSize) -> CGRect {
+        let origin = viewPoint(
+            for: CGPoint(
+                x: crop.x + rect.minX * crop.width / Double(size.width),
+                y: crop.y + rect.minY * crop.height / Double(size.height)
+            )
+        )
+        return CGRect(
+            origin: origin,
+            size: CGSize(
+                width: rect.width * imageFrame.width / Double(size.width),
+                height: rect.height * imageFrame.height / Double(size.height)
+            )
+        )
+    }
+
+    func visibleTiles(in region: CGRect, size: PixelSize, backing: CGFloat) -> [CGRect] {
+        let clipped = imageFrame.intersection(region)
+        guard !clipped.isEmpty else { return [] }
+        let first = analysisPoint(clipped.origin, size: size)
+        let last = analysisPoint(CGPoint(x: clipped.maxX, y: clipped.maxY), size: size)
+        let limit = Double(Limits.maxPreviewEdge)
+        let ratio =
+            max(imageFrame.width / Double(size.width), imageFrame.height / Double(size.height))
+            * backing
+        let edge = max(1, Int(limit / max(1, ratio)))
+        let source = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        let visible = CGRect(
+            x: first.x,
+            y: first.y,
+            width: last.x - first.x,
+            height: last.y - first.y
+        ).integral.intersection(source)
+        guard !visible.isEmpty else { return [] }
+        var tiles: [CGRect] = []
+        for row in stride(from: Int(visible.minY), to: Int(visible.maxY), by: edge) {
+            for column in stride(from: Int(visible.minX), to: Int(visible.maxX), by: edge) {
+                tiles.append(
+                    CGRect(x: column, y: row, width: edge, height: edge).intersection(visible)
+                )
+            }
+        }
+        return tiles
+    }
+}

@@ -65,6 +65,9 @@
 		C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0709E1DB83B40D0F721A04EE; };
 		03407592C4899A93E3BD20AB /* OCRCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4428FE4993A72A574E6512E7; };
 		2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 666A62ABFB21AC2A3C2BFDCA; };
+		B082A04C4EE4951717415D0F /* OCRViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466EEB9A245BBE7092BEB811; };
+		212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17ADA26FC07616077C569F3; };
+		37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4D3B34576A66332B998F94; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -126,6 +129,9 @@
 		0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/EditorRegressionTests.swift; sourceTree = "<group>"; };
 		4428FE4993A72A574E6512E7 /* OCRCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRCoordinator.swift; sourceTree = "<group>"; };
 		666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/ImageAnalysisQueueTests.swift; sourceTree = "<group>"; };
+		466EEB9A245BBE7092BEB811 /* OCRViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRViewState.swift; sourceTree = "<group>"; };
+		C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/OCRMappingTests.swift; sourceTree = "<group>"; };
+		7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/OCRImageFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -152,6 +158,7 @@
 				A000000000000000000000A5 /* MagnifierView.swift */,
 				A000000000000000000000A6 /* EditorController.swift */,
 				A000000000000000000000A7 /* EditorWindow.swift */,
+				466EEB9A245BBE7092BEB811 /* OCRViewState.swift */,
 				4428FE4993A72A574E6512E7 /* OCRCoordinator.swift */,
 				FDEB02140F6D6C95B2D3321C /* ToolbarViewState.swift */,
 				AF8C41D9CAE02F2EB21D8BBB /* PinContextMenu.swift */,
@@ -187,7 +194,7 @@
 		};
 		A00000000000000000000022 /* ScreenPinAppTests */ = {
 			isa = PBXGroup;
-			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */, 666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */, 0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */, AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */, 869AE45563879E905AF849F7 /* PinWindowTests.swift */, F56EA80F386CF93D0E25485C /* CropViewportTests.swift */, F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */, E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */, 30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */,);
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */, 7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */, C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */, 666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */, 0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */, AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */, 869AE45563879E905AF849F7 /* PinWindowTests.swift */, F56EA80F386CF93D0E25485C /* CropViewportTests.swift */, F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */, E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */, 30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */,);
 			name = ScreenPinAppTests;
 			path = Tests/ScreenPinAppTests;
 			sourceTree = "<group>";
@@ -269,6 +276,7 @@
 				A00000000000000000000095 /* MagnifierView.swift in Sources */,
 				A00000000000000000000096 /* EditorController.swift in Sources */,
 				A00000000000000000000097 /* EditorWindow.swift in Sources */,
+				B082A04C4EE4951717415D0F /* OCRViewState.swift in Sources */,
 				03407592C4899A93E3BD20AB /* OCRCoordinator.swift in Sources */,
 				3075E31E93A29BA81C788245 /* ToolbarViewState.swift in Sources */,
 				1652A58C46871716B9A957E2 /* PinContextMenu.swift in Sources */,
@@ -304,7 +312,7 @@
 		A00000000000000000000041 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */, 2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */, C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */, FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */, 4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */, B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */, D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */, EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */, C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */,);
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */, 37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */, 212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */, 2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */, C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */, FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */, 4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */, B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */, D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */, EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */, C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

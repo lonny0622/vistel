@@ -1,0 +1,51 @@
+{
+  "task": "P4-02",
+  "status": "通过",
+  "recorded_at": "2026-12-21T17:09:05.815388+08:00",
+  "base_commit": "b8011c6ea4be11364548f0c8aa431e7d19987d69",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/check_docs.py",
+    "xcrun xcresulttool get test-results tests --path <xcresult>",
+    "python3 -B scripts/run_sdk_probe.py"
+  ],
+  "input_digest": "10157d76c456f62d8f84363485f92bf07118dc9afab42649262da2b956f461e8",
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "app_host_tests": 51,
+  "host_cases": {
+    "ImageAnalysisQueueTests/testCancellationDoesNotPublishLateResult()": "Passed",
+    "ImageAnalysisQueueTests/testRealEmptyImageAndGenerationRejection()": "Passed",
+    "ImageAnalysisQueueTests/testTimeoutKeepsSlotUntilLateResultReturns()": "Passed",
+    "ImageAnalysisQueueTests/testTransparentEmptyImage()": "Passed",
+    "OCRMappingTests/testLongVisibleTilesAndScaledCoordinates()": "Passed",
+    "OCRMappingTests/testNativeOverlayUsesFlattenedRevisionAndCrop()": "Passed",
+    "OCRMappingTests/testOverlapCentersAndCharges()": "Passed"
+  },
+  "logs": {
+    "local-results/p4-02/app-tests.json": "bd4da867145347dfa24c2e69f0a38ff7de8df00d7c8fb2f28dc9004bfd27f738",
+    "local-results/p4-02/sdk-check.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "local-results/p4-02/production-check.json": "6b296c373afc818e882628bf5a86ba9433daf95d060ba776bdb669dfa5dd2bd5"
+  },
+  "limitations": [
+    "A01 物理双屏待测",
+    "原签名身份过期，签名开发版实际录屏和三种截图交互待补",
+    "测试使用自造素材和命名剪贴板",
+    "P3 剩余桌面回归待测"
+  ],
+  "sdk_probe_exit": 0
+}

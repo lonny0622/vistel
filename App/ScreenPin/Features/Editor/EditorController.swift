@@ -14,6 +14,7 @@ import UniformTypeIdentifiers
     }
     var transfer: (() async throws(ScreenPinError) -> Void)?
     private(set) var transferring = false
+    var ocr: OCRCoordinator?
     var viewState: EditorViewState?
     private var revision: UInt64 = 0
     private(set) var pending: Task<Void, Never>?
@@ -112,6 +113,7 @@ import UniformTypeIdentifiers
 
     func enqueue(_ change: Change) {
         guard !transferring else { return }
+        ocr?.stop()
         let previous = pending
         pending = Task { @MainActor [weak self] in
             await previous?.value
@@ -168,6 +170,7 @@ import UniformTypeIdentifiers
     }
 
     func invalidate() {
+        ocr?.stop()
         pending?.cancel()
         action?.cancel()
         savePanel?.cancel(nil)
