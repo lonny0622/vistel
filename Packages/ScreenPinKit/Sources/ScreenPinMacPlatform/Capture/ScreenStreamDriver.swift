@@ -122,6 +122,30 @@ final class ScreenStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate, Send
         sink.finish()
     }
 
+    /// Independently capture a fresh frame using the same BGRA conversion as the live stream.
+    @MainActor static func verificationImage(
+        _ filter: SCContentFilter,
+        _ config: SCStreamConfiguration
+    ) async throws -> CGImage {
+        config.pixelFormat = kCVPixelFormatType_32BGRA
+        return try await withCheckedThrowingContinuation { continuation in
+            SCScreenshotManager.captureSampleBuffer(contentFilter: filter, configuration: config) {
+                sample,
+                error in
+                guard error == nil, let sample, CMSampleBufferIsValid(sample),
+                    CMSampleBufferDataIsReady(sample), let pixels = sample.imageBuffer,
+                    let image = Self.image(pixels)
+                else {
+                    continuation.resume(
+                        throwing: ScreenPinError(.captureFailed, operation: "verifySample")
+                    )
+                    return
+                }
+                continuation.resume(returning: image)
+            }
+        }
+    }
+
     /// The provider borrows a read-locked SDK buffer, including when a queued frame is dropped.
     /// Its release callback balances both the lock and the retained reference on any thread.
     static func image(_ pixels: CVPixelBuffer) -> CGImage? {

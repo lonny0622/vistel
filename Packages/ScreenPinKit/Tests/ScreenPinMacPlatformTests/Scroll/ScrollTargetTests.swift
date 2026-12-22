@@ -239,3 +239,45 @@ import Testing
     #expect(passive([row(101, 9, box), full]) != original)
     #expect(passive([row(102, 9, box), full]) == nil)
 }
+
+@MainActor @Test func scrollTargetRequiresIndependentEvidenceForInvisibleDockSurface() {
+    typealias Validator = ForegroundTargetValidator
+    let screen = CGRect(x: -2000, y: 0, width: 2000, height: 1200)
+    let box = CGRect(x: -1500, y: 40, width: 300, height: 500)
+    func row(_ owner: Int32, _ layer: Int, _ number: UInt32, _ rect: CGRect) -> [String: Any] {
+        [
+            kCGWindowBounds as String: rect.dictionaryRepresentation,
+            kCGWindowOwnerPID as String: owner, kCGWindowNumber as String: number,
+            kCGWindowLayer as String: layer,
+        ]
+    }
+    let level = Int(CGWindowLevelForKey(.dockWindow))
+    let surface = row(102, level, 8, screen)
+    let target = row(101, 0, 7, box)
+    func accepts(_ covers: [[String: Any]], visible: Set<UInt32> = [7], miss: CGPoint? = nil)
+        -> Bool
+    {
+        let visibility = Validator.Visibility(
+            display: screen,
+            visible: visible,
+            isDock: { $0 == 102 },
+            hit: { $0 == miss ? 8 : 7 }
+        )
+        return Validator.firstHit(
+            in: covers + [target],
+            selection: box,
+            pid: 101,
+            visibility: visibility
+        )?.id.rawValue == 7
+    }
+    #expect(accepts([surface]))
+    #expect(!accepts([surface], visible: []))
+    #expect(!accepts([surface], visible: [7, 8]))
+    #expect(!accepts([surface], miss: CGPoint(x: box.midX, y: box.midY)))
+    #expect(!accepts([surface], miss: CGPoint(x: box.minX + 15, y: box.minY + 25)))
+    #expect(!accepts([row(103, level, 9, screen)]))
+    #expect(!accepts([row(102, level, 8, box)]))
+    #expect(!accepts([row(102, 23, 8, screen)]))
+    #expect(!accepts([surface, row(103, 0, 9, box)]))
+    #expect(!accepts([surface, [:]]))
+}

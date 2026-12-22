@@ -189,3 +189,19 @@ import Testing
     #expect(output == fixture.rows(offset: 0, content: .texture, length: 153))
     await fixture.end()
 }
+
+@Test func stitchRowComparisonRespectsPaddingAndEveryChannel() {
+    let first: [UInt8] = [0, 1, 2, 3, 90, 91, 4, 5, 6, 7, 92, 93]
+    let second: [UInt8] = [0, 1, 2, 3, 4, 5, 6, 8]
+    first.withUnsafeBytes { lhs in
+        second.withUnsafeBytes { rhs in
+            let padded = FrameFingerprint(bytes: lhs, stride: 6, width: 1, height: 2)
+            let compact = FrameFingerprint(bytes: rhs, stride: 4, width: 1, height: 2)
+            #expect(padded.sameRow(0, as: compact))
+            #expect(!padded.sameRow(1, as: compact))
+            #expect(!padded.sameRow(2, as: compact))
+            #expect(!padded.sameRow(Int.max, as: compact))
+            #expect(!padded.sameRow(-1, as: compact))
+        }
+    }
+}

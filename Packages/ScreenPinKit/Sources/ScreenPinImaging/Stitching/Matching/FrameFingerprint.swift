@@ -24,11 +24,15 @@ struct FrameFingerprint {
     }
 
     func sameRow(_ row: Int, as other: Self) -> Bool {
-        let length = width * 4
-        let first = row * stride
-        let second = row * other.stride
-        return bytes[first..<(first + length)].elementsEqual(
-            other.bytes[second..<(second + length)]
-        )
+        guard row >= 0, row < height, row < other.height, width > 0, width == other.width,
+            stride > 0, other.stride > 0, width <= min(stride, other.stride) / 4,
+            row < bytes.count / stride, row < other.bytes.count / other.stride,
+            let lhs = bytes.baseAddress, let rhs = other.bytes.baseAddress
+        else { return false }
+        return memcmp(
+            lhs.advanced(by: row * stride),
+            rhs.advanced(by: row * other.stride),
+            width * 4
+        ) == 0
     }
 }

@@ -191,13 +191,16 @@ final class ChromeScrollTests: XCTestCase {
         XCTAssertEqual(before.offset, 0)
         try await session.startScroll(request)
         try await session.confirmScrollTarget(token)
-        if case .running(let progress) = await session.state, progress.mode == .manual {
-            print("trial_fallback", progress.image.size)
+        try await advance(token)
+        let final = await session.state
+        if case .running(let progress) = final, progress.mode == .manual {
+            let page = try await fixture.read()
+            XCTAssertEqual(page.offset, 0)
+            XCTAssertEqual(progress.image.revision, 1)
+            print("trial_fallback", progress.image.size, page)
             try await pageMotion(token)
             return
         }
-        try await advance(token)
-        let final = await session.state
         print("trial_final", final)
         guard case .finished(_, let reason) = final else {
             throw ScreenPinError(.captureFailed, operation: "chromeBottom")
@@ -286,7 +289,7 @@ final class ChromeScrollTests: XCTestCase {
         do { try fixture.check(target) } catch {
             throw ScreenPinError(.targetLost, operation: "unexpectedChromeWindow")
         }
-        print("trial_distance", distance)
         try await resolver.scrollOnce(target: target, distance: distance, token: token)
+        print("trial_delivered", target.driver, distance)
     }
 }

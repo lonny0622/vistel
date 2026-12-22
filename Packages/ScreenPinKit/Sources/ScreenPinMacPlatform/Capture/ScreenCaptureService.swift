@@ -188,10 +188,14 @@ import ScreenPinImaging
         config.ignoreShadowsDisplay = window != nil
         let image: CGImage
         do {
-            image = try await SCScreenshotManager.captureImage(
-                contentFilter: filter,
-                configuration: config
-            )
+            if crop != nil {
+                image = try await ScreenStreamOutput.verificationImage(filter, config)
+            } else {
+                image = try await SCScreenshotManager.captureImage(
+                    contentFilter: filter,
+                    configuration: config
+                )
+            }
         } catch { throw sdkFailure() }
         guard image.width == config.width, image.height == config.height else {
             throw ScreenPinError(.displayChanged, operation: "captureDimensions", retryable: true)

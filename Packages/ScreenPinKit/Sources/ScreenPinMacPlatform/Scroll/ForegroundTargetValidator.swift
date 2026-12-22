@@ -33,7 +33,11 @@ import ScreenPinCore
         guard display.contains(selection), let foreground = NSWorkspace.shared.frontmostApplication,
             foreground.processIdentifier != ProcessInfo.processInfo.processIdentifier,
             foreground.activationPolicy == .regular,
-            let row = Self.frontWindow(over: selection, pid: foreground.processIdentifier),
+            let row = Self.frontWindow(
+                over: selection,
+                pid: foreground.processIdentifier,
+                in: space
+            ),
             let focus = AXScrollDriver.focus(pid: row.pid, bounds: row.bounds, selection: selection)
         else { return nil }
         let bounds = try ScreenCoordinateMapper.appKitWindowBounds(
@@ -66,8 +70,14 @@ import ScreenPinCore
         do {
             guard try capture.captureSpace(for: space.displayID) == space else { return false }
             let display = CGDisplayBounds(space.displayID.rawValue)
-            let anchor = CGRect(origin: observation.point, size: CGSize(width: 1, height: 1))
-            guard let row = Self.frontWindow(over: anchor, pid: window.pid), row.id == window.id
+            let anchor = CGRect(
+                x: observation.point.x - 0.5,
+                y: observation.point.y - 0.5,
+                width: 1,
+                height: 1
+            )
+            guard let row = Self.frontWindow(over: anchor, pid: window.pid, in: space),
+                row.id == window.id
             else { return false }
             return try ScreenCoordinateMapper.appKitWindowBounds(
                 row.bounds,
@@ -116,23 +126,85 @@ import ScreenPinCore
         return nil
     }
 
-    static func frontWindow(over selection: CGRect, pid: pid_t) -> Row? {
-        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-        return firstHit(in: rows, selection: selection, pid: pid)
+    /// Window Server can list an invisible, screen-sized Dock backing window above all apps.
+    /// Recheck both window lists and actual mouse hits on every observation, including delivery.
+    struct Visibility {
+        let display: CGRect
+        let visible: Set<CGWindowID>
+        let isDock: (pid_t) -> Bool
+        let hit: (CGPoint) -> Int
+
+        func confirms(_ target: CGWindowID, over selection: CGRect) -> Bool {
+            guard visible.contains(target) else { return false }
+            for x in [0.05, 0.5, 0.95] {
+                for y in [0.05, 0.5, 0.95] {
+                    let point = CGPoint(
+                        x: selection.minX + selection.width * x,
+                        y: selection.minY + selection.height * y
+                    )
+                    guard hit(point) == Int(target) else { return false }
+                }
+            }
+            return true
+        }
     }
 
-    static func firstHit(in rows: [[String: Any]], selection: CGRect, pid: pid_t) -> Row? {
+    private static func frontWindow(over selection: CGRect, pid: pid_t, in space: CaptureSpace)
+        -> Row?
+    {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
+        if let row = firstHit(in: rows, selection: selection, pid: pid) { return row }
+        let display = CGDisplayBounds(space.displayID.rawValue)
+        guard let visible = NSWindow.windowNumbers(options: .allApplications),
+            display.size == ScreenCoordinateMapper.appKitRect(space.appKitFrame).size
+        else { return nil }
+        let evidence = Visibility(
+            display: display,
+            visible: Set(visible.map { $0.uint32Value }),
+            isDock: { owner in
+                guard let app = NSRunningApplication(processIdentifier: owner), !app.isTerminated,
+                    app.bundleIdentifier == "com.apple.dock"
+                else { return false }
+                return app.executableURL?.path
+                    == "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
+            },
+            hit: { point in
+                let location = CGPoint(
+                    x: space.appKitFrame.x + point.x - display.minX,
+                    y: space.appKitFrame.y + display.maxY - point.y
+                )
+                return NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
+            }
+        )
+        return firstHit(in: rows, selection: selection, pid: pid, visibility: evidence)
+    }
+
+    static func firstHit(
+        in rows: [[String: Any]],
+        selection: CGRect,
+        pid: pid_t,
+        visibility: Visibility? = nil
+    ) -> Row? {
         for row in rows {
             guard let geometry = row[kCGWindowBounds as String] as? [String: Any],
-                let bounds = CGRect(dictionaryRepresentation: geometry as CFDictionary),
-                bounds.intersects(selection)
-            else { continue }
-            guard row[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.normalWindow)),
-                row[kCGWindowOwnerPID as String] as? pid_t == pid,
-                let number = row[kCGWindowNumber as String] as? CGWindowID,
+                let bounds = CGRect(dictionaryRepresentation: geometry as CFDictionary)
+            else { return nil }
+            guard bounds.intersects(selection) else { continue }
+            guard let layer = row[kCGWindowLayer as String] as? Int,
+                let owner = row[kCGWindowOwnerPID as String] as? pid_t,
+                let number = row[kCGWindowNumber as String] as? CGWindowID
+            else { return nil }
+            if let visibility, layer == Int(CGWindowLevelForKey(.dockWindow)),
+                bounds == visibility.display, !visibility.visible.contains(number),
+                visibility.isDock(owner)
+            {
+                continue
+            }
+            guard layer == Int(CGWindowLevelForKey(.normalWindow)), owner == pid,
                 bounds.contains(selection)
             else { return nil }
+            if let visibility, !visibility.confirms(number, over: selection) { return nil }
             return Row(id: SystemWindowID(rawValue: number), pid: pid, bounds: bounds)
         }
         return nil
