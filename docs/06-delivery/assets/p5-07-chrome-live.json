@@ -193,5 +193,25 @@
     "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
     "final-tests.json": "6c61985265085ed9d9616058d0702b9359e4a754a81fd1881d6e5c7d16314d2a",
     "final-swift.log": "db9cd792985c822c88f4989ca52f37a1350a67b46452f29fe88e5381d30d92b8"
+  },
+  "authorization_recheck": {
+    "source_commit": "826f972d9b25588ce6f081d172991b045b476e33",
+    "checked_at": "2026-12-22T15:52:44.848801+08:00",
+    "unchanged_development_and_host_binaries": true,
+    "standalone_preflight": {
+      "screen_recording_allowed": true,
+      "accessibility_allowed": true,
+      "directed_events_allowed": true
+    },
+    "test_case": "ChromeScrollTests/testViewportTelemetryAndOptInLiveCapture",
+    "repeated_run": "fallback_and_output",
+    "observations_equal_to_original": true,
+    "log_sha256": "7779de0b120856bf5c5cf381d8e03b7911fbf410b27e0d83507a363b47b37c71",
+    "result": "真实取帧、回退、拼接和命名剪贴板输出通过。自动投递受限。",
+    "cover_before_and_after": "UURemoteServer 整屏顶层窗口各 1 个",
+    "driver": null,
+    "wheel_events": 0,
+    "physical_input": "Sky Computer Use native pipe startup failed",
+    "development_app_restored": true
   }
 }
