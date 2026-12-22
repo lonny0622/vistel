@@ -118,6 +118,7 @@ import UniformTypeIdentifiers
         {
             window?.editorContent?.canvas.router.select(.select)
         }
+        if revision != snapshot.contentRevision { (window as? PinWindow)?.onChange?() }
         revision = snapshot.contentRevision
         let content = window?.editorContent
         content?.canvas.router.load(snapshot.annotations)

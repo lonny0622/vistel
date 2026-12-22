@@ -7,6 +7,7 @@ import ScreenPinMacPlatform
 @MainActor final class CompositionRoot {
     private let images: ImagePipeline
     private let documents: DocumentStore
+    let settings: SettingsController
     let output: ExportService
     let capture: any CapturePort
     let windows: WindowCoordinator
@@ -41,6 +42,12 @@ import ScreenPinMacPlatform
             images: images,
             registry: registry,
             output: output
+        )
+        settings = SettingsController(
+            root: support,
+            windows: windows,
+            documents: documents,
+            images: images
         )
     }
 

@@ -2,19 +2,32 @@ import AppKit
 import ScreenPinCore
 
 @MainActor final class PinWindow: EditorWindow {
-    let pinID = PinID()
+    private(set) var pinID = PinID()
+    var onChange: (() -> Void)?
     private var spaceHeld = false
     private var dragOffset: CGPoint?
     private(set) var topItem: NSMenuItem?
 
     func configurePin(menu: NSMenu) {
+        if let clip = editorContent?.canvas.enclosingScrollView?.contentView {
+            clip.postsBoundsChangedNotifications = true
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(viewportChanged),
+                name: NSView.boundsDidChangeNotification,
+                object: clip
+            )
+        }
         title = "屏笺 · 贴图"
         level = .floating
         topItem = PinContextMenu.append(to: menu, window: self)
         updateTopState()
     }
 
+    @objc private func viewportChanged() { onChange?() }
+
     func toggleTop() {
+        onChange?()
         level = level == .floating ? .normal : .floating
         updateTopState()
     }
@@ -125,5 +138,43 @@ extension PinWindow {
             let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue()
         else { return nil }
         return UUID(uuidString: CFUUIDCreateString(nil, uuid) as String)
+    }
+}
+
+extension PinWindow {
+    func applyRecovery(_ pin: PersistedPinV1) {
+        pinID = pin.pinID
+        let saved = pin.windowFrame
+        let frame = CGRect(x: saved.x, y: saved.y, width: saved.width, height: saved.height)
+        let screen =
+            NSScreen.screens.first { screen in
+                if let hint = pin.displayHint { return Self.displayHint(screen) == hint }
+                return screen.visibleFrame.intersects(frame)
+            } ?? NSScreen.main ?? NSScreen.screens.first
+        if let screen {
+            setFrame(Self.visibleFrame(frame, in: screen.visibleFrame), display: false)
+        }
+        level = pin.isAlwaysOnTop ? .floating : .normal
+        updateTopState()
+        contentView?.layoutSubtreeIfNeeded()
+        guard let canvas = editorContent?.canvas, let clip = canvas.enclosingScrollView?.contentView
+        else { return }
+        canvas.setZoom(pin.viewport.zoom)
+        let point = CGPoint(x: pin.viewport.panX, y: pin.viewport.panY)
+        clip.scroll(
+            to: clip.constrainBoundsRect(CGRect(origin: point, size: clip.bounds.size)).origin
+        )
+        canvas.enclosingScrollView?.reflectScrolledClipView(clip)
+    }
+
+    static func visibleFrame(_ saved: CGRect, in visible: CGRect) -> CGRect {
+        let width = min(max(160, saved.width), visible.width)
+        let height = min(max(152, saved.height), visible.height)
+        return CGRect(
+            x: min(max(visible.minX, saved.minX), visible.maxX - width),
+            y: min(max(visible.minY, saved.minY), visible.maxY - height),
+            width: width,
+            height: height
+        )
     }
 }

@@ -13,4 +13,8 @@ public protocol PersistencePort: Sendable {
     func saveRecovery(_ pins: [PersistedPinV1], generation: UInt64, operation: OperationID)
         async throws(ScreenPinError)
     func cancelRecovery(_ operation: OperationID) async
+
+    func setRestoreEnabled(_ enabled: Bool, actionID: ActionID, expectedGeneration: UInt64)
+        async throws(ScreenPinError) -> SettingsV1
+    func retryCleanup() async throws(ScreenPinError) -> SettingsV1?
 }

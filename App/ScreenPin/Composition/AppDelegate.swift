@@ -35,6 +35,12 @@ import ScreenPinMacPlatform
         }
         refreshDisplayChoices()
         mainPanel.show()
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+            NSClassFromString("XCTestCase") == nil
+        {
+            composition.settings.report = { [weak self] text in self?.mainPanel.showMessage(text) }
+            composition.settings.start()
+        }
         lifecycle.notice("Application launched")
     }
 
@@ -66,6 +72,7 @@ import ScreenPinMacPlatform
             await sessions.cancelAndWait()
             importing?.cancel()
             await importing?.value
+            await composition.settings.finish()
             await composition.windows.closeAll()
             await composition.output.cancelAndWait()
             composition.registry.close(ownedBy: .application)
@@ -136,7 +143,12 @@ import ScreenPinMacPlatform
         guard shutdown == nil else { return }
         composition.scrolling?.pause()
         NSApplication.shared.activate()
-        let controller = settingsPanel ?? SettingsWindowController(registry: composition.registry)
+        let controller =
+            settingsPanel
+            ?? SettingsWindowController(
+                registry: composition.registry,
+                settings: composition.settings
+            )
         settingsPanel = controller
         controller.show()
     }

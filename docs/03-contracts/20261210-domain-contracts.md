@@ -268,7 +268,7 @@ func readBlob(_ ref: BlobRef, owner: LeaseOwner) async throws -> RasterLease
 func beginRecovery(_ operation: OperationID, generation: UInt64) async throws
 func saveRecovery(_ pins: [PersistedPinV1], generation: UInt64, operation: OperationID) async throws
 func cancelRecovery(_ operation: OperationID) async
-func clearRecovery(_ authorization: RecoveryDeletionAuthorization) async throws
+func retryCleanup() async throws -> SettingsV1?
 ```
 
 saveSettings 只更新普通参数，generation 作为乐观校验，不能自行改 restore/cleanup；Store 返回递增后的版本。恢复开关只走 setRestoreEnabled，串行执行持久化请求和清理；失败保留 pending action。后续普通设置更新若恢复仍关闭，要保留同一用户 actionID 并重绑定当前 generation；重新开启则原子撤销 pending 请求，旧清理授权失效。启动读失败（包括 ioFailed）都不能取得删除授权。
@@ -279,7 +279,7 @@ writeBlob 重新检查设置代次与开关，仅接受活跃 PNG 编码 lease�
 
 恢复写入先保证全部 blob 已原子落盘，再将新清单写临时文件并 flush。若 current 存在且有效，复制其内容到 previous.tmp、flush 后原子替换 previous；current 始终保留。最后以原子 rename 覆盖 current。各步骤失败保留原 current，孤立临时文件延后回收。current 缺失或校验失败时尝试已验证的 previous；未知 schema 则整体保护而非自动回退/重写。启动返回恢复来源及诊断，不能静默覆盖新格式。current、previous 与在途提交引用的 blob 都不得被 GC 删除。
 
-loadRecovery 在恢复关闭时返回 disabled，不隐含删除。只有用户主动关闭恢复产生、且仍匹配已持久化 generation 的 requested 授权，才可 clearRecovery；崩溃后重试仍须 ready 设置与该请求匹配。missing/corrupt/incompatible 统一 preserve；将来重设默认设置也不得凭默认 false 构造清理请求。删除成功再原子清除 requested。手动导出的文件不在清理范围。未知恢复 schema 保护所有 blob，用户明确清除前不迁移或 GC。
+clearRecovery 和删除授权仅在 PinRecoveryStore 内可见。retryCleanup 从磁盘重新核对请求，不接受调用者传入删除凭据。loadRecovery 在恢复关闭时返回 disabled，不隐含删除。只有用户主动关闭恢复产生、且仍匹配已持久化 generation 的 requested 授权，才可 clearRecovery；崩溃后重试仍须 ready 设置与该请求匹配。missing/corrupt/incompatible 统一 preserve；将来重设默认设置也不得凭默认 false 构造清理请求。删除成功再原子清除 requested。手动导出的文件不在清理范围。未知恢复 schema 保护所有 blob，用户明确清除前不迁移或 GC。
 
 ### 5.1 编解码与剪贴板边界
 
@@ -344,6 +344,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 收窄清理接口，显式操作并持久化后才可删除 | P6-04 |
 | 2026-12-22 | 明确清单代次与在途原图保护 | P6-03 |
 | 2026-12-22 | 登记设置、快照类型与原图写入代次保护 | P6-01/02 |
 | 2026-12-22 | 补充长截图入口和确认时选定手动或自动 | P5-06 |

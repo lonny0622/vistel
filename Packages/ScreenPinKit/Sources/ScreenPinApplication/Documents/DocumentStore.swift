@@ -55,6 +55,41 @@ public actor DocumentStore {
         return DocumentHandle(initialView: view)
     }
 
+    /// Adopt the persisted content as a clean history baseline, retaining the original identity.
+    public func restore(_ document: PersistedDocumentV1, image: RasterLease)
+        async throws(ScreenPinError) -> DocumentHandle
+    {
+        try RecoverySnapshotBuilder.validate(document)
+        let id = document.documentID
+        guard document.blob.size == image.size, records[id] == nil else {
+            throw ScreenPinError(.invalidInput, operation: "restoreDocument")
+        }
+        guard records.count + pendingCreations < Limits.maxDocuments else {
+            throw ScreenPinError(.resourceLimit, operation: "restoreDocument")
+        }
+        pendingCreations += 1
+        defer { pendingCreations -= 1 }
+        let source = try await raster.retain(image.leaseID, owner: .document(id))
+        guard !Task.isCancelled, records[id] == nil else {
+            await raster.release(source.leaseID)
+            throw ScreenPinError(.cancelled, operation: "restoreDocument")
+        }
+        let content = DocumentContent(
+            source: source.rasterID,
+            crop: document.crop,
+            contentRevision: document.contentRevision,
+            annotations: document.annotations
+        )
+        let metadata = DocumentMetadata(id: id, origin: .restored, sourceSize: source.size)
+        let view = ViewToken(documentID: id)
+        records[id] = Record(
+            snapshot: DocumentSnapshot(metadata: metadata, content: content),
+            source: source,
+            views: [view.id]
+        )
+        return DocumentHandle(initialView: view)
+    }
+
     /// Opens a distinct view reference to a document that is still alive.
     public func openView(of id: DocumentID) throws(ScreenPinError) -> ViewToken {
         _ = try record(id, operation: "openDocumentView")

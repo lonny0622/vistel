@@ -168,3 +168,71 @@ extension PinRecoveryStore {
         } catch { throw ScreenPinError(.ioFailed, operation: "collectBlobs") }
     }
 }
+
+extension PinRecoveryStore {
+    private struct RecoveryDeletionAuthorization {
+        let actionID: ActionID
+        let settingsGeneration: UInt64
+    }
+
+    public func setRestoreEnabled(_ enabled: Bool, actionID: ActionID, expectedGeneration: UInt64)
+        throws(ScreenPinError) -> SettingsV1
+    {
+        let current = try editableSettings()
+        guard expectedGeneration == current.generation else {
+            throw ScreenPinError(.staleRevision, operation: "toggleRecovery")
+        }
+        guard current.restorePinsOnLaunch != enabled else { return current }
+        var next = current.draft
+        next.pin.restorePinsOnLaunch = enabled
+        next.pin.recoveryCleanup =
+            enabled
+            ? .preserve : .requested(actionID: actionID, settingsGeneration: current.generation)
+        let updated = try advance(next, from: expectedGeneration)
+        latest = nil
+        staged.removeAll()
+        guard !enabled else { return updated }
+        return try retryCleanup() ?? updated
+    }
+
+    public func retryCleanup() throws(ScreenPinError) -> SettingsV1? {
+        guard case .ready(let settings) = try loadSettings(), !settings.restorePinsOnLaunch,
+            case .requested(let action, let generation) = settings.recoveryCleanup,
+            generation == settings.generation
+        else { return nil }
+        let authorization = RecoveryDeletionAuthorization(
+            actionID: action,
+            settingsGeneration: generation
+        )
+        return try clearRecovery(authorization)
+    }
+
+    private func clearRecovery(_ authorization: RecoveryDeletionAuthorization)
+        throws(ScreenPinError) -> SettingsV1
+    {
+        guard case .ready(let settings) = try loadSettings(), !settings.restorePinsOnLaunch,
+            settings.generation == authorization.settingsGeneration,
+            settings.recoveryCleanup
+                == .requested(
+                    actionID: authorization.actionID,
+                    settingsGeneration: authorization.settingsGeneration
+                )
+        else { throw ScreenPinError(.staleRevision, operation: "clearRecovery") }
+        guard reading.isEmpty, staged.isEmpty else {
+            throw ScreenPinError(.busy, operation: "clearRecovery", retryable: true)
+        }
+        if try paths.prepare(paths.recovery, create: false) {
+            _ = try manifests()
+            for url in [previous, current]
+            where try ApplicationDataPaths.check(url, directory: false) {
+                do { try FileManager.default.removeItem(at: url) } catch {
+                    throw ScreenPinError(.ioFailed, operation: "removeManifest", retryable: true)
+                }
+            }
+            try collect(keeping: [])
+        }
+        var cleared = settings.draft
+        cleared.pin.recoveryCleanup = .preserve
+        return try advance(cleared, from: settings.generation)
+    }
+}

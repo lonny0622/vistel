@@ -73,6 +73,7 @@ import ScreenPinCore
     }
 
     func setZoom(_ next: CGFloat?) {
+        (window as? PinWindow)?.onChange?()
         zoom = next.map { min(8, max(0.1, $0)) }
         updateLayout()
         scrollToCenter()
@@ -100,6 +101,7 @@ import ScreenPinCore
         let anchor = point ?? CGPoint(x: clip.bounds.midX, y: clip.bounds.midY)
         let source = transform.sourcePoint(for: anchor)
         let offset = CGPoint(x: anchor.x - clip.bounds.minX, y: anchor.y - clip.bounds.minY)
+        (window as? PinWindow)?.onChange?()
         zoom = next
         updateLayout()
         let mapped = transform.viewPoint(for: source)

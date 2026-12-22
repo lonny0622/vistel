@@ -29,6 +29,26 @@ import ScreenPinImaging
         self.output = output
     }
 
+    var pinsChanged: (() -> Void)?
+
+    func restore(_ handle: DocumentHandle, pin: PersistedPinV1) async throws(ScreenPinError) {
+        let window = try await prepare(handle, pinned: true)
+        guard let restored = window as? PinWindow, !Task.isCancelled else {
+            await close(window)
+            throw ScreenPinError(.cancelled, operation: "restorePin")
+        }
+        restored.applyRecovery(pin)
+        restored.orderFront(nil)
+    }
+
+    func windowDidMove(_ notification: Notification) {
+        if notification.object is PinWindow { pinsChanged?() }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        if notification.object is PinWindow { pinsChanged?() }
+    }
+
     func recoveryPins() throws(ScreenPinError) -> [PinState] {
         var pins = [PinState]()
         for record in windows.values {
@@ -73,16 +93,24 @@ import ScreenPinImaging
             )
             let history = try await documents.historyState(token.documentID)
             window.commands?.display(read.snapshot, history: history)
-            window.delegate = self
-            window.initialFirstResponder = window.editorContent?.canvas
-            window.makeFirstResponder(window.editorContent?.canvas)
-            windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
-            registry.register(window, owner: .document(token.documentID))
+            register(window, token: token)
             return window
         } catch {
             await images.releaseAll(owner: owner)
             await documents.closeView(token)
             throw error
+        }
+    }
+
+    private func register(_ window: EditorWindow, token: ViewToken) {
+        window.delegate = self
+        window.initialFirstResponder = window.editorContent?.canvas
+        window.makeFirstResponder(window.editorContent?.canvas)
+        windows[ObjectIdentifier(window)] = OpenWindow(window: window, token: token)
+        registry.register(window, owner: .document(token.documentID))
+        if let pin = window as? PinWindow {
+            pin.onChange = { [weak self] in self?.pinsChanged?() }
+            pinsChanged?()
         }
     }
 
@@ -160,6 +188,10 @@ import ScreenPinImaging
         guard let window = notification.object as? NSWindow,
             let record = windows.removeValue(forKey: ObjectIdentifier(window))
         else { return }
+        if let pin = window as? PinWindow {
+            pin.onChange = nil
+            pinsChanged?()
+        }
         registry.remove(window)
         window.delegate = nil
         window.initialFirstResponder = nil

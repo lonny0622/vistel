@@ -1,0 +1,70 @@
+{
+  "task": "P6-04",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "base_commit": "fc1b57aac3907e1b5f4e56fac185278a0b3ac59e",
+  "recorded_at": "2026-12-22T17:06:33.593647+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "warnings": "3 条既有 research/probes 长度警告",
+  "swift_passed": 86,
+  "host_passed": 73,
+  "recovery_tests": [
+    "recoveryBlobEnforcesEnabledGenerationAndLivePNG",
+    "recoveryBlobFaultsBeforeCommitLeaveStateUntouched",
+    "recoveryBlobRejectsCorruptPathSizeHashAndLength",
+    "recoveryDisabledNeverInventsIntentOrDeletesExports",
+    "recoveryFailedSettingsCommitDoesNotClearOrAcceptStaleSnapshots",
+    "recoveryFallbackProtectsFutureVersions",
+    "recoveryKeepsBothGenerationsAndInflightBlob",
+    "recoveryPendingSurvivesFailureRebindsAndCanBeRevoked",
+    "recoveryRotationFaultsPreserveCurrent",
+    "recoverySnapshotRoundTripAndDeduplication",
+    "settingsProtectMissingDamagedAndNewFiles",
+    "settingsRejectInvalidDraftsAndCleanup",
+    "settingsSerializationAndConcurrentWriters"
+  ],
+  "host_recovery": [
+    "testRecoveryFiltersEditorsAndTracksPinViewportAndClose()",
+    "testRecoveryDebounceAndFinalFlush()",
+    "testRecoveryToggleAndCleanupPreserveWindows()"
+  ],
+  "files_sha256": {
+    "App/ScreenPin.xcodeproj/project.pbxproj": "4a481e2f4401c8dad506c5ea12d13331de8c2bfc2356f870a78f76dfc6d3133e",
+    "App/ScreenPin/Composition/AppDelegate.swift": "403cba533bc55f95175f2e053bd55b139c81c2b8d5e49624177f4429f9496b01",
+    "App/ScreenPin/Composition/CompositionRoot.swift": "d7b0bf99a564ab84b8dd55442dac276eb095b495b07bb2333caddeff141e7020",
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "3bbb4dc21ac2f0c57b7f0520c19c94c1f9a7096f5b7bacd6c2ea17cd60763c23",
+    "App/ScreenPin/Features/Editor/EditorController.swift": "ba804f6b52be97a0048fd3bb7d37280e584d849fd5571df48dcd9f6a648f3046",
+    "App/ScreenPin/Features/Pin/PinWindow.swift": "3df505c9f7a9eecec91fa49e5b29d67623b8c7de425eb52a5be5cba3c5f937f6",
+    "App/ScreenPin/Features/Settings/SettingsController.swift": "3bba64ca1035326ec56c33f351e5df51e86b23d66ca96abb1103050daa16cbfe",
+    "App/ScreenPin/Features/Settings/SettingsWindowController.swift": "5a730da98e09b5c19ef9911d1a7afc4137aed67c6f6f7e29afc5ae7e6f0da93d",
+    "App/ScreenPin/UI/Canvas/CanvasView.swift": "1058f611a1c74bc52ee8f2d55b202f4fe2d06584ab5496a8e0e3fadbd858dffc",
+    "App/Tests/ScreenPinAppTests/Editor/RecoveryTests.swift": "4068e8581c30a4047810ae5e7cc2b40f95496a4a60a8d40f027ed0773e80a7fd",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift": "7f9fb78c86786845db862e2adb57385313ffb078d075235de2b1cced0df4ebff",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift": "28d332f5f2cb2fb1b23346a38065ddc0fca9a7c604001f31f09ddc5629a1a768",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Recovery/RecoveryService.swift": "60a50545f3f55754944b95df78dcc18b1f6465a77563f48522642bb4c7765258",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/PinRecoveryStore.swift": "b8ae437b261a2703c7fa905fbf6cee537b4b44b71e9959e2165a804b3a4a47a1",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryCleanupTests.swift": "46c5adaeaa6d45c2d3f3c101b1e56f47911ec9cdec77dfcc68d00c419f4482e7"
+  },
+  "logs_sha256": {
+    "final-swift.log": "5bd8d5782497d582cc94a4a0917dc9c6ebc16379f386774cc924f2a173958c01",
+    "final-quality.json": "5342d7e75c5a6661555f5bd231429bbe6c5ebbaf468d94fcc07b97cdec2a1f57",
+    "final-tests.json": "3e1800c2d97818de5256bc630e7b518e450f01441293980606e9c996dafd3e01",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "observations": "临时目录模拟清理中断、代次重绑定、重新开启、重启重试、设置替换失败及旧快照晚到。默认关闭无删除意图，导出文件字节不变。宿主用 NSButton 动作核对首次保存、关停后保留可见贴图，以及视口、置顶变化防抖与关窗后的末次空清单。"
+}
