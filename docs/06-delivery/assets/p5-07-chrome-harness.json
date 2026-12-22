@@ -1,0 +1,57 @@
+{
+  "task": "P5-07",
+  "requirements": [
+    "R06",
+    "A06",
+    "A13"
+  ],
+  "recorded_at": "2026-12-22T14:51:25.561014+08:00",
+  "base_commit": "b37b5942d4c865b57a2e0e0913340b3fa87518d3",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "input_digest": "501c488bff36830211827ac1d13d31358575f11f206a78a2c8246f309c510f1f",
+  "sources": {
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollFixture.swift": "576cf4115356a35f98c4bdc223adf4c3a52b04ced8d74d48da811e797d45529b",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollTests.swift": "0647a85e9135a26334ef8411a9cd6a475bed1c51cbf37e14747cdea48bcdd6a8",
+    "App/ScreenPin.xcodeproj/project.pbxproj": "7d719adbd2b9296b53f9898a6a1c60110a3f5e7cf4f6093e8e9f97ce90947790"
+  },
+  "status": "受限",
+  "expected": "拒绝无关窗口标识、越界偏移和无效视口，精确读取自造长页的四个计数。常规门禁不启动浏览器。",
+  "actual": "通过标题解析断言，仅运行宿主常规分支。真实 Chrome 桌面回归未执行。",
+  "test": "ChromeScrollTests/testViewportTelemetryAndOptInLiveCapture()",
+  "swiftpm_passed": 72,
+  "host_passed": 70,
+  "live_trial_enabled": false,
+  "desktop_capture": false,
+  "chrome_input": false,
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/run_sdk_probe.py",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "swiftlint_warnings": [
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines",
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines"
+  ],
+  "log_sha256": {
+    "production-check.json": "f43af0afd8a2614868a1a3c351ab33485318faf8d895b087a7545c00d5ef448b",
+    "app-tests.json": "64d838ce5d4273c1320f917da71eb28846f57a7f946be56728dcf36a7588c6c5",
+    "all.log": "4d0870a1be5db3deebf4f296e6d9ad899a8f7c4416018b2434f204a41c77f36e",
+    "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "prior_access_evidence": "p5-06-signed-access.json"
+}
