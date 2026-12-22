@@ -82,10 +82,38 @@ import ScreenPinCore
         return DirectedScrollDriver.delivery(for: observation, distance: distance)
     }
 
-    struct Row {
+    struct Row: Equatable {
         let id: SystemWindowID
         let pid: pid_t
         let bounds: CGRect
+    }
+
+    /// Passive identity only. This never grants permission to deliver events through an overlay.
+    static func captureWindow(for region: CaptureRegion) -> Row? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+            app.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        else { return nil }
+        let display = CGDisplayBounds(region.space.displayID.rawValue)
+        let selection = ScreenCoordinateMapper.sourceRect(for: region)
+        let center = CGPoint(x: display.minX + selection.midX, y: display.minY + selection.midY)
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
+        return captureWindow(in: rows, center: center, pid: app.processIdentifier)
+    }
+
+    static func captureWindow(in rows: [[String: Any]], center: CGPoint, pid: pid_t) -> Row? {
+        for row in rows {
+            guard row[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.normalWindow)),
+                let geometry = row[kCGWindowBounds as String] as? [String: Any],
+                let bounds = CGRect(dictionaryRepresentation: geometry as CFDictionary),
+                bounds.contains(center)
+            else { continue }
+            guard row[kCGWindowOwnerPID as String] as? pid_t == pid,
+                let number = row[kCGWindowNumber as String] as? CGWindowID
+            else { return nil }
+            return Row(id: SystemWindowID(rawValue: number), pid: pid, bounds: bounds)
+        }
+        return nil
     }
 
     static func frontWindow(over selection: CGRect, pid: pid_t) -> Row? {

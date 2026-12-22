@@ -27,9 +27,13 @@ import XCTest
     }
 
     let images = ImagePipeline()
+    var scenario: ChromeBoundaryTrial.Scenario?
     lazy var capture = ScreenCaptureService(images: images)
-    private let marker = "Snaprill-" + UUID().uuidString
+    // Chrome elides long titles in the middle. Keep the entire marker and counters visible.
+    private let marker =
+        "SP-" + UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(18)
     private let previous = NSWorkspace.shared.frontmostApplication
+    private var directory: URL?
     private var chrome: NSRunningApplication?
     private var window: WindowDescriptor?
     private(set) var initial: Reading?
@@ -70,7 +74,7 @@ import XCTest
                 let frame = CGRect(
                     x: bounds.minX + 28,
                     y: bounds.minY + 2,
-                    width: min(bounds.width - 64, 560),
+                    width: min(bounds.width - 64, 464),
                     height: CGFloat(page.viewport - 4)
                 )
                 guard bounds.contains(frame),
@@ -94,6 +98,7 @@ import XCTest
         let old = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(marker)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        self.directory = directory
         let page = directory.appendingPathComponent("trial.html")
         try html.write(to: page, atomically: true, encoding: .utf8)
         let launch = NSWorkspace.OpenConfiguration()
@@ -123,6 +128,69 @@ import XCTest
         return page
     }
 
+    /// Only the fixture observes this local marker. No keyboard or wheel events are generated.
+    func animate(step: Int) async throws -> Reading {
+        let initial = try await read()
+        let directory = try XCTUnwrap(directory)
+        let data = try XCTUnwrap(
+            Data(base64Encoded: "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
+        )
+        try data.write(to: directory.appendingPathComponent("step-\(step).gif"), options: .atomic)
+        if scenario == .repaint && step == 2 { return initial }
+        let delta = step == 2 ? scenario?.secondPosition : nil
+        for _ in 0..<40 {
+            try await Task.sleep(for: .milliseconds(50))
+            let current = try await read()
+            if current.offset == min(delta ?? step * 180, initial.end) { return current }
+        }
+        throw ScreenPinError(.timeout, operation: "chromeFixtureMotion")
+    }
+
+    /// A strip before all glyphs and outside the video contains each row separator exactly once.
+    static func verifyRows(_ image: CGImage, scale: Double) throws {
+        let provider = try XCTUnwrap(image.dataProvider)
+        let data = try XCTUnwrap(provider.data)
+        let pixels = try XCTUnwrap(CFDataGetBytePtr(data))
+        guard image.bitsPerPixel == 32, image.width > 10,
+            CFDataGetLength(data) >= image.height * image.bytesPerRow
+        else { throw ScreenPinError(.invalidInput, operation: "verifyRows") }
+        var separators: [Int] = []
+        var fixed: [Int] = []
+        for row in 0..<image.height {
+            let red = pixels[row * image.bytesPerRow + 8]
+            if red < 55 { fixed.append(row) } else if red < 120 { separators.append(row) }
+        }
+        let unit = Int(scale)
+        var start = 32 * unit
+        var expected: [Int] = []
+        for index in 1...41 {
+            start += (32 + index * 19 % 39) * unit
+            expected.append(contentsOf: start..<(start + 2 * unit))
+            start += 2 * unit
+        }
+        let head = 32 * unit
+        print(
+            "trial_rows",
+            separators.count,
+            expected.count,
+            Array(separators.prefix(6)),
+            Array(expected.prefix(6)),
+            fixed.count,
+            image.height
+        )
+        XCTAssertEqual(separators, expected)
+        XCTAssertEqual(fixed, Array(0..<head) + Array((image.height - head)..<image.height))
+    }
+
+    func terminateTarget() throws {
+        let target = try XCTUnwrap(chrome)
+        guard target.isActive, target.terminate() else {
+            throw ScreenPinError(.targetLost, operation: "terminateTestChrome")
+        }
+    }
+
+    var targetExited: Bool { chrome?.isTerminated == true }
+
     func close() {
         if let chrome, !chrome.isTerminated { chrome.terminate() }
         previous?.activate(options: [])
@@ -137,7 +205,7 @@ import XCTest
     private var html: String {
         """
         <!doctype html><meta charset="utf-8">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src 'self' file:">
         <style>
         body{margin:0;font:18px system-ui}
         header,footer{position:fixed;left:0;right:0;background:#183952;color:white;height:34px;text-align:center}
@@ -147,11 +215,16 @@ import XCTest
         <div id="rows"></div><header>Snaprill · TEST HEADER</header><footer>TEST FOOTER</footer>
         <video autoplay muted playsinline></video>
         <script>
+        document.title='\(marker)-loading';
         const rows=document.getElementById('rows');
         for(let i=1;i<=41;i++){
           const row=document.createElement('div');
           row.style.cssText='height:'+(32+i*19%39)+'px;border-bottom:2px solid #526b87;padding-left:'+(24+i*29%160)+'px';
           row.textContent='Row '+i+' — '+(i*29713)+' · '+String.fromCharCode(65+i%26).repeat(i%17+2);
+          if('\(scenario?.rawValue ?? "forward")'==='repeated'){
+            row.style.cssText='height:49px;border-bottom:2px solid #526b87;background:#fafafa;padding-left:45px';
+            row.textContent='Repeated message · Repeated message';
+          }
           rows.append(row);
         }
         const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
@@ -165,6 +238,26 @@ import XCTest
         addEventListener('wheel',()=>{wheels++;publish()},{passive:true});
         addEventListener('scroll',publish);addEventListener('resize',publish);
         film.addEventListener('playing',publish);
+        let next=1;
+        function probe(){
+          const signal=new Image();
+          signal.onload=()=>{
+            const scenario='\(scenario?.rawValue ?? "forward")';
+            if(next===2 && scenario==='repaint'){
+              document.body.style.background='black';
+              Array.from(document.body.children).forEach(item=>item.style.visibility='hidden');
+              setInterval(()=>document.body.style.background='hsl('+Math.floor(performance.now()/10)+' 60% 42%)',60);
+              return;
+            }
+            const second=\(scenario?.secondPosition ?? 360);
+            scrollTo(0,next===2 ? second : 180*next);
+            next++;
+            setTimeout(probe,100);
+          };
+          signal.onerror=()=>setTimeout(probe,100);
+          signal.src='step-'+next+'.gif?'+performance.now();
+        }
+        probe();
         </script>
         """
     }

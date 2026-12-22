@@ -175,15 +175,15 @@ public actor ScrollSession {
         return try await pipeline.preview(revision, owner: owner)
     }
 
-    public func pauseScroll(_ token: SessionToken) async {
+    public func pauseScroll(_ token: SessionToken, reason: ScrollPauseReason = .user) async {
         guard request?.token == token else { return }
         if let transition {
             await transition.value
             return
         }
         switch state {
-        case .running: await settle(.pause(.user))
-        case .paused where scheduler.busy: await settle(.pause(.user))
+        case .running: await settle(.pause(reason))
+        case .paused where scheduler.busy: await settle(.pause(reason))
         case .awaitingTarget where scheduler.busy: await settle(.cancel)
         default: break
         }

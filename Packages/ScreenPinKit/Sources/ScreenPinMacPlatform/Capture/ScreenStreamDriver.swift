@@ -30,6 +30,8 @@ struct ScreenSample: Sendable {
     private var stream: SCStream?
     private var output: ScreenStreamOutput?
     private var stopFailed = false
+    // A stream source belongs to one selection. Retain its original window across pause/resume.
+    private var observed: ForegroundTargetValidator.Row?
 
     init(capture: ScreenCaptureService) { self.capture = capture }
 
@@ -37,7 +39,9 @@ struct ScreenSample: Sendable {
         async throws(ScreenPinError)
     {
         guard stream == nil, !stopFailed else { throw failure() }
+        if observed == nil { observed = ForegroundTargetValidator.captureWindow(for: region) }
         let (filter, config) = try await capture.streamPlan(region)
+        try validate(region)
         config.minimumFrameInterval = CMTime(value: 1, timescale: 8)
         config.queueDepth = 3
         config.pixelFormat = kCVPixelFormatType_32BGRA
@@ -53,6 +57,9 @@ struct ScreenSample: Sendable {
 
     func validate(_ region: CaptureRegion) throws(ScreenPinError) {
         guard CGPreflightScreenCaptureAccess() else { throw failure() }
+        if let observed, ForegroundTargetValidator.captureWindow(for: region) != observed {
+            throw ScreenPinError(.targetLost, operation: "streamWindow")
+        }
         guard try capture.captureSpace(for: region.space.displayID) == region.space else {
             throw ScreenPinError(.displayChanged, operation: "streamDisplay")
         }

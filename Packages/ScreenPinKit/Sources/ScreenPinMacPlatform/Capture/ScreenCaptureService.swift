@@ -51,7 +51,7 @@ import ScreenPinImaging
         SCContentFilter, SCStreamConfiguration
     ) {
         try requirePermission()
-        let catalog = try await shareableContent()
+        let catalog = try await displayCatalog()
         try validate(region.space)
         let display = try captureDisplay(in: catalog, space: region.space)
         let filter = try makeFilter(
@@ -150,11 +150,22 @@ import ScreenPinImaging
         return try result.get()
     }
 
-    private func shareableContent() async throws(ScreenPinError) -> SCShareableContent {
+    /// When the app is hidden or fully covered, the on-screen list can omit its process.
+    /// Only display filters need this fallback. The window picker stays on-screen only.
+    private func displayCatalog() async throws(ScreenPinError) -> SCShareableContent {
+        let catalog = try await shareableContent()
+        let pid = ProcessInfo.processInfo.processIdentifier
+        if catalog.applications.contains(where: { $0.processID == pid }) { return catalog }
+        return try await shareableContent(onScreenOnly: false)
+    }
+
+    private func shareableContent(onScreenOnly: Bool = true) async throws(ScreenPinError)
+        -> SCShareableContent
+    {
         do {
             return try await SCShareableContent.excludingDesktopWindows(
                 true,
-                onScreenWindowsOnly: true
+                onScreenWindowsOnly: onScreenOnly
             )
         } catch { throw sdkFailure() }
     }
@@ -164,7 +175,7 @@ import ScreenPinImaging
         window: WindowDescriptor?,
         crop: CaptureRegion?
     ) async throws(ScreenPinError) -> CGImage {
-        let catalog = try await shareableContent()
+        let catalog = try await (window == nil ? displayCatalog() : shareableContent())
         try validate(space)
         let display = try captureDisplay(in: catalog, space: space)
         let filter = try makeFilter(

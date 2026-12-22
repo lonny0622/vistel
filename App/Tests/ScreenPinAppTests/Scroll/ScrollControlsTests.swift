@@ -110,6 +110,7 @@ final class ScrollControlsTests: XCTestCase {
         trial.controller.frontmost = { 42_425 }
         try await trial.wait { panel.heading.stringValue == "已暂停" }
         XCTAssertEqual(trial.ports.stops, [1])
+        XCTAssertTrue(panel.detail.stringValue.contains("目标已变化"))
         XCTAssertTrue(panel.finish.isEnabled)
         task.cancel()
         try await trial.wait {

@@ -118,7 +118,7 @@ import ScreenPinMacPlatform
         var refresh = ContinuousClock.now
         while !Task.isCancelled, case .running(let progress) = await session.state {
             guard foreground == frontmost() else {
-                await session.pauseScroll(request.token)
+                await session.pauseScroll(request.token, reason: .targetChanged)
                 return
             }
             if ContinuousClock.now >= refresh {
@@ -197,11 +197,13 @@ import ScreenPinMacPlatform
         }
     }
 
-    @objc private func focusChanged() { if foreground != frontmost() { pause() } }
+    @objc private func focusChanged() {
+        if foreground != frontmost() { pause(reason: .targetChanged) }
+    }
 
-    func pause() {
+    func pause(reason: ScrollPauseReason = .user) {
         guard !finished else { return }
-        Task { await session.pauseScroll(request.token) }
+        Task { await session.pauseScroll(request.token, reason: reason) }
     }
 
     private func cleanUp() async {

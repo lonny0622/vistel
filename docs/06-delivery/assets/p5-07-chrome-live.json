@@ -1,0 +1,197 @@
+{
+  "task": "P5-03/06/07/08",
+  "requirements": [
+    "R06",
+    "R07",
+    "A06",
+    "A09",
+    "A10",
+    "A13"
+  ],
+  "base_commit": "fea62b2",
+  "recorded_at": "2026-12-22T15:18:28.970122+08:00",
+  "status": "受限",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "display": "单外屏 (0,0) 1920×1080 px，1×，测试过程中未切换显示模式",
+  "client": "com.google.Chrome 159.0.8154.108",
+  "client_scope": "独立临时配置，离线自造页。系统三项预检为真，未检查具体 App 授权列表。",
+  "test_host_sha256": "b2fdb349ca02a2c6b038675628fd1f10bf114ebdff4735415c9007ddd86f9913",
+  "test_bundle_sha256": "5aea445be5dae6711c32d73924b413b523b21d72462e29fdd355ecf3b5418e5d",
+  "app_version": "0.1.0 (1)",
+  "development_package": {
+    "checked_at": "2026-12-22T15:18:17.194856+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "strict_verified": true,
+    "unchanged_leaf_and_requirement": true,
+    "executable_sha256": "7362c738fa28096d85cb36c04408079e9c684b44b2a70fdce57824592f413ffe",
+    "requested": false,
+    "captured": false,
+    "input_sent": false,
+    "screen_recording_allowed": true,
+    "accessibility_allowed": true,
+    "directed_events_allowed": true,
+    "running_path_verified": "local-results/development/Snaprill.app"
+  },
+  "source_digest": "94e581329ab3c7129e7b0e871b342938980c979831768f0c67cd47b84823b3da",
+  "sources": {
+    "App/ScreenPin.xcodeproj/project.pbxproj": "66d3a61369833bbb3ebdbc89cc5c9d662a527718bf83f9ded6c090f46af5985e",
+    "App/ScreenPin/Features/Scroll/ScrollController.swift": "6120738bb01ea25ad99b6a2a3bdc99a56f28c6e14c50fe813aa79913b8a3f0a1",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeBoundaryTrial.swift": "1c048d6ddf2ff4e5e6a784deb5f0858d4d295c0f9d720972f630a78cdbc24e0b",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollFixture.swift": "fe0ef95bb20c326e0e1f9332e540f8bad69717ad7ed4af975e7cd95ed86389b2",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollTests.swift": "39a3c770abe196f352850d7f8254b905c939106092058d4bbfa8d2ac158edbbe",
+    "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "05b1f588608c5ee5c98ef23a276abceddc636b25eadf793d0374f013e363b414",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Scroll/ScrollSession.swift": "355c0e71e596637df1ff6e18714bda6dd217179fe0eb2bc9992e3e287b56e060",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift": "882dbf1fd14ff68e99764ac0355c64673597e059164a19e14446ecc3d048a074",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenStreamDriver.swift": "016262df42c9c4faf5e048f54a19dacf94be560978392f502c56934bb0ed5de7",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Scroll/ForegroundTargetValidator.swift": "987536f068db389da309e6cb423844780699996b708f2e44e8c5ba4b2370a514",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/Scroll/ScrollTargetTests.swift": "e81e05a5a7940cb0f23f958d0955580f9993bf271d149b1e5fce4933c00f9312"
+  },
+  "expected": "暂停五秒无额外输入，按真实页面位移逐次核对高度，输出 PNG 的 41 道分隔线与固定头尾各出现一次。无重叠、反向、全幅重绘、重复列表和目标关闭均需停止并保留已有结果。",
+  "actual": "独立签名宿主实测 6 项通过。自动绑定受覆盖窗口限制，回退时无投递。测试页自行滚动，非真实手动滚轮。",
+  "runs": {
+    "fallback_and_output": {
+      "result": "通过",
+      "log_sha256": "d4b75b09347a2e8d8b461098ae2679662bd92309b05740623f9832af8f861fbc",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual PixelSize(width: 464, height: 609, pixelCount: 282576) pause_seconds=5 remaining 0",
+        "trial_driver nil",
+        "trial_fallback PixelSize(width: 464, height: 609, pixelCount: 282576)",
+        "trial_motion 1 Reading(offset: 180, viewport: 613, end: 1647, wheels: 0) 789 789",
+        "trial_motion 2 Reading(offset: 360, viewport: 613, end: 1647, wheels: 0) 969 969",
+        "trial_motion 3 Reading(offset: 540, viewport: 613, end: 1647, wheels: 0) 1149 1149",
+        "trial_motion 4 Reading(offset: 720, viewport: 613, end: 1647, wheels: 0) 1329 1329",
+        "trial_motion 5 Reading(offset: 900, viewport: 613, end: 1647, wheels: 0) 1509 1509",
+        "trial_motion 6 Reading(offset: 1080, viewport: 613, end: 1647, wheels: 0) 1689 1689",
+        "trial_motion 7 Reading(offset: 1260, viewport: 613, end: 1647, wheels: 0) 1869 1869",
+        "trial_motion 8 Reading(offset: 1440, viewport: 613, end: 1647, wheels: 0) 2049 2049",
+        "trial_motion 9 Reading(offset: 1620, viewport: 613, end: 1647, wheels: 0) 2229 2229",
+        "trial_motion 10 Reading(offset: 1647, viewport: 613, end: 1647, wheels: 0) 2256 2256",
+        "trial_output PixelSize(width: 464, height: 2256, pixelCount: 1046784) expected 2256 page_motion",
+        "trial_rows 82 82 [83, 84, 155, 156, 207, 208] [83, 84, 155, 156, 207, 208] 64 2256",
+        "trial_decoded PixelSize(width: 464, height: 2256, pixelCount: 1046784)",
+        "trial_copy 1 closed true"
+      ]
+    },
+    "close": {
+      "result": "通过",
+      "log_sha256": "34cb28fa8eb9346075591bbcfcdd351f3a5d041757475f573f19881f03a8bcf8",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_boundary close paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 464, height: 609, pixelCount: 282576))"
+      ]
+    },
+    "jump": {
+      "result": "通过",
+      "log_sha256": "35f829415c357d5ebbe11b7bf6fbc68f4563dbf32445f657f34d4b1384150156",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary jump before 180 after 1500 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 464, height: 789, pixelCount: 366096))"
+      ]
+    },
+    "reverse": {
+      "result": "通过",
+      "log_sha256": "4e149083e37ee535f8a126643baff0028d3ec776ab5318511769b9caf195289e",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary reverse before 180 after 0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 464, height: 789, pixelCount: 366096))"
+      ]
+    },
+    "repaint": {
+      "result": "通过",
+      "log_sha256": "841033a87a2f2dc916c93a1cc57f2d2591670b17e5cca25fc5213b3e5c44cfdb",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary repaint before 180 after 180 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 464, height: 789, pixelCount: 366096))"
+      ]
+    },
+    "repeated": {
+      "result": "通过",
+      "log_sha256": "860d3e04f83d2d1e0198baac41c6d6edade171b69ece917536c3b7ec5eb4fc1c",
+      "observations": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1546, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary repeated offset 180 kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 464, height: 609, pixelCount: 282576))"
+      ]
+    }
+  },
+  "earlier_observations": {
+    "1797923030504544000": {
+      "issue": "首次窗口标识超时，后续确认长标题被截断，改用短随机标识",
+      "log_sha256": "35b7d4cadb1fce833c0381ee360b43ecdb2023e3ce1420e32c86227711aafcb3"
+    },
+    "1797923151486287000": {
+      "issue": "首次真实手动面板等待超时，复验通过，未确认该次具体原因",
+      "log_sha256": "3501dc49f67cd5c00b95028ede92e1f3b0d5019e23692dbc3ae1b87dd98bb05d"
+    },
+    "1797923244583440000": {
+      "issue": "选区与浮层相交，未取得自动目标",
+      "log_sha256": "64ad9a41939fa849d69d5899e2dbb47b09c116ee1415f6bca39033da9f872be2"
+    },
+    "1797923286086291000": {
+      "issue": "调整选区避开局部浮层后，整屏顶层窗口仍阻止自动绑定。原用例要求自动到底，因此失败。独立验证回退，自动项仍待测",
+      "log_sha256": "4e6289ec72c3d321c55aa2d8063aa88219ffc552455950b49958c8caa9676764"
+    },
+    "1797923527369119000": {
+      "issue": "启动帧流时未找到本应用进程，返回 excludeOwnApp。增加应用清单回查",
+      "log_sha256": "dbf820d7144639ef5fe984a64761afa34d4ba56011ddda45192fbdeab4d49cfc"
+    },
+    "1797923592731130000": {
+      "issue": "关窗时保留结果但暂停原因为无法对齐，修复后强制断言 targetChanged",
+      "log_sha256": "806f637a966481a724e9525ac668738c117ade45a906bdec24b11625d8ebf1ca"
+    }
+  },
+  "limitations": [
+    "自动滚动及稳定等待、物理滚轮穿透、系统热键和原生右键待验",
+    "真实移窗、飞书及 Claude GUI 待测",
+    "独立命名剪贴板，分隔线用固定窄条逐行核对，不代表任意页面对齐质量。",
+    "Computer Use 桥接重试仍返回 Sky Computer Use native pipe startup failed。保留整屏覆盖窗口，未更改相关应用。"
+  ],
+  "commands": [
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=<fixed> DEVELOPMENT_TEAM=<fixed> ENABLE_DEBUG_DYLIB=NO build-for-testing",
+    "在项目隔离 xctestrun 副本设置 SCREENPIN_CHROME_TRIAL=1 和 SCREENPIN_CHROME_PATH。SCREENPIN_CHROME_BOUNDARY 分别省略或设置 close / jump / reverse / repaint / repeated",
+    "xcodebuild -xctestrun <copy> -destination platform=macOS,arch=arm64 -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building",
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build",
+    "codesign --force --options runtime --timestamp=none --sign <fixed identity> Snaprill.app",
+    "codesign --verify --strict Snaprill.app",
+    "open -n -g -W --stdout <output> Snaprill.app --args --check-screen-recording",
+    "open -n -g -W --stdout <output> Snaprill.app --args --check-scroll-access"
+  ],
+  "host_passed": 70,
+  "swiftpm_passed": 73,
+  "swiftlint_warnings": [
+    "research/probes/CaptureProbeRun.swift:17 function_body_length: Function body should span 40 lines or less excluding comments and whitespace: currently spans 47 lines",
+    "research/probes/FocusProbeWindows.swift:9 function_body_length: Initializer body should span 40 lines or less excluding comments and whitespace: currently spans 41 lines",
+    "research/probes/FocusProbe.swift:5 type_body_length: Class body should span 250 lines or less excluding comments and whitespace: currently spans 262 lines"
+  ],
+  "log_sha256": {
+    "final-quality.json": "da849b6235bf8e73f12e11f11043d00771d07c8838b125c2cd2a281d0a1935a2",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "final-tests.json": "6c61985265085ed9d9616058d0702b9359e4a754a81fd1881d6e5c7d16314d2a",
+    "final-swift.log": "db9cd792985c822c88f4989ca52f37a1350a67b46452f29fe88e5381d30d92b8"
+  }
+}

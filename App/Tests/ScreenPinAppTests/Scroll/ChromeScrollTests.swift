@@ -20,9 +20,15 @@ final class ChromeScrollTests: XCTestCase {
         XCTAssertEqual(valid.wheels, 1)
         let env = ProcessInfo.processInfo.environment
         guard env["SCREENPIN_CHROME_TRIAL"] == "1" else { return }
+        let path = try XCTUnwrap(env["SCREENPIN_CHROME_PATH"])
+        if let value = env["SCREENPIN_CHROME_BOUNDARY"] {
+            let scenario = try XCTUnwrap(ChromeBoundaryTrial.Scenario(rawValue: value))
+            try await ChromeBoundaryTrial.run(scenario, path: path)
+            return
+        }
         let fixture = ChromeScrollFixture()
         defer { fixture.close() }
-        let region = try await fixture.launch(path: XCTUnwrap(env["SCREENPIN_CHROME_PATH"]))
+        let region = try await fixture.launch(path: path)
         try await ChromeTrial(fixture: fixture, region: region).manual()
         let trial = try ChromeTrial(fixture: fixture, region: region)
         do { try await trial.automatic() } catch {
@@ -32,7 +38,7 @@ final class ChromeScrollTests: XCTestCase {
     }
 }
 
-@MainActor private final class ChromeTrial {
+@MainActor final class ChromeTrial {
     let fixture: ChromeScrollFixture
     let request: ScrollRequest
     let session: ScrollSession
@@ -75,7 +81,7 @@ final class ChromeScrollTests: XCTestCase {
                 $0 as? ScrollControlsPanel
             }.first
         )
-        try await wait { panel.manual.title == "手动开始" }
+        try await wait { panel.heading.stringValue == "从当前起点向下截取" }
         _ = try await fixture.read()
         panel.manual.performClick(nil)
         let height = "已拼 \(Int(request.region.pixels.height)) px"
@@ -101,7 +107,7 @@ final class ChromeScrollTests: XCTestCase {
         print("trial_manual", snapshot.sourceSize, "pause_seconds=5", "remaining", registry.count)
     }
 
-    private func makeReference() throws -> CGImage {
+    func makeReference() throws -> CGImage {
         try XCTUnwrap(
             CGContext(
                 data: nil,
@@ -119,6 +125,7 @@ final class ChromeScrollTests: XCTestCase {
         let limit = ContinuousClock.now + .seconds(5)
         while !check() {
             guard ContinuousClock.now < limit else {
+                print("trial_timeout", await session.state)
                 throw ScreenPinError(.timeout, operation: "panelTrial")
             }
             try await Task.sleep(for: .milliseconds(20))
@@ -146,12 +153,49 @@ final class ChromeScrollTests: XCTestCase {
         }
     }
 
+    private func pageMotion(_ token: SessionToken) async throws {
+        let scale =
+            Double(request.region.space.pixelSize.height) / request.region.space.appKitFrame.height
+        for index in 1...24 {
+            let page = try await fixture.animate(step: index)
+            XCTAssertEqual(page.wheels, 0)
+            let expected = Int(request.region.pixels.height + Double(page.offset) * scale)
+            let limit = ContinuousClock.now + .seconds(3)
+            var height = 0
+            while ContinuousClock.now < limit {
+                try await session.step(token)
+                guard case .running(let current) = await session.state else {
+                    print("trial_interrupted", index, page, await session.state)
+                    throw ScreenPinError(.captureFailed, operation: "manualMotion")
+                }
+                height = current.image.size.height
+                if height >= expected { break }
+            }
+            print("trial_motion", index, page, height, expected)
+            XCTAssertEqual(height, expected)
+            if page.offset == page.end { break }
+        }
+        let last = try await fixture.read()
+        XCTAssertEqual(last.offset, last.end)
+        let handle = try await session.finishScroll(token)
+        let snapshot = try await documents.snapshot(handle.documentID)
+        let expected = Int(request.region.pixels.height + Double(last.offset) * scale)
+        print("trial_output", snapshot.sourceSize, "expected", expected, "page_motion")
+        XCTAssertEqual(snapshot.sourceSize.height, expected)
+        try await verifyOutput(handle, scale: scale)
+    }
+
     func automatic() async throws {
         let token = request.token
         let before = try await fixture.read()
         XCTAssertEqual(before.offset, 0)
         try await session.startScroll(request)
         try await session.confirmScrollTarget(token)
+        if case .running(let progress) = await session.state, progress.mode == .manual {
+            print("trial_fallback", progress.image.size)
+            try await pageMotion(token)
+            return
+        }
         try await advance(token)
         let final = await session.state
         print("trial_final", final)
@@ -168,7 +212,52 @@ final class ChromeScrollTests: XCTestCase {
         let expected = Int(request.region.pixels.height + Double(last.offset) * scale)
         print("trial_output", snapshot.sourceSize, "expected", expected)
         XCTAssertEqual(snapshot.sourceSize.height, expected)
-        await documents.closeView(handle.initialView)
+        try await verifyOutput(handle, scale: scale)
+    }
+
+    private func verifyOutput(_ handle: DocumentHandle, scale: Double) async throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let images = fixture.images
+        let clipboard = RecordingClipboardOutput(board: board)
+        let output = ExportService(
+            documents: documents,
+            images: images,
+            clipboard: clipboard,
+            files: FileImageWriter(protectedDirectory: FileManager.default.temporaryDirectory)
+        )
+        let windows = WindowCoordinator(
+            documents: documents,
+            images: images,
+            registry: WindowRegistry(),
+            output: output
+        )
+        let opened = try await windows.prepare(handle)
+        let window = try XCTUnwrap(opened as? EditorWindow)
+        window.makeKeyAndOrderFront(nil)
+        let menu = try XCTUnwrap(window.editorContent?.canvas.menu)
+        let item = try XCTUnwrap(menu.item(withTitle: "复制并关闭"))
+        menu.performActionForItem(at: menu.index(of: item))
+        try await wait { !window.isVisible }
+        XCTAssertEqual(clipboard.writes, 1)
+        let data = try ClipboardReader(pasteboard: board).readImageData()
+        try await verifyPNG(data, scale: scale)
+        print("trial_copy", clipboard.writes, "closed", !window.isVisible)
+    }
+
+    private func verifyPNG(_ data: Data, scale: Double) async throws {
+        let images = fixture.images
+        let owner = LeaseOwner.operation(OperationID())
+        do {
+            let decoded = try await images.decode(.external(data), owner: owner)
+            let image = try await images.presentationCGImage(decoded)
+            try ChromeScrollFixture.verifyRows(image, scale: scale)
+            print("trial_decoded", decoded.size)
+        } catch {
+            await images.releaseAll(owner: owner)
+            throw error
+        }
+        await images.releaseAll(owner: owner)
     }
 }
 
