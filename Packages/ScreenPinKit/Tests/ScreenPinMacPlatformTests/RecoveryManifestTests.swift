@@ -1,0 +1,135 @@
+import Foundation
+import ScreenPinApplication
+import ScreenPinCore
+import Testing
+
+@testable import ScreenPinMacPlatform
+
+extension PinRecoveryStore {
+    func inject(_ fault: (@Sendable (String, WriteStep) -> Bool)?) {
+        writer = AtomicFileWriter(failure: fault)
+    }
+
+    func commit(_ pins: [PersistedPinV1]) throws(ScreenPinError) {
+        let operation = OperationID()
+        try beginRecovery(operation, generation: 1)
+        try saveRecovery(pins, generation: 1, operation: operation)
+    }
+}
+
+@Test func recoveryRotationFaultsPreserveCurrent() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let pin = try await fixture.pin()
+    try await store.commit([pin])
+    let current = fixture.root.appending(path: "Recovery/manifest.json")
+    let original = try Data(contentsOf: current)
+    for name in ["manifest.json", "manifest.previous.json"] {
+        for step in WriteStep.allCases {
+            await store.inject { $0 == name && $1 == step }
+            await #expect(throws: ScreenPinError.self) { try await store.commit([]) }
+            #expect(try Data(contentsOf: current) == original)
+            guard case .loaded(let manifest, .current) = try await store.loadRecovery() else {
+                Issue.record("Lost current")
+                return
+            }
+            #expect(manifest.pins == [pin] && manifest.generation == 1)
+        }
+    }
+    await store.inject(nil)
+    try await store.commit([])
+    guard case .loaded(let result, .current) = try await store.loadRecovery() else {
+        Issue.record("Missing empty snapshot")
+        return
+    }
+    #expect(result.pins.isEmpty && result.generation == 2)
+    #expect(
+        try Data(
+            contentsOf: current.deletingLastPathComponent().appending(
+                path: "manifest.previous.json"
+            )
+        ) == original
+    )
+}
+
+@Test func recoveryFallbackProtectsFutureVersions() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let pin = try await fixture.pin()
+    let store = fixture.store
+    let url = fixture.root.appending(path: "Recovery/manifest.json")
+    try await store.commit([pin])
+    try await store.commit([])
+    try FileManager.default.removeItem(at: url)
+    for index in 0...1 {
+        if index == 1 { try Data([0]).write(to: url) }
+        guard case .loaded(let previous, .previous) = try await store.loadRecovery() else {
+            Issue.record("Missing previous")
+            return
+        }
+        #expect(previous.pins == [pin])
+    }
+    let future = Data(#"{"schemaVersion":7}"#.utf8)
+    try future.write(to: url)
+    guard case .protected(let error) = try await store.loadRecovery() else {
+        Issue.record("Unknown schema")
+        return
+    }
+    #expect(error.code == .incompatibleSchema)
+    await #expect(throws: ScreenPinError.self) { try await store.commit([]) }
+    #expect(try Data(contentsOf: url) == future)
+    #expect(
+        FileManager.default.fileExists(
+            atPath: fixture.root.appending(path: "Recovery/blobs").appending(
+                path: pin.document.blob.name
+            ).path
+        )
+    )
+}
+
+@Test func recoveryBlobFaultsBeforeCommitLeaveStateUntouched() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    try await store.commit([])
+    let original = try await store.loadRecovery()
+    for step in WriteStep.allCases {
+        await store.inject { $0.hasSuffix(".png") && $1 == step }
+        let png = try await fixture.images.encode(
+            fixture.source,
+            format: .png,
+            owner: fixture.owner
+        )
+        await #expect(throws: ScreenPinError.self) { try await store.writeBlob(png, generation: 1) }
+        await fixture.images.release(png.leaseID)
+        #expect(try await store.loadRecovery() == original)
+    }
+}
+
+@Test func recoveryKeepsBothGenerationsAndInflightBlob() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let pin = try await fixture.pin()
+    try await store.commit([pin])
+    let operation = OperationID()
+    try await store.beginRecovery(operation, generation: 1)
+    let image = try await fixture.images.encode(
+        fixture.source,
+        format: .png,
+        owner: .operation(operation)
+    )
+    let ref = try await store.writeBlob(image, generation: 1)
+    await fixture.images.release(image.leaseID)
+    let path = fixture.root.appending(path: "Recovery/blobs").appending(path: ref.name).path
+    try await store.commit([])
+    #expect(FileManager.default.fileExists(atPath: path))
+    try await store.commit([])
+    #expect(FileManager.default.fileExists(atPath: path))
+    await #expect(throws: ScreenPinError.self) {
+        try await store.saveRecovery([pin], generation: 1, operation: operation)
+    }
+    try await store.commit([])
+    #expect(!FileManager.default.fileExists(atPath: path))
+}

@@ -1,0 +1,60 @@
+{
+  "task": "P6-03",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "base_commit": "9b9cd301dbd57dd3956e0dd31b970263828236da",
+  "recorded_at": "2026-12-22T17:00:29.863742+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "warnings": "3 条既有 research/probes 长度警告",
+  "swift_passed": 83,
+  "host_passed": 71,
+  "recovery_tests": [
+    "recoveryBlobEnforcesEnabledGenerationAndLivePNG",
+    "recoveryBlobFaultsBeforeCommitLeaveStateUntouched",
+    "recoveryBlobRejectsCorruptPathSizeHashAndLength",
+    "recoveryFallbackProtectsFutureVersions",
+    "recoveryKeepsBothGenerationsAndInflightBlob",
+    "recoveryRotationFaultsPreserveCurrent",
+    "recoverySnapshotRoundTripAndDeduplication",
+    "settingsProtectMissingDamagedAndNewFiles",
+    "settingsRejectInvalidDraftsAndCleanup",
+    "settingsSerializationAndConcurrentWriters"
+  ],
+  "host_recovery": [
+    "testRecoveryFiltersEditorsAndTracksPinViewportAndClose()"
+  ],
+  "files_sha256": {
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentValidator.swift": "64ba93462cb7712ffa7ac48640a04acc59c5dc956ef2028cc1d1d98c03bb8d36",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift": "2c17e583b8ced07af301e2b3ef2af2b4c0b4e6ccdfd9f824e32dd686dbdb04f1",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Recovery/RecoverySnapshotBuilder.swift": "98c10daee138060d3a8906e76f915e480619817aeb142aa54890c612e369f745",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/RecoveryManifest.swift": "4fa491fdae1f1d39ca197cd73ff9227bcbbae5fda5b43cdc58cde7674a9ecd76",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/AtomicFileWriter.swift": "1a5248632e45b7be6ade18ff13ebbbc9cf7ac2a86540c620fcaa4c2d62f0393d",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/BlobStore.swift": "1d4a904dbcd4e2a291dd04e9968f72dba947ca8d96a81c8391f4cf7b55587f42",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/JSONSettingsStore.swift": "ea34db548c3bcd5b2ed10ee4e4992d308170fdc7713e489c4d345efa9d9e16aa",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/PinRecoveryStore.swift": "ec885fe359f6eecdd9dd9f315fccdcca20479a196baba575f832495c972b427c",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/RecoveryManifestCodec.swift": "3e94a176839628c513e07a919b55ed95a6032135fb825a9d787dfdf7e876c540",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryManifestTests.swift": "c77adcc8258cb8dfd13e895b5241fbd79f5cbb6807e4668f81b41f02b5c21d14"
+  },
+  "logs_sha256": {
+    "final-swift.log": "22daa0fe323283cf4a62f429aafefe7dd0634998e3ccdda7f946c2c791fb59d2",
+    "final-quality.json": "f7dc20de4f4021eb86674e81a67f925300dbc93c1b1da45677228d4f8b6cec07",
+    "final-tests.json": "5145ac38292fca7e727e90ec4844efc253e7931570adbb425b9e5f87e0cc0856",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "observations": "PNG、current、previous 各自的创建、写入、flush 和 rename 共 12 个注入点逐一失败后原 current 仍可读。另测 current 丢失或损坏回退、未来版本阻止覆盖、空快照、在途写入跨两次轮换仍保留、晚到快照拒绝及解除引用后的回收。此处为文件故障注入，进程退出另验。"
+}

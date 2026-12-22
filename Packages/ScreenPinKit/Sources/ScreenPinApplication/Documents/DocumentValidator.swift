@@ -47,9 +47,7 @@ enum DocumentValidator {
         return index
     }
 
-    private static func validate(_ annotation: Annotation, in size: PixelSize)
-        throws(ScreenPinError)
-    {
+    static func validate(_ annotation: Annotation, in size: PixelSize) throws(ScreenPinError) {
         if let stroke = annotation.kind.stroke,
             !stroke.color.isValid || !(0.5...64).contains(stroke.width)
         {

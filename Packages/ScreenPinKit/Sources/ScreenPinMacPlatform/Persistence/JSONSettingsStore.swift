@@ -4,6 +4,7 @@ import ScreenPinCore
 
 struct JSONSettingsStore {
     let paths: ApplicationDataPaths
+    var writer = AtomicFileWriter()
     private struct Header: Decodable { let schemaVersion: Int }
 
     func load() throws(ScreenPinError) -> SettingsLoad {
@@ -39,6 +40,6 @@ struct JSONSettingsStore {
         do { data = try JSONEncoder().encode(settings) } catch {
             throw ScreenPinError(.invalidInput, operation: "encodeSettings")
         }
-        try AtomicFileWriter.replace(data, at: paths.settings)
+        try writer.replace(data, at: paths.settings)
     }
 }

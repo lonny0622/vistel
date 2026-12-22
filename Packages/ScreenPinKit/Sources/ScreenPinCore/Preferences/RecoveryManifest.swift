@@ -69,3 +69,23 @@ public struct PersistedPinV1: Codable, Sendable, Equatable {
         displayHint = state.displayHint
     }
 }
+
+public enum RecoverySource: Sendable, Equatable { case current, previous }
+public enum RecoveryLoad: Sendable, Equatable {
+    case disabled
+    case empty
+    case loaded(RecoveryManifestV1, source: RecoverySource)
+    case protected(ScreenPinError)
+}
+
+public struct RecoveryManifestV1: Encodable, Sendable, Equatable {
+    public let schemaVersion = 1
+    public let generation: UInt64
+    public let writtenAt: String
+    public let pins: [PersistedPinV1]
+    public init(generation: UInt64, writtenAt: String, pins: [PersistedPinV1]) {
+        self.generation = generation
+        self.writtenAt = writtenAt
+        self.pins = pins
+    }
+}

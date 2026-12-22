@@ -7,4 +7,10 @@ public protocol PersistencePort: Sendable {
     func writeBlob(_ image: EncodedImageLease, generation: UInt64) async throws(ScreenPinError)
         -> BlobRef
     func readBlob(_ ref: BlobRef, owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease
+
+    func loadRecovery() async throws(ScreenPinError) -> RecoveryLoad
+    func beginRecovery(_ operation: OperationID, generation: UInt64) async throws(ScreenPinError)
+    func saveRecovery(_ pins: [PersistedPinV1], generation: UInt64, operation: OperationID)
+        async throws(ScreenPinError)
+    func cancelRecovery(_ operation: OperationID) async
 }

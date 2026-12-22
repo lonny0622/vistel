@@ -4,6 +4,7 @@ import ScreenPinCore
 
 struct BlobStore {
     let paths: ApplicationDataPaths
+    var writer = AtomicFileWriter()
     var directory: URL { paths.recovery.appending(path: "blobs") }
     private static let png: [UInt8] = [137, 80, 78, 71, 13, 10, 26, 10]
 
@@ -41,7 +42,7 @@ struct BlobStore {
         if try ApplicationDataPaths.check(url, directory: false) {
             try verify(ref)
         } else {
-            try AtomicFileWriter.replace(image.bytes, at: url)
+            try writer.replace(image.bytes, at: url)
             try verify(ref)
         }
         return ref
@@ -111,7 +112,10 @@ extension PinRecoveryStore {
             throw ScreenPinError(.invalidInput, operation: "blobLease")
         }
         try requireEnabled(generation)
-        return try BlobStore(paths: paths).write(image)
+        _ = try manifests()
+        let ref = try BlobStore(paths: paths, writer: writer).write(image)
+        if case .operation(let operation) = image.owner { staged[operation]?.insert(ref.name) }
+        return ref
     }
 
     public func readBlob(_ ref: BlobRef, owner: LeaseOwner) async throws(ScreenPinError)
