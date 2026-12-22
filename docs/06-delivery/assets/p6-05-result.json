@@ -1,0 +1,167 @@
+{
+  "task": "P6-05",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "base_commit": "5d85fdb0f670d386a74a2988389fa0f4ca4376d0",
+  "recorded_at": "2026-12-22T17:11:32.439800+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild test -project App/ScreenPin.xcodeproj -scheme ScreenPin -only-testing:ScreenPinAppTests/RecoveryTests",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --skip-build --filter recoveryOverlappingReadsAndCollection × 20"
+  ],
+  "warnings": "3 条既有 research/probes 长度警告",
+  "swift_passed": 89,
+  "host_passed": 75,
+  "recovery_tests": [
+    "recoveryBlobEnforcesEnabledGenerationAndLivePNG",
+    "recoveryBlobFaultsBeforeCommitLeaveStateUntouched",
+    "recoveryBlobRejectsCorruptPathSizeHashAndLength",
+    "recoveryDisabledNeverInventsIntentOrDeletesExports",
+    "recoveryFailedSettingsCommitDoesNotClearOrAcceptStaleSnapshots",
+    "recoveryFallbackProtectsFutureVersions",
+    "recoveryKeepsBothGenerationsAndInflightBlob",
+    "recoveryMemoryExhaustionDoesNotLoseDocumentOrLeakReservations",
+    "recoveryOverlappingReadsAndCollection",
+    "recoveryPendingSurvivesFailureRebindsAndCanBeRevoked",
+    "recoveryRejectsSubstitutedDirectoryAndPreservesTarget",
+    "recoveryRotationFaultsPreserveCurrent",
+    "recoverySnapshotRoundTripAndDeduplication",
+    "settingsProtectMissingDamagedAndNewFiles",
+    "settingsRejectInvalidDraftsAndCleanup",
+    "settingsSerializationAndConcurrentWriters"
+  ],
+  "host_recovery": [
+    "testRecoveryFiltersEditorsAndTracksPinViewportAndClose()",
+    "testRecoveryBadBlobIsolatedAndOfflineFrameMapped()",
+    "testRecoveryDebounceAndFinalFlush()",
+    "testRecoveryRestartsEditedPinWithNoHistory()",
+    "testRecoveryToggleAndCleanupPreserveWindows()"
+  ],
+  "files_sha256": {
+    "App/Tests/ScreenPinAppTests/Editor/RecoveryTests.swift": "123ec544d4199d0b53098e8587e19ac170a85f716d10f6739649b4c2072f1636",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryBlobTests.swift": "73f6bfec7afadb02e9c920a5c2bf676ab37fc2587d43d9f8092d3c2415619d7d",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryManifestTests.swift": "e7e8ee793bd0b027513cd654410f2477a1f620566c0aacf7abe15162ef08b809"
+  },
+  "logs_sha256": {
+    "final-swift.log": "70de4033445d73495685b41d40078c391900ee4b6771644edaf1f512a81f2b45",
+    "final-quality.json": "fa279b80d479effc7ee757c03f089f17f3eea876b47029d2c314ae860a8a2467",
+    "final-tests.json": "f40b6419e4dbe3a53c9c8aab7a89fd7b7da1f29f0b1e1407c972ad0d3e070f18",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "observations": "固定身份开发包七次隔离启动。设置缺失、关闭或未来清单时未恢复贴图。已提交的 617×391 pt 贴图在正常退出、SIGKILL 后重启及仅有 previous 时均重新出现，测试数据指纹不变。只强制结束本次测试进程，未模拟断电。宿主核对裁剪、标注、缩放、置顶、版本和空 Undo/Redo，坏图隔离且离线显示器 UUID 映射到主屏。使用注入验证磁盘故障和预算耗尽，目录替换不会误删导出，读与回收重叠复跑 20 次。实体拔屏仍归 A11。",
+  "development_package": {
+    "checked_at": "2026-12-22T17:06:46.877157+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "strict_verified": true,
+    "unchanged_leaf_and_requirement": true,
+    "executable_sha256": "53620fa82383a56b0da8d5f7cb49ea533267e10b2fad39cedf73d5add56cdfff",
+    "requested": false,
+    "captured": false,
+    "input_sent": false,
+    "screen_recording_allowed": true,
+    "accessibility_allowed": true,
+    "directed_events_allowed": true
+  },
+  "isolated_process_tests": {
+    "date": "2026-12-22T17:08:50.633349+08:00",
+    "app_sha256": "53620fa82383a56b0da8d5f7cb49ea533267e10b2fad39cedf73d5add56cdfff",
+    "fixture": "800x500 synthetic PNG, crop 760x470, mosaic, zoom 2, offline display UUID, 617x391 window",
+    "cycles": [
+      {
+        "mode": "off",
+        "observed": [
+          "mode off owned_windows 1 matching_pins 0 finished true",
+          "terminated true elapsed 0.1361015 seconds"
+        ],
+        "unchanged": true,
+        "case": "missing settings"
+      },
+      {
+        "mode": "off",
+        "observed": [
+          "mode off owned_windows 1 matching_pins 0 finished true",
+          "terminated true elapsed 0.085536667 seconds"
+        ],
+        "unchanged": true,
+        "case": "explicit false"
+      },
+      {
+        "mode": "quit",
+        "observed": [
+          "frame (234.0, 577.0, 617.0, 391.0) visible true layer 3",
+          "mode quit owned_windows 2 matching_pins 1 finished true",
+          "terminated true elapsed 0.149444584 seconds"
+        ],
+        "unchanged": true,
+        "case": "enabled normal exit"
+      },
+      {
+        "mode": "kill",
+        "observed": [
+          "frame (234.0, 577.0, 617.0, 391.0) visible true layer 3",
+          "mode kill owned_windows 2 matching_pins 1 finished true",
+          "terminated true elapsed 0.051642875 seconds"
+        ],
+        "unchanged": true,
+        "case": "enabled SIGKILL after committed restore"
+      },
+      {
+        "mode": "restart",
+        "observed": [
+          "frame (234.0, 577.0, 617.0, 391.0) visible true layer 3",
+          "mode restart owned_windows 2 matching_pins 1 finished true",
+          "terminated true elapsed 0.147763875 seconds"
+        ],
+        "unchanged": true,
+        "case": "launch after SIGKILL"
+      },
+      {
+        "mode": "previous",
+        "observed": [
+          "frame (234.0, 577.0, 617.0, 391.0) visible true layer 3",
+          "mode previous owned_windows 2 matching_pins 1 finished true",
+          "terminated true elapsed 0.140027958 seconds"
+        ],
+        "unchanged": true,
+        "case": "previous only"
+      },
+      {
+        "mode": "off",
+        "observed": [
+          "mode off owned_windows 1 matching_pins 0 finished true",
+          "terminated true elapsed 0.085220042 seconds"
+        ],
+        "unchanged": true,
+        "case": "future current with valid previous"
+      }
+    ]
+  },
+  "method": "独立临时 CFFIXED_USER_HOME，签名包读取自造 PNG 和已提交清单。逐次核对自身主面板、可见浮动贴图的数量和尺寸、退出及恢复区文件指纹。只对本次唯一启动且路径和窗口匹配的试验进程执行一次 SIGKILL。裁剪标注与无历史检查来自宿主测试。",
+  "trial_adjustments": "初次只枚举可见窗口时漏掉隐藏主面板，随后枚举全部窗口误计隐藏浮窗。最终分别核对普通层主面板和可见浮动层贴图。",
+  "concurrency_repeats": 20,
+  "local_harness_sha256": {
+    "Restart.swift": "b7f447cde86af9e13b367472e9ea6c1168a61fbf1edbd5b3904357265d432a45",
+    "restart.py": "744a8c54a0841294947dc1ae68cffda7339e5bd4c3b2a3369806b428a0c7406c",
+    "devbuild.sh": "5b7749d4af1450c5f12b314c6f466a5e48e12ad98e50440ca30088eefff9c14a",
+    "package.py": "ddd11f54f640250f090fd60ae49f4fbdfba05e9a92cacdb3f954d1551c1c70ff",
+    "preflight.py": "ca93444759230f47315b505fe2e234470807fa54cf0ed5689eb87b1ef8047d9c"
+  }
+}

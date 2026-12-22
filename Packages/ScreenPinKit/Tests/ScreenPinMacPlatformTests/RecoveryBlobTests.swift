@@ -134,3 +134,25 @@ struct RecoveryFixture {
         )
     }
 }
+
+@Test func recoveryMemoryExhaustionDoesNotLoseDocumentOrLeakReservations() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let pin = try await fixture.pin()
+    try await fixture.store.commit([pin])
+    let charge = try await fixture.images.reserveBytes(
+        Limits.rasterBudgetBytes - 256,
+        owner: fixture.owner
+    )
+    let ref = pin.document.blob
+    do {
+        _ = try await fixture.store.readBlob(ref, owner: fixture.owner)
+        Issue.record("Expected memory limit")
+    } catch { #expect(error.code == .resourceLimit) }
+    #expect(await fixture.images.activeLeaseCount == 2)
+    await fixture.images.release(charge.leaseID)
+    let restored = try await fixture.store.readBlob(ref, owner: fixture.owner)
+    await fixture.images.release(restored.leaseID)
+    #expect(await fixture.images.activeLeaseCount == 1)
+    #expect(await fixture.images.chargedBytes == 256)
+}

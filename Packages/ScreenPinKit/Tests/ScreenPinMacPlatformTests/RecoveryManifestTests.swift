@@ -133,3 +133,62 @@ extension PinRecoveryStore {
     try await store.commit([])
     #expect(!FileManager.default.fileExists(atPath: path))
 }
+
+extension PinRecoveryStore {
+    func rotateDuringRead(_ name: String) throws(ScreenPinError) -> Bool {
+        guard reading[name] != nil else { return false }
+        try commit([])
+        try commit([])
+        return FileManager.default.fileExists(
+            atPath: paths.recovery.appending(path: "blobs").appending(path: name).path
+        )
+    }
+}
+
+@Test func recoveryOverlappingReadsAndCollection() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let pin = try await fixture.pin()
+    let ref = pin.document.blob
+    try await store.commit([pin])
+    var overlapped = false
+    for _ in 0..<5 {
+        let tasks = (0..<16).map { _ in Task { try await store.readBlob(ref, owner: fixture.owner) }
+        }
+        await Task.yield()
+        overlapped = try await store.rotateDuringRead(ref.name)
+        for task in tasks {
+            let result = try await task.value
+            #expect(result.size == ref.size)
+            await fixture.images.release(result.leaseID)
+        }
+        if overlapped { break }
+    }
+    #expect(overlapped)
+    try await store.commit([])
+    let url = fixture.root.appending(path: "Recovery/blobs").appending(path: ref.name)
+    #expect(!FileManager.default.fileExists(atPath: url.path))
+}
+
+@Test func recoveryRejectsSubstitutedDirectoryAndPreservesTarget() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let files = FileManager.default
+    let target = fixture.root.appending(path: "exports")
+    try files.createDirectory(at: target, withIntermediateDirectories: false)
+    let sentinel = target.appending(path: "manifest.json")
+    try Data([42]).write(to: sentinel)
+    try files.createSymbolicLink(
+        at: fixture.root.appending(path: "Recovery"),
+        withDestinationURL: target
+    )
+    await #expect(throws: ScreenPinError.self) {
+        try await fixture.store.setRestoreEnabled(
+            false,
+            actionID: ActionID(),
+            expectedGeneration: 1
+        )
+    }
+    #expect(try Data(contentsOf: sentinel) == Data([42]))
+}
