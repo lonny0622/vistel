@@ -79,7 +79,7 @@ final class ScrollOutputTests: XCTestCase {
     }
 }
 
-@MainActor private final class OutputTrial {
+@MainActor final class OutputTrial {
     let fixture: DocumentOutputFixture
     let session: ScrollSession
     let ports: PanelPorts

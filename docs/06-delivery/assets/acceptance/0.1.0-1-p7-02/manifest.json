@@ -1,0 +1,237 @@
+{
+  "task": "P7-02",
+  "status": "受限",
+  "date": "2026-12-22",
+  "scope": "单台开发机的性能和资源子集，未覆盖完整桌面矩阵与发行环境",
+  "requirements": [
+    "R01/A01",
+    "R02/A02",
+    "R04/A04",
+    "R06/A06,A09",
+    "R08/A11,A13",
+    "R09/A12"
+  ],
+  "base_commit": "8ee8d3c8556f2f1f4b7d1bcdde1138003e836a22",
+  "changes": "同次提交。长图控制器先应用首个进度状态再显示面板。新增测试专用基准与资源边界覆盖。",
+  "version": "0.1.0 (1)",
+  "environment": "Mac mini M4 16 GiB arm64, macOS 27.3 (26C62), Xcode 27.3 (27C47), Swift 6.4.4 Debug, 单外屏 (0,0) 1920x1080 pt / px 1x",
+  "target": "屏笺 Snaprill.app local.snaprill.screenpin.development。固定开发签名。宿主录屏预检允许。未向外部客户端投递事件。",
+  "development_app": {
+    "checked_at": "2026-12-22T18:24:12.483008+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "strict_verified": true,
+    "unchanged_leaf_and_requirement": true,
+    "executable_sha256": "f46bbd47c3b38c8f867fa43198ae1279f4b2a62da4f87e37fe1df617a34fd135",
+    "requested": false,
+    "captured": false,
+    "input_sent": false,
+    "screen_recording_allowed": true,
+    "accessibility_allowed": true,
+    "directed_events_allowed": true
+  },
+  "builds_sha256": [
+    {
+      "runs": [
+        "canvas-1797934011347806000",
+        "canvas-1797934228004527000",
+        "capture-1797934204214390000",
+        "ocr-1797934158910770000",
+        "preview-1797934148087872000"
+      ],
+      "host_executable": "cd8b67ee318f12e68c89ca47a0567bc9c17a9e5d3719945431c064b225bdb65d",
+      "xctest_executable": "22b3ff2cf5e11a52b6d29120f12710446fc6efc53616976340687917b030aa9f",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "5e44fc31ce1e77fc41284827f5f809eee5f085f42f863d9ccf3495e09265c41b",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "0164e14bccbde2a39f729097983eb86a7d413f5b1a7b89c05e9e96e29868d9ed",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "4f01c2a97f672f8c4493f887a79c66a92a956a680f19742d93a07be3fa1c67fb"
+      }
+    },
+    {
+      "runs": [
+        "resources-1797934545106370000"
+      ],
+      "host_executable": "0ee7a201a6eedc8da40668b7f76d807e7aa95344e3a50d662b1273e3a66b8ca4",
+      "xctest_executable": "0b68df666a8471426ab10bd43eef3101e7d869e35a37be19d07d9497f6c5a2ee",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPerformanceTrialTests.swift": "f413cc12514b81a9df03f21a22c46b00c29dcdbde3110405036617015e39c3e4",
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "5e44fc31ce1e77fc41284827f5f809eee5f085f42f863d9ccf3495e09265c41b",
+        "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentCapacityTests.swift": "d830701ea0ac5d854bdbfbed2fac6bfd711a794b7e2e04d19dfba9f370b86ff1",
+        "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/ImageCapacityTests.swift": "125ecc598d65fcd4ea01d0d9c5946da8145be676072c9b7a47fa26e83f4f338d",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "0ace96dd00116f859fd3cde4cbe38a9104e516197a34d3cd99b2b0dae7125da4",
+        "App/ScreenPin/Features/Scroll/ScrollController.swift": "08623eaa43a1b90d63dafe40df71f534575abfc7eb2e71203c8f9c0b81ebf112",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "d6ed103430f50d38be59f388f93ad1dab03e49dcde893651649e0398db3076c3",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "114d982a42ae9997825be1415d82fd0b69ff54df0d76fcc68e9a03618f481165"
+      }
+    },
+    {
+      "runs": [
+        "resources-1797934608083326000"
+      ],
+      "host_executable": "09ba17e348db71d1794b53fb236544076a6d4bc250a30b8780adc7334cb389a4",
+      "xctest_executable": "3e1b868f9be173baed4baaf41bad7f21eb2ab5f020cb1c4144f69dc7686bcb17",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPerformanceTrialTests.swift": "f413cc12514b81a9df03f21a22c46b00c29dcdbde3110405036617015e39c3e4",
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "5e44fc31ce1e77fc41284827f5f809eee5f085f42f863d9ccf3495e09265c41b",
+        "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentCapacityTests.swift": "d830701ea0ac5d854bdbfbed2fac6bfd711a794b7e2e04d19dfba9f370b86ff1",
+        "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/ImageCapacityTests.swift": "125ecc598d65fcd4ea01d0d9c5946da8145be676072c9b7a47fa26e83f4f338d",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "0ace96dd00116f859fd3cde4cbe38a9104e516197a34d3cd99b2b0dae7125da4",
+        "App/ScreenPin/Features/Scroll/ScrollController.swift": "08623eaa43a1b90d63dafe40df71f534575abfc7eb2e71203c8f9c0b81ebf112",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "d6ed103430f50d38be59f388f93ad1dab03e49dcde893651649e0398db3076c3",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "114d982a42ae9997825be1415d82fd0b69ff54df0d76fcc68e9a03618f481165"
+      }
+    },
+    {
+      "runs": [
+        "resources-1797934760271607000",
+        "analysis-1797934745511443000",
+        "control-1797934728742633000"
+      ],
+      "host_executable": "4df3613d4710b7eaf4fcf2cae93dcbdba64477c88c46e6691806b7f55866a57b",
+      "xctest_executable": "543e501e3e5bf6900e599814863146a9a4079e9e1b14dd80170c7ea486111326",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPerformanceTrialTests.swift": "efd0e6f71965b5b9025bb83d786b3ee2c2d7edeaf141709b30800cc92160924e",
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "0409677a8c59ff18bb1772fa8864608119489c6cc328cd272b61d61e2836b7a3",
+        "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentCapacityTests.swift": "d830701ea0ac5d854bdbfbed2fac6bfd711a794b7e2e04d19dfba9f370b86ff1",
+        "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/ImageCapacityTests.swift": "125ecc598d65fcd4ea01d0d9c5946da8145be676072c9b7a47fa26e83f4f338d",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "0ace96dd00116f859fd3cde4cbe38a9104e516197a34d3cd99b2b0dae7125da4",
+        "App/ScreenPin/Features/Scroll/ScrollController.swift": "ef0286ddebdee079272e91faaabcb4f6120355b36ff773a05bd47f3e976d6a60",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "d6ed103430f50d38be59f388f93ad1dab03e49dcde893651649e0398db3076c3",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "114d982a42ae9997825be1415d82fd0b69ff54df0d76fcc68e9a03618f481165"
+      }
+    },
+    {
+      "runs": [
+        "resources-1797934850562571000",
+        "analysis-1797934835920149000",
+        "control-1797934819290880000"
+      ],
+      "host_executable": "b95efc6ccca6811385d57ffed90d1f0dbfe8919330f61a0bba8dfc8f17f2e4bb",
+      "xctest_executable": "aa2ddfc082c10b6ebf6d351d858481ca7dba4d3b96fa65581d3b355cbeb6179e",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPerformanceTrialTests.swift": "047cb5928730eb99b22aa76b0e62a65be33efc227fb7f079ce3b51b5ed6ab75e",
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "fa8fe2a49a38db9bf4caf7ae8d2bc98bebba10e7f9d9a872a9cc13ff17e8d6ff",
+        "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentCapacityTests.swift": "d830701ea0ac5d854bdbfbed2fac6bfd711a794b7e2e04d19dfba9f370b86ff1",
+        "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/ImageCapacityTests.swift": "125ecc598d65fcd4ea01d0d9c5946da8145be676072c9b7a47fa26e83f4f338d",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "0ace96dd00116f859fd3cde4cbe38a9104e516197a34d3cd99b2b0dae7125da4",
+        "App/ScreenPin/Features/Scroll/ScrollController.swift": "ef0286ddebdee079272e91faaabcb4f6120355b36ff773a05bd47f3e976d6a60",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "d6ed103430f50d38be59f388f93ad1dab03e49dcde893651649e0398db3076c3",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "114d982a42ae9997825be1415d82fd0b69ff54df0d76fcc68e9a03618f481165"
+      }
+    },
+    {
+      "runs": [
+        "soak-1797934998980312000"
+      ],
+      "host_executable": "6542a3145d1bb7dec1053e610089512b73f9d3a708e846eb67b4788383142fb4",
+      "xctest_executable": "bf83650be27591ad04080c7c49ef40726f66477d6d33e840f5bb5298d438834d",
+      "inputs": {
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPerformanceTrialTests.swift": "fd6183b9e0ac80439a6d7f98784e2e6ddaa26ca3fab33552d72ce6a676766057",
+        "App/Tests/ScreenPinAppTests/Support/PerformanceTrialTests.swift": "00e97e7be69356d64d73cf4d6dfdab9cabf2e1466c52006a0d27bc711f07c29e",
+        "App/Tests/ScreenPinAppTests/Support/TrialHarness.swift": "d9ca5763c0d6885b3d4c7910c96027467a19df0c96d8f9b8078b647529de80ba",
+        "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests/Documents/DocumentCapacityTests.swift": "d830701ea0ac5d854bdbfbed2fac6bfd711a794b7e2e04d19dfba9f370b86ff1",
+        "Packages/ScreenPinKit/Tests/ScreenPinImagingTests/ImageCapacityTests.swift": "125ecc598d65fcd4ea01d0d9c5946da8145be676072c9b7a47fa26e83f4f338d",
+        "App/ScreenPin.xcodeproj/project.pbxproj": "9056dcde77b63e8bf282f5fcfd9655bfca3e78f333fab970e5b5ac0aeb29bf50",
+        "App/ScreenPin/Features/Scroll/ScrollController.swift": "ef0286ddebdee079272e91faaabcb4f6120355b36ff773a05bd47f3e976d6a60",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "d6ed103430f50d38be59f388f93ad1dab03e49dcde893651649e0398db3076c3",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+        "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "114d982a42ae9997825be1415d82fd0b69ff54df0d76fcc68e9a03618f481165"
+      }
+    }
+  ],
+  "other_runs": {
+    "resources-1797934360796506000": "初次面板探测，重构测试前，未单独保存该测试可执行文件的指纹。只作对照。"
+  },
+  "fixture_sha256": {
+    "Backdrop.swift": "2baed513ddc9fcf64c436e1dc0eaea4121c173f0c4f9336f37caaab42eabc8c2",
+    "ScreenPinAppTests/Scroll/ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+    "backdrop_description": "单屏同尺寸无边框，sRGB(0.1,0.23,0.35)，12 行白色 32 pt 等宽 ScreenPin   •   Performance sample   0 至 11。x=120，y=100+68i，900×56。按自造背景生成代码及测试源码计指纹，不落屏幕像素。"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"$identity\" DEVELOPMENT_TEAM=\"$team\" ENABLE_DEBUG_DYLIB=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) SCREENPIN_BENCHMARK' build-for-testing",
+    "使用独立绝对路径 d 和本地固定开发身份。退出同一开发包，核对宿主签名。复制生成的 ScreenPin_*.xctestrun 到同目录，设置 ScreenPinAppTests.EnvironmentVariables.SCREENPIN_BENCHMARK。只运行指定测试。capture 需已授权及准备自造单屏背景。",
+    "capture / ocr / preview / canvas → PerformanceTrialTests/testSelectedBenchmark，resources → ScrollPerformanceTrialTests/testPanelLifecycle，control / analysis / soak → PerformanceTrialTests/testMemory。",
+    "xcodebuild -xctestrun \"$test\" -destination 'platform=macOS,arch=arm64' -resultBundlePath \"$result\" \"-only-testing:ScreenPinAppTests/$selection\" test-without-building",
+    "xcrun xctrace record --template 'Animation Hitches' --attach \"$host_pid\" --time-limit 38s --output frames.trace",
+    "xcrun xctrace export --input frames.trace --xpath '/trace-toc/run[@number=\"1\"]/data/table[@schema=\"hitches\"]'"
+  ],
+  "gates": {
+    "host": 76,
+    "swift": 96,
+    "sdk": "arm64-apple-macos14.4 编译探针通过",
+    "production": "通过，3 条原有研究探针长度警告",
+    "tool_versions": {
+      "swift_format": "6.4.4",
+      "swiftlint": "0.65.1"
+    },
+    "log_sha256": {
+      "final-swift.log": "4cf44b55238c7dea1ed59ac7eed6d205f4cd92ba6deac3ad214c35e34ad3bd00",
+      "final-quality.json": "10aa70ea8486d6c388bab44f33b187b840329929453f688bd7d8a71e80818c93",
+      "final-tests.json": "f50ef0a11f03092dd6ed4af775b90e0eef132cf99c25b5ed873eec2b48cfaa9b",
+      "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+    }
+  },
+  "instruments": {
+    "status": "受限",
+    "run": "canvas-1797934228004527000",
+    "exports": {
+      "hitches": {
+        "rows": 0,
+        "export_sha256": "abc3364afb99b3d39b80b709b8eeaa614de5e78b959cd61fbd741514e6f9c294"
+      },
+      "hitches-frame-lifetimes": {
+        "rows": 0,
+        "export_sha256": "7d6c01ed847f218f3bfc95e847654198bec61507de006f4ccbfcfd315d10deac"
+      }
+    },
+    "notes": "第一次录制未能保存可读追踪。第二次提前结束，保存成功，时长约 39 秒。两张表均无数据，不能推断无卡顿。仅主线程处理计时可判定。"
+  },
+  "methods": [
+    "每次独立宿主内预热 5 次，去除预热后取第 ceil(0.95×N) 项。samples.json 按测试运行顺序编号，原始数组包括预热。历史探索脚本曾对长图使用固定第 29 项，入库按 100 轮的第 95 项重算。毫秒。日志仅本机保留。每次启动清空测试文档，未写系统剪贴板。",
+    "capture 从已授权且已枚举屏幕到编辑窗口可见、命令及预览就绪。预算 p95 800 ms。关闭到登记清零上限 1000 ms。",
+    "canvas 用 3840×2160 固定图，每轮预热 5 帧后持续 30 秒，直接调用画布拖动矩形和缩放方法至 displayIfNeeded。主线程耗时 p95 预算 16.7 ms。两次各三轮，frames.csv 仅保留正式帧。起点间隔含主动调度等待，排除每轮首个间隔。无系统键鼠输入。仅应用侧耗时，不能代表实际呈现帧率。",
+    "ocr 为 2000×1000 白底黑字 36 pt 等宽中英混排 12 行，每次新文档和新协调器，计到文本结果和选择视图出现，p95 预算 2000 ms。另起识别，队列占用后取消至退出选择模式，预算 100 ms。应用不复用识别结果，无应用缓存命中组。系统缓存不可控，出现 richAnalysisAvailability XPC 提示，未将耗时归给特定引擎。",
+    "preview 计直接请求与显示，单列 append。resources 在真实控制器注入 128×800 合成帧，手动模式增长 280 px，轮询约 1 ms。首帧可用至 800 px 面板预览上限 300 ms。第二帧送入至观察到版本 2 含调度与对齐。此后至预览显示 1080 px 上限 500 ms。取消到窗口销毁、流停止及任务结束上限 1000 ms。逐次确认租约与计费清零、识别队列空闲。未模拟客户端滚动等待。",
+    "control 和 analysis 独立进程分别等待约 300 ms 或开启 OCR。两组首次未逐轮排空外层临时对象，第二次使用主循环排空。soak 用同一排空方式延长至 105 轮，再等待 3 秒查弱引用。RSS 是进程在采样时的驻留字节，包含应用、测试框架、图形与 SDK 等。两组差值不能精确归给 SDK，也不包含单独服务进程。",
+    "资源边界见 DocumentCapacityTests 与 ImageCapacityTests。20/21 文档、2000/2001 标注、101 次编辑保留 100 步、40 Mpx 与 60000 px、192 MiB 输入及 512 MiB 预留上限。仅验证预留拒绝，未实际分配 512 MiB。恢复区见同级资产 p7-02-capacity.json。"
+  ],
+  "record_files": {
+    "samples.json": "b5a87a5f8131cde5c1034352a40cea7826153dcc4e658e2bc925edd9204901f1",
+    "frames.csv": "67dd8139f15e88b9601a12ea103b8dbd9b1c7c7195186c27f0893886f0d1121f"
+  },
+  "logs_sha256": {
+    "analysis-1797934745511443000": "32e90e355aca5f9e681da35d672e129d436d02430a48bff013fa704091995d67",
+    "analysis-1797934835920149000": "3c24a9e7ef1be06c67589004d4da87e4bb768838b149a4a86819d3e9ae712628",
+    "canvas-1797934011347806000": "c398c41497c0f4a87c7f26d1ca253bd059dc3534862c7ec0f09469594e908e10",
+    "canvas-1797934228004527000": "b10138e02397e79d91c4262ef8f2b93c3bc9faff1536e75bbad8740c9f9eb4b1",
+    "capture-1797934204214390000": "58896b6c8211404ff1a671568e9a3b76a90b7944e8c62441d848e673c4f5a1f7",
+    "control-1797934728742633000": "6f5b05d2bf266561d25b0677b81a7c2c1a0af6087d3c4c4a047c13c482420891",
+    "control-1797934819290880000": "92ce4bb5d65666181baa2326ed82bc1e2af11f6456191924daef6fe481768e11",
+    "ocr-1797934158910770000": "b04e08880be7c43464cb96ad6c5cc26f6eb4991f9076ab0a9075d5a1d2a9fa7f",
+    "preview-1797934148087872000": "23601cee4354f64153f68f4762167264a1a6890e25669fb3f308e59870d9e371",
+    "resources-1797934360796506000": "4c0cc7b13c658ecfb32aa465577e3902dd01d046003fd0b381ccfb2e59bef208",
+    "resources-1797934545106370000": "2b36a137b996636e9c3a7212cfcecfcccbdf92033ae77fee6fb0af32d8163776",
+    "resources-1797934608083326000": "000f17ce29e487dca1d1eb86a5b4883cf9f86850d597788334f7008c4d60129d",
+    "resources-1797934760271607000": "52f5a4f930686352aff30fec7c1d44ecb6ebcecbf3691dfca4b2724cf36b9032",
+    "resources-1797934850562571000": "695fb0bde50f0f0844ac249f66a224b0f5be9dcb6099513f8f96adc71fa89263",
+    "soak-1797934998980312000": "8f94ce513d7dc08fa21229ad18509efa3f4dbb22ae9db0aa0e2889cc08220e9c"
+  },
+  "limitations": [
+    "未在 macOS 14.4 或另一 DPI 设备测量。P7-01 的剩余桌面回归、完整 SDK 内存归因与实际屏幕卡顿仍待测。",
+    "不可由长图合成流推断动态客户端、实际采样帧率或所有同时在途缓冲的峰值。"
+  ]
+}

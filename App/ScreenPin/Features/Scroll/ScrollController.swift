@@ -51,12 +51,7 @@ import ScreenPinMacPlatform
         do throws(ScreenPinError) {
             try await session.startScroll(request)
             let progress = try await session.scrollProgress(for: request.token)
-            present(reference)
-            for await event in progress {
-                guard event.token == request.token, !Task.isCancelled else { break }
-                await update(event.state)
-                if event.state.isTerminal { break }
-            }
+            await observe(progress, reference: reference)
             if Task.isCancelled { await session.cancelScroll(request.token) }
             let final = await session.state
             if case .failed(_, let image?) = final, !Task.isCancelled {
@@ -75,6 +70,20 @@ import ScreenPinMacPlatform
             await session.cancelScroll(request.token)
             await cleanUp()
             throw error
+        }
+    }
+
+    private func observe(_ progress: AsyncStream<ScrollProgress>, reference: CGImage) async {
+        var presented = false
+        for await event in progress {
+            guard event.token == request.token, !Task.isCancelled else { break }
+            await update(event.state)
+            if event.state.isTerminal { break }
+            // A visible Start button must already accept the first click.
+            if !presented {
+                present(reference)
+                presented = true
+            }
         }
     }
 

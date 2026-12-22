@@ -94,6 +94,7 @@ import XCTest
     private let images: ImagePipeline
     private var sink: AsyncStream<FrameObservation>.Continuation?
     private(set) var epochs: [UInt64] = []
+    private(set) var firstAvailable: ContinuousClock.Instant?
     private(set) var stops: [UInt64] = []
 
     init(request: ScrollRequest, image: CGImage, images: ImagePipeline) {
@@ -121,6 +122,7 @@ import XCTest
             streamEpoch: streamEpoch
         )
         let lease = try await images.importImage(image, owner: .session(token))
+        firstAvailable = .now
         sink?.yield(.pixels(try CapturedFrame(stamp: stamp, region: region, image: lease)))
         return pair.stream
     }

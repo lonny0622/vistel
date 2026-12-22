@@ -76,6 +76,7 @@ final class ScrollControlsTests: XCTestCase {
         let task = Task { try await trial.controller.run(reference: trial.reference) }
         defer { task.cancel() }
         let panel = try await trial.panel()
+        XCTAssertEqual(panel.heading.stringValue, ScrollViewState(state: .awaitingTarget).title)
         XCTAssertEqual(panel.height.stringValue, "选区参考")
         panel.manual.performClick(nil)
         try await trial.wait {
