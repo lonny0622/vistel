@@ -62,28 +62,36 @@ import XCTest
         let instance = try await open(path: path)
         chrome = instance
         instance.activate(options: [])
+        var candidate: WindowDescriptor?
+        var ready = 0
         for _ in 0..<70 {
+            try await Task.sleep(for: .milliseconds(150))
             let windows = try await capture.captureWindows(in: space)
-            if let target = windows.first(where: { $0.pid == instance.processIdentifier }),
+            guard let target = windows.first(where: { $0.pid == instance.processIdentifier }),
                 let page = Reading(target.title, marker: marker), page.offset == 0,
                 instance.isActive
-            {
-                window = target
-                initial = page
-                let bounds = ScreenCoordinateMapper.appKitRect(target.bounds)
-                let frame = CGRect(
-                    x: bounds.minX + 28,
-                    y: bounds.minY + 2,
-                    width: min(bounds.width - 64, 464),
-                    height: CGFloat(page.viewport - 4)
-                )
-                guard bounds.contains(frame),
-                    ScreenCoordinateMapper.appKitRect(space.appKitFrame).contains(frame)
-                else { throw ScreenPinError(.invalidInput, operation: "chromeBounds") }
-                print("trial_viewport", page, "frame", frame.size)
-                return try ScreenCoordinateMapper.region(for: frame, in: space)
+            else {
+                ready = 0
+                continue
             }
-            try await Task.sleep(for: .milliseconds(150))
+            let same = candidate?.matchesTarget(target) == true && candidate?.title == target.title
+            ready = same ? ready + 1 : 1
+            candidate = target
+            guard ready >= 5 else { continue }
+            window = target
+            initial = page
+            let bounds = ScreenCoordinateMapper.appKitRect(target.bounds)
+            let frame = CGRect(
+                x: bounds.minX + 28,
+                y: bounds.minY + 2,
+                width: min(bounds.width - 64, 464),
+                height: CGFloat(page.viewport - 4)
+            )
+            guard bounds.contains(frame),
+                ScreenCoordinateMapper.appKitRect(space.appKitFrame).contains(frame)
+            else { throw ScreenPinError(.invalidInput, operation: "chromeBounds") }
+            print("trial_viewport", page, "frame", frame.size)
+            return try ScreenCoordinateMapper.region(for: frame, in: space)
         }
         throw ScreenPinError(.timeout, operation: "chromeFixture")
     }
@@ -109,7 +117,7 @@ import XCTest
             "--no-default-browser-check", "--disable-background-networking", "--disable-sync",
             "--disable-component-update", "--force-renderer-accessibility",
             "--window-position=100,110", "--window-size=880,700", "--new-window",
-            page.absoluteString,
+            scenario == .move ? "--app=" + page.absoluteString : page.absoluteString,
         ]
         let app = try await NSWorkspace.shared.openApplication(at: url, configuration: launch)
         guard app.bundleIdentifier == identifier,
@@ -131,11 +139,7 @@ import XCTest
     /// Only the fixture observes this local marker. No keyboard or wheel events are generated.
     func animate(step: Int) async throws -> Reading {
         let initial = try await read()
-        let directory = try XCTUnwrap(directory)
-        let data = try XCTUnwrap(
-            Data(base64Encoded: "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==")
-        )
-        try data.write(to: directory.appendingPathComponent("step-\(step).gif"), options: .atomic)
+        try signal(step: step)
         if scenario == .repaint && step == 2 { return initial }
         let delta = step == 2 ? scenario?.secondPosition : nil
         for _ in 0..<40 {
@@ -144,6 +148,35 @@ import XCTest
             if current.offset == min(delta ?? step * 180, initial.end) { return current }
         }
         throw ScreenPinError(.timeout, operation: "chromeFixtureMotion")
+    }
+
+    private func signal(step: Int) throws {
+        let directory = try XCTUnwrap(directory)
+        let pixel = "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+        let data = try XCTUnwrap(Data(base64Encoded: pixel))
+        try data.write(to: directory.appendingPathComponent("step-\(step).gif"), options: .atomic)
+    }
+
+    func moveWindow() async throws {
+        let target = try XCTUnwrap(window)
+        let page = try await read()
+        try signal(step: 1)
+        for _ in 0..<50 {
+            try await Task.sleep(for: .milliseconds(50))
+            let windows = try await capture.captureWindows(in: target.region.space)
+            guard chrome?.isActive == true,
+                let row = windows.first(where: { $0.pid == target.pid && $0.id == target.id }),
+                Reading(row.title, marker: marker) == page
+            else { throw ScreenPinError(.targetLost, operation: "chromeMove") }
+            if row.bounds.x == target.bounds.x + 80 {
+                let old = ScreenCoordinateMapper.appKitRect(target.bounds)
+                let new = ScreenCoordinateMapper.appKitRect(row.bounds)
+                XCTAssertEqual(new, old.offsetBy(dx: 80, dy: 0))
+                print("trial_moved", target.bounds, row.bounds)
+                return
+            }
+        }
+        throw ScreenPinError(.timeout, operation: "chromeMove")
     }
 
     /// A strip before all glyphs and outside the video contains each row separator exactly once.
@@ -183,8 +216,7 @@ import XCTest
     }
 
     func terminateTarget() throws {
-        let target = try XCTUnwrap(chrome)
-        guard target.isActive, target.terminate() else {
+        guard let chrome, chrome.isActive, chrome.terminate() else {
             throw ScreenPinError(.targetLost, operation: "terminateTestChrome")
         }
     }
@@ -201,7 +233,9 @@ import XCTest
             throw ScreenPinError(.targetLost, operation: "chromeTrialBinding")
         }
     }
+}
 
+extension ChromeScrollFixture {
     private var html: String {
         """
         <!doctype html><meta charset="utf-8">
@@ -243,6 +277,7 @@ import XCTest
           const signal=new Image();
           signal.onload=()=>{
             const scenario='\(scenario?.rawValue ?? "forward")';
+            if(scenario==='move'){window.moveBy(80,0);return;}
             if(next===2 && scenario==='repaint'){
               document.body.style.background='black';
               Array.from(document.body.children).forEach(item=>item.style.visibility='hidden');

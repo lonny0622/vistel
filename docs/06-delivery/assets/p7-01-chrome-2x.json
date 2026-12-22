@@ -1,0 +1,221 @@
+{
+  "task": "P7-01",
+  "related": [
+    "P5-02",
+    "P5-06",
+    "P5-07",
+    "P5-08",
+    "R06/A06,A09",
+    "R07/A10"
+  ],
+  "status": "受限",
+  "date": "2026-12-22",
+  "base": "c0468d385260446517e39a550469cff93a215c93",
+  "change": "仅测试。窗口标识、标题及几何连续稳定五次后开始，新增自造页移窗。",
+  "environment": "macOS 27.3 (26C62) M4 arm64 16 GiB Xcode 27.3 Swift 6.4.4 Debug, 单屏 (0,0) 2048×1152 pt 4096×2304 px 2×",
+  "client": [
+    "com.google.Chrome",
+    "159.0.8154.108"
+  ],
+  "host": "屏笺 Snaprill 0.1.0 (1) local.snaprill.screenpin.development。固定开发签名，测试插件与宿主校验一致。",
+  "sha256": {
+    "development": "f46bbd47c3b38c8f867fa43198ae1279f4b2a62da4f87e37fe1df617a34fd135",
+    "test_host": "a50439692489d5b84e27023bfda388b5e0c33aa73f802c320b93410a46aca17c",
+    "plugin": "dd7dbbbc0919fad3a0fc65666b0d3fdbeabf3e54141deb496ed38ec0159878ff",
+    "inputs": {
+      "App/Tests/ScreenPinAppTests/Scroll/ChromeBoundaryTrial.swift": "34f787366370a5c0f9dcd8bd979c3f9f08735919cb09a3f707b09868274c57e9",
+      "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollFixture.swift": "39d72349aab0a2be85cb66a75f4fd59d49587d4d06dbe4e28a753916ff48eeb4",
+      "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollTests.swift": "39a3c770abe196f352850d7f8254b905c939106092058d4bbfa8d2ac158edbbe"
+    }
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"$identity\" DEVELOPMENT_TEAM=\"$team\" ENABLE_DEBUG_DYLIB=NO build-for-testing",
+    "关闭同标识开发包，复制生成的 xctestrun 到同一目录，为 ScreenPinAppTests.EnvironmentVariables 指定 SCREENPIN_CHROME_TRIAL=1、SCREENPIN_CHROME_PATH 为验签后的 Chrome 应用包。主用例不设置 SCREENPIN_CHROME_BOUNDARY，另分开设置 move、close、jump、reverse、repaint、repeated。每轮全新独立 profile 与窗口标识。",
+    "xcodebuild -xctestrun \"$test\" -destination 'platform=macOS,arch=arm64' -resultBundlePath \"$result\" -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building"
+  ],
+  "expectations": [
+    "主用例检查 5 秒暂停、目标驱动与回退、到末尾后的尺寸、PNG 分隔线和首尾、命名剪贴板单次写入并关闭。页面自行移动不计作自动驱动。",
+    "移窗用 Chrome --app 加载隔离页。首帧后仅该页收到本地文件信号调用 window.moveBy(80,0)，核验进程、窗口号、页面读数、几何变化、暂停原因和最终文档尺寸。其他异常用例检查最后有效版本。"
+  ],
+  "gates": {
+    "host": 76,
+    "swift": 96,
+    "sdk": true,
+    "production": true,
+    "research_warnings": 3,
+    "sha256": {
+      "final-quality.json": "fb7644ccdd9e1e8528cd1233456a345aea6207adb166b4e356854572373ef3d1",
+      "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+      "final-tests.json": "33dd7ad842bbe64c32b38dbf2232f299ea601953196726706e228f9aeb80ccea",
+      "final-swift.log": "b419e6953a78146f1e9a8fcd30b1c583eb85ea4b2f8f922ffe95d29a4d2fbc1c"
+    }
+  },
+  "runs": [
+    {
+      "case": "move",
+      "status": "通过",
+      "log_sha256": "b42588da9a74cb4d67fe2ac26fdbbe61932cf25b4d603e834310de25371e43dc",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 668, end: 1592, wheels: 0) frame (464.0, 664.0)",
+        "trial_moved ScreenRect(x: 245.0, y: 342.0, width: 880.0, height: 700.0) ScreenRect(x: 325.0, y: 342.0, width: 880.0, height: 700.0)",
+        "trial_boundary move paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1328, pixelCount: 1232384))"
+      ]
+    },
+    {
+      "case": "close",
+      "status": "失败",
+      "log_sha256": "25912a5ce35a63aef9951aebbb157da8f3c1cf3a05a93db12fe42ce3f692f24e",
+      "observed": [
+        "trial_permissions true true true",
+        "chromeFixture 启动定位超时。末轮同宿主同参数复验。"
+      ]
+    },
+    {
+      "case": "jump",
+      "status": "通过",
+      "log_sha256": "c34a111334f401602db9cb83010bac501019c775b9b947a31d63463ecb53423e",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary jump before 180 after 1500 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+      ]
+    },
+    {
+      "case": "reverse",
+      "status": "通过",
+      "log_sha256": "ed9e5b0bcb19d7a0a595e84152251bf7f42d0cec7a89091d73230425a120c8d5",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary reverse before 180 after 0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+      ]
+    },
+    {
+      "case": "repaint",
+      "status": "通过",
+      "log_sha256": "e3f216795cd88e6952edcc8ebb03ff03efb31b953e4dd8c3522a68c9d340dc97",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary repaint before 180 after 180 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+      ]
+    },
+    {
+      "case": "repeated",
+      "status": "通过",
+      "log_sha256": "70bc1e75f9f794d286dee5ec3178d2426db1bcee8776230d27d5b060c317b285",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1546, wheels: 0) frame (464.0, 609.0)",
+        "trial_pause ambiguousAlignment",
+        "trial_boundary repeated offset 180 kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+      ]
+    },
+    {
+      "case": "main",
+      "status": "受限",
+      "log_sha256": "bde36ca059ea0c32c7a21708f521e17a417f6c6b4d75d3f2854e868a4b13daff",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual PixelSize(width: 928, height: 1218, pixelCount: 1130304) pause_seconds=5 remaining 0",
+        "trial_driver nil",
+        "trial_fallback PixelSize(width: 928, height: 1218, pixelCount: 1130304)",
+        "trial_motion 1 Reading(offset: 180, viewport: 613, end: 1647, wheels: 0) 1578 1578",
+        "trial_motion 2 Reading(offset: 360, viewport: 613, end: 1647, wheels: 0) 1938 1938",
+        "trial_motion 3 Reading(offset: 540, viewport: 613, end: 1647, wheels: 0) 2298 2298",
+        "trial_motion 4 Reading(offset: 720, viewport: 613, end: 1647, wheels: 0) 2658 2658",
+        "trial_motion 5 Reading(offset: 900, viewport: 613, end: 1647, wheels: 0) 3018 3018",
+        "trial_motion 6 Reading(offset: 1080, viewport: 613, end: 1647, wheels: 0) 3378 3378",
+        "trial_motion 7 Reading(offset: 1260, viewport: 613, end: 1647, wheels: 0) 3738 3738",
+        "trial_motion 8 Reading(offset: 1440, viewport: 613, end: 1647, wheels: 0) 4098 4098",
+        "trial_motion 9 Reading(offset: 1620, viewport: 613, end: 1647, wheels: 0) 4458 4458",
+        "trial_motion 10 Reading(offset: 1647, viewport: 613, end: 1647, wheels: 0) 4512 4512",
+        "trial_output PixelSize(width: 928, height: 4512, pixelCount: 4187136) expected 4512 page_motion",
+        "trial_rows 164 164 [166, 167, 168, 169, 310, 311] [166, 167, 168, 169, 310, 311] 128 4512",
+        "trial_decoded PixelSize(width: 928, height: 4512, pixelCount: 4187136)",
+        "trial_copy 1 closed true"
+      ]
+    },
+    {
+      "case": "close",
+      "status": "通过",
+      "log_sha256": "ee0ae277102406cd9ba62063bc42de9d0e2b78caae30a62ec4df33a699c78b74",
+      "observed": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_boundary close paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+      ]
+    }
+  ],
+  "diagnosis": [
+    {
+      "scope": "独立诊断副本，只作定位",
+      "log_sha256": "7b41a1b2c84f8f18dbdb5c5f4c0428caecb2e919a140e7f61a1328f36702023d",
+      "observed": [
+        "fixtureChanged"
+      ]
+    },
+    {
+      "scope": "独立诊断副本，只作定位",
+      "log_sha256": "d882469fb44b9acaac432bf85e170f8af736e9e24ab9e163f7489c3b9b4a636b",
+      "observed": [
+        "trial_area (273.0, 199.0, 464.0, 609.0) true",
+        "trial_front 通知中心 23 (0.0, 0.0, 2048.0, 1152.0) true false",
+        "trial_driver nil"
+      ]
+    },
+    {
+      "scope": "独立诊断副本，只作定位",
+      "log_sha256": "d092a348abc55b36c2ade8216b890e6f6eedc841e248fd925d0d837668dc1f8a",
+      "observed": [
+        "trial_area (273.0, 199.0, 464.0, 609.0) true",
+        "trial_layer 通知中心 23 true 1.0",
+        "trial_layer 程序坞 20 true 1.0",
+        "trial_ax_ok",
+        "trial_passive_ax true false",
+        "trial_passive_appkit_hits 25",
+        "trial_front 通知中心 23 (0.0, 0.0, 2048.0, 1152.0) true false",
+        "trial_driver nil"
+      ]
+    },
+    {
+      "scope": "独立诊断副本，只作定位",
+      "log_sha256": "6716dabc30c832e5b26a7d3df4a7e1d8661fd740e13a3722c3da86f6fda56878",
+      "observed": [
+        "trial_area (273.0, 199.0, 464.0, 609.0) true",
+        "trial_target_visible true",
+        "trial_system com.apple.dock /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock false 2448",
+        "trial_layer 程序坞 20 true 1.0",
+        "trial_ax_ok",
+        "trial_passive_ax true false",
+        "trial_passive_appkit_hits 25",
+        "trial_front 程序坞 20 (0.0, 0.0, 2048.0, 1152.0) true false",
+        "trial_driver nil"
+      ]
+    }
+  ],
+  "observations": [
+    "用户确认普通桌面。远程整屏顶层窗口已消失。诊断副本对照 CG 前方窗口、AppKit 可见清单、选区 5×5 点的鼠标命中及 AX 中心命中。通知中心层曾出现，随后仅剩程序坞系统常驻层。未放宽投递条件。",
+    "测试调整前首轮手动面板 targetChanged 后超时，原样重跑完成回退。调整后关窗组发生一次准备超时，复测通过。桌面桥接启动失败，未按物理滚轮、临时热键或系统右键通过。"
+  ],
+  "earlier_attempts": [
+    {
+      "log_sha256": "9783a4453e58c67587e328a0fddf66c5102912fbc0e0ea095cf785eb786c6b6a",
+      "result": "targetChanged 后超时"
+    },
+    {
+      "log_sha256": "5e5c762dc0e5dfaf78f1ca278cf19397770a30f6a09a2c94dc890ff92532b39c",
+      "result": "回退手动，928×4512"
+    }
+  ]
+}

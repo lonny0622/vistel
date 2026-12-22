@@ -8,13 +8,13 @@ import XCTest
 /// Opt-in A09 cases each own their Chrome profile and start from an independently observed frame.
 @MainActor enum ChromeBoundaryTrial {
     enum Scenario: String {
-        case jump, reverse, repaint, repeated, close
+        case jump, reverse, repaint, repeated, close, move
 
         var secondPosition: Int? {
             switch self {
             case .jump: 1500
             case .reverse: 0
-            case .repaint, .repeated, .close: nil
+            case .repaint, .repeated, .close, .move: nil
             }
         }
     }
@@ -26,8 +26,8 @@ import XCTest
         let region = try await fixture.launch(path: path)
         let trial = try ChromeTrial(fixture: fixture, region: region)
         do {
-            if scenario == .close {
-                try await closeTarget(trial)
+            if scenario == .close || scenario == .move {
+                try await changeTarget(trial, scenario: scenario)
             } else {
                 try await interrupt(trial, scenario: scenario)
             }
@@ -96,7 +96,7 @@ import XCTest
         throw ScreenPinError(.timeout, operation: "chromeBoundary")
     }
 
-    private static func closeTarget(_ trial: ChromeTrial) async throws {
+    private static func changeTarget(_ trial: ChromeTrial, scenario: Scenario) async throws {
         let registry = WindowRegistry()
         let controller = try ScrollController(
             session: trial.session,
@@ -108,22 +108,24 @@ import XCTest
         let task = Task { try await controller.run(reference: blank) }
         defer { task.cancel() }
         try await wait { registry.count == 5 }
-        let panel = try XCTUnwrap(
-            registry.windows(ownedBy: .session(trial.request.token.id)).compactMap {
-                $0 as? ScrollControlsPanel
-            }.first
-        )
+        let windows = registry.windows(ownedBy: .session(trial.request.token.id))
+        let panel = try XCTUnwrap(windows.compactMap { $0 as? ScrollControlsPanel }.first)
         try await wait { panel.heading.stringValue == "从当前起点向下截取" }
         _ = try await trial.fixture.read()
         panel.manual.performClick(nil)
         try await wait { panel.height.stringValue.hasPrefix("已拼") }
         guard case .running(let before) = await trial.session.state else {
-            throw ScreenPinError(.captureFailed, operation: "chromeBeforeClose")
+            throw ScreenPinError(.captureFailed, operation: "chromeBeforeChange")
         }
-        try trial.fixture.terminateTarget()
-        try await wait { trial.fixture.targetExited && panel.heading.stringValue == "已暂停" }
+        if scenario == .move {
+            try await trial.fixture.moveWindow()
+            try await wait { panel.heading.stringValue == "已暂停" }
+        } else {
+            try trial.fixture.terminateTarget()
+            try await wait { trial.fixture.targetExited && panel.heading.stringValue == "已暂停" }
+        }
         guard case .paused(let after, let reason) = await trial.session.state else {
-            throw ScreenPinError(.captureFailed, operation: "chromeAfterClose")
+            throw ScreenPinError(.captureFailed, operation: "chromeAfterChange")
         }
         XCTAssertEqual(reason, .targetChanged)
         XCTAssertEqual(before.image, after.image)
@@ -133,14 +135,14 @@ import XCTest
         let snapshot = try await trial.documents.snapshot(result.documentID)
         XCTAssertEqual(snapshot.sourceSize, before.image.size)
         await trial.documents.closeView(result.initialView)
-        print("trial_boundary", "close", "paused", reason, "kept", before.image)
+        print("trial_boundary", scenario.rawValue, "paused", reason, "kept", before.image)
     }
 
     private static func wait(_ check: () -> Bool) async throws {
         let end = ContinuousClock.now + .seconds(5)
         while !check() {
             guard ContinuousClock.now < end else {
-                throw ScreenPinError(.timeout, operation: "chromeClose")
+                throw ScreenPinError(.timeout, operation: "chromeChange")
             }
             try await Task.sleep(for: .milliseconds(20))
         }
