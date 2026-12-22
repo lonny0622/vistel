@@ -37,7 +37,7 @@ struct RecoveryManifestCodec {
         }
     }
 
-    private static let limit = 32 * 1024 * 1024
+    private static let limit = Limits.maxManifestBytes
 
     static func read(_ url: URL) throws(ScreenPinError) -> State {
         guard try ApplicationDataPaths.check(url, directory: false) else { return .missing }

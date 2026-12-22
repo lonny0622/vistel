@@ -275,7 +275,7 @@ saveSettings 只更新普通参数，generation 作为乐观校验，不能自�
 
 writeBlob 重新检查设置代次与开关，仅接受活跃 PNG 编码 lease，不消费输入 lease，PNG 编解码委托 ImageCodecPort；BlobStore 只做字节校验/落盘，不重复解码。readBlob 先将引用记为在途，再经 RasterPort.reserveBytes 在分配 Data 前预留编码输入预算，读到的字节以 reserved 输入交给 ImageCodec 解码，成功租约交给指定 owner；只读解码不属于提交/GC 临界区，期间引用的 blob 仍须保留。PinRecoveryStore 串行持有整个提交与 GC 临界区，不在中间 await 外部服务；编码在锁定提交前完成，重新核对设置 generation 后提交，关开关或取消能拒绝旧快照。
 
-设置代次与清单代次独立。beginRecovery 以当前设置代次登记操作，在途原图按编码租约的操作 ID 保留到提交或取消。仅最新操作可提交，Store 在串行区内分配清单代次和 UTC 时间。清单读取上限 32 MiB，设置读取上限 64 KiB，超过上限禁止自动覆盖。
+设置代次与清单代次独立。beginRecovery 以当前设置代次登记操作，在途原图按编码租约的操作 ID 保留到提交或取消。仅最新操作可提交，Store 在串行区内分配清单代次和 UTC 时间。清单读写上限 16 MiB，设置读取上限 64 KiB，超过上限禁止自动覆盖。
 
 恢复写入先保证全部 blob 已原子落盘，再将新清单写临时文件并 flush。若 current 存在且有效，复制其内容到 previous.tmp、flush 后原子替换 previous；current 始终保留。最后以原子 rename 覆盖 current。各步骤失败保留原 current，孤立临时文件延后回收。current 缺失或校验失败时尝试已验证的 previous；未知 schema 则整体保护而非自动回退/重写。启动返回恢复来源及诊断，不能静默覆盖新格式。current、previous 与在途提交引用的 blob 都不得被 GC 删除。
 
@@ -344,6 +344,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 统一清单上限为 16 MiB，按恢复区 1 GiB 预算核对写入 | P7-02 |
 | 2026-12-22 | 收窄清理接口，显式操作并持久化后才可删除 | P6-04 |
 | 2026-12-22 | 明确清单代次与在途原图保护 | P6-03 |
 | 2026-12-22 | 登记设置、快照类型与原图写入代次保护 | P6-01/02 |

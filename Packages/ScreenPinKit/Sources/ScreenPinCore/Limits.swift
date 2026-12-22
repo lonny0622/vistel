@@ -4,6 +4,8 @@ public enum Limits {
     public static let maxImageEdge = 60_000
     public static let rasterBudgetBytes: UInt64 = 512 * 1_024 * 1_024
     public static let maxEncodedBytes = 192 * 1_024 * 1_024
+    public static let maxRecoveryBytes: UInt64 = 1_024 * 1_024 * 1_024
+    public static let maxManifestBytes = 16 * 1_024 * 1_024
     public static let maxDocuments = 20
     public static let maxHistoryCommands = 100
     public static let maxAnnotations = 2_000

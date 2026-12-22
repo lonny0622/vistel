@@ -42,10 +42,40 @@ struct BlobStore {
         if try ApplicationDataPaths.check(url, directory: false) {
             try verify(ref)
         } else {
+            try checkCapacity(adding: ref.byteLength)
             try writer.replace(image.bytes, at: url)
             try verify(ref)
         }
         return ref
+    }
+
+    // Count logical bytes of all encoded files, including staged and previous generations.
+    // Reusing an already verified blob costs nothing, even at the quota.
+    private func checkCapacity(adding bytes: UInt64) throws(ScreenPinError) {
+        guard bytes <= Limits.maxRecoveryBytes else {
+            throw ScreenPinError(.resourceLimit, operation: "recoveryCapacity")
+        }
+        var remaining = Limits.maxRecoveryBytes - bytes
+        do {
+            let files = try FileManager.default.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey]
+            )
+            for url in files {
+                let values = try url.resourceValues(forKeys: [
+                    .fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey,
+                ])
+                guard values.isSymbolicLink == false, values.isRegularFile == true,
+                    let size = values.fileSize, size >= 0
+                else { throw ScreenPinError(.ioFailed, operation: "recoveryCapacity") }
+                guard UInt64(size) <= remaining else {
+                    throw ScreenPinError(.resourceLimit, operation: "recoveryCapacity")
+                }
+                remaining -= UInt64(size)
+            }
+        } catch let failure as ScreenPinError { throw failure } catch {
+            throw ScreenPinError(.ioFailed, operation: "recoveryCapacity")
+        }
     }
 
     private func open(_ ref: BlobRef) throws(ScreenPinError) -> FileHandle {

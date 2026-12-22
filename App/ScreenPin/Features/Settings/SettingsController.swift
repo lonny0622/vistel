@@ -157,7 +157,14 @@ import ScreenPinMacPlatform
             dirty = false
             message = "已保存恢复状态"
             changed?()
-        } catch { if !Task.isCancelled { notice("恢复状态保存失败，贴图仍可使用。请检查磁盘。") } }
+        } catch {
+            guard !Task.isCancelled else { return }
+            if error.operation == "recoveryCapacity", error.code == .resourceLimit {
+                notice("恢复区已达 1 GiB 上限，已停止新增备份。当前贴图仍可使用。")
+            } else {
+                notice("恢复状态保存失败，贴图仍可使用。请检查磁盘。")
+            }
+        }
     }
 
     /// A stalled disk must not hold application termination indefinitely.

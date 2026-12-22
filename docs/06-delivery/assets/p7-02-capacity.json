@@ -1,0 +1,44 @@
+{
+  "task": "P7-02",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "scope": "恢复区硬上限",
+  "base_commit": "46c7fa69e382c1f46868389cc6b3cd1bfbeb49c5",
+  "recorded_at": "2026-12-22T18:05:55.298103+08:00",
+  "environment": "macOS 27.3 arm64 M4 16 GiB Xcode 27.3 Debug",
+  "status": "通过",
+  "tests": [
+    "recoveryQuotaCountsLogicalBytesAndAllowsReuseAtLimit",
+    "recoveryManifestSizeLimitProtectsPreviousAndBlocksWrites"
+  ],
+  "observations": [
+    "独立目录稀疏文件按逻辑长度计费。新增后恰为 1 GiB 成功，多 1 字节拒绝并保留输入租约。达到上限仍允许复用同一原图。",
+    "16 MiB 合法清单读取成功，超过 1 字节进入保护状态，阻止新写入，current 与 previous 原样保留。"
+  ],
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter recovery",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "host_passed": 76,
+  "swift_passed": 91,
+  "inputs": {
+    "App/ScreenPin/Features/Settings/SettingsController.swift": "d503dfd97339f81075851d3083ca89c444b50de710c9c9326f77bc4d0421c3ef",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Limits.swift": "e559f0c503ca13234a86ac2913646ff9a6c02e154b8154ca1a17b570bd7dd8aa",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/BlobStore.swift": "13d553ec25cbef30d443f169aea2c789fa43bd8ca6ca8e5979b928e2281d67c9",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/RecoveryManifestCodec.swift": "bd13a016a5901d0f8cd44f87e7da1fb7f83f8d94ae3fc16275170d3c23b65139",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryBlobTests.swift": "e7fe7f237c25d2cc42443aa6f7c481675a58d6244003dd279e06e0e3515004d8",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryManifestTests.swift": "97938288f0914cfc4844ef129415c18b1c2e084b70b923f84cdf54345474c6a5"
+  },
+  "log_sha256": {
+    "final-swift.log": "81ea528ee636698e3a3ac55eaa780faf2ee3f2a6720511a8d421744ff265cea1",
+    "final-quality.json": "023bf9d86b15e5a5b471084d1348abfe55beadf6f97dd3dd3b543b7813c4084b",
+    "final-tests.json": "b9e6465a92a3920a91a8b2d08e35051f5381d709537c5c7bc40fa958f00f8fdc",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  }
+}

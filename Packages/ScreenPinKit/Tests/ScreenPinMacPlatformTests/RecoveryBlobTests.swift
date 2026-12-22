@@ -156,3 +156,32 @@ struct RecoveryFixture {
     #expect(await fixture.images.activeLeaseCount == 1)
     #expect(await fixture.images.chargedBytes == 256)
 }
+
+@Test func recoveryQuotaCountsLogicalBytesAndAllowsReuseAtLimit() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let png = try await fixture.images.encode(fixture.source, format: .png, owner: fixture.owner)
+    let directory = fixture.root.appending(path: "Recovery/blobs")
+    let file = directory.appending(path: String(repeating: "0", count: 64) + ".png")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try Data().write(to: file)
+    let handle = try FileHandle(forWritingTo: file)
+    let remaining = Limits.maxRecoveryBytes - UInt64(png.bytes.count)
+    try handle.truncate(atOffset: remaining + 1)
+    do {
+        _ = try await store.writeBlob(png, generation: 1)
+        Issue.record("One byte over quota must be rejected")
+    } catch {
+        #expect(error.code == .resourceLimit)
+        #expect(error.operation == "recoveryCapacity")
+    }
+    #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).count == 1)
+    #expect(await fixture.images.isActive(png))
+    try handle.truncate(atOffset: remaining)
+    try handle.close()
+    let ref = try await store.writeBlob(png, generation: 1)
+    #expect(try await store.writeBlob(png, generation: 1) == ref)
+    await fixture.images.release(png.leaseID)
+    #expect(await fixture.images.activeLeaseCount == 1)
+}

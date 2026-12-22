@@ -192,3 +192,31 @@ extension PinRecoveryStore {
     }
     #expect(try Data(contentsOf: sentinel) == Data([42]))
 }
+
+@Test func recoveryManifestSizeLimitProtectsPreviousAndBlocksWrites() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    try await store.commit([])
+    try await store.commit([])
+    let current = fixture.root.appending(path: "Recovery/manifest.json")
+    let previous = current.deletingLastPathComponent().appending(path: "manifest.previous.json")
+    let backup = try Data(contentsOf: previous)
+    var bytes = try Data(contentsOf: current)
+    bytes.append(Data(repeating: 32, count: 16 * 1024 * 1024 - bytes.count))
+    try bytes.write(to: current)
+    guard case .loaded(_, .current) = try await store.loadRecovery() else {
+        Issue.record("16 MiB is inclusive")
+        return
+    }
+    bytes.append(32)
+    try bytes.write(to: current)
+    guard case .protected(let error) = try await store.loadRecovery() else {
+        Issue.record("Oversized data must be protected")
+        return
+    }
+    #expect(error.code == .resourceLimit)
+    await #expect(throws: ScreenPinError.self) { try await store.commit([]) }
+    #expect(try Data(contentsOf: current) == bytes)
+    #expect(try Data(contentsOf: previous) == backup)
+}
