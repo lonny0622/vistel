@@ -44,5 +44,33 @@
     0,
     0,
     0
-  ]
+  ],
+  "after_user_authorization": {
+    "checked_at": "2026-12-22T14:42:09.373760+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "strict_verified": true,
+    "unchanged_leaf_and_requirement": true,
+    "executable_sha256": "a942839555a691d958301f6dc5afd90369f57380754da0ff8e2de2d1aae03aba",
+    "requested": false,
+    "captured": false,
+    "input_sent": false,
+    "screen_recording_allowed": true,
+    "accessibility_allowed": true,
+    "directed_events_allowed": true,
+    "commands": [
+      "codesign --verify --strict Snaprill.app",
+      "open -n -g -W --stdout <output> Snaprill.app --args --check-screen-recording",
+      "open -n -g -W --stdout <output> Snaprill.app --args --check-scroll-access"
+    ],
+    "exit_codes": [
+      0,
+      0,
+      0
+    ]
+  }
 }
