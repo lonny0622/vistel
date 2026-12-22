@@ -1,4 +1,4 @@
-public enum AnnotationKind: Sendable, Equatable {
+public enum AnnotationKind: Codable, Sendable, Equatable {
     case rectangle(rect: PixelRect, stroke: StrokeStyle)
     case ellipse(rect: PixelRect, stroke: StrokeStyle)
     case line(start: PixelPoint, end: PixelPoint, stroke: StrokeStyle)
@@ -34,7 +34,7 @@ public enum AnnotationKind: Sendable, Equatable {
     }
 }
 
-public struct Annotation: Sendable, Equatable {
+public struct Annotation: Codable, Sendable, Equatable {
     public let id: AnnotationID
     public let kind: AnnotationKind
 

@@ -1,0 +1,61 @@
+{
+  "task": "P6-02",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "base_commit": "b27b7b40154ce169e38ae08c7237ed5df7ad122d",
+  "recorded_at": "2026-12-22T16:58:29.415242+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "warnings": "3 条既有 research/probes 长度警告",
+  "swift_passed": 79,
+  "host_passed": 71,
+  "recovery_tests": [
+    "recoveryBlobEnforcesEnabledGenerationAndLivePNG",
+    "recoveryBlobRejectsCorruptPathSizeHashAndLength",
+    "recoverySnapshotRoundTripAndDeduplication",
+    "settingsProtectMissingDamagedAndNewFiles",
+    "settingsRejectInvalidDraftsAndCleanup",
+    "settingsSerializationAndConcurrentWriters"
+  ],
+  "host_recovery": [
+    "testRecoveryFiltersEditorsAndTracksPinViewportAndClose()"
+  ],
+  "files_sha256": {
+    "App/ScreenPin/Coordination/WindowCoordinator.swift": "286e25f854d40007d581105c09838df8804ce18c9fee3cbbdc4731965c6a5030",
+    "App/ScreenPin/Features/Pin/PinWindow.swift": "5d192e15e8ad332e813469762d5c4d84aa401edee93053d68754e5108862bc63",
+    "App/Tests/ScreenPinAppTests/Editor/PinWindowTests.swift": "dd16cb7ba54533a28ab6a3ad2efe08163cf5bd609675f9e01f4ee1be7aa85b12",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift": "42f5d882fbc68d58c346c687b6f1a42164c153d3ea770b10c77220f07ed80734",
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Recovery/RecoverySnapshotBuilder.swift": "51e9ec05415393af0f76c6745d6b8c8e6a67b85a7a23b5b354771a8a2e234227",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/Annotation.swift": "6ff2b1b2ef550eb3e0f9f82344ff779940b28b6157a4ae876988893862e312a8",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/Viewport.swift": "ebb1007baeccadb2df8809a0feee708344cbad6e1efc4dfb31cd93adb246c2ab",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/PixelGeometry.swift": "f4ee8b84d2f9bf0b1da3c07ac8594f6cd79d49f4bf06a4c48883988238ad7131",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/ScreenGeometry.swift": "b4c1d7eeaf211bd7520fc8638350fe3e27adaa1199cd9b87197d7c370f9c0df3",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/DocumentIdentity.swift": "bae85ae58902f2529fc1a049de5dbab1ec9233d196cb668342ff2eba8ff80fe6",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/RecoveryManifest.swift": "878b403486d53b2fb960127c6e82d3f6b869f5cf27785b0ce751a74341a4935f",
+    "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift": "804323738c8add035144914cd514a3810faf5fd60efbe42de4863d13c98d62d8",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/BlobStore.swift": "426dca30f4cb449edb60101ee5895373b20c7d69bdd31231bdf1ba1cc9e36ef9",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/PinRecoveryStore.swift": "59dcb3a2c46a173371b5ac27752fd74ebc49d050a18759e014942485987e0e7c",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/RecoveryBlobTests.swift": "988e9426e147908f1e789d0d648e288574930537be2692c1bbe24152b13a17ee"
+  },
+  "logs_sha256": {
+    "final-swift.log": "25e080b80b64ee3e192a179b53c3bed0af7bf1efd143e41e8e7d62c46be3bc7e",
+    "final-quality.json": "3bbdabd31944eff6c365e2226e64ade87238c332440b3ce57b849ce16d41cbc7",
+    "final-tests.json": "99c1ce4d6d08bfdbaaabf208b3ccfe1a0b3b8df294008f0ba0f2d2419ca36979",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "observations": "AppKit 验证仅从打开的 PinWindow 取视口、位置和置顶状态，关闭后排除。普通编辑器和未完成滚动面板不参与。8×8 自造图裁剪后保留原图、当前标注和版本，无 Undo 或 RasterID。验证 PNG 逐字节往返与去重，拒绝路径替换、错尺寸、截断、同长篡改、过期或非 PNG 租约。"
+}

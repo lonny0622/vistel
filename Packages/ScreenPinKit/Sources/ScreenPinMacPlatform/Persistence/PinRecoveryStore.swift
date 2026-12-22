@@ -1,13 +1,19 @@
 import Foundation
 import ScreenPinApplication
 import ScreenPinCore
+import ScreenPinImaging
 
 /// One owner per application data root. No suspension during a settings transaction.
 public actor PinRecoveryStore: PersistencePort {
     let paths: ApplicationDataPaths
     var settingsStore: JSONSettingsStore { JSONSettingsStore(paths: paths) }
 
-    public init(root: URL) { paths = ApplicationDataPaths(root: root) }
+    let images: ImagePipeline
+    var reading: [String: Int] = [:]
+    public init(root: URL, images: ImagePipeline = ImagePipeline()) {
+        self.images = images
+        paths = ApplicationDataPaths(root: root)
+    }
 
     public func loadSettings() throws(ScreenPinError) -> SettingsLoad { try settingsStore.load() }
 

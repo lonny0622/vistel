@@ -5,6 +5,25 @@ import XCTest
 @testable import ScreenPinApp
 
 final class PinWindowTests: XCTestCase {
+    @MainActor func testRecoveryFiltersEditorsAndTracksPinViewportAndClose() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let editor = try await fixture.openDocument()
+        let target = try await fixture.openDocument()
+        XCTAssertTrue(try fixture.windows.recoveryPins().isEmpty)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        pin.toggleTop()
+        pin.editorContent?.canvas.setZoom(2)
+        let pins = try fixture.windows.recoveryPins()
+        XCTAssertEqual(pins.map(\.documentID), [target.id])
+        XCTAssertEqual(pins.first?.isAlwaysOnTop, false)
+        XCTAssertEqual(pins.first?.viewport.zoom, 2)
+        XCTAssertEqual(pins.first?.windowFrame.x, pin.frame.minX)
+        await fixture.windows.close(pin)
+        XCTAssertTrue(try fixture.windows.recoveryPins().isEmpty)
+        XCTAssertTrue(editor.window.isVisible)
+    }
+
     @MainActor func testTransferPreservesDocumentUndoZoomAndLastRelease() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

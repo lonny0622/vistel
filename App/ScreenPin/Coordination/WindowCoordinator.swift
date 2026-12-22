@@ -29,6 +29,15 @@ import ScreenPinImaging
         self.output = output
     }
 
+    func recoveryPins() throws(ScreenPinError) -> [PinState] {
+        var pins = [PinState]()
+        for record in windows.values {
+            guard let window = record.window as? PinWindow else { continue }
+            pins.append(try window.recoveryState(documentID: record.token.documentID))
+        }
+        return pins.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+    }
+
     var startScroll: (() -> Void)?
     var hasSavePanel: Bool { windows.values.contains { $0.window.commands?.savePanel != nil } }
 

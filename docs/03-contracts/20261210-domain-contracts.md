@@ -238,6 +238,8 @@ enterOCR 成功指分析已完成且绑定当前图；无文字以 noText 正常
 <a id="storage"></a>
 ## 五、设置与恢复文件
 
+P6-01/02 的设置、贴图和原图引用定义已交由 [设置类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/Settings.swift)、[恢复类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/RecoveryManifest.swift) 和 [持久化端口](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift) 维护。下表约定磁盘兼容性。
+
 应用数据根下 `Settings/settings.json` 保存设置，`Recovery/manifest.json` 与 `Recovery/manifest.previous.json` 保存当前及上一份有效恢复清单，`Recovery/blobs/<sha256>.png` 保存原图。设置持久化为 UTF-8 JSON，schemaVersion=1。loadSettings 返回 SettingsLoad（ready(SettingsV1)、missing、corrupt(DiagnosticID)、incompatible(schemaVersion: Int)），不能把后三种转成有清理权限的 ready。UI 可使用默认值展示，但不自动覆写坏/新格式文件，也不因默认恢复关闭而删除恢复数据。可恢复的单字段缺失只在已验证当前 schema 后使用默认并记录诊断。恢复是另一份 JSON，不与设置共享写事务。SettingsV1 的磁盘字段保持下表，但公开构造器采用 init(validating: SettingsDraft, generation: UInt64)，SettingsDraft 分 CapturePreferences（capture/pin/scrollPause hotkey）、PinPreferences（恢复开关和清理意图）、AnnotationPreferences（描边/文字/马赛克）三组值；schemaVersion 固定 1，解码 init(from:) 单独验证，不引入十参数构造器。
 
 | 文件/记录 | 全部字段与默认 |
@@ -261,7 +263,7 @@ func loadSettings() async throws -> SettingsLoad
 func saveSettings(_ settings: SettingsV1) async throws -> SettingsV1
 func setRestoreEnabled(_ enabled: Bool, actionID: ActionID, expectedGeneration: UInt64) async throws -> SettingsV1
 func loadRecovery() async throws -> RecoveryLoad
-func writeBlob(_ image: EncodedImageLease) async throws -> BlobRef
+func writeBlob(_ image: EncodedImageLease, generation: UInt64) async throws -> BlobRef
 func readBlob(_ ref: BlobRef, owner: LeaseOwner) async throws -> RasterLease
 func saveRecovery(_ manifest: RecoveryManifestV1) async throws
 func clearRecovery(_ authorization: RecoveryDeletionAuthorization) async throws
@@ -269,7 +271,7 @@ func clearRecovery(_ authorization: RecoveryDeletionAuthorization) async throws
 
 saveSettings 只更新普通参数，generation 作为乐观校验，不能自行改 restore/cleanup；Store 返回递增后的版本。恢复开关只走 setRestoreEnabled，串行执行持久化请求和清理；失败保留 pending action。后续普通设置更新若恢复仍关闭，要保留同一用户 actionID 并重绑定当前 generation；重新开启则原子撤销 pending 请求，旧清理授权失效。启动读失败（包括 ioFailed）都不能取得删除授权。
 
-writeBlob 仅接受活跃 PNG 编码 lease，不消费输入 lease，PNG 编解码委托 ImageCodecPort；BlobStore 只做字节校验/落盘，不重复解码。readBlob 先将引用记为在途，再经 RasterPort.reserveBytes 在分配 Data 前预留编码输入预算，读到的字节以 reserved 输入交给 ImageCodec 解码，成功租约交给指定 owner；只读解码不属于提交/GC 临界区，期间引用的 blob 仍须保留。PinRecoveryStore 串行持有整个提交与 GC 临界区，不在中间 await 外部服务；编码在锁定提交前完成，重新核对设置 generation 后提交，关开关或取消能拒绝旧快照。
+writeBlob 重新检查设置代次与开关，仅接受活跃 PNG 编码 lease，不消费输入 lease，PNG 编解码委托 ImageCodecPort；BlobStore 只做字节校验/落盘，不重复解码。readBlob 先将引用记为在途，再经 RasterPort.reserveBytes 在分配 Data 前预留编码输入预算，读到的字节以 reserved 输入交给 ImageCodec 解码，成功租约交给指定 owner；只读解码不属于提交/GC 临界区，期间引用的 blob 仍须保留。PinRecoveryStore 串行持有整个提交与 GC 临界区，不在中间 await 外部服务；编码在锁定提交前完成，重新核对设置 generation 后提交，关开关或取消能拒绝旧快照。
 
 恢复写入先保证全部 blob 已原子落盘，再将新清单写临时文件并 flush。若 current 存在且有效，复制其内容到 previous.tmp、flush 后原子替换 previous；current 始终保留。最后以原子 rename 覆盖 current。各步骤失败保留原 current，孤立临时文件延后回收。current 缺失或校验失败时尝试已验证的 previous；未知 schema 则整体保护而非自动回退/重写。启动返回恢复来源及诊断，不能静默覆盖新格式。current、previous 与在途提交引用的 blob 都不得被 GC 删除。
 
@@ -338,6 +340,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-22 | 登记设置、快照类型与原图写入代次保护 | P6-01/02 |
 | 2026-12-22 | 补充长截图入口和确认时选定手动或自动 | P5-06 |
 | 2026-12-22 | 补充会话单步调度、无副作用测量和滚动位置证据 | P5-05 |
 | 2026-12-22 | 说明候选领用、重放及有界预览 | P5-04 |

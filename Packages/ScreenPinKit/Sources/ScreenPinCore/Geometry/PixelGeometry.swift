@@ -1,6 +1,6 @@
 import Foundation
 
-public struct PixelPoint: Sendable, Equatable {
+public struct PixelPoint: Codable, Sendable, Equatable {
     public let x: Double
     public let y: Double
 
@@ -11,7 +11,7 @@ public struct PixelPoint: Sendable, Equatable {
 }
 
 /// Bounded pixel dimensions. Successful construction guarantees the pixel count fits in an Int.
-public struct PixelSize: Sendable, Equatable {
+public struct PixelSize: Codable, Sendable, Equatable {
     public let width: Int
     public let height: Int
     public let pixelCount: Int
@@ -32,7 +32,7 @@ public struct PixelSize: Sendable, Equatable {
 }
 
 /// A finite, nonempty rectangle in top-left image pixel coordinates.
-public struct PixelRect: Sendable, Equatable {
+public struct PixelRect: Codable, Sendable, Equatable {
     public let x: Double
     public let y: Double
     public let width: Double
@@ -53,5 +53,29 @@ public struct PixelRect: Sendable, Equatable {
         y = 0
         width = Double(size.width)
         height = Double(size.height)
+    }
+}
+
+extension PixelSize {
+    private enum CodingKeys: String, CodingKey { case width, height }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            width: values.decode(Int.self, forKey: .width),
+            height: values.decode(Int.self, forKey: .height)
+        )
+    }
+}
+
+extension PixelRect {
+    private enum CodingKeys: String, CodingKey { case x, y, width, height }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            x: values.decode(Double.self, forKey: .x),
+            y: values.decode(Double.self, forKey: .y),
+            width: values.decode(Double.self, forKey: .width),
+            height: values.decode(Double.self, forKey: .height)
+        )
     }
 }

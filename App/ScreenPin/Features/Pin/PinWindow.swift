@@ -94,3 +94,36 @@ import ScreenPinCore
         return dragOffset != nil
     }
 }
+
+extension PinWindow {
+    func recoveryState(documentID: DocumentID) throws(ScreenPinError) -> PinState {
+        guard let canvas = editorContent?.canvas else {
+            throw ScreenPinError(.notFound, operation: "snapshotPin")
+        }
+        let bounds = canvas.visibleRect
+        let zoom = canvas.zoom ?? min(8, max(0.1, canvas.transform.scale * backingScaleFactor))
+        var state = try PinState(
+            id: pinID,
+            documentID: documentID,
+            windowFrame: ScreenRect(
+                x: frame.minX,
+                y: frame.minY,
+                width: frame.width,
+                height: frame.height
+            ),
+            viewport: Viewport(zoom: zoom, panX: bounds.minX, panY: bounds.minY)
+        )
+        state.isAlwaysOnTop = level == .floating
+        state.displayHint = screen.flatMap { Self.displayHint($0) }
+        return state
+    }
+
+    static func displayHint(_ screen: NSScreen) -> UUID? {
+        guard
+            let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+                as? NSNumber,
+            let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue()
+        else { return nil }
+        return UUID(uuidString: CFUUIDCreateString(nil, uuid) as String)
+    }
+}

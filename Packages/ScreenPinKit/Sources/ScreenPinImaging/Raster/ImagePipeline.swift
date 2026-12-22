@@ -14,7 +14,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     private var reserves: [LeaseID: ByteReservation] = [:]
     private var rasters: [RasterID: Entry] = [:]
     private var leases: [LeaseID: RasterLease] = [:]
-    private var encoded: [LeaseID: ByteReservation] = [:]
+    private var encoded: [LeaseID: EncodedImageLease] = [:]
     private var closedOwners: Set<LeaseOwner> = []
     private(set) var chargedBytes: UInt64 = 0
     var activeLeaseCount: Int { leases.count + reserves.count + encoded.count }
@@ -151,22 +151,25 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
             let used = UInt64(bytes.count)
             reserves.removeValue(forKey: output.leaseID)
             chargedBytes -= capacity - used
-            encoded[output.leaseID] = ByteReservation(
-                leaseID: output.leaseID,
-                byteCount: used,
-                owner: owner
-            )
-            return EncodedImageLease(
+            let result = EncodedImageLease(
                 leaseID: output.leaseID,
                 format: format,
                 size: image.size,
                 bytes: bytes,
                 owner: owner
             )
+            encoded[output.leaseID] = result
+            return result
         } catch {
             release(output.leaseID)
             throw error
         }
+    }
+
+    public func isActive(_ lease: EncodedImageLease) -> Bool {
+        guard let value = encoded[lease.leaseID] else { return false }
+        return value.format == lease.format && value.size == lease.size
+            && value.owner == lease.owner && value.bytes == lease.bytes
     }
 
     /// Holds budget before the producer creates a buffer.
@@ -232,9 +235,13 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
 
     public func release(_ leaseID: LeaseID) {
         if let reserved = reserves.removeValue(forKey: leaseID)
-            ?? encoded.removeValue(forKey: leaseID)
+
         {
             chargedBytes -= reserved.byteCount
+            return
+        }
+        if let image = encoded.removeValue(forKey: leaseID) {
+            chargedBytes -= UInt64(image.bytes.count)
             return
         }
         guard let lease = leases.removeValue(forKey: leaseID), var entry = rasters[lease.rasterID]
