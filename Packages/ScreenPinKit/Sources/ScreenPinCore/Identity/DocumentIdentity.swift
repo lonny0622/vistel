@@ -12,7 +12,7 @@ public struct ViewTokenID: Hashable, Sendable {
     public init() { rawValue = UUID() }
 }
 
-public struct ActionID: Hashable, Sendable {
+public struct ActionID: Codable, Hashable, Sendable {
     public let rawValue: UUID
 
     public init() { rawValue = UUID() }

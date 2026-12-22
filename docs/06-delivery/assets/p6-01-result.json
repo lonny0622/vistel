@@ -1,0 +1,50 @@
+{
+  "task": "P6-01",
+  "requirements": [
+    "R09",
+    "A12",
+    "A13"
+  ],
+  "base_commit": "220a05821386164e4b2f64441bad58111914d93b",
+  "recorded_at": "2026-12-22T16:53:04.682121+08:00",
+  "environment": {
+    "macOS": "27.3 (26C62)",
+    "Xcode": "27.3 (27C47)",
+    "Swift": "6.4.4",
+    "target": "arm64-macos14.4"
+  },
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check"
+  ],
+  "warnings": "3 条既有 research/probes 长度警告",
+  "swift_passed": 76,
+  "host_passed": 70,
+  "recovery_tests": [
+    "settingsProtectMissingDamagedAndNewFiles",
+    "settingsRejectInvalidDraftsAndCleanup",
+    "settingsSerializationAndConcurrentWriters"
+  ],
+  "host_recovery": [],
+  "files_sha256": {
+    "Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift": "62cbc92dbb4cca835b6e160939f1b32e6fef0713f65a88a179d4f1eb19ca8ca0",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/AnnotationStyle.swift": "5b2ef17fae2a52c249eeaa56d36f5c19dd0a3662d5cfbfbebb6afc73c43ce0ea",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Identity/DocumentIdentity.swift": "409883a2b5327dfd1ff351a1f5d5b2adcc1dfd76aca4a1da2af68d52aad252df",
+    "Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/Settings.swift": "3491c5ac54ad2a7c8ba01f5f728ac8703a3f38269055429d2203cdad304e58e9",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/ApplicationDataPaths.swift": "fd3e9cfb8debaacf78ee83e76160d77c3b22b37dae3116443a311e21f5cf2fb3",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/AtomicFileWriter.swift": "a54fabee73e7e069f4ccf3ed1ab8c7921f009e1df7abc88b55b06036544699b1",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/JSONSettingsStore.swift": "45ac82119f3f8c8411f81976016c4803c7058463bf6f5bc3ac166f64b5eb814a",
+    "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Persistence/PinRecoveryStore.swift": "2f99796258c16c56ff65a9a32b57a8a58ad388ace3a22171c6a4981429466eca",
+    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests/SettingsTests.swift": "5a6de5dab8a2beb3be7ed2262eedda36c1a94ce68f0de056fbab00d677e2ac81"
+  },
+  "logs_sha256": {
+    "final-swift.log": "0c0e30cd362c1ff4b6c7c001f40c0276c1f7d73bd5bc106c5678a2d6d99ce7e3",
+    "final-quality.json": "d0cfe0c572b7ab59b41712e6ecb3091a2c1f179e367fe95a240f9f379996061b",
+    "final-tests.json": "d5395d7e2707da6714c6210bc26e0ec1066b3ba3b7a55495052868a0c49059c9",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92"
+  },
+  "observations": "在独立临时目录验证默认关闭、无写入读取、设置损坏及新版本保护、字段缺省与非法值、禁止普通写入伪造开关、并发写入只接受一份。保留恢复区哨兵原始字节。删除流程与应用重启在后续增量验证。"
+}

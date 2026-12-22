@@ -1,4 +1,4 @@
-public struct ColorRGBA: Sendable, Equatable {
+public struct ColorRGBA: Codable, Sendable, Equatable {
     public let red: Double
     public let green: Double
     public let blue: Double
@@ -14,7 +14,7 @@ public struct ColorRGBA: Sendable, Equatable {
     public var isValid: Bool { [red, green, blue, alpha].allSatisfy { (0...1).contains($0) } }
 }
 
-public struct StrokeStyle: Sendable, Equatable {
+public struct StrokeStyle: Codable, Sendable, Equatable {
     public var color: ColorRGBA
     public var width: Double
 
@@ -24,14 +24,15 @@ public struct StrokeStyle: Sendable, Equatable {
     }
 }
 
-public enum FontChoice: Sendable, Equatable { case system }
+public enum FontChoice: String, Codable, Sendable, Equatable { case system }
 
-public struct TextStyle: Sendable, Equatable {
-    public let font: FontChoice = .system
+public struct TextStyle: Codable, Sendable, Equatable {
+    public let font: FontChoice
     public var color: ColorRGBA
     public var size: Double
     public init(color: ColorRGBA = ColorRGBA(), size: Double = 20) {
         self.color = color
         self.size = size
+        font = .system
     }
 }
