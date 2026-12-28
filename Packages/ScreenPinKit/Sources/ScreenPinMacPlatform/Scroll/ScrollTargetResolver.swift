@@ -11,16 +11,24 @@ typealias ScrollDelivery = @MainActor () -> Bool
     let workspace: UUID
     let focus: ScrollFocus
 
-    var driver: ScrollDriver { focus.control == nil ? .directedEvent : .accessibility }
+    var chrome: ChromeWheelDriver?
+
+    var driver: ScrollDriver {
+        if chrome != nil { return .chromeWheel }
+        return focus.control == nil ? .directedEvent : .accessibility
+    }
 
     func matches(_ fresh: Self) -> Bool {
-        window.matchesTarget(fresh.window) && point == fresh.point && workspace == fresh.workspace
-            && focus.matches(fresh.focus)
+        guard driver == fresh.driver else { return false }
+        if let chrome, let other = fresh.chrome, !chrome.matches(other) { return false }
+        return window.matchesTarget(fresh.window) && point == fresh.point
+            && workspace == fresh.workspace && focus.matches(fresh.focus)
     }
 }
 
 @MainActor protocol ScrollDesktop: AnyObject {
     var trusted: Bool { get }
+    var chromeWheelEnabled: Bool { get set }
     func observe(_ region: CaptureRegion) throws(ScreenPinError) -> ScrollObservation?
     func prepare(_ observation: ScrollObservation, distance: Double) -> ScrollDelivery?
     func isCurrent(_ observation: ScrollObservation) -> Bool
@@ -34,6 +42,11 @@ typealias ScrollDelivery = @MainActor () -> Bool
     }
     private var bindings: [SessionToken: Binding] = [:]
     private let desktop: any ScrollDesktop
+
+    public var chromeWheelEnabled: Bool {
+        get { desktop.chromeWheelEnabled }
+        set { desktop.chromeWheelEnabled = newValue }
+    }
 
     public init(capture: ScreenCaptureService) {
         desktop = ForegroundTargetValidator(capture: capture)
@@ -50,7 +63,11 @@ typealias ScrollDelivery = @MainActor () -> Bool
             desktop.isCurrent(observation)
         else { return nil }
         let rect = ScreenCoordinateMapper.sourceRect(for: region)
-        let anchor = try LogicalPoint(x: rect.midX, y: rect.midY)
+        let display = CGDisplayBounds(region.space.displayID.rawValue)
+        let anchor = try LogicalPoint(
+            x: observation.chrome.map { $0.point.x - display.minX } ?? rect.midX,
+            y: observation.chrome.map { $0.point.y - display.minY } ?? rect.midY
+        )
         let target = ScrollTarget(
             window: observation.window,
             region: region,
@@ -69,7 +86,8 @@ typealias ScrollDelivery = @MainActor () -> Bool
         guard let binding = bindings[token], binding.target == target, desktop.trusted,
             let fresh = try desktop.observe(target.region), binding.observation.matches(fresh)
         else { throw lost() }
-        let value = AXScrollDriver.position(fresh.focus.control)
+        let value: ScrollPosition =
+            fresh.chrome == nil ? AXScrollDriver.position(fresh.focus.control) : .unknown
         guard desktop.isCurrent(fresh) else { throw lost() }
         return value
     }

@@ -19,7 +19,7 @@ public struct LogicalPoint: Equatable, Sendable {
     }
 }
 
-public enum ScrollDriver: Equatable, Sendable { case accessibility, directedEvent }
+public enum ScrollDriver: Equatable, Sendable { case accessibility, directedEvent, chromeWheel }
 
 public struct ScrollTarget: Equatable, Sendable {
     public let id = ScrollTargetToken()

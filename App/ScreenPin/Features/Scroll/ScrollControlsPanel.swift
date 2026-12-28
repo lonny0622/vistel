@@ -8,6 +8,7 @@ import ScreenPinMacPlatform
     let preview = ScrollPreviewView(frame: CGRect(x: 14, y: 49, width: 108, height: 134))
     let primary = NSButton()
     let manual = NSButton()
+    let chromeWheel = NSButton(checkboxWithTitle: "Chrome 兼容模式", target: nil, action: nil)
     let finish = NSButton()
     let discard = NSButton()
     let heading = NSTextField(labelWithString: "")
@@ -50,10 +51,27 @@ import ScreenPinMacPlatform
         height.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         height.frame = CGRect(x: 16, y: 17, width: 116, height: 21)
         for field in [heading, detail, height] { view.addSubview(field) }
+        installChromeOption(in: view)
         install(primary, title: "自动开始", at: CGPoint(x: 134, y: 65))
         install(manual, title: "手动开始", at: CGPoint(x: 234, y: 65))
         install(finish, title: "完成", at: CGPoint(x: 134, y: 12))
         install(discard, title: "放弃", at: CGPoint(x: 234, y: 12))
+    }
+
+    private func installChromeOption(in view: NSView) {
+        chromeWheel.frame = CGRect(x: 139, y: 45, width: 187, height: 19)
+        chromeWheel.font = .systemFont(ofSize: 12)
+        chromeWheel.state = .off
+        chromeWheel.refusesFirstResponder = true
+        chromeWheel.toolTip = "仅本次。使用系统滚轮，切窗时可能误投。请将鼠标停在网页选区内。"
+        chromeWheel.target = self
+        chromeWheel.action = #selector(changedOption)
+        view.addSubview(chromeWheel)
+    }
+
+    @objc private func changedOption() {
+        detail.stringValue =
+            chromeWheel.state == .on ? "使用系统滚轮，切窗可能误投。点自动后将鼠标停在网页选区。" : "请先点一下目标窗口，再选择开始方式。"
     }
 
     private func install(_ button: NSButton, title: String, at origin: CGPoint) {
@@ -83,6 +101,8 @@ import ScreenPinMacPlatform
         primary.title = state.primary ?? ""
         manual.title = state.state == .awaitingTarget ? "手动开始" : "手动继续"
         manual.isHidden = running || state.primary == nil
+        chromeWheel.isHidden = manual.isHidden
+        if running { chromeWheel.state = .off }
         finish.isEnabled = state.image != nil && state.primary != nil
         discard.isEnabled = state.state != .cancelled && !isFinalizing(state.state)
     }

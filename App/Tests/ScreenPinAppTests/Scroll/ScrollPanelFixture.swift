@@ -2,6 +2,7 @@ import AppKit
 import ScreenPinApplication
 import ScreenPinCore
 import ScreenPinImaging
+import ScreenPinMacPlatform
 import XCTest
 
 @testable import ScreenPinApp
@@ -171,4 +172,128 @@ import XCTest
     func scrollOnce(target: ScrollTarget, distance: Double, token: SessionToken)
         throws(ScreenPinError)
     { throw ScreenPinError(.unsupported, operation: "unexpectedDelivery") }
+}
+
+extension ChromeTrial {
+    /// Explicit test-only system events. The production controller never posts keyboard events.
+    func postInput(_ events: [CGEvent], panel: ScrollControlsPanel) async throws -> Int {
+        let guardResolver = ScrollTargetResolver(capture: fixture.capture)
+        guardResolver.chromeWheelEnabled = true
+        let binding = try await guardResolver.resolveScrollTarget(
+            for: request.region,
+            token: request.token
+        )
+        print(
+            "trial_input_guard",
+            binding != nil,
+            ScrollControlsPanel.frame(for: request.region).contains(NSEvent.mouseLocation)
+        )
+        guard let target = binding else {
+            throw ScreenPinError(.targetLost, operation: "inputGuardBinding")
+        }
+        _ = try await fixture.read()
+        try fixture.check(target)
+        guard !Task.isCancelled, panel.isVisible, !panel.isKeyWindow, CGPreflightPostEventAccess(),
+            target.driver == .chromeWheel, panel.primary.title == "暂停"
+        else { throw ScreenPinError(.targetLost, operation: "inputGuard") }
+        for event in events where event.type == .scrollWheel {
+            event.location = try XCTUnwrap(CGEvent(source: nil)).location
+        }
+        _ = try guardResolver.position(of: target, token: request.token)
+        let sent = deliveries
+        print("trial_posts_before_input", sent)
+        for event in events { event.post(tap: .cghidEventTap) }
+        print("trial_system_input", events.count)
+        await guardResolver.releaseTarget(target.id)
+        return sent
+    }
+
+    func manualWheel(_ panel: ScrollControlsPanel, external: Bool) async throws {
+        if fixture.fractionalProbe { return try await verifyFractionalScroll(panel) }
+        panel.manual.performClick(nil)
+        try await wait { panel.heading.stringValue == "请手动向下滚动" }
+        print("trial_manual_ready", panel.primary.title)
+        let start = try await fixture.read()
+        XCTAssertEqual(start.wheels, 0)
+        XCTAssertFalse(resolver.chromeWheelEnabled)
+        if external {
+            print("trial_waiting_external_wheel")
+        } else {
+            let wheel = try XCTUnwrap(
+                CGEvent(
+                    scrollWheelEvent2Source: nil,
+                    units: .line,
+                    wheelCount: 1,
+                    wheel1: -2,
+                    wheel2: 0,
+                    wheel3: 0
+                )
+            )
+            wheel.flags = []
+            _ = try await postInput([wheel], panel: panel)
+        }
+        try await observeWheel(panel, external: external, start: start)
+    }
+
+    private func observeWheel(
+        _ panel: ScrollControlsPanel,
+        external: Bool,
+        start: ChromeScrollFixture.Reading
+    ) async throws {
+        let deadline = ContinuousClock.now + .seconds(external ? 60 : 6)
+        var last = start
+        defer { print("trial_last_wheel", last) }
+        while ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(120))
+            let page = try await fixture.read()
+            guard case .running(let progress) = await session.state, progress.mode == .manual else {
+                print("trial_manual_interruption", page, await session.state)
+                throw ScreenPinError(.captureFailed, operation: "manualWheelInterrupted")
+            }
+            if page.wheels != last.wheels || page.offset != last.offset {
+                print("trial_wheel_change", page, progress.image.revision)
+                last = page
+            }
+            if page.wheels > 0, page.offset > 0, progress.image.revision > 1 {
+                try await Task.sleep(for: .milliseconds(600))
+                let settled = try await fixture.read()
+                guard settled == page else { continue }
+                print("trial_manual_input", external ? "external" : "line", start, settled)
+                panel.finish.performClick(nil)
+                return
+            }
+        }
+        throw ScreenPinError(.timeout, operation: "manualWheel")
+    }
+}
+
+extension ChromeScrollFixture {
+    var fractionalProbe: Bool {
+        ProcessInfo.processInfo.environment["SCREENPIN_CHROME_INPUT"] == "fractional"
+    }
+
+    var trialWindowPosition: String {
+        guard ProcessInfo.processInfo.environment["SCREENPIN_CHROME_INPUT"] != nil,
+            let screen = NSScreen.main
+        else { return "--window-position=820,80" }
+        let point = NSEvent.mouseLocation
+        let left = max(0, min(Int(screen.frame.width) - 880, Int(point.x) - 240))
+        let top = max(
+            35,
+            min(Int(screen.frame.height) - 700, Int(screen.frame.maxY - point.y) - 380)
+        )
+        return "--window-position=\(left),\(top)"
+    }
+}
+
+extension ChromeScrollFixture {
+    func reportReadiness(_ windows: [WindowDescriptor], app: NSRunningApplication, marker: String) {
+        let candidates = windows.filter { $0.pid == app.processIdentifier }
+        print(
+            "trial_readiness",
+            app.isActive,
+            candidates.count,
+            candidates.map { Reading($0.title, marker: marker) != nil }
+        )
+    }
 }

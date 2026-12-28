@@ -1,0 +1,190 @@
+{
+  "environment": "macOS 27.3 (26C62) M4 arm64 16 GiB Xcode 27.3 Swift 6.4.4 Debug, 单屏 (0,0) 2048×1152 pt 4096×2304 px 2×",
+  "client": [
+    "com.google.Chrome",
+    "159.0.8154.108"
+  ],
+  "host": "屏笺 Snaprill 0.1.0 (1) local.snaprill.screenpin.development。固定开发签名，测试插件与宿主校验一致。",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"$identity\" DEVELOPMENT_TEAM=\"$team\" ENABLE_DEBUG_DYLIB=NO build-for-testing",
+    "关闭同标识开发包，复制生成的 xctestrun 到同一目录，为 ScreenPinAppTests.EnvironmentVariables 指定 SCREENPIN_CHROME_TRIAL=1、SCREENPIN_CHROME_PATH 为验签后的 Chrome 应用包。主用例不设置 SCREENPIN_CHROME_BOUNDARY，另分开设置 move、close、jump、reverse、repaint、repeated。每轮全新独立 profile 与窗口标识。",
+    "xcodebuild -xctestrun \"$test\" -destination 'platform=macOS,arch=arm64' -resultBundlePath \"$result\" -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building",
+    "先单独运行无 boundary、SCREENPIN_CHROME_REQUIRE_AUTO=1 的自动验收。另一次主用例不设置该项，覆盖手动回退。",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/p7-auto/IndependentSwiftPM",
+    "xcodebuild -xctestrun \"$original\" -destination \"platform=macOS,arch=arm64\" -only-testing:ScreenPinAppTests/ImageAnalysisQueueTests test-without-building"
+  ],
+  "task": "P7-01",
+  "related": [
+    "P5-02",
+    "P5-03",
+    "P5-04",
+    "P5-05",
+    "P5-07",
+    "R06/A06,A09",
+    "R07/A10"
+  ],
+  "date": "2026-12-26",
+  "base": "74daedb702c34d137c6d3ae164b12f63e0267afe",
+  "status": "兼容模式实现前的中间验证。A06 默认定向自动失败，回退及 A09 六项通过。当时只修改测试，后续兼容模式与 OCR 结果另见 acceptance/0.1.0-1-p7-chrome/manifest.json。",
+  "source_sha256": {
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeBoundaryTrial.swift": "502cc3894953bbd2d66c587eea35a9d27cf979d1253d33618ff632ebf55e7fb9",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollFixture.swift": "f3f9b764be06ca38691c0c60f6ae75e85e5ee235da40b6a47991424a8203bc16",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollTests.swift": "fbf44d316f3a35309963c1956ad6c0dac0677c6f465e2a549e810328f8c5d440"
+  },
+  "host_executable_sha256": "a9613e01b34af83c5555cd0681f71d704b22478c2300f52880c95c858fa7045f",
+  "preflight": {
+    "checked_at": "2026-12-26T15:39:27.243899+08:00",
+    "app_info": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "strict_verified": true,
+    "unchanged_leaf_and_requirement": true,
+    "executable_sha256": "eb4708eb3d0eff852a416422a177d9c6ce5282143a62ddd80a23250936964d22",
+    "requested": false,
+    "captured": false,
+    "input_sent": false,
+    "screen_recording_allowed": true,
+    "accessibility_allowed": true,
+    "directed_events_allowed": true
+  },
+  "diagnostics": [
+    "隔离副本只对自造页诊断。选区内有真实指针。AXWebArea 和 AXScrollArea 均无 AXScrollDown，未发现纵向滚动条。未移动指针，未全局投递。",
+    "Chrome 对已可见的 AXGroup 报 AXScrollToVisible 成功，连续两轮无位移。对视口下沿部分可见的行调用，500 ms 后页面报告偏移 299 pt、滚轮 0，scrollMeasure 拒绝对齐。对首个完全屏外行调用也被拒绝，未取得稳定偏移。",
+    "分别试用 HID 状态源按行定向、合并会话状态源按连续像素定向。均填写 pid 和两个公开窗口字段，均调用 postToPid 两次，均未收到页面滚轮或位移。"
+  ],
+  "startup": "原 5 次采样后一次遇到 fixtureChanged，未投递。改为 15 次后重跑。",
+  "strict": {
+    "result": "failed chromeAutoRequired",
+    "log_sha256": "b8e4e6d21f0c582cfbb91945784fd3e012ee47f2b5539ecb79db43d77e520ec2",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_manual PixelSize(width: 928, height: 1218, pixelCount: 1130304) pause_seconds=5 remaining 0",
+      "trial_driver Optional(ScreenPinCore.ScrollDriver.directedEvent)",
+      "trial_delivered directedEvent 213.14999999999998",
+      "trial_step 1 Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) elapsed 0.992179084 seconds state running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.automatic, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 1030422750))",
+      "trial_delivered directedEvent 213.14999999999998",
+      "trial_step 2 Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) elapsed 0.339673166 seconds state running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 1394211875))",
+      "trial_fallback PixelSize(width: 928, height: 1218, pixelCount: 1130304) Reading(offset: 0, viewport: 613, end: 1647, wheels: 0)"
+    ]
+  },
+  "default": {
+    "log_sha256": "f44c8dfcf9d5aaec8701f9b0bfe0d373106730a21227a8d73e82bd8aa7bac280",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_manual PixelSize(width: 928, height: 1218, pixelCount: 1130304) pause_seconds=5 remaining 0",
+      "trial_driver Optional(ScreenPinCore.ScrollDriver.directedEvent)",
+      "trial_delivered directedEvent 213.14999999999998",
+      "trial_step 1 Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) elapsed 0.978684375 seconds state running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.automatic, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 1005482084))",
+      "trial_delivered directedEvent 213.14999999999998",
+      "trial_step 2 Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) elapsed 0.93766075 seconds state running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 1967415501))",
+      "trial_fallback PixelSize(width: 928, height: 1218, pixelCount: 1130304) Reading(offset: 0, viewport: 613, end: 1647, wheels: 0)",
+      "trial_motion 1 Reading(offset: 180, viewport: 613, end: 1647, wheels: 0) 1578 1578",
+      "trial_motion 2 Reading(offset: 360, viewport: 613, end: 1647, wheels: 0) 1938 1938",
+      "trial_motion 3 Reading(offset: 540, viewport: 613, end: 1647, wheels: 0) 2298 2298",
+      "trial_motion 4 Reading(offset: 720, viewport: 613, end: 1647, wheels: 0) 2658 2658",
+      "trial_motion 5 Reading(offset: 900, viewport: 613, end: 1647, wheels: 0) 3018 3018",
+      "trial_motion 6 Reading(offset: 1080, viewport: 613, end: 1647, wheels: 0) 3378 3378",
+      "trial_motion 7 Reading(offset: 1260, viewport: 613, end: 1647, wheels: 0) 3738 3738",
+      "trial_motion 8 Reading(offset: 1440, viewport: 613, end: 1647, wheels: 0) 4098 4098",
+      "trial_motion 9 Reading(offset: 1620, viewport: 613, end: 1647, wheels: 0) 4458 4458",
+      "trial_motion 10 Reading(offset: 1647, viewport: 613, end: 1647, wheels: 0) 4512 4512",
+      "trial_output PixelSize(width: 928, height: 4512, pixelCount: 4187136) expected 4512 page_motion",
+      "trial_rows 164 164 [166, 167, 168, 169, 310, 311] [166, 167, 168, 169, 310, 311] 128 4512",
+      "trial_decoded PixelSize(width: 928, height: 4512, pixelCount: 4187136)",
+      "trial_copy 1 closed true"
+    ]
+  },
+  "move": {
+    "log_sha256": "5405b5c327a59a7b7daf26b4e8d661ae903783ad082c82c6f6880c2aecb2b527",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 668, end: 1592, wheels: 0) frame (464.0, 664.0)",
+      "trial_moved ScreenRect(x: 245.0, y: 342.0, width: 880.0, height: 700.0) ScreenRect(x: 325.0, y: 342.0, width: 880.0, height: 700.0)",
+      "trial_boundary move paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1328, pixelCount: 1232384))"
+    ]
+  },
+  "close": {
+    "log_sha256": "1d189eaa5ecc263360734d66d5a610d84e78996881339b62a738e4e6d2ad8e39",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_boundary close paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+    ]
+  },
+  "jump": {
+    "log_sha256": "4aaf0f23abeed3c9f5dc4ffab65180875d7a4813b49dbe40a83a31923ec6fd84",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_pause ambiguousAlignment",
+      "trial_boundary jump before 180 after 1500 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+    ]
+  },
+  "reverse": {
+    "log_sha256": "5b00deaa69db1803a703225f5f90e506e2e737d6c7bfb12a7a97c09e25bba4fa",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_pause ambiguousAlignment",
+      "trial_boundary reverse before 180 after 0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+    ]
+  },
+  "repaint": {
+    "log_sha256": "6166e63de26783a23ee49a6b60bf90a7be245601cd92a5e25123160111a00b49",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+      "trial_pause ambiguousAlignment",
+      "trial_boundary repaint before 180 after 180 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+    ]
+  },
+  "repeated": {
+    "log_sha256": "dbe2388829eeaf3fe0d5a1b5cb86df3d957f516b75ceae3d9410f9f0945fbc9c",
+    "records": [
+      "trial_permissions true true true",
+      "trial_viewport Reading(offset: 0, viewport: 613, end: 1546, wheels: 0) frame (464.0, 609.0)",
+      "trial_pause ambiguousAlignment",
+      "trial_boundary repeated offset 180 kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+    ]
+  },
+  "unverified": [
+    "自动连续位移和到底",
+    "实体滚轮穿透、系统暂停热键、原生右键",
+    "其余延期的客户端、桌面、发行和外部复核"
+  ],
+  "gates": {
+    "final-quality.json": "535d9ea648133ca850f159bdc16744ac1576bb000565d902cf86c332b1ca83eb",
+    "swiftpm_passed": 98,
+    "sdk_compile_only": "passed",
+    "production": "failed twice",
+    "host_each": {
+      "passed": 64,
+      "failed": 12,
+      "skipped": 0
+    },
+    "signed_ocr_only": {
+      "passed": 2,
+      "failed": 2
+    },
+    "probe_length_warnings": 3,
+    "first-summary.json": "22863c1f275e4d0602d311121244be607555e2f913ce1b54bf4929c903152d6c",
+    "second-summary.json": "3abd6a6434c7c283bb27c720a02ba3671216d3b736e7008e1e36bc83b039b768",
+    "independent-swift.log": "8dc292c21670c3ffc8d0fe23936c499fed19b60fef8a93905958420808d79165",
+    "independent-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "ocr.log": "4eb65fb73dfb34e7a89c78ea8560ca4e619c33ffff04f0e52f3e17ab349ed6cf"
+  },
+  "gate_notes": [
+    "两轮宿主测试同样 12 项 OCR 失败，第一张空图分析超时，透明图随即忙。单独运行固定签名宿主 ImageAnalysisQueueTests，空图用时 10.282 秒，透明图用时 0.067 秒，超时占位及取消测试通过。日志含 checkRichAnalysisAvailability XPC failed，尚不能断定原因。",
+    "独立 SDK 编译和 SwiftPM 通过。沿用原 10 秒限制。候选开发包独立签名与预检，保留并重启原开发包，没有替换。"
+  ]
+}

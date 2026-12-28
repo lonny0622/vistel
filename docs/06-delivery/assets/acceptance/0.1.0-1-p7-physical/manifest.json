@@ -1,0 +1,147 @@
+{
+  "environment": "macOS 27.3 (26C62) M4 arm64 16 GiB Xcode 27.3 Swift 6.4.4 Debug, 单屏 (0,0) 2048×1152 pt 4096×2304 px 2×",
+  "base": "74daedb702c34d137c6d3ae164b12f63e0267afe",
+  "date": "2026-12-26",
+  "version": "0.1.0 (1)",
+  "host": "屏笺 Snaprill 0.1.0 (1) local.snaprill.screenpin.development。固定开发签名，测试插件与宿主校验一致。",
+  "client": [
+    "com.google.Chrome",
+    "159.0.8154.108"
+  ],
+  "status": "通过",
+  "scope": "Chrome 手动模式实体滚轮穿透与短距拼接。长距离快速滚动另列为受限。",
+  "tasks": [
+    "P5-06",
+    "P7-01"
+  ],
+  "requirements": [
+    "R06/A06",
+    "R06/A09"
+  ],
+  "implementation": [
+    "c0adbe6",
+    "826f972",
+    "13fbe4e"
+  ],
+  "changes": "基于 74daedb 与既有 Chrome 兼容模式工作树。仅改测试测量，保留 scrollY 小数，稳定后以实际缩放校验整数像素，新增独立 266.5 点对照。未改生产实现和门禁。",
+  "previous": "../0.1.0-1-p7-input/manifest.json",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"$identity\" DEVELOPMENT_TEAM=\"$team\" ENABLE_DEBUG_DYLIB=NO build-for-testing",
+    "逐轮复制签名宿主的 xctestrun。设置 SCREENPIN_CHROME_TRIAL=1、SCREENPIN_CHROME_PATH 为验签后的 Chrome、SCREENPIN_CHROME_COMPATIBILITY=1、SCREENPIN_CHROME_PANEL=1。确认面板兼容模式未勾选。每次使用独立 Chrome 配置与自造页面。",
+    "SCREENPIN_CHROME_INPUT=external 时选择手动模式，等待人在选区内向下轻滚。fractional 时由本地页面滚至 266.5 CSS px，不投递滚轮。",
+    "xcodebuild -xctestrun \"$test\" -destination \"platform=macOS,arch=arm64\" -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building"
+  ],
+  "expected": "前台窗口绑定不变。实体操作 Chrome 收到滚轮且位移为正，测试不合成输入，屏笺自动投递为零。最终图高等于 1218 + scrollY × 2，逐像素相等。结束后可重新注册临时热键。",
+  "attempts": [
+    {
+      "mode": "external",
+      "build": "wheel",
+      "status": "失败",
+      "observation": "用户确认已滚，页面收到 6 次，位移取整为 267。输出 1751，取整预期 1752，XCTest 失败。旧日志的 trial_input_pass 不能视为通过，旧数据无法恢复小数。",
+      "log_sha256": "9eb2d02aec96bb54b9cc9080b27f346fc7ab6ba34d95ad49fca0b61e70f7f762",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_ready 暂停",
+        "trial_waiting_external_wheel",
+        "trial_wheel_change Reading(offset: 95, viewport: 613, end: 1647, wheels: 3) 2",
+        "trial_manual_input external Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) Reading(offset: 267, viewport: 613, end: 1647, wheels: 6)",
+        "trial_last_wheel Reading(offset: 95, viewport: 613, end: 1647, wheels: 3)",
+        "trial_hotkey_released",
+        "trial_input_pass manual Reading(offset: 267, viewport: 613, end: 1647, wheels: 6) PixelSize(width: 928, height: 1751, pixelCount: 1624928) expected 1752"
+      ]
+    },
+    {
+      "mode": "fractional",
+      "build": "physical",
+      "status": "失败",
+      "observation": "fixtureChanged，测试失去前台或窗口绑定。",
+      "log_sha256": "d428ba4171ac2ca7523a246927f66c8b4d7c6c27fc7d0a808d413dc9d5d4e763",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_error ScreenPinError(code: ScreenPinCore.ErrorCode.targetLost, operation: \"fixtureChanged\", retryable: false, diagnosticID: <id>) running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 907374))"
+      ]
+    },
+    {
+      "mode": "fractional",
+      "build": "physical",
+      "status": "通过",
+      "observation": "无滚轮，页面位移 266.5 点，图高 1751，精确相等。",
+      "log_sha256": "cf36a94a525c953dbf9c1a25f2505138f7e0fdd6b70dad50035445425c8e91bc",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) frame (464.0, 609.0)",
+        "trial_fractional Reading(offset: 266.5, viewport: 613, end: 1647.0, wheels: 0) CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1751, pixelCount: 1624928))",
+        "trial_hotkey_released",
+        "trial_input_pass manual Reading(offset: 266.5, viewport: 613, end: 1647.0, wheels: 0) PixelSize(width: 928, height: 1751, pixelCount: 1624928) expected 1751"
+      ]
+    },
+    {
+      "mode": "external",
+      "build": "physical",
+      "status": "失败",
+      "observation": "短时间收到 19 次滚轮，页面移动至 1341。上一次观测为 386，暂停原因为 ambiguousAlignment，保留 revision 8 和图高 1990。未完成短距输出断言。",
+      "log_sha256": "aef9218166df0659cc66abd41b3ddb5788f7be731501eab26376563d0c51d023",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_ready 暂停",
+        "trial_waiting_external_wheel",
+        "trial_wheel_change Reading(offset: 30.5, viewport: 613, end: 1647.0, wheels: 2) 3",
+        "trial_wheel_change Reading(offset: 386.0, viewport: 613, end: 1647.0, wheels: 8) 8",
+        "trial_manual_interruption Reading(offset: 1341.0, viewport: 613, end: 1647.0, wheels: 19) paused(progress: ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 8, size: ScreenPinCore.PixelSize(width: 928, height: 1990, pixelCount: 1846720)), activeDurationNanos: 2266260375), reason: ScreenPinCore.ScrollPauseReason.ambiguousAlignment)",
+        "trial_last_wheel Reading(offset: 386.0, viewport: 613, end: 1647.0, wheels: 8)",
+        "trial_manual_error ScreenPinError(code: ScreenPinCore.ErrorCode.captureFailed, operation: \"manualWheelInterrupted\", retryable: false, diagnosticID: <id>) paused(progress: ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 8, size: ScreenPinCore.PixelSize(width: 928, height: 1990, pixelCount: 1846720)), activeDurationNanos: 2266260375), reason: ScreenPinCore.ScrollPauseReason.ambiguousAlignment)"
+      ]
+    },
+    {
+      "mode": "external",
+      "build": "physical",
+      "status": "通过",
+      "observation": "收到 1 次，页面位移 4 点，输出 928×1226，通过精确高度、自动驱动零投递和热键释放断言。",
+      "log_sha256": "33dde4a3d23b6c13af5b73438633bb219bfdc2a5b93682baeb09c5e1906e0efe",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_ready 暂停",
+        "trial_waiting_external_wheel",
+        "trial_wheel_change Reading(offset: 4.0, viewport: 613, end: 1647.0, wheels: 1) 3",
+        "trial_manual_input external Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) Reading(offset: 4.0, viewport: 613, end: 1647.0, wheels: 1)",
+        "trial_last_wheel Reading(offset: 4.0, viewport: 613, end: 1647.0, wheels: 1)",
+        "trial_hotkey_released",
+        "trial_input_pass manual Reading(offset: 4.0, viewport: 613, end: 1647.0, wheels: 1) PixelSize(width: 928, height: 1226, pixelCount: 1137728) expected 1226"
+      ]
+    }
+  ],
+  "limits": "网页事件计数表示浏览器收到的事件数，不代表滚轮物理齿数。实体来源由现场操作与外部输入分支共同确认。自动模式、其他客户端、其他设备另行验收。",
+  "inputs": {
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeBoundaryTrial.swift": "689027f60ff9685d29f03ee5cba7364a1962d9ff343dae88a8a21c96c9619bb8",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollFixture.swift": "b3edde14804e1808e1ccaf0ef3b009137cc8e065bf120238fa54ec9d3dff4683",
+    "App/Tests/ScreenPinAppTests/Scroll/ChromeScrollTests.swift": "2486928dbcba5840386281281f10ae88ec3073fa90582898b9be5a5a966b300c",
+    "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "7f8286098ce6c17f9bca9959518ff2fd061269bbbe01c0bc5cbb34fd5b8c11b2",
+    "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "c23b33345eb95f53b35c8d1230594ae4d4f66fa79608e8758fe95c2aa51e904f"
+  },
+  "source_patch_sha256": "85afc9c19c7fe96c623155ab8bc8963cbebbe08c115d0afcb8e06dab9f709923",
+  "untracked_driver_sha256": "1b372cb9d58f0bfe57e0b63588cc2fbdd877ce61ea2a5121418a1a02f2f3264f",
+  "artifacts": {
+    "Snaprill": "696bd634b491f4237ad698b7e136ccc08b0a60f01bacb12923c81b124a02badc",
+    "ScreenPinAppTests": "02604b244caf8c778f9fd2ce52c4864219a55265c4587c107cf39648261393d8"
+  },
+  "app_sha256": "1057d4b10ef2a85d1d5ceffb52729ac1cc44216954380674f8e6f7c4d9b993d4",
+  "gates": {
+    "final-swift.log": "bdb2466cdd929249f8ad116d361c4dad5b6a87a179896aefc08d501344e1487e",
+    "final-quality.json": "9f351deece2b0926c9a16fbae85b08488f3933057613578013291c0fb0fb70ac",
+    "final-tests.json": "16c2f902c6ee7f3adfdf3edef852826a427c487040bf05ce83825ae949b95e6a",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "swiftpm": 100,
+    "host": 79,
+    "warnings": 3,
+    "sdk": "compile-only"
+  }
+}

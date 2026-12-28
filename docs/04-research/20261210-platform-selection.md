@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 推荐方案及编译核验，非功能验收 | 新应用与 research/probes；旧工程仅作来源研究 | 2026-12-10 | 2026-12-10 |
+| 平台选择与实现依据，验收见实施清单 | 新应用与 research/probes；旧工程仅作来源研究 | 2026-12-10 | 2026-12-28 |
 
 <a id="context"></a>
 ## 一、决策问题与约束
@@ -18,7 +18,7 @@
 
 | 候选 | 对本项目的适配判断 | 采用情况 |
 | --- | --- | --- |
-| Swift + AppKit 为核心，SwiftUI 做设置 | 可直接管理 NSWindow、绘制、输入、菜单和系统坐标；需要编写 Canvas 与完整标注，无法沿用旧宿主编辑器 | 推荐；接受 macOS 专用及原生 UI 工作量 |
+| Swift + AppKit | 可直接管理 NSWindow、绘制、输入、菜单和系统坐标；需要编写 Canvas 与完整标注，无法沿用旧宿主编辑器 | 已采用，设置窗口也使用 AppKit |
 | 全 SwiftUI | 设置、表单便于维护；精确 Canvas、光标、非激活浮窗仍需要 AppKit 桥接 | 不作为编辑画布唯一框架，避免双重状态所有权 |
 | Qt | 旧项目有经验，但仍要写 macOS 权限/采集/选字适配；新项目不需要其跨平台收益 | 不引入；旧 QtBridge 与 Launcher 不作为依赖 |
 | Electron/Tauri | 可用网页 Canvas，但截图、置顶、AX 和 Live Text 仍需原生适配与状态桥接 | 当前不采用；没有基准证明其不够快，决定基于接入边界 |
@@ -29,15 +29,17 @@
 
 建议起始部署目标为 Apple Silicon/macOS 14.4+。单帧 API 的公开可用性早于此目标；选择 14.4 是初版收窄支持矩阵的建议，并非声称 Apple API 必须 14.4。Intel、旧系统与不同系统大版本必须有真机验收后才纳入承诺；SDK 能编译不能代替运行兼容。
 
-自动滚动采用 AX 定位/动作及定向 CGEvent，手动模式只采像素。系统提供辅助功能信任状态检查和向特定 pid 发送事件的接口，但它们并不保证飞书/浏览器一定接受滚动；这部分由风险验证决定可用驱动与回退。[AXIsProcessTrusted](https://developer.apple.com/documentation/applicationservices/1460720-axisprocesstrusted)、[CGEvent](https://developer.apple.com/documentation/coregraphics/cgevent)
+默认自动滚动采用 AX 定位/动作及定向 CGEvent，手动模式只采像素。系统提供辅助功能信任状态检查和向特定 pid 发送事件的接口，但它们并不保证飞书/浏览器一定接受滚动；这部分由风险验证决定可用驱动与回退。[AXIsProcessTrusted](https://developer.apple.com/documentation/applicationservices/1460720-axisprocesstrusted)、[CGEvent](https://developer.apple.com/documentation/coregraphics/cgevent)
 
-配置的像素尺寸由 filter.contentRect 的 point 尺寸乘 pointPixelScale 后向上取整；不直接把 SCDisplay.width 当像素。过滤器排除整个应用，避免后创建的控制窗被采入。Apple 文档分别定义了 [pointPixelScale](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale) 与 [SCDisplay.width 的 point 单位](https://developer.apple.com/documentation/screencapturekit/scdisplay/width)。[SCFrameStatus.idle](https://developer.apple.com/documentation/screencapturekit/scframestatus/idle) 表示画面未变而无新帧，不单独证明到底；按长截图主题使用独立单帧验证，运行行为仍待 P0。
+Chrome 159 的[定向滚轮复验](../06-delivery/20261210-implementation-validation.md#p7-chrome-delivery)显示，投递成功后页面仍可能收不到事件。因此保留默认手动回退，另提供用户单次启用的[系统滚轮选项](../02-domains/20261210-scroll-capture.md#target)。系统滚轮无法指定接收进程，切窗时仍有误投风险，不作为默认驱动。
+
+配置的像素尺寸由 filter.contentRect 的 point 尺寸乘 pointPixelScale 后向上取整；不直接把 SCDisplay.width 当像素。过滤器排除整个应用，避免后创建的控制窗被采入。Apple 文档分别定义了 [pointPixelScale](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale) 与 [SCDisplay.width 的 point 单位](https://developer.apple.com/documentation/screencapturekit/scdisplay/width)。[SCFrameStatus.idle](https://developer.apple.com/documentation/screencapturekit/scframestatus/idle) 表示画面未变而无新帧，不单独证明到底；独立单帧验证的运行证据见[帧流实验](../06-delivery/20261210-implementation-validation.md#p0-03-evidence)及[停止策略](../06-delivery/20261210-implementation-validation.md#p5-05-evidence)。
 
 ### 2.3 OCR 与选字
 
 短图优先 VisionKit ImageAnalyzer + ImageAnalysisOverlayView。官方提供 NSImageView 绑定和自定义内容矩形 delegate 两种接入点，本项目选 Canvas + contentsRect delegate，P0 已在长画布内的短图对照上验证映射。 [Apple Live Text 接入指南](https://developer.apple.com/documentation/visionkit/enabling-live-text-interactions-with-images) · [P0-04 实测](../06-delivery/20261210-implementation-validation.md#p0-04-evidence)
 
-长图采用 Vision 分块识别和自绘连续选择层。P0-04 实测两张自造长图的整图 VisionKit 无结果，Vision 分块可在原图坐标持续选字与复制。P4 继续验证真实文本、字符边界、阅读顺序和辅助功能。 [OCR 机制](../02-domains/20261210-text-selection.md#long-image)
+长图采用 Vision 分块识别和自绘连续选择层。P0-04 实测两张自造长图的整图 VisionKit 无结果，Vision 分块可在原图坐标持续选字与复制。识别范围及字符边界限制见[长图回归](../06-delivery/20261210-implementation-validation.md#p4-05-evidence)。 [OCR 机制](../02-domains/20261210-text-selection.md#long-image)
 
 ### 2.4 渲染、存储与构建
 
@@ -83,4 +85,5 @@
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-28 | 补充定向滚动的限制与可选方案，同步 AppKit 和帧流验证依据 | R04、R06 |
 | 2026-12-10 | 比较技术选择；补充 point/pixel、idle、contentsRect 与并发构建项依据并更新探针 | Apple 官方文档；SDKProbe；旧自有工程指纹 |

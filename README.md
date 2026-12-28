@@ -4,9 +4,11 @@ Snaprill（屏笺）是一款独立 macOS 截图与贴图工具。此前技术�
 
 ## 一、当前状态
 
-本仓库已有技术选型、架构设计、独立研究探针及 P1 macOS 工程。当前源码包含菜单栏、权限设置、冻结截图、编辑与贴图、OCR 选字及长截图入口。真实桌面验证和发布状态见实施与验证。用户已确认独立重写、完整基础工具栏、贴图恢复可配置且默认关闭、每次仅截一个显示器。实际进度以实施与验证记录为准。
+当前为 macOS 开发版，正在做回归验证，尚未正式发行。支持单屏截图、标注、贴图、OCR 选字和长截图。贴图恢复默认关闭，可在设置中开启。
 
-[文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 集中维护 P0—P7 开发计划、checklist、阶段退出条件与验收完成定义。换机继续前阅读[开发交接说明](docs/06-delivery/20261210-developer-handoff.md)。设计涉及 AppKit、SwiftUI、ScreenCaptureKit、VisionKit 和本地图片处理。
+Chrome 网页可手动滚动。默认自动滚动在部分页面可能没有位移，控制条提供仅本次启用的 [Chrome 兼容模式](docs/02-domains/20261210-scroll-capture.md#target)。该模式使用系统滚轮，运行时请保持 Chrome 在前台，鼠标停在网页选区内。切换窗口前先暂停。
+
+[文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 集中维护 P0—P7 开发计划、checklist、阶段退出条件与验收完成定义。换机继续前阅读[开发交接说明](docs/06-delivery/20261210-developer-handoff.md)。应用使用 AppKit、ScreenCaptureKit、VisionKit 和本地图像处理。
 
 ## 二、维护入口
 
@@ -18,7 +20,7 @@ python3 scripts/check_quality.py
 python3 scripts/run_sdk_probe.py
 ```
 
-依次核验文档、工程结构及 Swift 格式/复杂度，再编译 SDK API 探针。质量工具固定版本及准备方式见[编码规范](docs/05-governance/20261210-coding-standards.md#quality)；检查不会自动下载安装。最后一条仅编译探针，不采集屏幕、不发送输入、不申请权限；需要 macOS、Xcode 和可写的临时目录。探针和原始结果属于技术研究，不是应用测试。
+以上命令用于文档、工程结构、Swift 规范和 SDK 编译检查。代码交付还需按[工程检查说明](docs/06-delivery/20261210-implementation-validation.md#prepush-check)执行 `python3 scripts/check_quality.py --require-production`，它会启动测试宿主。质量工具固定版本及准备方式见[编码规范](docs/05-governance/20261210-coding-standards.md#quality)；检查不会自动下载安装。最后一条仅编译探针，不采集屏幕、不发送输入、不申请权限；需要 macOS、Xcode 和可写的临时目录。探针和原始结果属于技术研究，不是应用测试。
 
 ## 三、目录边界
 

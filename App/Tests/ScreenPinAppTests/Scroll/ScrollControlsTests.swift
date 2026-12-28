@@ -8,6 +8,19 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ScrollControlsTests: XCTestCase {
+    @MainActor func testChromeCompatibilityRequiresOptIn() {
+        let panel = ScrollControlsPanel(origin: .zero)
+        defer { panel.close() }
+        panel.update(ScrollViewState(state: .awaitingTarget), shortcut: false)
+        XCTAssertEqual(panel.chromeWheel.state, .off)
+        XCTAssertFalse(panel.chromeWheel.isHidden)
+        panel.chromeWheel.performClick(nil)
+        XCTAssertEqual(panel.chromeWheel.state, .on)
+        XCTAssertTrue(panel.detail.stringValue.contains("误投"))
+        panel.chromeWheel.performClick(nil)
+        XCTAssertEqual(panel.chromeWheel.state, .off)
+    }
+
     @MainActor func testPanelAndOutlineStayOutsideCaptureAndDoNotBecomeKey() throws {
         let screen = try XCTUnwrap(NSScreen.main?.visibleFrame)
         let area = CGRect(x: screen.minX + 60, y: screen.midY, width: 160, height: 100)
@@ -138,5 +151,134 @@ final class ScrollControlsTests: XCTestCase {
         } catch { XCTAssertEqual((error as? ScreenPinError)?.code, .cancelled) }
         XCTAssertTrue(trial.ports.epochs.isEmpty)
         XCTAssertFalse(panel.isVisible)
+    }
+}
+
+extension ChromeTrial {
+    // macOS virtual key codes from HIToolbox Events.h. Exercise the default physical chord
+    // independently of the production hotkey registration.
+    private enum TestKey {
+        static let ansiP: CGKeyCode = 0x23
+        static let option: CGKeyCode = 0x3A
+        static let control: CGKeyCode = 0x3B
+    }
+
+    func verifyPauseKey(_ panel: ScrollControlsPanel) async throws {
+        try await wait {
+            panel.height.stringValue != "已拼 \(Int(request.region.pixels.height)) px"
+                && panel.height.stringValue.hasPrefix("已拼 ")
+        }
+        let before = try await fixture.read()
+        let conflict = HotkeyService()
+        defer { conflict.remove() }
+        guard before.wheels > 0, before.offset < before.end,
+            panel.detail.stringValue.contains("⌃⌥P"), !conflict.registerPause({})
+        else { throw ScreenPinError(.invalidInput, operation: "hotkeyNotRegistered") }
+        let keys = try [true, false].map { down in
+            let event = try XCTUnwrap(
+                CGEvent(keyboardEventSource: nil, virtualKey: TestKey.ansiP, keyDown: down)
+            )
+            event.flags = [.maskControl, .maskAlternate]
+            return event
+        }
+        if ProcessInfo.processInfo.environment["SCREENPIN_CHROME_INPUT"] == "hotkey" {
+            try await waitForReceipt()
+        }
+        let sent = try await postInput(keys + releaseKeys(), panel: panel)
+        try await wait { NSEvent.modifierFlags.intersection([.control, .option]).isEmpty }
+        print("trial_modifiers_clear")
+        try await checkStill(panel, sent: sent, before: before)
+        panel.chromeWheel.performClick(nil)
+        panel.primary.performClick(nil)
+        try await wait { panel.heading.stringValue == "正在自动滚动" }
+        XCTAssertTrue(panel.detail.stringValue.contains("⌃⌥P"))
+        XCTAssertFalse(conflict.registerPause({}))
+    }
+
+    private func waitForReceipt() async throws {
+        let deadline = ContinuousClock.now + .seconds(2)
+        while ContinuousClock.now < deadline {
+            let reading = try await fixture.read()
+            if reading.wheels == deliveries, deliveries >= 2, reading.offset > 0 { return }
+            try await Task.sleep(for: .milliseconds(15))
+        }
+        throw ScreenPinError(.timeout, operation: "wheelReceipt")
+    }
+
+    private func checkStill(
+        _ panel: ScrollControlsPanel,
+        sent: Int,
+        before: ChromeScrollFixture.Reading
+    ) async throws {
+        try await wait { panel.heading.stringValue == "已暂停" }
+        guard case .paused(let progress, .user) = await session.state else {
+            throw ScreenPinError(.targetLost, operation: "notHotkeyPause")
+        }
+        try checkPauseReleased()
+        let immediate = try await fixture.read()
+        var paused = immediate
+        if ProcessInfo.processInfo.environment["SCREENPIN_CHROME_INPUT"] == "inflight" {
+            let deadline = ContinuousClock.now + .milliseconds(500)
+            while paused.wheels < sent, ContinuousClock.now < deadline {
+                try await Task.sleep(for: .milliseconds(20))
+                paused = try await fixture.read()
+            }
+        }
+        print("trial_at_pause", sent, immediate, paused)
+        XCTAssertEqual(paused.wheels, sent)
+        XCTAssertEqual(deliveries, sent)
+        try await Task.sleep(for: .seconds(5))
+        let after = try await fixture.read()
+        print("trial_hotkey", before, paused, after, progress.image, "seconds=5")
+        guard paused == after, case .paused(let still, .user) = await session.state,
+            still.image == progress.image
+        else { throw ScreenPinError(.captureFailed, operation: "pauseMovement") }
+        XCTAssertEqual(deliveries, sent)
+        print("trial_stopped_posts", sent, deliveries)
+    }
+
+    func checkPauseReleased() throws {
+        let probe = HotkeyService()
+        defer { probe.remove() }
+        guard probe.registerPause({}) else {
+            throw ScreenPinError(.invalidInput, operation: "pauseNotReleased")
+        }
+        print("trial_hotkey_released")
+    }
+}
+
+extension ChromeTrial {
+    private func releaseKeys() throws -> [CGEvent] {
+        try [TestKey.option, TestKey.control].map { code in
+            let event = try XCTUnwrap(
+                CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: false)
+            )
+            event.flags = code == TestKey.option ? [.maskControl] : []
+            return event
+        }
+    }
+}
+
+extension ChromeTrial {
+    /// Independent 2× page motion with an odd backing-pixel displacement. No wheel is posted.
+    func verifyFractionalScroll(_ panel: ScrollControlsPanel) async throws {
+        panel.manual.performClick(nil)
+        try await wait { panel.heading.stringValue == "请手动向下滚动" }
+        let start = try await fixture.read()
+        XCTAssertEqual(start.offset, 0)
+        try fixture.signal(step: 1)
+        let limit = ContinuousClock.now + .seconds(5)
+        while ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(80))
+            let page = try await fixture.read()
+            if page.offset == 266.5, case .running(let progress) = await session.state,
+                progress.image.revision > 1
+            {
+                print("trial_fractional", page, progress.image)
+                panel.finish.performClick(nil)
+                return
+            }
+        }
+        throw ScreenPinError(.timeout, operation: "halfPointScroll")
     }
 }

@@ -47,7 +47,11 @@ final class ImageAnalysisQueueTests: XCTestCase {
 
     @MainActor func testTransparentEmptyImage() async throws { try await checkEmpty(alpha: 0) }
 
-    @MainActor private func checkEmpty(alpha: CGFloat) async throws {
+    @MainActor func testNonuniformBlankUsesRealRecognition() async throws {
+        try await checkEmpty(alpha: 1, twoTone: true)
+    }
+
+    @MainActor private func checkEmpty(alpha: CGFloat, twoTone: Bool = false) async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }
         let context = try XCTUnwrap(
@@ -63,6 +67,10 @@ final class ImageAnalysisQueueTests: XCTestCase {
         )
         context.setFillColor(gray: 1, alpha: alpha)
         context.fill(CGRect(x: 0, y: 0, width: 360, height: 256))
+        if twoTone {
+            context.setFillColor(gray: 0.9, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 360, height: 128))
+        }
         let target = try await fixture.openDocument(image: XCTUnwrap(context.makeImage()))
         let owner = LeaseOwner.operation(OperationID())
         let read = try await fixture.documents.checkout(target.id, owner: owner)

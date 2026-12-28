@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-21 |
+| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-26 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源
@@ -275,6 +275,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── ScrollTargetResolver.swift  # AX 及窗口目标定位
 │   ├── AXScrollDriver.swift  # 可验证 AX 动作
 │   ├── DirectedScrollDriver.swift  # 定向滚动事件
+│   ├── ChromeWheelDriver.swift  # 显式启用的 Chrome 网页锚点与系统滚轮投递
 │   └── ForegroundTargetValidator.swift  # 投递前检查目标
 ├── TextRecognition/
 │   ├── TiledTextRecognizer.swift  # Vision 分块识别及行和字符定位
@@ -366,5 +367,6 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | ScreenPinMacPlatform/Scroll |
 | 2026-12-21 | 在 MacPlatform 登记 Vision 分块识别与字符定位 | P4-01 |
 | 2026-12-10 | 补齐五个模块及域内文件责任、测试资源和目录增长规范；登记 P0-01 采集和 P0-02 焦点探针 | 系统架构；layout.json；research/probes |

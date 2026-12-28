@@ -8,7 +8,7 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ChromeScrollTests: XCTestCase {
-    @MainActor func testViewportTelemetryAndOptInLiveCapture() async throws {
+    func testViewportTelemetry() throws {
         typealias Reading = ChromeScrollFixture.Reading
         XCTAssertNil(Reading("other/1/600/100/1/", marker: "test"))
         XCTAssertNil(Reading("test/120/600/100/1/", marker: "test"))
@@ -18,6 +18,13 @@ final class ChromeScrollTests: XCTestCase {
         XCTAssertEqual(valid.viewport, 600)
         XCTAssertEqual(valid.end, 100)
         XCTAssertEqual(valid.wheels, 1)
+        let half = try XCTUnwrap(Reading("test/266.5/613/1647/6/", marker: "test"))
+        XCTAssertEqual(half.offset, 266.5)
+        XCTAssertEqual(Int(exactly: half.offset * 2), 533)
+        XCTAssertNil(Reading("test/nan/613/1647/6/", marker: "test"))
+    }
+
+    @MainActor func testOptInLiveCapture() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["SCREENPIN_CHROME_TRIAL"] == "1" else { return }
         let path = try XCTUnwrap(env["SCREENPIN_CHROME_PATH"])
@@ -29,9 +36,18 @@ final class ChromeScrollTests: XCTestCase {
         let fixture = ChromeScrollFixture()
         defer { fixture.close() }
         let region = try await fixture.launch(path: path)
+        if env["SCREENPIN_CHROME_COMPATIBILITY"] == "1", env["SCREENPIN_CHROME_PANEL"] == "1" {
+            try await ChromeTrial(fixture: fixture, region: region).panelWheel()
+            return
+        }
         try await ChromeTrial(fixture: fixture, region: region).manual()
-        let trial = try ChromeTrial(fixture: fixture, region: region)
-        do { try await trial.automatic() } catch {
+        let wheel = env["SCREENPIN_CHROME_COMPATIBILITY"] == "1"
+        let trial = try ChromeTrial(fixture: fixture, region: region, chromeWheel: wheel)
+        do {
+            try await trial.automatic(
+                required: wheel || env["SCREENPIN_CHROME_REQUIRE_AUTO"] == "1"
+            )
+        } catch {
             await trial.session.cancelScroll(trial.request.token)
             throw error
         }
@@ -43,16 +59,21 @@ final class ChromeScrollTests: XCTestCase {
     let request: ScrollRequest
     let session: ScrollSession
     let documents: DocumentStore
+    private let driver: TrialDriver
+    var resolver: ScrollTargetResolver { driver.resolver }
+    var deliveries: Int { driver.deliveries }
 
-    init(fixture: ChromeScrollFixture, region: CaptureRegion) throws {
+    init(fixture: ChromeScrollFixture, region: CaptureRegion, chromeWheel: Bool = false) throws {
         self.fixture = fixture
         let token = try SessionToken(id: SessionID(), generation: 1)
         request = ScrollRequest(token: token, region: region, mode: .automatic)
         let images = fixture.images
         documents = DocumentStore(raster: images)
+        driver = TrialDriver(fixture: fixture)
+        driver.resolver.chromeWheelEnabled = chromeWheel
         let input = ScrollLiveInput(
             frames: fixture.capture.makeStreamSource(),
-            scroll: TrialDriver(fixture: fixture),
+            scroll: driver,
             raster: images
         )
         let resources = ScrollResources(
@@ -121,7 +142,7 @@ final class ChromeScrollTests: XCTestCase {
         )
     }
 
-    private func wait(_ check: () -> Bool) async throws {
+    func wait(_ check: () -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(5)
         while !check() {
             guard ContinuousClock.now < limit else {
@@ -132,7 +153,8 @@ final class ChromeScrollTests: XCTestCase {
         }
     }
 
-    private func advance(_ token: SessionToken) async throws {
+    private func advance(_ token: SessionToken) async throws -> Bool {
+        var pausedAfterMotion = false
         for index in 1...30 {
             guard case .running(let progress) = await session.state, progress.mode == .automatic
             else { break }
@@ -148,56 +170,28 @@ final class ChromeScrollTests: XCTestCase {
                 try await Task.sleep(for: .seconds(5))
                 let after = try await fixture.read()
                 XCTAssertEqual(after, page)
+                pausedAfterMotion = after == page && page.offset > 0 && page.offset < page.end
+                print("trial_pause", page, after, "seconds=5")
                 try await session.resumeScroll(token, mode: .automatic)
             }
         }
+        return pausedAfterMotion
     }
 
-    private func pageMotion(_ token: SessionToken) async throws {
-        let scale =
-            Double(request.region.space.pixelSize.height) / request.region.space.appKitFrame.height
-        for index in 1...24 {
-            let page = try await fixture.animate(step: index)
-            XCTAssertEqual(page.wheels, 0)
-            let expected = Int(request.region.pixels.height + Double(page.offset) * scale)
-            let limit = ContinuousClock.now + .seconds(3)
-            var height = 0
-            while ContinuousClock.now < limit {
-                try await session.step(token)
-                guard case .running(let current) = await session.state else {
-                    print("trial_interrupted", index, page, await session.state)
-                    throw ScreenPinError(.captureFailed, operation: "manualMotion")
-                }
-                height = current.image.size.height
-                if height >= expected { break }
-            }
-            print("trial_motion", index, page, height, expected)
-            XCTAssertEqual(height, expected)
-            if page.offset == page.end { break }
-        }
-        let last = try await fixture.read()
-        XCTAssertEqual(last.offset, last.end)
-        let handle = try await session.finishScroll(token)
-        let snapshot = try await documents.snapshot(handle.documentID)
-        let expected = Int(request.region.pixels.height + Double(last.offset) * scale)
-        print("trial_output", snapshot.sourceSize, "expected", expected, "page_motion")
-        XCTAssertEqual(snapshot.sourceSize.height, expected)
-        try await verifyOutput(handle, scale: scale)
-    }
-
-    func automatic() async throws {
+    func automatic(required: Bool) async throws {
         let token = request.token
         let before = try await fixture.read()
         XCTAssertEqual(before.offset, 0)
         try await session.startScroll(request)
         try await session.confirmScrollTarget(token)
-        try await advance(token)
+        let pausedAfterMotion = try await advance(token)
         let final = await session.state
         if case .running(let progress) = final, progress.mode == .manual {
             let page = try await fixture.read()
             XCTAssertEqual(page.offset, 0)
             XCTAssertEqual(progress.image.revision, 1)
             print("trial_fallback", progress.image.size, page)
+            if required { throw ScreenPinError(.captureFailed, operation: "chromeAutoRequired") }
             try await pageMotion(token)
             return
         }
@@ -206,19 +200,20 @@ final class ChromeScrollTests: XCTestCase {
             throw ScreenPinError(.captureFailed, operation: "chromeBottom")
         }
         XCTAssertTrue(reason == .probableBottom || reason == .confirmedBottom)
+        XCTAssertTrue(pausedAfterMotion)
         let last = try await fixture.read()
         XCTAssertEqual(last.offset, last.end)
         let handle = try await session.finishScroll(token)
         let snapshot = try await documents.snapshot(handle.documentID)
         let space = request.region.space
         let scale = Double(space.pixelSize.height) / space.appKitFrame.height
-        let expected = Int(request.region.pixels.height + Double(last.offset) * scale)
+        let expected = Int(request.region.pixels.height + last.offset * scale)
         print("trial_output", snapshot.sourceSize, "expected", expected)
         XCTAssertEqual(snapshot.sourceSize.height, expected)
         try await verifyOutput(handle, scale: scale)
     }
 
-    private func verifyOutput(_ handle: DocumentHandle, scale: Double) async throws {
+    func verifyOutput(_ handle: DocumentHandle, scale: Double) async throws {
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
         let images = fixture.images
@@ -240,7 +235,11 @@ final class ChromeScrollTests: XCTestCase {
         window.makeKeyAndOrderFront(nil)
         let menu = try XCTUnwrap(window.editorContent?.canvas.menu)
         let item = try XCTUnwrap(menu.item(withTitle: "复制并关闭"))
-        menu.performActionForItem(at: menu.index(of: item))
+        if ProcessInfo.processInfo.environment["SCREENPIN_CHROME_CONTEXT_MENU"] == "1" {
+            try await awaitContextMenu(window)
+        } else {
+            menu.performActionForItem(at: menu.index(of: item))
+        }
         try await wait { !window.isVisible }
         XCTAssertEqual(clipboard.writes, 1)
         let data = try ClipboardReader(pasteboard: board).readImageData()
@@ -268,6 +267,7 @@ final class ChromeScrollTests: XCTestCase {
 @MainActor private final class TrialDriver: ScrollPort {
     let fixture: ChromeScrollFixture
     let resolver: ScrollTargetResolver
+    private(set) var deliveries = 0
     init(fixture: ChromeScrollFixture) {
         self.fixture = fixture
         resolver = ScrollTargetResolver(capture: fixture.capture)
@@ -276,6 +276,7 @@ final class ChromeScrollTests: XCTestCase {
         async throws(ScreenPinError) -> ScrollTarget?
     {
         let target = try await resolver.resolveScrollTarget(for: region, token: token)
+        if resolver.chromeWheelEnabled { XCTAssertEqual(target?.driver, .chromeWheel) }
         print("trial_driver", String(describing: target?.driver))
         return target
     }
@@ -286,10 +287,12 @@ final class ChromeScrollTests: XCTestCase {
     func scrollOnce(target: ScrollTarget, distance: Double, token: SessionToken)
         async throws(ScreenPinError)
     {
-        do { try fixture.check(target) } catch {
-            throw ScreenPinError(.targetLost, operation: "unexpectedChromeWindow")
-        }
+        do {
+            if resolver.chromeWheelEnabled { _ = try await fixture.read() }
+            try fixture.check(target)
+        } catch { throw ScreenPinError(.targetLost, operation: "unexpectedChromeWindow") }
         try await resolver.scrollOnce(target: target, distance: distance, token: token)
+        deliveries += 1
         print("trial_delivered", target.driver, distance)
     }
 }

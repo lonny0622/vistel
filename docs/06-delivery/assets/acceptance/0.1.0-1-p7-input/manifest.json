@@ -1,0 +1,427 @@
+{
+  "base": "74daedb702c34d137c6d3ae164b12f63e0267afe",
+  "environment": "macOS 27.3 (26C62) M4 arm64 16 GiB Xcode 27.3 Swift 6.4.4 Debug, 单屏 (0,0) 2048×1152 pt 4096×2304 px 2×",
+  "date": "2026-12-26",
+  "version": "0.1.0 (1)",
+  "client": [
+    "com.google.Chrome",
+    "159.0.8154.108"
+  ],
+  "host": "屏笺 Snaprill 0.1.0 (1) local.snaprill.screenpin.development。固定开发签名，测试插件与宿主校验一致。",
+  "tasks": [
+    "P5-06",
+    "P7-01",
+    "P7-02"
+  ],
+  "requirements": [
+    "R06/A06",
+    "A13",
+    "R04/A04",
+    "P7-02"
+  ],
+  "status": "部分通过。系统热键与软件按行输入通过，实体鼠标未验证。",
+  "changes": "只更新测试与证据。系统暂停键和按行输入按独立场景验证，外部输入另列。性能测试新增仅开窗、只识别、单挂载选字视图对照。产品二进制未替换。",
+  "commands": [
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "python3 -B scripts/check_docs.py",
+    "git diff --check",
+    "xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"$identity\" DEVELOPMENT_TEAM=\"$team\" ENABLE_DEBUG_DYLIB=NO build-for-testing",
+    "按上一份 Chrome 验收的签名流程逐轮复制 xctestrun。设置 SCREENPIN_CHROME_TRIAL=1、SCREENPIN_CHROME_PATH 指向签名通过的 Chrome、SCREENPIN_CHROME_COMPATIBILITY=1、SCREENPIN_CHROME_PANEL=1。SCREENPIN_CHROME_INPUT 分别为 hotkey、inflight 和 line。窗口按静止指针选择初始位置。只使用新进程独立配置和本地自造样例。",
+    "xcodebuild -xctestrun \"$test\" -destination \"platform=macOS,arch=arm64\" -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building",
+    "性能宿主另加 SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) SCREENPIN_BENCHMARK。SCREENPIN_BENCHMARK=resources 时单跑 ScrollPerformanceTrialTests/testPanelLifecycle。preview 与 ocr 分别单跑 PerformanceTrialTests/testSelectedBenchmark。剔除每组开头 5 个预热样本，排序取 ceil(0.95×N)，原始样本含预热。",
+    "SCREENPIN_BENCHMARK 分别设置为 control、analysis、soak，逐个独立运行 ScreenPinAppTests/PerformanceTrialTests/testMemory。每组前 5 轮只作预热，空闲 3 秒后观察弱引用。",
+    "相同签名和构建配置下，分别以 windows（仅开窗）、recognition（识别无选字界面）、soak（完整选字）、overlay（仅在空视图挂载系统选字后清理）运行 testMemory，各 105 轮。每次都启动独立进程，完整路径重复两次。",
+    "实体滚轮分支 SCREENPIN_CHROME_INPUT=external。手动模式等待用户转动滚轮，不合成输入，不调用自动驱动，60 秒无完整结果失败。"
+  ],
+  "expected": [
+    "运行中热键冲突注册被拒绝，按系统组合键进入用户暂停，暂停与结束能重新注册，恢复后再次排他。5 秒暂停期间版本和页面位置稳定，投递数不变。恢复后核对 41 道分隔线、固定头尾和图高。",
+    "手动路径自动投递为零，页面收到按行滚轮，图高等于首帧高度加实际位移乘 2。"
+  ],
+  "tests": {
+    "line": {
+      "status": "通过",
+      "log_sha256": "3bc389a408e86754a09e1ae15642cc7f6728b414f7dce0e304ab85e39dba103a",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_ready 暂停",
+        "trial_input_guard true true",
+        "trial_posts_before_input 0",
+        "trial_system_input 1",
+        "trial_manual_input line Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) Reading(offset: 80, viewport: 613, end: 1647, wheels: 1)",
+        "trial_hotkey_released",
+        "trial_input_pass manual Reading(offset: 80, viewport: 613, end: 1647, wheels: 1) PixelSize(width: 928, height: 1378, pixelCount: 1278784) expected 1378"
+      ]
+    },
+    "hotkey": {
+      "status": "通过",
+      "log_sha256": "38de2c6ad2d3a5f0d7236995008219e36b66227fad8c097d36750da548e64b91",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_driver Optional(ScreenPinCore.ScrollDriver.chromeWheel)",
+        "trial_delivered chromeWheel 213.14999999999998",
+        "trial_delivered chromeWheel 213.3001056338028",
+        "trial_input_guard true true",
+        "trial_posts_before_input 2",
+        "trial_system_input 4",
+        "trial_modifiers_clear",
+        "trial_hotkey_released",
+        "trial_at_pause 2 Reading(offset: 426, viewport: 613, end: 1647, wheels: 2) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2)",
+        "trial_hotkey Reading(offset: 213, viewport: 613, end: 1647, wheels: 1) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2) CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1644, pixelCount: 1525632)) seconds=5",
+        "trial_stopped_posts 2 2",
+        "trial_driver Optional(ScreenPinCore.ScrollDriver.chromeWheel)",
+        "trial_delivered chromeWheel 213.14999999999998",
+        "trial_delivered chromeWheel 213.3001056338028",
+        "trial_delivered chromeWheel 213.4503169757984",
+        "trial_delivered chromeWheel 213.60063410042923",
+        "trial_delivered chromeWheel 213.7510570821901",
+        "trial_delivered chromeWheel 213.9015859956282",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_panel finished(documentID: ScreenPinCore.DocumentID(rawValue: <id>), reason: ScreenPinCore.StopReason.probableBottom) Reading(offset: 1647, viewport: 613, end: 1647, wheels: 11)",
+        "trial_output PixelSize(width: 928, height: 4512, pixelCount: 4187136) expected 4512",
+        "trial_rows 164 164 [166, 167, 168, 169, 310, 311] [166, 167, 168, 169, 310, 311] 128 4512",
+        "trial_decoded PixelSize(width: 928, height: 4512, pixelCount: 4187136)",
+        "trial_copy 1 closed true",
+        "trial_hotkey_released",
+        "trial_input_pass hotkey"
+      ]
+    },
+    "inflight": {
+      "status": "通过",
+      "log_sha256": "2c62cd885dad42c1a011f427bd2c90b08501c6ca201635091468b516e30707d3",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_driver Optional(ScreenPinCore.ScrollDriver.chromeWheel)",
+        "trial_delivered chromeWheel 213.14999999999998",
+        "trial_delivered chromeWheel 213.3001056338028",
+        "trial_input_guard true true",
+        "trial_posts_before_input 2",
+        "trial_system_input 4",
+        "trial_modifiers_clear",
+        "trial_hotkey_released",
+        "trial_at_pause 2 Reading(offset: 213, viewport: 613, end: 1647, wheels: 1) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2)",
+        "trial_hotkey Reading(offset: 213, viewport: 613, end: 1647, wheels: 1) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2) Reading(offset: 426, viewport: 613, end: 1647, wheels: 2) CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1644, pixelCount: 1525632)) seconds=5",
+        "trial_stopped_posts 2 2",
+        "trial_driver Optional(ScreenPinCore.ScrollDriver.chromeWheel)",
+        "trial_delivered chromeWheel 213.14999999999998",
+        "trial_delivered chromeWheel 213.3001056338028",
+        "trial_delivered chromeWheel 213.4503169757984",
+        "trial_delivered chromeWheel 213.60063410042923",
+        "trial_delivered chromeWheel 213.7510570821901",
+        "trial_delivered chromeWheel 213.9015859956282",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_delivered chromeWheel 292.2636093267189",
+        "trial_panel finished(documentID: ScreenPinCore.DocumentID(rawValue: <id>), reason: ScreenPinCore.StopReason.probableBottom) Reading(offset: 1647, viewport: 613, end: 1647, wheels: 11)",
+        "trial_output PixelSize(width: 928, height: 4512, pixelCount: 4187136) expected 4512",
+        "trial_rows 164 164 [166, 167, 168, 169, 310, 311] [166, 167, 168, 169, 310, 311] 128 4512",
+        "trial_decoded PixelSize(width: 928, height: 4512, pixelCount: 4187136)",
+        "trial_copy 1 closed true",
+        "trial_hotkey_released",
+        "trial_input_pass hotkey"
+      ]
+    },
+    "external": {
+      "status": "待测，未证明物理输入或滚轮穿透",
+      "attempts": [
+        {
+          "log_sha256": "45bd7de78956062c5cdbb77535cc5821728de740c2231a3b4552d5b423a26378",
+          "reason": "fixtureChanged",
+          "events": [
+            "trial_permissions true true true",
+            "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+            "trial_manual_ready 暂停",
+            "trial_waiting_external_wheel",
+            "trial_manual_error ScreenPinError(code: ScreenPinCore.ErrorCode.targetLost, operation: \"fixtureChanged\", retryable: false, diagnosticID: <id>) running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 33870416500))"
+          ]
+        },
+        {
+          "log_sha256": "84890aa13d826194acaf92abef2d767f73ee98f938d603dc1d1717d4a534841f",
+          "reason": "manualWheel",
+          "events": [
+            "trial_permissions true true true",
+            "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+            "trial_manual_ready 暂停",
+            "trial_waiting_external_wheel",
+            "trial_manual_error ScreenPinError(code: ScreenPinCore.ErrorCode.timeout, operation: \"manualWheel\", retryable: false, diagnosticID: <id>) running(ScreenPinCore.RunningProgress(mode: ScreenPinCore.ScrollMode.manual, image: ScreenPinCore.CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304)), activeDurationNanos: 60051595417))"
+          ]
+        }
+      ]
+    },
+    "line_recheck": {
+      "status": "增加页面位移日志后复验通过。首次窗口绑定失效，未投递，重新启动独立测试后通过。",
+      "failed_log_sha256": "977cf9e275fce268e389afeeee0431b3fdf78a64ed59454db0884106504270b5",
+      "log_sha256": "03fb273bd399f5d111cd78ca3a7197991cee8ec497213f49633ba7059439877b",
+      "events": [
+        "trial_permissions true true true",
+        "trial_viewport Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) frame (464.0, 609.0)",
+        "trial_manual_ready 暂停",
+        "trial_input_guard true true",
+        "trial_posts_before_input 0",
+        "trial_system_input 1",
+        "trial_wheel_change Reading(offset: 80, viewport: 613, end: 1647, wheels: 1) 3",
+        "trial_manual_input line Reading(offset: 0, viewport: 613, end: 1647, wheels: 0) Reading(offset: 80, viewport: 613, end: 1647, wheels: 1)",
+        "trial_last_wheel Reading(offset: 80, viewport: 613, end: 1647, wheels: 1)",
+        "trial_hotkey_released",
+        "trial_input_pass manual Reading(offset: 80, viewport: 613, end: 1647, wheels: 1) PixelSize(width: 928, height: 1378, pixelCount: 1278784) expected 1378"
+      ]
+    }
+  },
+  "earlier_attempts": [
+    "最初发生窗口启动超时、取消。按行模式重测收到 1 个事件。",
+    "初次热键暂停后 Chrome 接收数从 1 增到 2。日志显示两次投递均在按键前。后续分别验证收到第 2 次后的严格静止和在途场景，后者允许最多 500 ms 等待已发事件的遥测后再测满 5 秒，投递数自按键前起禁止增加。",
+    "早期测试合成键抬起仍带修饰位，后续数次原绑定检查拒绝输入。隔离窗口内仅释放残留修饰键后清零，测试改为完整抬键。复验系统 HID、合并会话以及 AppKit 均无 Control/Option 残留。",
+    "初版在 App 测试中导入 Carbon 被门禁拒绝，改用 SDK Events.h 核对过的虚拟键码。未放宽门禁。"
+  ],
+  "prior_log_hashes": {
+    "trial-1798272184871147000": "aabf6fa3c59a2a3afb4753c637f775765a9c95ac85d6fd50c2f51079554bfae5",
+    "trial-1798272231686771000": "6f0babc572c2cad4990d785e102ccd7b603cdd155771bb7ff4042fba30a3dfac",
+    "trial-1798272267525802000": "27a6664eb0f5675db20f5267e96e44e33f4dd77ab80f68862cab3cfcaa4edb35",
+    "trial-1798272286729756000": "7e6f112128b4bd3f622d89e5796405bdaaec47012ab1cca3cebf45fae80119ea",
+    "trial-1798272357755073000": "822d30b284434dba10b7d2f4180d3cf009b92445c96127089668d453d1bc8e23",
+    "trial-1798272390118183000": "3eb315d2f7b63efb2f88a04ea5a89468b5ec47a05f47369756680fc231c72ffb",
+    "trial-1798272411217578000": "a898ef3362757f78bc558970d374bed0b28eb741a7be99db630f4ceb5464f2b0",
+    "trial-1798272432203366000": "d0c8add3a14997f8df16aaa79e7b7cfbb1cb1b496d97d5848e52953c071ab379",
+    "trial-1798272487436957000": "cf24985c1ac35263299a6960fe20ad39caeeab55a2c0d6b5da68aa436383f3ac",
+    "trial-1798272564085896000": "a6101d3d0e4f5296aa63c643a1c1fa0d29f4ad1dc92f8d3c08ed3ec9a419681f",
+    "trial-1798272592875776000": "6faea01a9574dc70e2b18a4fc137df53a023b2aac18a928a77fb505b3ae7b1e8",
+    "trial-1798272622057864000": "560a10cd29e40afe961b9c32062c81ebb2e15e7d6144a743c7e026a15707408b",
+    "trial-1798272641817362000": "c1261dd84dde5cf694f4d409b599385649e15a3daa5b825b406f08de45b77c5d"
+  },
+  "performance": {
+    "resources": {
+      "log_sha256": "25043c9e2a3d8c611e64de545d9fc4f10213adc842ee90210530b140cf524462",
+      "timing_ms": {
+        "panel_first": {
+          "samples": 100,
+          "p95": 27.818125,
+          "maximum": 29.904125
+        },
+        "panel_align": {
+          "samples": 100,
+          "p95": 23.313041,
+          "maximum": 24.661541
+        },
+        "panel_growth": {
+          "samples": 100,
+          "p95": 196.714208,
+          "maximum": 200.920042
+        },
+        "panel_end_to_end": {
+          "samples": 100,
+          "p95": 217.943916,
+          "maximum": 222.988792
+        },
+        "panel_close": {
+          "samples": 100,
+          "p95": 23.650916,
+          "maximum": 28.615375
+        }
+      },
+      "memory": {
+        "charged_and_leases_zero_after_all": true,
+        "rss_first_10_median_bytes": 114302976.0,
+        "rss_last_10_median_bytes": 114688000.0,
+        "rss_decreases": 35,
+        "sampled_peak_bytes": 116539392
+      }
+    },
+    "preview": {
+      "log_sha256": "e4677fd5da59577da54ec023efc2feb3925eef954938e0425dc480b73418f2c9",
+      "timing_ms": {
+        "first_preview": {
+          "samples": 30,
+          "p95": 0.8095,
+          "maximum": 0.812708
+        },
+        "append": {
+          "samples": 30,
+          "p95": 9.9995,
+          "maximum": 10.143209
+        },
+        "grown_preview": {
+          "samples": 30,
+          "p95": 0.979084,
+          "maximum": 0.988625
+        },
+        "scroll_cancel": {
+          "samples": 30,
+          "p95": 0.221083,
+          "maximum": 0.223
+        }
+      }
+    },
+    "ocr": {
+      "log_sha256": "8b01241889a8a5fb0ec8b4d79f18b7ea8228fbacd68fd31e9deb72021a1048b8",
+      "timing_ms": {
+        "ocr": {
+          "samples": 30,
+          "p95": 184.607416,
+          "maximum": 186.932584
+        },
+        "ocr_cancel": {
+          "samples": 30,
+          "p95": 2.102916,
+          "maximum": 2.132333
+        }
+      }
+    },
+    "control": {
+      "samples": 30,
+      "log_sha256": "32ffb0d8f88290fbb377e3c01ba1ba9dacab345b96f0cfd2f69c99e1a03a223a",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 173883392.0,
+        "first10_closed": 173449216.0,
+        "last10_closed": 165076992.0,
+        "last": 164954112,
+        "idle": 156385280,
+        "sampled_peak": 173965312
+      },
+      "decreases": 8
+    },
+    "analysis": {
+      "samples": 30,
+      "log_sha256": "86f71667b6bfc146d3501d9bd2e06ddbc964c8c7387780368030a6bb3cfd30ba",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 247136256.0,
+        "first10_closed": 225697792.0,
+        "last10_closed": 264339456.0,
+        "last": 274907136,
+        "idle": 257769472,
+        "sampled_peak": 275398656
+      },
+      "decreases": 8
+    },
+    "soak": {
+      "samples": 100,
+      "log_sha256": "ac48d4097e930b107be714b3438ecad51bc1459606833950155ead5c0f8ce369",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 313466880.0,
+        "first10_closed": 226246656.0,
+        "last10_closed": 403431424.0,
+        "last": 414384128,
+        "idle": 418742272,
+        "sampled_peak": 414892032
+      },
+      "decreases": 32
+    },
+    "isolated_windows": {
+      "native_results": 0,
+      "samples": 100,
+      "log_sha256": "73ae2113dbc290474c0f97627b3bbc31a4bb4c7f7923c41e8b58c9c46b79441f",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 124944384.0,
+        "first10_closed": 156123136.0,
+        "last10_closed": 116457472.0,
+        "last": 116523008,
+        "idle": 116424704,
+        "sampled_peak": 174309376
+      },
+      "decreases": 31
+    },
+    "isolated_recognition": {
+      "native_results": 105,
+      "samples": 100,
+      "log_sha256": "16195665cc8a471b5d950d3724968d05f393b8e0237705512cf9a4b15ee47471",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 193937408.0,
+        "first10_closed": 189997056.0,
+        "last10_closed": 185901056.0,
+        "last": 193511424,
+        "idle": 176898048,
+        "sampled_peak": 203505664
+      },
+      "decreases": 39
+    },
+    "isolated_soak": {
+      "native_results": 105,
+      "samples": 100,
+      "log_sha256": "d7e0af4efd32594f0cf6072c022090189e6a303ec6bc5b42ea67ffcf0639ef76",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 296402944.0,
+        "first10_closed": 221159424.0,
+        "last10_closed": 313655296.0,
+        "last": 299745280,
+        "idle": 297680896,
+        "sampled_peak": 354828288
+      },
+      "decreases": 24
+    },
+    "isolated_overlay": {
+      "native_results": 105,
+      "samples": 100,
+      "log_sha256": "a2c4b0ee1d247c5e41598969f71aa133cf3da2bba5462aedd43b466a63c2ec5b",
+      "charged_and_leases_zero_after_all": true,
+      "rss_bytes": {
+        "median_open": 312221696.0,
+        "first10_closed": 203202560.0,
+        "last10_closed": 395026432.0,
+        "last": 403931136,
+        "idle": 409993216,
+        "sampled_peak": 420298752
+      },
+      "decreases": 1
+    }
+  },
+  "limits": [
+    "两次外部输入尝试均未确认实际转动及有效位移。用户要求保留待测，合成按行输入另列。",
+    "单机 2×。合成长图、2 Mpx 自造图。没有复用应用识别结果，系统缓存未知。RSS 仅为离散采样，不代表工作缓冲或 SDK 峰值。"
+  ],
+  "inputs": {
+    "ChromeBoundaryTrial.swift": "83d2703dbbe0a2147fd8d00cb9fca096e08efdea89a33f1ca8535f243b9896a6",
+    "ScrollControlsTests.swift": "d377567ed0acb19e955618b8ee09cdc3d96f9965cd7c4d318ad532ae5432f883",
+    "ScrollPerformanceTrialTests.swift": "fd6183b9e0ac80439a6d7f98784e2e6ddaa26ca3fab33552d72ce6a676766057",
+    "ScrollPanelFixture.swift": "361d8c8f088b29837e2738b95319598ca8e3bf3e0081d182288ca4d30f59e927",
+    "ScrollOutputTests.swift": "5c9ba78c6908f74f6d4e38cf583442a8c3e2ec14c6039a1169990ae1fc0df0cd",
+    "ChromeScrollTests.swift": "8a4d141c6288f0a7e87bfcfa8ccffc2cb1f81d44ae219d3c4e27d73c4e944acd",
+    "ChromeScrollFixture.swift": "057d6c63cdac613c00922999c45f4a42e046477230546e72d6d54fd353af3791",
+    "PerformanceTrialTests.swift": "00e97e7be69356d64d73cf4d6dfdab9cabf2e1466c52006a0d27bc711f07c29e",
+    "TrialHarness.swift": "d9ca5763c0d6885b3d4c7910c96027467a19df0c96d8f9b8078b647529de80ba",
+    "isolation/TrialHarness.swift": "34eff7d760b47b1ea57a5a2c377097e197b8c1c96d6fb1ec180f7de17d87afdb",
+    "overlay/TrialHarness.swift": "d8bacbd760982ca9a72ee52db2c58004e98e8900966ff67ba7b05ac34d1d7de6",
+    "wheel/ScrollPanelFixture.swift": "f62200629919609aec32481c360636de4f2aeb77402d79ea0d1e42c2f90407b4",
+    "wheel/TrialHarness.swift": "d8bacbd760982ca9a72ee52db2c58004e98e8900966ff67ba7b05ac34d1d7de6"
+  },
+  "artifacts": {
+    "SignedTest/Build/Products/Debug/Snaprill.app/Contents/MacOS/Snaprill": "fddb5a3e2d4652876dedb824cbdb6a392e3ca2d5b6549913aef2a7238d1e9e72",
+    "benchmark/SignedTest/Build/Products/Debug/Snaprill.app/Contents/MacOS/Snaprill": "ae853543b1c2becb7226c4add5b5ca58700ab09ddf62ebdd841b816ce89b2c74",
+    "isolation/SignedTest/Build/Products/Debug/Snaprill.app/Contents/MacOS/Snaprill": "7052f05bdbcb2216605a49c228550a93e25af7b8770c559d34852c68d3df8c81",
+    "overlay/SignedTest/Build/Products/Debug/Snaprill.app/Contents/MacOS/Snaprill": "332d01af3439a29fb329ad5bc3257c87f065040f5ef3d42600ae13e0dd89bf95",
+    "SignedTest/Build/Products/Debug/Snaprill.app/Contents/PlugIns/ScreenPinAppTests.xctest/Contents/MacOS/ScreenPinAppTests": "5c748b57225dbce49df4959b44ec16ae5cc0d578afd360e0a9403233a83ca483",
+    "benchmark/SignedTest/Build/Products/Debug/Snaprill.app/Contents/PlugIns/ScreenPinAppTests.xctest/Contents/MacOS/ScreenPinAppTests": "15878012d9d385a0f909ffb5a2271034ecdd3f56f5c116d6f6c8418746df12b6",
+    "isolation/SignedTest/Build/Products/Debug/Snaprill.app/Contents/PlugIns/ScreenPinAppTests.xctest/Contents/MacOS/ScreenPinAppTests": "ccf17dddcb0e32d7d1a959f6262e5578e6d7813973069591127725b4579d4462",
+    "overlay/SignedTest/Build/Products/Debug/Snaprill.app/Contents/PlugIns/ScreenPinAppTests.xctest/Contents/MacOS/ScreenPinAppTests": "934145e2d7e7329407acc8de9f16daa3f3c495cf866742d18f1db504303b6f28",
+    "wheel/SignedTest/Build/Products/Debug/Snaprill.app/Contents/MacOS/Snaprill": "8aa5c9e98507f6716881157fc01be35e68805d5a5e083bca7fc2eb3d70a57c54",
+    "wheel/SignedTest/Build/Products/Debug/Snaprill.app/Contents/PlugIns/ScreenPinAppTests.xctest/Contents/MacOS/ScreenPinAppTests": "944d2e36f01d837ed3d42331a81500e14649ad4330deed0030f8aad806b10650"
+  },
+  "app_sha256": "1057d4b10ef2a85d1d5ceffb52729ac1cc44216954380674f8e6f7c4d9b993d4",
+  "gates": {
+    "final-swift.log": "ee8c9106c1424e582acecd740fb4b497c9fe7cf4cd66f8631512671f12818a3c",
+    "final-quality.json": "c59faf8896f3a98f945dff1759b664b0f5462ce764702c1823695ab0861b6a79",
+    "final-tests.json": "9061547fa53ed35de2d01e5a6c8d4b5610fa4dd29d0263f9498f47ee8ebc556c",
+    "final-sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+    "swiftpm": 100,
+    "host": 79,
+    "probe_warnings": 3,
+    "sdk": "compile-only",
+    "docs": "passed"
+  },
+  "samples_sha256": "c76ee9aaf609226f68a3a252df7d65c9457c7252c887d1f467758049963d0f7d",
+  "inputs_note": "无前缀为最初的 Chrome 测试及 benchmark 构建。isolation、overlay 和 wheel 分别列后续各批次变更文件。最后一次门禁使用 wheel 对应源码。",
+  "performance_notes": [
+    "识别无展示与单独挂载系统选字视图的对照分别在独立进程执行。各次识别均走原生结果。系统选字视图组移除视图后再采样，不能以采样值判断 SDK 峰值。",
+    "高驻留在系统选字视图组复现。仅识别组没有同等增长。完整路径复验后段有回落。弱引用检查只涵盖所跟踪的应用对象，不能证明 SDK 内部泄漏或已完全释放。"
+  ]
+}

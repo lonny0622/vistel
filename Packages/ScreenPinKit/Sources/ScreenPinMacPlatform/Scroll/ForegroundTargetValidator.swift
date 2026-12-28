@@ -5,6 +5,7 @@ import ScreenPinCore
 @MainActor final class ForegroundTargetValidator: NSObject, ScrollDesktop {
     private let capture: ScreenCaptureService
     private var workspace = UUID()
+    var chromeWheelEnabled = false
     var trusted: Bool { AXIsProcessTrusted() }
 
     init(capture: ScreenCaptureService) {
@@ -40,24 +41,39 @@ import ScreenPinCore
             ),
             let focus = AXScrollDriver.focus(pid: row.pid, bounds: row.bounds, selection: selection)
         else { return nil }
+        let window = try descriptor(row, in: space, owner: foreground)
+        var chrome: ChromeWheelDriver?
+        if chromeWheelEnabled {
+            chrome = ChromeWheelDriver.bind(app: foreground, focus: focus, selection: selection)
+            guard chrome != nil else { return nil }
+        }
+        return ScrollObservation(
+            window: window,
+            point: chrome?.point ?? CGPoint(x: selection.midX, y: selection.midY),
+            workspace: workspace,
+            focus: focus,
+            chrome: chrome
+        )
+    }
+
+    private func descriptor(
+        _ row: Row,
+        in space: CaptureSpace,
+        owner foreground: NSRunningApplication
+    ) throws(ScreenPinError) -> WindowDescriptor {
+        let display = CGDisplayBounds(space.displayID.rawValue)
         let bounds = try ScreenCoordinateMapper.appKitWindowBounds(
             row.bounds,
             display: display,
             in: space
         )
-        let window = WindowDescriptor(
+        return WindowDescriptor(
             id: row.id,
             pid: row.pid,
             bounds: bounds,
             region: try WindowCatalog.visibleRegion(of: bounds, in: space),
             title: nil,
             ownerName: foreground.localizedName ?? ""
-        )
-        return ScrollObservation(
-            window: window,
-            point: CGPoint(x: selection.midX, y: selection.midY),
-            workspace: workspace,
-            focus: focus
         )
     }
 
@@ -70,12 +86,14 @@ import ScreenPinCore
         do {
             guard try capture.captureSpace(for: space.displayID) == space else { return false }
             let display = CGDisplayBounds(space.displayID.rawValue)
-            let anchor = CGRect(
-                x: observation.point.x - 0.5,
-                y: observation.point.y - 0.5,
-                width: 1,
-                height: 1
-            )
+            let anchor =
+                observation.chrome?.selection
+                ?? CGRect(
+                    x: observation.point.x - 0.5,
+                    y: observation.point.y - 0.5,
+                    width: 1,
+                    height: 1
+                )
             guard let row = Self.frontWindow(over: anchor, pid: window.pid, in: space),
                 row.id == window.id
             else { return false }
@@ -88,6 +106,9 @@ import ScreenPinCore
     }
 
     func prepare(_ observation: ScrollObservation, distance: Double) -> ScrollDelivery? {
+        if let chrome = observation.chrome {
+            return chrome.delivery(for: observation.window, distance: distance)
+        }
         if let control = observation.focus.control { return AXScrollDriver.delivery(control) }
         return DirectedScrollDriver.delivery(for: observation, distance: distance)
     }

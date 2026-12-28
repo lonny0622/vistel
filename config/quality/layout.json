@@ -383,6 +383,7 @@
             "ScrollTargetResolver.swift": "AX 及窗口目标定位",
             "AXScrollDriver.swift": "可验证 AX 动作",
             "DirectedScrollDriver.swift": "定向滚动事件",
+            "ChromeWheelDriver.swift": "显式启用的 Chrome 网页锚点与系统滚轮投递",
             "ForegroundTargetValidator.swift": "投递前检查目标"
           }
         },

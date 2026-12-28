@@ -154,3 +154,17 @@ import Testing
     await store.closeView(document.initialView)
     #expect(await pipeline.chargedBytes == 0)
 }
+
+@Test func uniformPixelsIgnorePaddingButPreserveEveryChannel() throws {
+    let size = try PixelSize(width: 2, height: 2)
+    var data = Data(repeating: 255, count: 24)
+    data[8] = 0
+    #expect(try RasterStorage(size: size, bytesPerRow: 12, data: data).isUniform)
+    for offset in [0, 5, 14, 19] {
+        data[offset] = 254
+        #expect(try !RasterStorage(size: size, bytesPerRow: 12, data: data).isUniform)
+        data[offset] = 255
+    }
+    let single = try PixelSize(width: 1, height: 1)
+    #expect(try RasterStorage(size: single, bytesPerRow: 4, data: Data(count: 4)).isUniform)
+}

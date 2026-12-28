@@ -40,6 +40,30 @@ struct ScrollFocus {
         return ScrollFocus(window: window, control: control)
     }
 
+    static func webArea(at point: CGPoint, pid: pid_t, window: AXUIElement) -> AXUIElement? {
+        var hit: AXUIElement?
+        guard
+            AXUIElementCopyElementAtPosition(
+                AXUIElementCreateSystemWide(),
+                Float(point.x),
+                Float(point.y),
+                &hit
+            ) == .success, var current = hit, belongs(current, to: pid),
+            let owner = element(kAXWindowAttribute, of: current), CFEqual(owner, window)
+        else { return nil }
+        for _ in 0..<12 {
+            guard !Task.isCancelled, belongs(current, to: pid),
+                let role = attribute(kAXRoleAttribute, of: current) as? String
+            else { return nil }
+            if role == "AXWebArea" { return current }
+            guard role != kAXScrollAreaRole, role != kAXTextAreaRole,
+                let parent = element(kAXParentAttribute, of: current)
+            else { return nil }
+            current = parent
+        }
+        return nil
+    }
+
     static func position(_ control: AXUIElement?) -> ScrollPosition {
         guard let control, let bar = element(kAXVerticalScrollBarAttribute, of: control),
             let current = attribute(kAXValueAttribute, of: bar) as? Double,

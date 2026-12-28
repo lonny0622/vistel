@@ -2,16 +2,16 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 设计交接已完成，后续进度见实施清单 | Snaprill 独立 Git（技术工作名 ScreenPin）、docs、scripts、research、tools | 2026-12-10 | 2026-12-10 |
+| 开发版换机交接，进度见实施清单 | App、Packages/ScreenPinKit、docs、scripts、research、tools | 2026-12-10 | 2026-12-28 |
 
 <a id="checkpoint"></a>
 ## 一、当前停在什么位置
 
-原电脑在完成设计文档和提交后按用户要求停止。后续在开发电脑执行截图、滚动、打开权限页或桌面测试，按用户对该电脑和任务范围的授权进行。
+原电脑交付的是设计基线。仓库现有独立应用、四个库及宿主测试，开发版处于回归验证阶段。新电脑先核对 Git 和环境，截图、滚动、打开权限页或桌面测试按用户对该电脑和任务范围的授权进行。
 
 已提交设计基线 `c34916e`，开发计划和本交接说明也有独立提交。正式产品名为 Snaprill（屏笺），远端为 `git@github.com:lonny0622/snaprill.git`。换机前核对本地 `main` 与远端的提交差异，当前工程和可用证据以实施清单为准。
 
-已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。接续时从[开发 checklist](20261210-implementation-validation.md#gates) 找到第一个未完成任务。任务、工作包和完整发布的完成条件见[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
+已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。接续时从[开发 checklist](20261210-implementation-validation.md#gates) 找到第一个未延期且具备执行条件的任务。任务、工作包和完整发布的完成条件见[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
 
 上一电脑完成过 53 项检查器回归、文档/质量检查、SDK type-check 和干净 Git 可见输入副本验证。原始 JSON 见[实施检查结果](20261210-implementation-validation.md#results)，仅证明其记录的环境与输入；不是新应用功能验收，也不是新电脑已经通过。
 
@@ -46,9 +46,9 @@ SSH 使用新电脑本人的正常 GitHub 配置，不从原电脑复制私钥�
 
 后续同步先核对 `git status --short` 与当前分支，再按实际状态 fetch/合并/推送；有分歧先比较提交，不强推或丢弃任一端内容。初始上传不代表发布了可安装应用，也不更改原 Claude 复核状态。
 
-项目根目录可不同，代码和检查脚本按自身相对路径定位；原机器 `/Volumes/campany/MyProject/ScreenPin` 仅为本机位置。Snaprill 是产品/仓库名，ScreenPin 是当前设计的技术工作名；模块/类型名的后续调整须同步目录清单和调用约束，不能部分替换。
+项目根目录可不同，代码和检查脚本按仓库相对路径定位。Snaprill 是产品/仓库名，ScreenPin 是当前设计的技术工作名；模块/类型名的后续调整须同步目录清单和调用约束，不能部分替换。
 
-Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。新电脑按下一节准备本机工具；没有新应用，因此没有需要迁移的 Snaprill 用户恢复数据。
+Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。贴图恢复默认关闭，已启用时的清单和图片保存在本机应用数据目录，Git 克隆不会带走这些数据。开发版沿用名称“屏笺 Snaprill”和标识 `local.snaprill.screenpin.development`，本机开发包位于 `local-results/development/Snaprill.app`。换机先核对签名身份和可用证书，系统授权以新电脑实际预检为准。见[开发身份及发行缺口](20261210-implementation-validation.md#p7-03-evidence)。
 
 <a id="environment"></a>
 ## 四、新电脑的环境准备与只读预检
@@ -57,7 +57,7 @@ Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧
 
 | 已验证/固定项 | 新电脑处理 |
 | --- | --- |
-| Xcode 27.2、Swift compiler 6.4.2 | 先核对选中的完整 Xcode；新环境不同则记录差异并验证，不静默改全局 xcode-select 或提高产品最低版本 |
+| 开发验证使用 Xcode 27.3、Swift 6.4.4，设计基线使用 27.2、6.4.2 | 先核对选中的完整 Xcode；新环境不同则记录差异并验证，不静默改全局 xcode-select 或提高产品最低版本 |
 | swift-format 6.4.4 | policy.json 固定，必须匹配；不是随意安装一个新版替代 |
 | SwiftLint 0.65.1 | 缓存不随 Git 搬迁，使用 bootstrap_quality.py 下载指定资产并核对固定 SHA256 |
 | Python 3.9+、Git | 用 python3/Git 执行项目脚本，记录实际版本；无需 Node/Qt/Ghidra/Snipaste SDK |
@@ -85,7 +85,7 @@ python3 scripts/run_sdk_probe.py
 
 bootstrap 会联网下载固定 SwiftLint 到项目忽略目录，不改系统工具；后四项不安装工具，也不启动 ScreenPin 或发送桌面输入。SDK 探针只编译。初次预检省略 `--record`，保留旧环境历史证据；需要记录新环境时再使用它，并说明输入/环境变化。
 
-当前执行 `--require-production` 应因产品工程缺失失败，不能作为预检故障去补空壳。P1 工程建立后它会真正构建并运行测试；涉及 UI 的测试需在用户明确开始且不影响工作时再执行。当前没有构建/启动 app 的快捷命令，不编造 `open` 或安装步骤。
+开发验证时另行运行[生产检查](20261210-implementation-validation.md#prepush-check)。它会实际构建并启动测试宿主。先保存需要保留的工作，正常退出同一开发标识的屏笺实例。仅关闭主面板时菜单栏进程仍持有单实例锁。常规检查不启用 Chrome 输入、真实剪贴板或性能测试的可选分支。
 
 <a id="review"></a>
 ## 五、外部评审与尚未闭环事项
@@ -101,13 +101,14 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 <a id="resume"></a>
 ## 六、恢复工作时可直接给接手 Agent 的指令
 
-> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。换机先只读核对 Git 和环境，桌面测试按当前设备授权进行。按实施清单从第一个未完成任务继续，每个任务按完成定义留证据并更新原文。保留旧 SnipasteEnhanced。Claude 最终复核状态见评审交接。
+> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。换机先只读核对 Git 和环境，桌面测试按当前设备授权进行。按实施清单从第一个未延期且具备执行条件的任务继续，每个任务按完成定义留证据并更新原文。保留旧 SnipasteEnhanced。Claude 最终复核状态见评审交接。
 
-开始实施后一次推进一个可验证增量：先 P0 风险证据，随后 P1 真工程/窗口生命周期，再按依赖推进。不要继承旧 SnipasteEnhanced 的授权、进程或安装流程；新应用单进程，不注入闭源宿主，不反复重签正式副本。
+按清单依赖推进可验证的增量。已明确延期的项目保留待测，补验前核对目标应用、设备和授权。不要继承旧 SnipasteEnhanced 的授权、进程或安装流程；新应用单进程，不注入闭源宿主，不反复重签正式副本。
 
 <a id="update-log"></a>
 ## 七、更新记录
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-28 | 更新开发阶段、工具链、恢复数据、签名及单实例测试前提 | 换机与生产检查 |
 | 2026-12-10 | 登记原电脑设计交接和 GitHub 远端，整理换机预检、授权边界与恢复入口 | 开发状态以实施清单为准 |

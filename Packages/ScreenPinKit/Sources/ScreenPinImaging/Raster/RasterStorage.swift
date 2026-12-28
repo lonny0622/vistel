@@ -75,3 +75,25 @@ struct RasterStorage {
         self.image = image
     }
 }
+
+extension RasterStorage {
+    /// Compare every RGBA byte, ignoring row padding. Never classify by sampling.
+    var isUniform: Bool {
+        rows.withUnsafeBytes { buffer in
+            guard let first = buffer.baseAddress else { return false }
+            let width = size.width * 4
+            if width > 4, memcmp(first, first.advanced(by: 4), width - 4) != 0 { return false }
+            for index in 1..<size.height {
+                let row = first.advanced(by: index * image.bytesPerRow)
+                if memcmp(first, row, width) != 0 { return false }
+            }
+            return true
+        }
+    }
+}
+
+extension ImagePipeline {
+    public func isUniform(_ lease: RasterLease) throws(ScreenPinError) -> Bool {
+        try storage(for: lease).isUniform
+    }
+}

@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 建议设计，未实现 | 未来 ScreenPinApp、ScreenPinKit 四个 targets | 2026-12-10 | 2026-12-10 |
+| 工程已采用，实测范围见实施清单 | ScreenPinApp、ScreenPinKit 四个 targets | 2026-12-10 | 2026-12-28 |
 
 <a id="overview"></a>
 ## 一、方案与边界
 
 一次截图由系统采集生成不可变原图，进入独立文档，编辑、贴图和导出共用同一渲染链；长截图也生成相同文档。采用 [原生技术选择](../04-research/20261210-platform-selection.md#selection)，避免继续依赖闭源宿主。产品边界见 [范围](../00-product/20261210-scope.md#requirements)，公开字段和方法仅在 [契约](../03-contracts/20261210-domain-contracts.md) 定义。
 
-建议单进程应用，AppKit 管理窗口、画布和系统菜单，SwiftUI 管理设置与帮助。无注入模块、守护进程或自动拉起循环。双击应用无活动文档时打开轻量主面板（截图模式、贴图入口、设置），已有文档则激活最近窗口；状态栏始终有截图、贴图、设置和退出入口。设置关闭后应用继续驻留，明确退出才结束进程。
+应用使用[单实例锁](../../App/ScreenPin/Composition/ScreenPinApp.swift)，由 AppKit 管理窗口、画布、系统菜单和设置。无注入模块、守护进程或自动拉起循环。双击应用无活动文档时打开轻量主面板（截图模式、贴图入口、设置），已有文档则激活最近窗口；状态栏提供截图、打开剪贴板图像、设置和退出入口。设置关闭后应用继续驻留，明确退出才结束进程。
 
 <a id="modules"></a>
 ## 二、模块及依赖
@@ -36,7 +36,7 @@ flowchart TD
 | WindowCoordinator | 每个会话/文档窗口及临时浮层注册、焦点和关闭 | MainActor；所有窗口创建必须登记 |
 | DocumentStore | 文档模型、内容版本、撤销栈、持有像素引用 | 独立 actor；通过不可变快照供 UI 消费 |
 | ImagePipeline | 像素句柄、解码、渲染、拼接工作缓存与预算 | 串行 actor；CPU 重活用受限任务，不能阻塞 MainActor |
-| ScreenPinMacPlatform | ScreenCaptureKit、AX/定向滚动事件、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
+| ScreenPinMacPlatform | ScreenCaptureKit、AX 动作、定向滚轮、可选的 Chrome 系统滚轮、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
 | OCRCoordinator | 每窗口展示状态；同一队列串行调度 VisionKit 整图与 Vision 分块请求 | UI 在 MainActor；识别任务异步，结果检查 revision |
 | PinRecoveryStore | 设置、可选恢复清单、图片写入、schema 迁移与回收 | 唯一恢复区域串行 actor；BlobStore/AtomicFileWriter 不另设队列，原子落盘 |
 
@@ -74,7 +74,9 @@ Esc 优先退出当前子模式（文字编辑/拖拽预览/裁剪/OCR），再�
 <a id="distribution"></a>
 ## 六、权限、发布与共存
 
-录屏权限控制屏幕采集，辅助功能控制窗口定位和自动滚动；未允许辅助功能可手动滚动，但仍需录屏。OCR 读取已有图像、基础标注、贴图、复制和导入剪贴板不要求这两项。热键拟用系统 RegisterEventHotKey 注册有限组合，不使用全局键盘监听；注册冲突时保留菜单入口并提示改键。
+录屏权限控制屏幕采集，辅助功能控制窗口定位和自动滚动；未允许辅助功能可手动滚动，但仍需录屏。OCR 读取已有图像、基础标注、贴图、复制和导入剪贴板不要求这两项。长截图运行时通过 `RegisterEventHotKey` 临时注册 Control+Option+P，冲突时提示使用暂停按钮。暂停或结束即注销，无需全局键盘监听。
+
+长截图控制条只保存本次选择。平台层负责核对目标和投递权限，默认路径不发送全局事件。仅用户明确勾选 [Chrome 兼容模式](../02-domains/20261210-scroll-capture.md#target)后才可向当前指针位置投递系统滚轮。驱动调用成功后仍须由采集帧确认实际位移。
 
 建议直接分发 Developer ID 签名、Hardened Runtime、notarization 的 app/DMG；不启用 App Sandbox 作为首版分发策略，以降低跨应用自动滚动接入复杂度。签名权限最小化，不使用注入或 JIT entitlement。最终 bundle ID 和签名团队需在首次安装前固定；稳定签名有助系统识别同一应用，不能承诺从不再次要求授权。新电脑仍要本人授予系统权限。
 
@@ -85,4 +87,5 @@ Esc 优先退出当前子模式（文字编辑/拖拽预览/裁剪/OCR），再�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-28 | 同步单实例、AppKit、临时暂停键与滚动投递职责 | ScreenPinApp、ScreenPinMacPlatform |
 | 2026-12-10 | 创建五模块设计，并按 Claude 修正 owner/token、焦点、捕获排除和恢复删除授权 | R01—R10；独立重写设计 |

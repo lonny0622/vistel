@@ -117,9 +117,10 @@ import ScreenPinMacPlatform
     private func makeScrollController(capture: ScreenCaptureService, request: ScrollRequest)
         throws(ScreenPinError) -> ScrollController
     {
+        let resolver = ScrollTargetResolver(capture: capture)
         let live = ScrollLiveInput(
             frames: capture.makeStreamSource(),
-            scroll: ScrollTargetResolver(capture: capture),
+            scroll: resolver,
             raster: images
         )
         let resources = ScrollResources(
@@ -128,12 +129,14 @@ import ScreenPinMacPlatform
             documents: documents,
             makeEngine: { [images] in StitchEngine(images: images) }
         )
-        return try ScrollController(
+        let controller = try ScrollController(
             session: ScrollSession(resources: resources),
             images: images,
             request: request,
             registry: registry
         )
+        controller.configureChromeWheel = { resolver.chromeWheelEnabled = $0 }
+        return controller
     }
 
     /// Confirm using the exact previewed raster; selection confirmation cannot request a new frame.

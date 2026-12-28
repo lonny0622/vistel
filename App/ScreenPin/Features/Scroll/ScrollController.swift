@@ -24,6 +24,7 @@ import ScreenPinMacPlatform
     private var finished = false
     private var foreground: pid_t?
     private let discardSignal = AsyncStream<Void>.makeStream()
+    var configureChromeWheel: ((Bool) -> Void)?
     var frontmost: () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
 
     init(
@@ -198,12 +199,37 @@ import ScreenPinMacPlatform
             controls.detail.stringValue = "先点击选区中的目标窗口，再点击开始。"
             return
         }
+        let compatibility = mode == .automatic && controls.chromeWheel.state == .on
+        if compatibility { guard await waitForPointer(pid: pid) else { return } }
+        configureChromeWheel?(compatibility)
         foreground = pid
         if state == .awaitingTarget {
             try await session.confirmScrollTarget(request.token, mode: mode)
         } else if case .paused = state {
             try await session.resumeScroll(request.token, mode: mode)
         }
+    }
+
+    private func waitForPointer(pid: pid_t) async -> Bool {
+        guard NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.google.Chrome"
+        else {
+            controls.detail.stringValue = "兼容模式仅限 Chrome，请先激活网页。"
+            return false
+        }
+        let area = ScrollControlsPanel.frame(for: request.region).insetBy(dx: 2, dy: 2)
+        controls.detail.stringValue = "请在 6 秒内将鼠标停在网页选区中。取消勾选可停止等待。"
+        var previous: CGPoint?
+        for _ in 0..<30 {
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return false }
+            guard !Task.isCancelled, !finished, controls.chromeWheel.state == .on,
+                frontmost() == pid
+            else { return false }
+            let point = NSEvent.mouseLocation
+            if area.contains(point), previous == point { return true }
+            previous = point
+        }
+        controls.detail.stringValue = "未检测到静止的鼠标，请重新点击自动开始。"
+        return false
     }
 
     @objc private func focusChanged() {

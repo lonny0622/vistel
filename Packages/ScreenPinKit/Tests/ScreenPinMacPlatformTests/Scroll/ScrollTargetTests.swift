@@ -6,6 +6,7 @@ import Testing
 @testable import ScreenPinMacPlatform
 
 @MainActor private final class TargetDesktop: ScrollDesktop {
+    var chromeWheelEnabled = false
     var trusted = true
     var current = true
     var successful = true
@@ -280,4 +281,15 @@ import Testing
     #expect(!accepts([row(102, 23, 8, screen)]))
     #expect(!accepts([surface, row(103, 0, 9, box)]))
     #expect(!accepts([surface, [:]]))
+}
+
+@MainActor @Test func chromeWheelRejectsModifiersAndButtons() throws {
+    let resolver = ScrollTargetResolver(desktop: try TargetDesktop())
+    #expect(!resolver.chromeWheelEnabled)
+    #expect(ChromeWheelDriver.accepts([], buttons: 0))
+    #expect(!ChromeWheelDriver.accepts([], buttons: 1))
+    #expect(!ChromeWheelDriver.accepts(.control, buttons: 0))
+    #expect(!ChromeWheelDriver.accepts(.shift, buttons: 0))
+    #expect(!ChromeWheelDriver.accepts(.command, buttons: 0))
+    #expect(!ChromeWheelDriver.accepts(.option, buttons: 0))
 }

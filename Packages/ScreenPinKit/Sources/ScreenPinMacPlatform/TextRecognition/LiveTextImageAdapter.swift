@@ -30,6 +30,10 @@ import VisionKit
         let owner = LeaseOwner.operation(OperationID())
         let source = try await images.retain(snapshot.image.leaseID, owner: owner)
         do throws(ScreenPinError) {
+            if try await images.isUniform(source) {
+                await images.releaseAll(owner: owner)
+                return LiveTextResult(lines: [])
+            }
             let image = try await images.presentationCGImage(source)
             let result = try await analyze(image, owner: owner)
             await images.releaseAll(owner: owner)

@@ -7,17 +7,18 @@ import XCTest
 /// The opt-in trial owns a fresh Chrome process. A title marker ties viewport data to this run.
 @MainActor final class ChromeScrollFixture {
     struct Reading: Equatable {
-        let offset: Int
+        let offset: Double
         let viewport: Int
-        let end: Int
+        let end: Double
         let wheels: Int
 
         init?(_ title: String?, marker: String) {
             guard let title, title.hasPrefix(marker + "/") else { return nil }
             let parts = title.split(separator: "/", omittingEmptySubsequences: false)
-            guard parts.count >= 6, let offset = Int(parts[1]), let height = Int(parts[2]),
-                let end = Int(parts[3]), let wheels = Int(parts[4]), (320...1200).contains(height),
-                (1...4000).contains(end), (0...end).contains(offset), wheels >= 0
+            guard parts.count >= 6, let offset = Double(parts[1]), let height = Int(parts[2]),
+                let end = Double(parts[3]), let wheels = Int(parts[4]),
+                (320...1200).contains(height), (1...4000).contains(end), (0...end).contains(offset),
+                wheels >= 0
             else { return nil }
             self.offset = offset
             viewport = height
@@ -64,9 +65,10 @@ import XCTest
         instance.activate(options: [])
         var candidate: WindowDescriptor?
         var ready = 0
-        for _ in 0..<70 {
+        for index in 0..<70 {
             try await Task.sleep(for: .milliseconds(150))
             let windows = try await capture.captureWindows(in: space)
+            if index == 60 { reportReadiness(windows, app: instance, marker: String(marker)) }
             guard let target = windows.first(where: { $0.pid == instance.processIdentifier }),
                 let page = Reading(target.title, marker: marker), page.offset == 0,
                 instance.isActive
@@ -77,7 +79,7 @@ import XCTest
             let same = candidate?.matchesTarget(target) == true && candidate?.title == target.title
             ready = same ? ready + 1 : 1
             candidate = target
-            guard ready >= 5 else { continue }
+            guard ready >= 15 else { continue }
             window = target
             initial = page
             let bounds = ScreenCoordinateMapper.appKitRect(target.bounds)
@@ -115,8 +117,8 @@ import XCTest
         launch.arguments = [
             "--user-data-dir=\(directory.appendingPathComponent("profile").path)", "--no-first-run",
             "--no-default-browser-check", "--disable-background-networking", "--disable-sync",
-            "--disable-component-update", "--force-renderer-accessibility",
-            "--window-position=100,110", "--window-size=880,700", "--new-window",
+            "--disable-component-update", "--force-renderer-accessibility", trialWindowPosition,
+            "--window-size=880,700", "--new-window",
             scenario == .move ? "--app=" + page.absoluteString : page.absoluteString,
         ]
         let app = try await NSWorkspace.shared.openApplication(at: url, configuration: launch)
@@ -145,12 +147,12 @@ import XCTest
         for _ in 0..<40 {
             try await Task.sleep(for: .milliseconds(50))
             let current = try await read()
-            if current.offset == min(delta ?? step * 180, initial.end) { return current }
+            if current.offset == min(Double(delta ?? step * 180), initial.end) { return current }
         }
         throw ScreenPinError(.timeout, operation: "chromeFixtureMotion")
     }
 
-    private func signal(step: Int) throws {
+    func signal(step: Int) throws {
         let directory = try XCTUnwrap(directory)
         let pixel = "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
         let data = try XCTUnwrap(Data(base64Encoded: pixel))
@@ -202,15 +204,7 @@ import XCTest
             start += 2 * unit
         }
         let head = 32 * unit
-        print(
-            "trial_rows",
-            separators.count,
-            expected.count,
-            Array(separators.prefix(6)),
-            Array(expected.prefix(6)),
-            fixed.count,
-            image.height
-        )
+        print("trial_rows", separators.count, expected.count, fixed.count, image.height)
         XCTAssertEqual(separators, expected)
         XCTAssertEqual(fixed, Array(0..<head) + Array((image.height - head)..<image.height))
     }
@@ -267,7 +261,7 @@ extension ChromeScrollFixture {
         setInterval(()=>{ctx.fillStyle='hsl('+Math.floor(performance.now()/10)+' 60% 42%)';ctx.fillRect(0,0,300,150)},80);
         let wheels=0;
         function publish(){
-          document.title='\(marker)/'+Math.round(scrollY)+'/'+innerHeight+'/'+(document.documentElement.scrollHeight-innerHeight)+'/'+wheels+'/';
+          document.title='\(marker)/'+scrollY+'/'+innerHeight+'/'+(document.documentElement.scrollHeight-innerHeight)+'/'+wheels+'/';
         }
         addEventListener('wheel',()=>{wheels++;publish()},{passive:true});
         addEventListener('scroll',publish);addEventListener('resize',publish);
@@ -277,6 +271,7 @@ extension ChromeScrollFixture {
           const signal=new Image();
           signal.onload=()=>{
             const scenario='\(scenario?.rawValue ?? "forward")';
+            if(\(fractionalProbe)){scrollTo(0,266.5);return;}
             if(scenario==='move'){window.moveBy(80,0);return;}
             if(next===2 && scenario==='repaint'){
               document.body.style.background='black';
