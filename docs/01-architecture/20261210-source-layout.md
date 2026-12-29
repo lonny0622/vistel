@@ -93,7 +93,8 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── WindowCoordinator.swift  # 窗口创建交接及关闭
 │   ├── WindowRegistry.swift  # 按所有者登记窗口
 │   ├── DocumentWindowFactory.swift  # 编辑或贴图窗口装配
-│   └── SessionCleanupBag.swift  # 会话任务观察者清理令牌
+│   ├── SessionCleanupBag.swift  # 会话任务观察者清理令牌
+│   └── QuickCaptureSession.swift  # 就地截图文档、滚动与取消交接
 ├── Features/
 │   ├── Capture/
 │   │   ├── CaptureController.swift  # 框选交互与用例调用
@@ -101,12 +102,15 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   │   ├── SelectionOverlayWindow.swift  # 单屏选择蒙层
 │   │   ├── SelectionContentView.swift  # 选择画布组合
 │   │   ├── DimensionBadgeView.swift  # 附属尺寸标签
-│   │   └── MagnifierView.swift  # 框选放大镜
+│   │   ├── MagnifierView.swift  # 框选放大镜
+│   │   ├── QuickSelectionView.swift  # 吸附框选与冻结画面绘制
+│   │   └── SelectionGesture.swift  # 选区位移与八向缩放
 │   ├── Editor/
 │   │   ├── EditorController.swift  # 文档动作与模式转换
 │   │   ├── EditorViewState.swift  # 界面快照
 │   │   ├── EditorWindow.swift  # 编辑窗口外壳
-│   │   └── EditorContentView.swift  # 工具栏与画布装配
+│   │   ├── EditorContentView.swift  # 工具栏与画布装配
+│   │   └── InlineEditor.swift  # 就地编辑的事件优先级与浮栏定位
 │   ├── Pin/
 │   │   ├── PinController.swift  # 贴图展示与用户动作
 │   │   ├── PinWindow.swift  # 置顶拖动及窗口外壳
@@ -151,7 +155,8 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     │   ├── ToolbarAction.swift  # 有类型的动作集合
     │   ├── ToolbarViewState.swift  # 选中禁用状态
     │   ├── ToolbarItemFactory.swift  # 按钮样式与动作绑定
-    │   └── ToolOptionsView.swift  # 当前工具参数
+    │   ├── ToolOptionsView.swift  # 当前工具参数
+    │   └── FloatingToolbarLayout.swift  # 悬浮栏分组与紧凑命令布局
     └── Components/
         ├── IconButton.swift  # 可访问的图标按钮
         ├── InlineHintView.swift  # 视图内限时提示

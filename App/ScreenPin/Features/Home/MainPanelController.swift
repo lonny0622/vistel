@@ -8,17 +8,18 @@ import ScreenPinCore
 
     init(registry: WindowRegistry, target: AnyObject, capture: Selector, settings: Selector) {
         window = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 500, height: 155),
+            contentRect: NSRect(x: 0, y: 0, width: 326, height: 148),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
         window.title = "屏笺"
         window.isReleasedWhenClosed = false
-        let buttons = CaptureMode.allCases.map { mode in
+        let buttons = [CaptureMode.rectangle].map { mode in
             let button = NSButton(title: mode.title, target: target, action: capture)
             button.tag = mode.rawValue
-            if mode == .display { button.keyEquivalent = "\r" }
+            button.keyEquivalent = "\r"
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 130).isActive = true
             return button
         }
         let settingsButton = NSButton(title: "设置…", target: target, action: settings)
@@ -33,6 +34,11 @@ import ScreenPinCore
         window.contentView = stack
         window.center()
         registry.register(window, owner: .application)
+    }
+
+    func hide() {
+        window.orderOut(nil)
+        message.stringValue = ""
     }
 
     func show() { window.makeKeyAndOrderFront(nil) }

@@ -160,7 +160,10 @@ import XCTest
         XCTAssertEqual(view.selectedText, "")
     }
 
-    func testNativeWindowDragThreeLines() async throws {
+    func testNativeWindowDragThreeLines() async throws { try await verifyDrag(inline: false) }
+    func testInlineDragAndCopyThreeLines() async throws { try await verifyDrag(inline: true) }
+
+    private func verifyDrag(inline: Bool) async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }
         let page = try OCRImageFixture.page(
@@ -171,12 +174,13 @@ import XCTest
             ]
         )
         let target = try await fixture.openDocument(image: page)
+        if inline { try DocumentImageFixture.installInline(in: target.window) }
         let ocr = try XCTUnwrap(target.editor.ocr)
         ocr.writeText = ClipboardWriter(pasteboard: fixture.board).writeText
         target.editor.perform(.ocr)
         await ocr.presentation?.value
         let view = try XCTUnwrap(ocr.view)
-        XCTAssertNotNil(view.native)
+        XCTAssertEqual(view.native == nil, inline)
         target.window.contentView?.layoutSubtreeIfNeeded()
         let policy = NSApp.activationPolicy()
         defer { if policy != NSApp.activationPolicy() { NSApp.setActivationPolicy(policy) } }
@@ -213,7 +217,11 @@ import XCTest
             with: try OCRImageFixture.mouse(.mouseMoved, view.convert(text, to: nil), view)
         )
         XCTAssertEqual(NSCursor.current, .iBeam)
-        XCTAssertTrue(try XCTUnwrap(view.native).supplementalHidden)
+        if let native = view.native {
+            XCTAssertTrue(native.supplementalHidden)
+        } else {
+            XCTAssertFalse(view.lines.isEmpty)
+        }
         XCTAssertFalse(
             NSApp.windows.contains { $0.isVisible && $0.contentView is SelectionContentView }
         )

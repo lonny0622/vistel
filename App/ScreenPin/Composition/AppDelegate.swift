@@ -27,6 +27,7 @@ import ScreenPinMacPlatform
     private var shutdown: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        sessions.quickCapture = composition.quickCapture(_:token:)
         composition.windows.startScroll = { [weak self] in self?.captureDisplay(CaptureMode.scroll)
         }
         statusItem.install(menu: makeStatusMenu())
@@ -176,6 +177,7 @@ import ScreenPinMacPlatform
             try sessions.start(in: space, mode: mode) { [weak self] error in
                 self?.showCaptureError(error)
             }
+            if mode == .rectangle { mainPanel.hide() }
         } catch { showCaptureError(error) }
     }
 
@@ -187,8 +189,8 @@ import ScreenPinMacPlatform
 
     private func showCaptureError(_ error: ScreenPinError) {
         switch error.code {
-        case .permissionDenied: mainPanel.showMessage("请在屏笺设置中检查屏幕录制权限。")
-        case .busy: mainPanel.showMessage("正在处理截图，请稍后重试。")
+        case .permissionDenied: mainPanel.showMessage("在设置中允许屏幕录制后重试")
+        case .busy: mainPanel.showMessage("已有截图进行中")
         case .displayChanged: mainPanel.showMessage("显示器已变化，请重新截图。")
         case .targetLost: mainPanel.showMessage("窗口已关闭或移动，请重新选择。")
         case .invalidInput where error.operation == "scrollControlsSpace":

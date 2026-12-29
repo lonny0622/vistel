@@ -1,0 +1,174 @@
+import AppKit
+import ScreenPinCore
+
+/// Keeps the editor's image, OCR and annotation coordinates together inside the selected rectangle.
+@MainActor final class InlineEditor {
+    let background: QuickSelectionView
+    private var dragOrigin: CGPoint?
+    private let message = NSTextField(labelWithString: "")
+    private var dismissal: Task<Void, Never>?
+    private let isLong: Bool
+    private let initialArea: CGRect
+    private var dragging = false
+    var onBack: (() -> Void)?
+
+    init(desktop: QuickSelectionView.Desktop, region: CaptureRegion, isLong: Bool) {
+        background = QuickSelectionView(desktop: desktop, region: region)
+        self.isLong = isLong
+        initialArea = background.area
+    }
+
+    func install(in window: EditorWindow) {
+        guard let view = window.editorContent else { return }
+        window.styleMask = [.borderless]
+        window.hasShadow = false
+        window.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        window.contentMinSize = .zero
+        window.setFrame(background.desktop.frame, display: false)
+        view.inline = self
+        view.addSubview(background, positioned: .below, relativeTo: view.scroll)
+        view.toolbar.floating = true
+        view.toolbar.moveBar = { [weak self, weak view] origin in
+            self?.dragOrigin = origin
+            view?.needsLayout = true
+        }
+        FloatingToolbarLayout.style(view.options)
+        view.options.useInlinePalette()
+        message.textColor = .white
+        message.alignment = .center
+        message.backgroundColor = NSColor.black.withAlphaComponent(0.78)
+        message.drawsBackground = true
+        message.wantsLayer = true
+        message.layer?.cornerRadius = 8
+        message.layer?.masksToBounds = true
+        message.isHidden = true
+        view.addSubview(message)
+        view.layoutSubtreeIfNeeded()
+        if isLong {
+            view.canvas.setZoom(1)
+            view.scroll.contentView.scroll(to: .zero)
+        }
+        window.makeFirstResponder(view.canvas)
+    }
+
+    func pinFrame(in window: EditorWindow) -> CGRect {
+        var frame = window.convertToScreen(initialArea)
+        frame.size.height += 80
+        frame.origin.y -= 80
+        return PinWindow.visibleFrame(
+            frame,
+            in: window.screen?.visibleFrame ?? background.desktop.frame
+        )
+    }
+
+    func layout(_ view: EditorContentView) {
+        let bounds = view.bounds
+        background.frame = bounds
+        background.outputCrop = view.canvas.transform.crop
+        background.adjustable = canAdjust(view)
+        background.needsDisplay = true
+        view.scroll.frame = initialArea
+        let bar = FloatingToolbarLayout.position(
+            in: bounds,
+            selection: initialArea,
+            dragged: dragOrigin
+        )
+        view.toolbar.frame = bar
+        let below = bar.minY - 39
+        view.options.frame = CGRect(
+            x: bar.minX + 10,
+            y: below > 6 ? below : bar.maxY + 7,
+            width: view.options.preferredWidth,
+            height: 32
+        )
+    }
+
+    func notify(_ text: String) {
+        dismissal?.cancel()
+        message.stringValue = text
+        message.isHidden = text.isEmpty
+        guard !text.isEmpty else { return }
+        let bounds = background.bounds
+        let width = min(bounds.width, message.intrinsicContentSize.width + 28)
+        message.frame = CGRect(
+            x: bounds.midX - width / 2,
+            y: bounds.maxY - 63,
+            width: width,
+            height: 32
+        )
+        dismissal = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: .seconds(2.6)) } catch { return }
+            self?.message.isHidden = true
+        }
+    }
+
+    private func canAdjust(_ view: EditorContentView) -> Bool {
+        !isLong && view.canvas.router.mode == .select && view.canvas.zoom == nil
+            && view.canvas.textInput == nil && !view.toolbar.isEnabled(.undo)
+            && !view.toolbar.isEnabled(.redo)
+    }
+
+    func fullScreen(_ event: NSEvent, in window: EditorWindow) -> Bool {
+        guard event.keyCode == 0, event.modifierFlags.contains(.command),
+            window.attachedSheet == nil, !(window.firstResponder is NSText),
+            let view = window.editorContent, canAdjust(view)
+        else { return false }
+        background.fullScreenSelection()
+        return true
+    }
+
+    func handle(_ event: NSEvent, in window: EditorWindow) -> Bool {
+        guard window.attachedSheet == nil, let view = window.editorContent,
+            view.canvas.textInput == nil, view.canvas.router.mode != .ocr
+        else { return false }
+        switch event.type {
+        case .keyDown: return key(event, window: window, view: view)
+        case .leftMouseDown: return press(event, window: window, view: view)
+        case .leftMouseDragged where dragging:
+            view.scroll.isHidden = true
+            view.toolbar.isHidden = true
+            background.mouseDragged(with: event)
+            return true
+        case .leftMouseUp where dragging:
+            dragging = false
+            background.mouseUp(with: event)
+            view.scroll.isHidden = false
+            view.toolbar.isHidden = false
+            return true
+        default: return false
+        }
+    }
+
+    private func press(_ event: NSEvent, window: EditorWindow, view: EditorContentView) -> Bool {
+        let location = event.locationInWindow
+        guard !view.toolbar.frame.contains(location),
+            view.options.isHidden || !view.options.frame.contains(location),
+            view.canvas.router.mode != .crop
+        else { return false }
+        if event.clickCount == 2 && initialArea.contains(location) {
+            window.commands?.copyImageAndClose(nil)
+            return true
+        }
+        guard canAdjust(view) else { return false }
+        dragging = true
+        background.mouseDown(with: event)
+        return true
+    }
+
+    private func key(_ event: NSEvent, window: EditorWindow, view: EditorContentView) -> Bool {
+        if event.keyCode == 53 {
+            if view.canvas.router.mode != .select || view.canvas.router.selected != nil {
+                view.canvas.router.select(.select)
+            } else if !event.isARepeat {
+                onBack?()
+            }
+            return true
+        }
+        guard [36, 76].contains(event.keyCode), view.canvas.router.mode != .crop else {
+            return false
+        }
+        if !event.isARepeat { window.commands?.copyImageAndClose(nil) }
+        return true
+    }
+}

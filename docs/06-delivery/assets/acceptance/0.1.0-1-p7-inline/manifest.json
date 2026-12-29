@@ -1,0 +1,680 @@
+{
+  "date": "2026-12-28",
+  "status": "受限",
+  "tasks": [
+    "P7-01a",
+    "P7-01b",
+    "P7-01c"
+  ],
+  "requirements": "R01–R08",
+  "scenarios": "A01–A06、A09–A11 的部分路径",
+  "base_commit": "a132ceebae4e220899fd939afbada02bcb9a7379",
+  "source": "工作树修改统一截图、浮栏、图上选字、双击复制关闭、贴图透明度和选区长截图。源文件及工程配置以生产检查输入摘要为准。",
+  "quality_inputs_sha256": "03a792df588af5fb9e4f75969e7c349d5aa6268fdc0742de486e8c851e856603",
+  "environment": {
+    "os": "macOS 27.3 (26C62)",
+    "cpu": "Apple M4 arm64",
+    "screen": "单屏 (0,0) 2048×1152 pt / 4096×2304 px @2×",
+    "xcode": "Xcode 27.3\nBuild version 27C47",
+    "swift": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)",
+    "swift_format": "6.4.4",
+    "swiftlint": "0.65.1",
+    "chrome": "com.google.Chrome 159.0.8154.108 访客窗口"
+  },
+  "build": {
+    "app": {
+      "CFBundleDisplayName": "屏笺",
+      "CFBundleName": "Snaprill",
+      "CFBundleIdentifier": "local.snaprill.screenpin.development",
+      "CFBundleExecutable": "Snaprill"
+    },
+    "fixed_identity": true,
+    "requirement_matches": true,
+    "signature_verified": true,
+    "version": "0.1.0",
+    "build": "1",
+    "sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e"
+  },
+  "hash_scope": "签名后 Contents/MacOS/Snaprill，可执行文件 SHA256。开发版 Debug，未发行。",
+  "commands": [
+    "python3 -B scripts/check_docs.py",
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+    "python3 -B scripts/run_sdk_probe.py",
+    "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "d=\"$PWD/local-results/inline/BuildData\" && xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build",
+    "codesign --force --options runtime --timestamp=none --sign \"$FIXED_IDENTITY\" \"$STAGED_APP\"",
+    "codesign --verify --strict \"$STAGED_APP\"",
+    "open -n -g -W --stdout \"$LOG\" \"$DEV_APP\" --args --check-screen-recording",
+    "open -n -g -W --stdout \"$SECOND_LOG\" \"$DEV_APP\" --args --check-scroll-access"
+  ],
+  "packaging": "独立 Debug 输出复制到暂存目录，校验固定开发身份、指定要求和应用信息与原包一致。原包移至本地备份，新包移至 local-results/development/Snaprill.app 再验签。两个权限查询分别使用新日志文件。",
+  "permission_checks": {
+    "launch_services": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=true\ndirected_events_allowed=true"
+    ],
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "scope": "不同启动上下文各查询一次。正常打开已见主面板的截图和设置入口。预检未验证实际采集。"
+  },
+  "sdk": {
+    "status": "通过",
+    "target": "arm64-apple-macos14.4",
+    "inputs_sha256": "861e299132da6b3f958b1f974daa6b0df3b2bbfb6950b535faf23e6e95953a06",
+    "runtime": false
+  },
+  "tests": {
+    "status": "通过",
+    "swiftpm": 100,
+    "host": 86,
+    "failures": 0,
+    "warning": "研究探针原有三处长度告警。",
+    "logs": [
+      {
+        "log": "local-results/inline/quality-first.json",
+        "inputs_sha256": "cf2967bc498da5475f4f11a51700289067519e5855e1bd4199e69e6adf98b9a2",
+        "summary": "Executed 83 tests, with 4 failures (0 unexpected) in 87.026 (87.054) seconds",
+        "observation": "精简提示后存在反馈断言失败，恢复必要提示。"
+      },
+      {
+        "log": "local-results/inline/quality-ocr.json",
+        "inputs_sha256": "4323e8fad8ff4324f1e6fa14fe5850f15e793594d91e236c4f1dbe7f81fb69f5",
+        "summary": "Executed 84 tests, with 1 failure (0 unexpected) in 54.940 (54.967) seconds",
+        "observation": "就地英文跨行拖选把 Second 识别为 Secona。"
+      },
+      {
+        "log": "local-results/inline/quality-timeout.json",
+        "inputs_sha256": "85e7b0b6ad4f4b2f6c5da07a1a989ada8b6ae472a961fd12628d5363088ed168",
+        "summary": "Executed 84 tests, with 5 failures (1 unexpected) in 58.781 (58.807) seconds",
+        "observation": "语言自动检测出现超时，后续测试也失败。改为仅对单块、全 ASCII 且含字母的初次结果再用英语识别，保留原超时与资源限制。"
+      },
+      {
+        "log": "local-results/inline/quality.json",
+        "inputs_sha256": "03a792df588af5fb9e4f75969e7c349d5aa6268fdc0742de486e8c851e856603",
+        "summary": "Executed 86 tests, with 0 failures (0 unexpected) in 55.092 (55.120) seconds",
+        "observation": "当前工作树全量复验通过。"
+      }
+    ],
+    "swiftpm_log": "local-results/inline/swiftpm.log",
+    "inputs": {
+      "App/Tests/ScreenPinAppTests/Capture/SelectionInteractionTests.swift": "4dbec0bc349614a4ce30b1ff53a83c35cfc49d6565206b899b75ba47bfe939cb",
+      "App/Tests/ScreenPinAppTests/Documents/DocumentOutputTests.swift": "761340349d8a3259b016c8173dd8495d49dd4e43d0847bd8363a984db06e4e16",
+      "App/Tests/ScreenPinAppTests/Editor/PinWindowTests.swift": "306a06ecfa366c0f3498013fdcb1ba2dacbe63c2e725a59cd04d59ef150daabd",
+      "App/Tests/ScreenPinAppTests/Editor/ToolbarAccessTests.swift": "7771d3f5fdbc17fe6f189840eb6af371add234d4aa490a0b2241361a20421189",
+      "App/Tests/ScreenPinAppTests/OCR/OCRSelectionTests.swift": "238965544a6fcfb0c09cfee3796c31048914f2ea61de84db7841218f687e1a47",
+      "App/Tests/ScreenPinAppTests/Scroll/ScrollControlsTests.swift": "bc2f1f480da5cbff9ba9bce473c2b42abbafae1c4fa8e323b73075a1b6048859",
+      "App/Tests/ScreenPinAppTests/Scroll/ScrollPanelFixture.swift": "7919669cf075b7624a7ae0263717103117956cf43fffef298826abfbdf7f27c3",
+      "App/Tests/ScreenPinAppTests/Support/DocumentImageFixture.swift": "aa17a1af7c523a58215b88e57de912bd2a78ad86da3466b8fd6f3cc2ea3c0ddc",
+      "App/Tests/ScreenPinAppTests/Support/OCRImageFixture.swift": "84189d5e9fefe65bf7d5ac2276ddf2c9e12b75ee5cd535c5a457b6459f6812f9"
+    },
+    "observations": [
+      "P7-01a 宿主模拟选择手势、单次冻结与重选清理、浮栏布局。",
+      "P7-01b 就地跨三行拖选和文本复制、双击写入失败保留及成功关闭、版本变化保护、单窗 40% 不透明度与输出不变。",
+      "P7-01c 控制条避让、手动预览、暂停恢复、放弃清理和兼容模式默认关闭。以上用例各执行一次，未代替签名包真实桌面验收。"
+    ]
+  },
+  "fixture": {
+    "name": "fixture.html",
+    "sha256": "910db7aa02c4c4ba8e5d4f8116b03f904f1954c81621801068c6f0b9f623154c",
+    "generation": "UTF-8，无换行。拼接 prefix、按 i=1…160 逐行 Python format(i=i,n=512+i*i) 的 row、suffix。",
+    "prefix": "<!doctype html><meta charset=utf-8><title>屏笺 · 本机测试样例</title><style>*{margin:0}body{background:#e2eaf6;color:#152634;font:28px -apple-system,sans-serif}main{margin:0 auto;max-width:1300px;padding:60px;background:#fff}h1{margin-bottom:24px}p{height:86px;border-bottom:1px solid #cedbed;padding-top:16px}b{color:#486ad7;margin-right:40px}</style><main><h1>Snaprill / 屏笺测试</h1>",
+    "row": "<p><b>{i:03d}</b>屏笺 · Sample line {i} &nbsp; Mountains and rivers &nbsp; {n:04d}</p>",
+    "suffix": "</main>"
+  },
+  "desktop": [
+    {
+      "status": "受限",
+      "binary_sha256": "c4f87d26415a607c14b6ce197d11894e3cc2cdfed55d51d758f9ef3710169f95",
+      "steps": "Chrome 打开自造页。进入截图，吸附窗口，回车锁定，调整两角，画箭头，选择长截图。另试原生 OCR 拖选。",
+      "observed": "首轮观察到吸附、2024×1088 px 选区、箭头和撤销可用、选区外 540×116 pt 控制条。桥接未完成滚动。原生文字全选有高亮，拖选后提示请先选择文字。改用原图坐标选字，宿主已复验。"
+    },
+    {
+      "status": "受限",
+      "binary_sha256": "3c56baedd49ace644ac6e7b40db1eab1729b496d3c5551ae7a5d957a332341ee",
+      "steps": "再次进入实际截图。",
+      "observed": "系统出现额外的直接访问屏幕和音频授权提示，退出蒙层，未代点。"
+    },
+    {
+      "status": "未执行",
+      "binary_sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e",
+      "steps": "最终包待复验统一选区与浮栏、真实图上拖选、双击复制并退出、贴图右键与缩放、长截图滚动与编辑回退。",
+      "observed": "仅完成正常启动和权限预检，需确认系统额外授权。"
+    },
+    {
+      "binary_sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e",
+      "status": "通过",
+      "steps": "用户确认允许后，Chrome 访客打开 fixture.html。实际吸附 Chrome，拖选 2024×1092 px，拖动浮栏，单击识别文字并拖选三行，退出识别后在选区内双击。长截图放弃后撤销、Esc 回到选区、⌘A 全屏、Esc 返回主面板。",
+      "observed": "交互各一次。浮栏随手柄位置移动，双击后回主面板，本机粘贴解码 image/png 2024×1092。全选包含菜单栏与 Dock。"
+    },
+    {
+      "binary_sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e",
+      "status": "通过",
+      "steps": "另一次框选转为贴图，右键不透明度从默认 100% 选到 40%，双击两次。",
+      "observed": "出现九个档位，窗口内容变淡，缩放后有滚动区域，再次双击恢复适应，贴图仍打开。"
+    },
+    {
+      "binary_sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e",
+      "status": "失败",
+      "steps": "图上第一行 Sample 内部拖至第三行 rivers，⌘C 后本机粘贴。",
+      "observed": "两次出现三行高亮与复制成功反馈，校验页粘贴一次得到五行。002 和 003 各自独占一行。原因是每个识别块均追加换行。"
+    },
+    {
+      "binary_sha256": "c32c3a8b4abd8d8e33ab1b6d8abc5c527addbd7aad760eaa2559ba2f40a5ea7e",
+      "status": "受限",
+      "steps": "1804×1444 px 框选后画箭头，再进入长截图。用桌面桥接点击 Chrome 并点手动开始。",
+      "observed": "控制条显示 540×116 pt、兼容模式关闭。前台目标未确认。放弃成功回到原选区，箭头保留，撤销可用。"
+    }
+  ],
+  "recheck": {
+    "date": "2026-12-28",
+    "base_commit": "a132ceebae4e220899fd939afbada02bcb9a7379",
+    "source": "沿用以上工作树。图上复制对齐且相邻的同排块用空格，长截图交接时屏笺让出前台，补查控制条出现之前已发生的焦点变化。",
+    "quality_inputs_sha256": "9e85b60448e791af80edddbc7a225b2a52c5929491194a09104ecc6d696b1d7b",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "30f43758f8527417569efaa575029518ec0947c70b50d0d3c97d5bfc8c358a00"
+    },
+    "target": "local-results/development/Snaprill.app",
+    "checks": {
+      "status": "通过",
+      "commands": "复用上列开发包、生产和 SDK 命令。首次因旧开发版仍在运行，测试宿主在连接前以 0 退出，未执行用例；正常退出开发版并整理新增测试的位置后重跑。",
+      "logs": [
+        "local-results/inline/retest-quality.json",
+        "local-results/inline/focus-quality.json",
+        "local-results/inline/focus-swiftpm.log",
+        "local-results/inline/retest-sdk.json"
+      ],
+      "swiftpm": 100,
+      "host": 88,
+      "failures": 0,
+      "existing_warnings": 3,
+      "sdk": "861e299132da6b3f958b1f974daa6b0df3b2bbfb6950b535faf23e6e95953a06",
+      "new_tests": [
+        "OCRMappingTests.testCopyKeepsListNumberWithTextButSeparatesRowsAndDistantColumns",
+        "ScrollOutputTests.testInlineTargetAlreadyFocusedWhenControlsAppear"
+      ],
+      "launch_services": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=true\ndirected_events_allowed=true"
+      ],
+      "direct_executable": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=false\ndirected_events_allowed=false"
+      ],
+      "docs": "python3 -B scripts/check_docs.py 和 git diff --check"
+    },
+    "paste_fixture": {
+      "name": "verify-paste.html",
+      "sha256": "29d3c50056d8c12d1c8b2633cce8d42a2b3de0b7b293003c52bd907830fe71b2",
+      "source": "<!doctype html><meta charset=utf-8><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; img-src blob:\"><title>屏笺粘贴校验</title><h1>本地样例粘贴验证</h1><p id=\"out\">等待粘贴</p><script>\ndocument.onpaste=async e=>{\ne.preventDefault()\nconst p=document.querySelector(\"#out\"), f=e.clipboardData.files[0];\nif(f){const b=await createImageBitmap(f);p.textContent=f.type+' '+b.width+'×'+b.height; b.close();return}\nconst t=e.clipboardData.getData(\"text/plain\");\np.textContent= t.includes('Mountains') ? t.replaceAll('\\n',' | ') : '未匹配样例'\n}\n</script>\n",
+      "steps": "访客浏览器本地新标签页按 ⌘V。只接收合成样例手动粘贴的内容，显示图片尺寸或把换行显示成竖线。"
+    },
+    "signed_trial": {
+      "status": "受限",
+      "host_sha256": "993df0e577753be7ef4bc1d759618248d7f5b15549aa50c5ef4e24798b197cb0",
+      "fixture_source_sha256": "b3edde14804e1808e1ccaf0ef3b009137cc8e065bf120238fa54ec9d3dff4683",
+      "commands": [
+        "采用相同开发身份、同一工程与平台，独立目录 local-results/inline/SignedTest，CODE_SIGN_STYLE=Manual ENABLE_DEBUG_DYLIB=NO build-for-testing，校验主程序和插件身份。",
+        "在生成的 xctestrun 的 ScreenPinAppTests.EnvironmentVariables 中设 SCREENPIN_CHROME_TRIAL=1 与 SCREENPIN_CHROME_PATH 为已验签 Chrome.app 路径。",
+        "xcodebuild -xctestrun \"$TRIAL\" -destination platform=macOS,arch=arm64 -only-testing:ScreenPinAppTests/ChromeScrollTests test-without-building",
+        "兼容控制条另设 SCREENPIN_CHROME_COMPATIBILITY=1 及 SCREENPIN_CHROME_PANEL=1。热键场景再设 SCREENPIN_CHROME_INPUT=hotkey，由测试页适配静止指针。未修改产品默认值。"
+      ],
+      "runs": [
+        {
+          "log": "local-results/inline/trial-1798460079801740000/log",
+          "status": "失败",
+          "observed": "三项权限预检 true。首轮独立窗口就绪后目标不再一致，fixtureChanged。"
+        },
+        {
+          "log": "local-results/inline/trial-1798460107527578000/log",
+          "status": "失败",
+          "observed": "三项权限预检 true。首帧 928×1218 px、暂停 5 秒、默认零位移回退。页面运动 180 pt 时 ambiguousAlignment 安全暂停，manualMotion 未通过。"
+        },
+        {
+          "log": "local-results/inline/trial-1798460390119606000/log",
+          "mode": "默认与回退",
+          "status": "通过",
+          "observed": "用户再次确认允许后，三项预检通过。手动首帧、暂停 5 秒与清理通过。两次定向滚动均为零位移，主动转手动。自造页面十次运动到 1647 pt，每次提交高度均符合预期。输出和解码为 928×4512，164 行分隔线像素与 128 行固定区像素符合预期，复制一次并关闭。默认自动位移未成功。"
+        },
+        {
+          "log": "local-results/inline/trial-1798460414488740000/log",
+          "mode": "兼容控制条，固定位置",
+          "status": "失败",
+          "observed": "awaitingTarget 超时，未确认指针满足启动条件，未投递。"
+        },
+        {
+          "log": "local-results/inline/trial-1798460448069195000/log",
+          "mode": "兼容控制条，窗口适配静止指针，热键",
+          "status": "通过",
+          "observed": "系统暂停热键后两次观测均为 426 pt 和 2 个滚轮事件，恢复后 11 个事件到 1647 pt。probableBottom。输出、解码和分隔行与默认回退场景相同，复制一次后关闭，热键释放。"
+        }
+      ],
+      "scope": "默认两次零位移回退、手动拼接、兼容模式与热键通过，默认自动位移受限。测试宿主独立创建选区，未涵盖开发版从浮栏进入长截图的全过程。"
+    },
+    "desktop": [
+      {
+        "status": "受限",
+        "observed": "宿主试验后再进入开发版截图，系统直接访问授权提示覆盖自造样例，已退出蒙层。未确认其与宿主中断的因果关系。"
+      },
+      {
+        "status": "通过",
+        "date": "2026-12-29",
+        "source_sha256": "ef95c85a6b50042012270a0696136720f6845083444ef939960495d2eda68b12",
+        "steps": "单屏 2×。自造浅蓝色 AppKit 列表、28 pt 编号及正文，拖选 1792×1048 px，直接拖选第一至第三行，复制后到同图的文字框用原生 Paste 菜单粘贴。",
+        "observed": "三行文本，002 和 003 均与同行正文连接，结尾部分截断符合选区。取消临时标注后双击回到主面板。"
+      },
+      {
+        "status": "失败",
+        "date": "2026-12-29",
+        "observed": "上述粘贴用菜单通过，⌘V 未在标注框产生样例内容。"
+      }
+    ],
+    "offline_copy": {
+      "status": "通过",
+      "scope": "仅核对 Vision 识别块组合、换行与选择方向，不覆盖系统前台操作、10 秒内返回或逐字准确率。图像倍率为离线渲染倍率，未改动显示器设置。",
+      "probe_sha256": "d0586c245f3886503509eebff4b773066572e6a57932c3e9f96120cea5e25bb4",
+      "input": "白底 1012×546 pt，1× 与 2×。每行一个 28 pt 粗体蓝色编号与 28 pt 中英文正文，行间距 103 pt。原点左下，首行 x=37、126，y=480。",
+      "sources": [
+        "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/TextRecognition/TiledTextRecognizer.swift",
+        "App/ScreenPin/Features/OCR/OCRLineSelection.swift"
+      ],
+      "steps": "以生产构建生成的 Core、Application、Imaging 对象链接上述两个源文件和自造探针。对每种倍率各一次，refineEnglish=true。先 selectAll，再从 (229,50) 到 (680,256) 正反向拖选（左上为原点、按图像倍率换算）。",
+      "expected": "五个编号各与同行文字一起复制；正反拖选均为三行，含 002、003，顺序和内容相同。",
+      "results": [
+        "scale 1 blocks 8 rows 5 [\"001 屏笺•Sample line 1 Mountains and rivers 0513\", \"002 屏笺•Sample line 2 Mountains and rivers 0516\", \"003 屏笺 •Sample line 3 Mountains and rivers 0521\", \"004 屏笺•Sample line 4 Mountains and rivers 0528\", \"005 屏笺•Sample line 5 Mountains ana rivers 0537\"]",
+        "symmetric true copied [\"ample line 1 Mountains and rivers 0513\", \"002 屏笺•Sample line 2 Mountains and rivers 0516\", \"003 屏笺 •Sample line 3 Mountains and rivers 0\"]",
+        "scale 2 blocks 10 rows 5 [\"001 屏笺•Sample line 1 Mountains and rivers 0513\", \"002 屏笺•Sample line 2 Mountains and rivers 0516\", \"003 屏笺 •Sample line 3 Mountains and rivers 0521\", \"004 屏笺•Sample line 4 Mountains and rivers 0528\", \"005 屏笺•Sample line 5 Mountains and rivers 0537\"]",
+        "symmetric true copied [\"ample line 1 Mountains and rivers 0513\", \"002 屏笺•Sample line 2 Mountains and rivers 0516\", \"003 屏笺 •Sample line 3 Mountains and rivers 0\"]"
+      ],
+      "limits": "1× 第五行 and 被识别为 ana。没有对识别出的原文做替换。"
+    }
+  },
+  "text_shortcuts": {
+    "date": "2026-12-29",
+    "base_commit": "a132ceebae4e220899fd939afbada02bcb9a7379",
+    "inputs_sha256": "da4bc75c31fb7416ce7a0ba89a8d62301505a200e02057b29786704285ff4e4c",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "0deeb769fb2e15acf0a6afab69e6363f908ca409303521499a904a3d3f206198"
+    },
+    "scope": "文字标注快捷键，复用上述编译和签名命令。单屏 2×，录屏、辅助功能、定向事件启动预检通过。使用本地 AppKit 测试窗口，无联网。",
+    "status": "通过",
+    "checks": "100 项 Swift 包测试、89 项宿主测试通过，SDK 编译通过，3 条历史探针告警。",
+    "results": [
+      "框选 1792×1048 px，跨三行拖选后 ⌘C，标注文字框 ⌘V。002 和 003 各自保留在正文前，⌘A 再粘贴后仍为 3 行。取消标注，双击回到主面板。",
+      "同一开发版通过右键切至 40% 不透明度，双击出现滚动区，再次双击恢复。"
+    ],
+    "log": "local-results/inline/final-quality.json",
+    "scroll": [
+      {
+        "status": "受限",
+        "fixture": "MovingSample.swift",
+        "sha256": "bb92607d3c482e9098d608b2a30e3bfcec63ddcecf8ce1b934baa8a5430fdfd5",
+        "observed": "样例全程非前台，原点未变化，屏笺未开始滚动。"
+      },
+      {
+        "status": "通过",
+        "fixture": "FocusSample.swift",
+        "sha256": "3c3f4f0a4e7b398564e0fc05870f916626e98c98cff53b9cb7be73f5972f5415",
+        "observed": "样例自身回到前台，手动开始后首帧 1048 px。自造文本移动 120 pt 后已拼 1288 px，再增 140 pt 超过 262 pt 视口的一半，提示回滚。点完成进入原位编辑，首屏箭头仍在，新增矩形可见，Esc 退回保留箭头的短图。"
+      },
+      {
+        "status": "失败",
+        "observed": "已拼 1288 px 后左上角仍标原框 1792×1048。需在编辑阶段按输出裁剪尺寸显示。"
+      }
+    ]
+  },
+  "before_repeat_alignment": {
+    "date": "2026-12-29",
+    "base_commit": "a132ceebae4e220899fd939afbada02bcb9a7379",
+    "inputs_sha256": "3259d7d86afd2f336b9c8ea17c2cac2a17440e9fac327f74a98e3b2f8c9268ba",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "a200e9668aa3b6e6c98a31164a93ea914ff1d34d9f911809da7f4a2281b16520"
+    },
+    "scope": "沿用交互改版及快捷键修复。编辑时按画布当前裁剪尺寸绘制角标，拖动时按选区绘制。",
+    "environment": "同上，单屏 2048×1152 pt 2×。",
+    "preflight": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=true\ndirected_events_allowed=true"
+    ],
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "checks": {
+      "status": "通过",
+      "production": "100 项 SwiftPM，90 项宿主，0 失败。3 项原研究探针告警。角标测试覆盖 480 pt 框内高度 960 px、裁剪至 700 px 和撤销恢复。",
+      "commands": "按上文生产检查、Debug 构建、签名及验签命令复跑。SDK 编译探针对应前一次工具链复验。",
+      "logs": [
+        "local-results/inline/size-quality.json",
+        "local-results/inline/build.log",
+        "local-results/inline/final-swiftpm.log",
+        "local-results/inline/size-docs.json"
+      ],
+      "prior": "首次检查 optionalTry 规则阻止通过，改为显式处理超出有效选区的情形。未放宽规则。"
+    },
+    "fixture": {
+      "file": "FinalSample.swift",
+      "sha256": "fb6412296dac4f0e3f5a4f502e6e88706b28db7f01e596d48a4bebe6c261b066",
+      "sample": "NSTextView 浅蓝底，160 行 28 pt 字。编号三位数字，正文 屏笺 · Sample line i   Mountains and rivers   (512+i²)，行后距离 30+(19*i)%36 pt。只在自造窗口自身处于前台时改变本页偏移，不向其他进程发送输入。",
+      "offsets_pt": [
+        0,
+        92,
+        180,
+        266,
+        360,
+        448,
+        540
+      ],
+      "steps": "同一页面两次。拖选后画箭头，长截图，不勾选兼容，样例回到前台后点手动开始。起点左上坐标 (290,72) pt，宽 896 pt，高分别为 524 和 816 pt。",
+      "schedule": "初始 12 秒后样例请求前台，8 秒后记录原点，再每 4 秒更新位置。最后两个角标样例分别延迟 12 秒与 19 秒，仅安排一次 120 pt 移动。",
+      "source": "import AppKit\n\n@main @MainActor final class Sample: NSObject, NSApplicationDelegate {\n    private let window = NSWindow(contentRect: CGRect(x:0,y:0,width:1100,height:800),styleMask:[.titled,.closable,.resizable], backing:.buffered, defer:false)\n    static func main(){\n        let app=NSApplication.shared\n        let sample=Sample()\n        app.setActivationPolicy(.accessory)\n        app.delegate=sample\n        withExtendedLifetime(sample){app.run()}\n    }\n    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}\n    func applicationDidFinishLaunching(_ notification:Notification){\n        window.title=\"屏笺 · 离线滚动样例\"\n        window.isReleasedWhenClosed=false\n        window.setFrame(NSScreen.main!.visibleFrame,display:false)\n        let sc=NSScrollView(frame:window.contentView!.bounds)\n        sc.hasVerticalScroller=true\n        let text=NSTextView(frame:CGRect(x:0,y:0,width:sc.contentSize.width,height:9000))\n        text.isEditable=false\n        text.textContainerInset=NSSize(width:72,height:20)\n        text.backgroundColor = NSColor(srgbRed:0.85,green:0.97,blue:1,alpha:1)\n        text.isAutomaticQuoteSubstitutionEnabled=false\n        let storage=text.textStorage!\n        for i in 1...160{\n            let p=NSMutableParagraphStyle()\n            p.paragraphSpacing=CGFloat(30+(19*i)%36)\n            let num=String(format:\"%03d\",i)\n            storage.append(NSAttributedString(string:num,attributes:[.font:NSFont.boldSystemFont(ofSize:28),.foregroundColor:NSColor.systemBlue,.paragraphStyle:p]))\n            storage.append(NSAttributedString(string:\"     屏笺 · Sample line \\(i)   Mountains and rivers   \\(512+i*i)\\n\",attributes:[.font:NSFont.systemFont(ofSize:28),.foregroundColor:NSColor.black,.paragraphStyle:p]))\n        }\n        sc.documentView=text\n        window.contentView=sc\n        window.makeKeyAndOrderFront(nil)\n        window.orderFrontRegardless()\n        if CommandLine.arguments.contains(\"--motion\") {\n            NSApp.activate()\n            Task { @MainActor in\n                try? await Task.sleep(for:.seconds(12))\n                window.makeKeyAndOrderFront(nil)\n                NSApp.activate()\n                for offset in [0, 92, 180, 266, 360, 448, 540] {\n                    try? await Task.sleep(for: .seconds(offset == 0 ? 8 : 4))\n                    if NSApp.isActive {\n                        sc.contentView.scroll(to: NSPoint(x:0,y:offset))\n                        sc.reflectScrolledClipView(sc.contentView)\n                    }\n                    print(\"active\",NSApp.isActive,\"origin\",sc.contentView.bounds.origin)\n                    fflush(stdout)\n                }\n            }\n        }\n        Timer.scheduledTimer(withTimeInterval:104,repeats:false){_ in Task{@MainActor in NSApp.terminate(nil)}}\n    }\n}\n",
+      "build": "以 xcrun swiftc -parse-as-library FinalSample.swift 编译独立样例。仅等候时运行签名样例 ScrollSample --motion，不注册热键，不写偏好。"
+    },
+    "desktop": [
+      {
+        "status": "受限",
+        "observed": "两次首帧分别 1792×1048 px、1792×1632 px，首步 92 pt 后均因 ambiguousAlignment 暂停，保留首帧。增加高度未单独解决。样例仍按计时运动，屏笺已停止拼接。放弃均返回短图。不归为正常拼接通过。 816 pt 选区试验在放弃后样例失焦，实际移动止于 448 pt。"
+      },
+      {
+        "status": "受限",
+        "fixture": "BadgeSample.swift",
+        "sha256": "9862b1a150a02cb39a29645eb4d0675ba137df2805143f37b215a133e5e96389",
+        "observed": "计划单次移动 120 pt。样例两次采样 active=false，实际偏移均为 0，屏笺保留等待状态。取消返回主面板。本轮未验证成功增长后的实机角标。"
+      },
+      {
+        "status": "受限",
+        "fixture": "BadgeRetry.swift",
+        "sha256": "4cd82e86906598f77c188a04b3331f916fe71a2a4f8a0552293eb18508dae12a",
+        "observed": "计划单次移动 120 pt。样例两次采样 active=false，实际偏移均为 0，屏笺保留等待状态。取消返回主面板。本轮未验证成功增长后的实机角标。"
+      }
+    ]
+  },
+  "repeat_alignment": {
+    "date": "2026-12-29",
+    "base_commit": "a132ceebae4e220899fd939afbada02bcb9a7379",
+    "tasks": [
+      "P7-01c",
+      "P7-02"
+    ],
+    "scope": "R02、R06、R08，A06、A09、A10、A13 部分路径。未提交工作树。沿用上方单屏 2× 与工具版本。",
+    "inputs_sha256": "f6e905bd639cacd66ad7ea6d38aad34c6eee2265d90f40edd200a3d05d223a09",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "cf28068a6f735c7a421434d84ae43c2307a30d8fefe1101bbb12e5a52a4f5cf0"
+    },
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "preflight": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=true\ndirected_events_allowed=true"
+    ],
+    "verification": "开发版按上方流程备份替换并通过严格验签。Launch Services 正常启动的预检均通过，直接执行二进制时辅助功能、定向事件为 false。桌面专项在固定签名的独立测试宿主执行，核对生产源码与质量输入一致。",
+    "checks": {
+      "swiftpm": 102,
+      "host": 90,
+      "stitch_subset": 14,
+      "failures": 0,
+      "warnings": "3 项既有研究探针长度警告，规则未变。",
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "quality.json": "0d3647d9febf4d1c5f12f3cd4ab7feba0f2f8589359499a270d25c9116506f63",
+        "swift.log": "35b8162851efe26905cc91b4ac88c154196d1f7c7c8e138dfc63e8dd3b2a0798",
+        "stitch.log": "1f81c2f7575c2e1d07a42c1c17e25368af707478598eeb729f104c9b3c0fc826",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "build.log": "f26b1ba37f712e2ec33ae848f6f828d3a47b483875dbf53c7992f4e9a9050ef5"
+      }
+    },
+    "diagnosis": "524 pt 高度，首步 92 pt。诊断样例左缘比最终复测向右 1 pt。184 px 位移仅 17/34 精确匹配，覆盖 5 个分区。重叠主体隔三列采样 476008 对像素，470435 对亮度相同，5558 对相差 1–2 级，15 对相差 3–4 级。183、185 px 各有 317、316 行存在超过 4 级的差异，184 px 为 0 行。非零位移复核后 17 个精确和 16 个近似匹配，置信度 33/34。诊断输出未进入生产源码。",
+    "fixture": {
+      "sample": "NSTextView 浅蓝底，160 行 28 pt 字。编号三位数字，正文 屏笺 · Sample line i   Mountains and rivers   (512+i²)，行后距离 30+(19*i)%36 pt。只在自造窗口自身处于前台时改变本页偏移，不向其他进程发送输入。",
+      "setup": "常规前台样例。选框距窗口左侧 45 pt，距顶部 42 pt，宽 896 pt。单独的测试副本扩展 ScrollOutputTests/testRepeatDesktop，确认样例 PID、前台及选区，真实冻结截图后接受选区并进入手动长截图。按下列绝对偏移逐步移动样例自己的 NSScrollView，每步核对回执和控制条。完成后读取角标绘制区域并解码独立剪贴板 PNG。",
+      "offsets_pt": [
+        0,
+        92,
+        180,
+        266,
+        360,
+        448,
+        540
+      ],
+      "local_sources_sha256": {
+        "Sample.swift": "8f5cd559c959fc905d4dd95567a7323dbb9aa696c0f0b5ad2a940b88394d6da8",
+        "trial.swift": "7b5ad87890eaf604eff1c35301e7c08a340bd88b0f1ca3bd88bd3b07a87b3b93",
+        "trial.py": "704536545faf916882641270306dc083d63514f61e0ff3fbafba4d19b53d332b"
+      }
+    },
+    "trials": {
+      "diagnostic_before": {
+        "log": "local-results/inline/trial-1798523250672134000/log",
+        "sha256": "6776938df0506193ba6a573931a4ed208d204d4ac777f69b2113e61efbb123ce",
+        "result": "首步因精确匹配不足暂停，保留 1048 px。"
+      },
+      "diagnostic_after": {
+        "log": "local-results/inline/trial-1798523303517360000/log",
+        "sha256": "88bdb0bdaff12cc493471bb5c272d5107b06dd4dd0af2d3a877d660f5a672840",
+        "result": "亮度复核后增长。"
+      },
+      "decimal": {
+        "log": "local-results/inline/trial-1798523489862028000/log",
+        "sha256": "cf4f24bcb460fa475d29d63e94a7901638bb45c2db1e73b943417709d8e41079",
+        "result": "尺寸相符，角标出现多余 .0，已统一按整数绘制。"
+      },
+      "524pt": {
+        "log": "local-results/inline/trial-1798523738225686000/log",
+        "sha256": "93e36ab5b2c97938612eb8d3a1eb22cd43b9799a040ec7cb4980ce1d96ed4b16",
+        "result": "通过",
+        "heights_px": [
+          1048,
+          1232,
+          1408,
+          1580,
+          1768,
+          1944,
+          2128
+        ],
+        "rendered_label": "1792 × 2128 px",
+        "decoded_png": [
+          1792,
+          2128
+        ],
+        "label_sha256": "57f3b02d1acf6cf7c4d07ebd39bd18d2a5f629f4d8242beb3b19150915e465ae"
+      },
+      "816pt": {
+        "log": "local-results/inline/trial-1798523746284584000/log",
+        "sha256": "dc04933c11a8178668e1a1ff251ede8f858bc0b17dc1fdcc6d2389d7b3ee1751",
+        "result": "通过",
+        "heights_px": [
+          1632,
+          1816,
+          1992,
+          2164,
+          2352,
+          2528,
+          2712
+        ],
+        "rendered_label": "1792 × 2712 px",
+        "decoded_png": [
+          1792,
+          2712
+        ],
+        "label_sha256": "32ac1821d84d5b142dfd3326d6d0f56f023c90f0f29733d46478b4348c86f198"
+      },
+      "repeated": {
+        "log": "local-results/inline/trial-1798523763922488000/log",
+        "sha256": "92bfd6af39e520e039b8d6d6d149dd482465da38b372ddfbad01b8bc14daaa89",
+        "result": "通过",
+        "observation": [
+          "trial_pause ambiguousAlignment",
+          "trial_boundary repeated offset 180.0 kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+        ]
+      },
+      "jump": {
+        "log": "local-results/inline/trial-1798523769559820000/log",
+        "sha256": "1d22736d241837b68f15615b919f2be5cc9cea04cbf3b778263dbc1808b7dfee",
+        "result": "通过",
+        "observation": [
+          "trial_pause ambiguousAlignment",
+          "trial_boundary jump before 180.0 after 1500.0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+        ]
+      },
+      "reverse": {
+        "log": "local-results/inline/trial-1798523775409365000/log",
+        "sha256": "4c49521519a82a70ad3bfd0f38831548492abee69242b31eb4cc22be5d3e9fad",
+        "result": "通过",
+        "observation": [
+          "trial_pause ambiguousAlignment",
+          "trial_boundary reverse before 180.0 after 0.0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+        ]
+      },
+      "repaint": {
+        "log": "local-results/inline/trial-1798523781054079000/log",
+        "sha256": "107c580bcc9623d397822f3932a2c778184b2b476913dc38cd249b3bc0aa88f0",
+        "result": "通过",
+        "observation": [
+          "trial_pause ambiguousAlignment",
+          "trial_boundary repaint before 180.0 after 180.0 kept CommittedImage(revision: 2, size: ScreenPinCore.PixelSize(width: 928, height: 1578, pixelCount: 1464384))"
+        ]
+      },
+      "move": {
+        "log": "local-results/inline/trial-1798523786785940000/log",
+        "sha256": "810d293c7ad7339475e0c815101d7773e61013dfb6325052ff7e412f57153921",
+        "result": "通过",
+        "observation": [
+          "trial_boundary move paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1328, pixelCount: 1232384))"
+        ]
+      },
+      "close": {
+        "log": "local-results/inline/trial-1798523792387649000/log",
+        "sha256": "3ec12e4c6cd155be25a94240250ed307786776448dc28953b56975729dd903cc",
+        "result": "通过",
+        "observation": [
+          "trial_boundary close paused targetChanged kept CommittedImage(revision: 1, size: ScreenPinCore.PixelSize(width: 928, height: 1218, pixelCount: 1130304))"
+        ]
+      },
+      "default": {
+        "log": "local-results/inline/trial-1798523797932604000/log",
+        "sha256": "92f7da5555a993701555ce5d4498b02c1eba6214c329b9ad46d19ac04d261c4e",
+        "result": "两次定向投递无位移，回退手动后页面自行移动 10 步。",
+        "output": "928×4512 px PNG，164/164 行分隔线、128 行固定区域，复制 1 次且关闭。"
+      },
+      "hotkey": {
+        "log": "local-results/inline/trial-1798523927636578000/log",
+        "sha256": "f5e0620be374282a7249a537f0da34b915e403ac722335ff2f6cccc8c077f4da",
+        "result": "仅测试副本在核对样例 PID、前台和窗口号后临时将指针移到选区中心。兼容模式初始关闭，单独开启后投递 2 次，系统合成 Ctrl+Option+P 后 5 秒页面保持 426 pt、版本 2。恢复后到 1647 pt，指针已复原。",
+        "output": "928×4512 px PNG，164/164 行分隔线、128 行固定区域，复制 1 次且关闭。"
+      },
+      "pointer_retry_1": {
+        "log": "local-results/inline/trial-1798523814569508000/log",
+        "sha256": "73d83f24c537cf39bcff002916214ab08c1dc2d36492647ac0203b03b2c0c788",
+        "result": "停在 awaitingTarget，未发出热键。两次后检查发现指针停在屏幕上沿，网页无法覆盖该处。"
+      },
+      "pointer_retry_2": {
+        "log": "local-results/inline/trial-1798523854833468000/log",
+        "sha256": "43e45bc4aa5b10a8a4411480b885744214b5321a8672db6747dbe5f814c5f008",
+        "result": "停在 awaitingTarget，未发出热键。两次后检查发现指针停在屏幕上沿，网页无法覆盖该处。"
+      }
+    },
+    "chrome": "Chrome 159.0.8154.108 独立访客样例，xcodebuild test-without-building 指定 ChromeScrollTests。SCREENPIN_CHROME_TRIAL=1，分别指定 SCREENPIN_CHROME_BOUNDARY 的六种取值。默认路径不指定场景。兼容模式另设 SCREENPIN_CHROME_COMPATIBILITY=1、SCREENPIN_CHROME_PANEL=1、SCREENPIN_CHROME_INPUT=hotkey。",
+    "performance": {
+      "command": "同一签名宿主配置，附加 SCREENPIN_BENCHMARK 编译标记。设置同名环境变量 resources 运行 ScrollPerformanceTrialTests/testPanelLifecycle，preview 运行 PerformanceTrialTests/testSelectedBenchmark。各去掉前 5 轮，单位 ms。",
+      "resources": {
+        "log": "local-results/inline/repeat/benchmark/resources-1798523876211782000/log",
+        "sha256": "cc559db46c211a446eb31e5cb75c5724c20535f742c1c8f3c8bca05c73362428",
+        "samples": 100,
+        "panel_align": {
+          "p95": 21.869125,
+          "max": 25.563875
+        },
+        "panel_close": {
+          "p95": 15.293,
+          "max": 28.376375
+        },
+        "panel_end_to_end": {
+          "p95": 214.534625,
+          "max": 217.167875
+        },
+        "panel_first": {
+          "p95": 28.661583,
+          "max": 34.708917
+        },
+        "panel_growth": {
+          "p95": 194.082166,
+          "max": 199.956417
+        },
+        "cleanup": "每轮关闭后窗口、计费、租约归零，流停止，识别队列空闲。",
+        "closed_rss_median_bytes": [
+          111861760.0,
+          111517696.0
+        ]
+      },
+      "preview": {
+        "log": "local-results/inline/repeat/benchmark/preview-1798523907966447000/log",
+        "sha256": "e90249fbdc922e31b54048b018a87305037eec5653439312efa9840a1a22e052",
+        "samples": 30,
+        "append": {
+          "p95": 9.853584,
+          "max": 9.89275
+        },
+        "first_preview": {
+          "p95": 0.796,
+          "max": 0.816417
+        },
+        "grown_preview": {
+          "p95": 0.93575,
+          "max": 0.951167
+        },
+        "scroll_cancel": {
+          "p95": 0.19025,
+          "max": 0.213625
+        }
+      }
+    },
+    "limits": "以本地受控样例为限。Chrome 默认定向投递仍受限。未复测实体滚轮、双屏、锁屏、飞书、Claude、OCR 驻留或正式发行。"
+  }
+}

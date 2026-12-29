@@ -4,6 +4,33 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ToolbarAccessTests: XCTestCase {
+    @MainActor func testFloatingBarStaysOnScreenAndDoesNotCoverSelection() throws {
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let region = CGRect(x: 800, y: 10, width: 600, height: 350)
+        let parked = FloatingToolbarLayout.position(in: screen, selection: region, dragged: nil)
+        XCTAssertTrue(screen.contains(parked))
+        XCTAssertFalse(parked.intersects(region))
+        let offset = FloatingToolbarLayout.position(
+            in: screen,
+            selection: region,
+            dragged: CGPoint(x: -99, y: 1200)
+        )
+        XCTAssertTrue(screen.contains(offset))
+        let bar = EditorToolbarView(frame: parked)
+        bar.floating = true
+        bar.layoutSubtreeIfNeeded()
+        let primary: [ToolbarAction] = [
+            .rectangle, .arrow, .text, .mosaic, .pen, .undo, .savePNG, .scrollCapture, .pin, .ocr,
+            .copyImage, .close,
+        ]
+        for action in primary {
+            let button = try XCTUnwrap(bar.buttons[action])
+            XCTAssertFalse(button.isHidden, action.label)
+            XCTAssertTrue(bar.bounds.contains(button.frame), action.label)
+        }
+        XCTAssertNotNil(bar.overflowMenu().item(withTitle: "椭圆"))
+    }
+
     @MainActor func testToolbarLabelsSymbolsAndDisabledReasonsOnEditorAndPin() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

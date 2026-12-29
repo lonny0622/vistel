@@ -8,6 +8,19 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ScrollControlsTests: XCTestCase {
+    @MainActor func testInlineControlsUseShallowClearance() throws {
+        let screen = CGRect(x: 0, y: 0, width: 1024, height: 760)
+        let area = CGRect(x: 20, y: 140, width: 980, height: 600)
+        let panel = try XCTUnwrap(
+            ScrollControlsPanel.make(avoiding: area, visible: screen, inline: true)
+        )
+        defer { panel.close() }
+        XCTAssertTrue(screen.contains(panel.frame))
+        XCTAssertFalse(panel.frame.intersects(area))
+        XCTAssertFalse(panel.canBecomeKey)
+        XCTAssertNil(ScrollControlsPanel.make(avoiding: screen, visible: screen, inline: true))
+    }
+
     @MainActor func testChromeCompatibilityRequiresOptIn() {
         let panel = ScrollControlsPanel(origin: .zero)
         defer { panel.close() }
@@ -190,7 +203,7 @@ extension ChromeTrial {
         try await checkStill(panel, sent: sent, before: before)
         panel.chromeWheel.performClick(nil)
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "正在自动滚动" }
+        try await wait { panel.heading.stringValue == "自动滚动中" }
         XCTAssertTrue(panel.detail.stringValue.contains("⌃⌥P"))
         XCTAssertFalse(conflict.registerPause({}))
     }
@@ -263,7 +276,7 @@ extension ChromeTrial {
     /// Independent 2× page motion with an odd backing-pixel displacement. No wheel is posted.
     func verifyFractionalScroll(_ panel: ScrollControlsPanel) async throws {
         panel.manual.performClick(nil)
-        try await wait { panel.heading.stringValue == "请手动向下滚动" }
+        try await wait { panel.heading.stringValue == "向下滚动" }
         let start = try await fixture.read()
         XCTAssertEqual(start.offset, 0)
         try fixture.signal(step: 1)

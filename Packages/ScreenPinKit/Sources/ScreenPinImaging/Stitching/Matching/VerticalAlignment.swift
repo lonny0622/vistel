@@ -18,6 +18,7 @@ enum VerticalAlignment {
     private struct Score {
         let shift: Int
         let hits: Int
+        let exact: Int
         let zones: Int
         let confidence: Double
     }
@@ -62,7 +63,7 @@ enum VerticalAlignment {
         let scores = shifts.map { evaluate(pair, shift: $0, edges: edges) }.filter {
             $0.hits >= 6 && $0.zones >= 3
         }.sorted { $0.hits > $1.hits }
-        guard let best = scores.first, best.confidence >= 0.7 else {
+        guard let best = scores.first, best.exact >= 6, best.confidence >= 0.7 else {
             return .reject(.ambiguousAlignment)
         }
         if let second = scores.dropFirst().first, second.hits * 10 >= best.hits * 9 {
@@ -112,6 +113,7 @@ enum VerticalAlignment {
         let lower = max(0, shift) + (shift == 0 ? 0 : edges.top)
         let upper = height - 1 + min(0, shift) - (shift == 0 ? 0 : edges.bottom)
         var hits = 0
+        var exact = 0
         var total = 0
         var zones = Set<Int>()
         for row in stride(from: lower, to: upper, by: max(1, (upper - lower) / 64)) {
@@ -123,13 +125,19 @@ enum VerticalAlignment {
                 total += 1
                 if old == new {
                     hits += 1
+                    exact += 1
                     zones.insert((row - lower) * 6 / (upper - lower))
+                } else if shift != 0, old != 0, new != 0,
+                    pair.first.similarEdge(row: row, column: column, to: pair.next, at: row - shift)
+                {
+                    hits += 1
                 }
             }
         }
         return Score(
             shift: shift,
             hits: hits,
+            exact: exact,
             zones: zones.count,
             confidence: Double(hits) / Double(max(total, 1))
         )

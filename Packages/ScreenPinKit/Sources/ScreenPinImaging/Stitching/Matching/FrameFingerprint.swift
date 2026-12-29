@@ -23,6 +23,17 @@ struct FrameFingerprint {
         (Int(bytes[offset]) * 77 + Int(bytes[offset + 1]) * 150 + Int(bytes[offset + 2]) * 29) >> 8
     }
 
+    /// Recheck only existing edge samples. Rasterization may round glyph edges differently.
+    func similarEdge(row: Int, column: Int, to other: Self, at target: Int) -> Bool {
+        let x = (2 * column + 1) * width / (2 * Self.columns) * 4
+        let first = row * stride + x
+        let second = target * other.stride + x
+        return abs(luma(first) - other.luma(second)) <= 2
+            && abs(luma(first + 4) - other.luma(second + 4)) <= 2
+            && abs(luma(first + stride) - other.luma(second + other.stride)) <= 2
+            && abs(luma(first + stride + 4) - other.luma(second + other.stride + 4)) <= 2
+    }
+
     func sameRow(_ row: Int, as other: Self) -> Bool {
         guard row >= 0, row < height, row < other.height, width > 0, width == other.width,
             stride > 0, other.stride > 0, width <= min(stride, other.stride) / 4,

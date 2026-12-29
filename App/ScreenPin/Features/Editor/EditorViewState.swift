@@ -40,6 +40,7 @@ import ScreenPinImaging
             masks = next
             crop = snapshot.crop
             canvas.replaceBackground(image, crop: crop)
+            canvas.window?.contentView?.needsLayout = true
             await images.release(previous.leaseID)
             await images.release(read.source.leaseID)
         } catch {

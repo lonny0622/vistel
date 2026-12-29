@@ -43,12 +43,12 @@ enum ToolbarAction: Int, CaseIterable {
     private var extraDefinition: (String, String) {
         switch self {
         case .pin: ("转为贴图", "pin")
-        case .crop: ("裁剪，再按确认", "crop")
+        case .crop: ("裁剪", "crop")
         case .zoomOut: ("缩小", "minus.magnifyingglass")
         case .zoomIn: ("放大", "plus.magnifyingglass")
         case .pen: ("画笔", "pencil")
         case .text: ("文字", "textformat")
-        case .mosaic: ("马赛克，仅处理底图", "square.grid.3x3.fill")
+        case .mosaic: ("马赛克", "square.grid.3x3.fill")
         default: analysisDefinition
         }
     }

@@ -22,6 +22,8 @@ import ScreenPinMacPlatform
     private(set) var completionText = ""
     private var state: ScrollState = .preparing
     private var finished = false
+    var manualTarget: pid_t?
+    var selectionPointer: () -> CGPoint = { NSEvent.mouseLocation }
     private var foreground: pid_t?
     private let discardSignal = AsyncStream<Void>.makeStream()
     var configureChromeWheel: ((Bool) -> Void)?
@@ -40,9 +42,13 @@ import ScreenPinMacPlatform
         let area = ScrollControlsPanel.frame(for: request.region)
         let display = ScreenCoordinateMapper.appKitRect(request.region.space.appKitFrame)
         guard let screen = NSScreen.screens.first(where: { $0.frame == display }),
-            let point = ScrollControlsPanel.origin(avoiding: area, visible: screen.visibleFrame)
+            let panel = ScrollControlsPanel.make(
+                avoiding: area,
+                visible: screen.visibleFrame,
+                inline: request.mode == .manual
+            )
         else { throw ScreenPinError(.invalidInput, operation: "scrollControlsSpace") }
-        controls = ScrollControlsPanel(origin: point)
+        controls = panel
         edges = ScrollControlsPanel.outline(area)
         super.init()
         controls.invoke = { [weak self] action in self?.handle(action) }
@@ -90,7 +96,7 @@ import ScreenPinMacPlatform
 
     private func present(_ reference: CGImage) {
         controls.preview.show(reference)
-        for panel in edges + [controls] {
+        for panel in [controls] + edges {
             registry.register(panel, owner: .session(request.token.id))
             panel.orderFrontRegardless()
         }
@@ -100,6 +106,8 @@ import ScreenPinMacPlatform
             name: NSWorkspace.didActivateApplicationNotification,
             object: nil
         )
+        // The inline editor may already have relinquished focus before observation began.
+        if manualTarget != nil { focusChanged() }
     }
 
     private func update(_ next: ScrollState) async {
@@ -196,7 +204,7 @@ import ScreenPinMacPlatform
 
     private func begin(_ mode: ScrollMode) async throws(ScreenPinError) {
         guard let pid = frontmost(), pid != ProcessInfo.processInfo.processIdentifier else {
-            controls.detail.stringValue = "先点击选区中的目标窗口，再点击开始。"
+            controls.detail.stringValue = "先点一下要滚动的窗口"
             return
         }
         let compatibility = mode == .automatic && controls.chromeWheel.state == .on
@@ -217,7 +225,7 @@ import ScreenPinMacPlatform
             return false
         }
         let area = ScrollControlsPanel.frame(for: request.region).insetBy(dx: 2, dy: 2)
-        controls.detail.stringValue = "请在 6 秒内将鼠标停在网页选区中。取消勾选可停止等待。"
+        controls.detail.stringValue = "6 秒内将鼠标停在选区里"
         var previous: CGPoint?
         for _ in 0..<30 {
             do { try await Task.sleep(for: .milliseconds(200)) } catch { return false }
@@ -228,11 +236,19 @@ import ScreenPinMacPlatform
             if area.contains(point), previous == point { return true }
             previous = point
         }
-        controls.detail.stringValue = "未检测到静止的鼠标，请重新点击自动开始。"
+        controls.detail.stringValue = "鼠标没停稳，再试一次"
         return false
     }
 
     @objc private func focusChanged() {
+        if let manualTarget, state == .awaitingTarget, frontmost() == manualTarget,
+            ScrollControlsPanel.frame(for: request.region).contains(selectionPointer()),
+            controls.chromeWheel.state == .off
+        {
+            self.manualTarget = nil
+            handle(.manual)
+            return
+        }
         if foreground != frontmost() { pause(reason: .targetChanged) }
     }
 

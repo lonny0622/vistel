@@ -102,6 +102,27 @@ final class PinWindowTests: XCTestCase {
         XCTAssertTrue(other.isVisible)
     }
 
+    @MainActor func testOpacityIsPerWindowAndNotExported() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let source = try await fixture.openDocument()
+        let other = try await fixture.openDocument()
+        let pin = try await fixture.windows.transferToPin(source.window)
+        let second = try await fixture.windows.transferToPin(other.window)
+        let levels = try XCTUnwrap(pin.editorContent?.canvas.menu?.item(withTitle: "不透明度")?.submenu)
+        let item = try XCTUnwrap(levels.item(withTitle: "40%"))
+        levels.performActionForItem(at: levels.index(of: item))
+        XCTAssertEqual(pin.alphaValue, 0.4, accuracy: 0.01)
+        XCTAssertEqual(item.state, .on)
+        XCTAssertEqual(second.alphaValue, 1)
+        _ = try await fixture.output.copyImage(source.request)
+        let data = try XCTUnwrap(fixture.board.data(forType: .png))
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(data: data))
+        XCTAssertEqual(bitmap.colorAt(x: 0, y: 0)?.alphaComponent, 1)
+        levels.performActionForItem(at: 0)
+        XCTAssertEqual(pin.alphaValue, 1)
+    }
+
     @MainActor private func drag(_ canvas: CanvasView, in pin: PinWindow) throws {
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseDragged, .leftMouseUp] {
             let point = type == .leftMouseDragged ? CGPoint(x: 120, y: 80) : CGPoint(x: 100, y: 70)

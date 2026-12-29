@@ -5,6 +5,30 @@ import XCTest
 @testable import ScreenPinApp
 
 final class EditorCanvasTests: XCTestCase {
+    @MainActor func testInlineBadgeUsesDocumentHeightAndTracksCropUndo() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 960, rows: [(24, "Long image")])
+        let target = try await fixture.openDocument(image: image)
+        try DocumentImageFixture.installInline(in: target.window, isLong: true)
+        let view = try XCTUnwrap(target.window.editorContent)
+        let background = try XCTUnwrap(view.inline?.background)
+        view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(background.area.height, 480)
+        let original = try XCTUnwrap(background.badgePixels)
+        XCTAssertEqual(DimensionBadgeView.PixelRegionSize(original).label, "680 × 960 px")
+        let crop = try PixelRect(x: 5, y: 10, width: 500, height: 700)
+        target.editor.enqueue(.edit(.setCrop(crop)))
+        await target.editor.pending?.value
+        view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(background.badgePixels, crop)
+        XCTAssertEqual(DimensionBadgeView.PixelRegionSize(crop).label, "500 × 700 px")
+        target.editor.perform(.undo)
+        await target.editor.pending?.value
+        view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(background.badgePixels, original)
+    }
+
     func testCropCoordinatesRoundTripAtBackingScaleAndFit() throws {
         let crop = try PixelRect(x: 42, y: 13, width: 800, height: 400)
         let frame = CGSize(width: 600, height: 360)
@@ -42,6 +66,38 @@ final class EditorCanvasTests: XCTestCase {
         XCTAssertTrue(menu.items.contains { $0.title == "保存 JPEG…" })
         close.performClick(nil)
         XCTAssertFalse(target.window.isVisible)
+    }
+
+    @MainActor func testInlineTextShortcutsReachOnlyTheFocusedTextField() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        try DocumentImageFixture.installInline(in: target.window)
+        let text = CopyRecordingTextView(frame: NSRect(x: 0, y: 0, width: 150, height: 44))
+        text.string = "屏笺"
+        target.window.contentView?.addSubview(text)
+        XCTAssertTrue(target.window.makeFirstResponder(text))
+        for (key, code) in [("a", 0), ("v", 9), ("x", 7)] {
+            let event = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown,
+                    location: .zero,
+                    modifierFlags: .command,
+                    timestamp: 0,
+                    windowNumber: target.window.windowNumber,
+                    context: nil,
+                    characters: key,
+                    charactersIgnoringModifiers: key,
+                    isARepeat: false,
+                    keyCode: UInt16(code)
+                )
+            )
+            XCTAssertTrue(target.window.performKeyEquivalent(with: event))
+        }
+        XCTAssertEqual(text.selectedRange().length, 2)
+        XCTAssertEqual(text.pastes, 1)
+        XCTAssertEqual(text.cuts, 1)
+        XCTAssertEqual(fixture.clipboard.writes, 0)
     }
 
     @MainActor func testCopyShortcutRespectsTextResponderAndExplicitImageCopy() async throws {
@@ -85,6 +141,10 @@ final class EditorCanvasTests: XCTestCase {
 
 @MainActor private final class CopyRecordingTextView: NSTextView {
     private(set) var copies = 0
+    private(set) var pastes = 0
+    private(set) var cuts = 0
 
     override func copy(_ sender: Any?) { copies += 1 }
+    override func paste(_ sender: Any?) { pastes += 1 }
+    override func cut(_ sender: Any?) { cuts += 1 }
 }

@@ -7,7 +7,7 @@
 <a id="overview"></a>
 ## 一、识别对象与技术路线
 
-用户需要在截图或贴图上像 PDF 一样选中文字，复制后保持界面并继续其他操作。ImagePipeline 提供与当前可见内容一致的本地扁平图像。短图可走 VisionKit ImageAnalyzer 和 ImageAnalysisOverlayView。长图采用本地 Vision 分块识别，在统一原图坐标中合并结果并由应用维护连续选区。用户仍使用同一个 OCR 入口。 [选型研究](../04-research/20261210-platform-selection.md#selection)
+用户需要在截图或贴图上像 PDF 一样选中文字，复制后保持界面并继续其他操作。ImagePipeline 提供与当前可见内容一致的本地扁平图像。就地截图统一走优先简体中文与英语的 Vision 行与字符坐标路径，点击命中和拖选由原画布接收。对单块、首次结果全为 ASCII 且含字母的就地截图，可再用英文模型核对，行数变化则保留初次结果。独立编辑窗口和贴图的短图可走 VisionKit ImageAnalyzer 和 ImageAnalysisOverlayView。长图采用本地 Vision 分块识别，在统一原图坐标中合并结果并由应用维护连续选区。用户仍使用同一个 OCR 入口。 [选型研究](../04-research/20261210-platform-selection.md#selection)
 
 进入系统识别前，先在已有图像租约内逐行比较规范 RGBA8 数据。仅当所有像素四通道完全相同才直接返回无文字，不计行尾填充字节。即使只有一个通道相差一级，也走原识别流程。纯色判断不额外复制图像，不改变代次校验、超时、取消和占位。 [空图与冷启动实测](../06-delivery/20261210-implementation-validation.md#p7-ocr-startup)
 
@@ -16,9 +16,13 @@
 <a id="interaction"></a>
 ## 二、模式、选区与复制
 
+锁定选区后点「识别文字」或按 O，在截图上直接拖选，不打开结果面板。文字命中、缩放、跨行和 ⌘C 使用同一画布变换，复制不退出。OCR 双击不触发图片复制，Esc 先清选字再退回标注。识别中显示「正在识别…」，空结果显示「没找到文字」。
+
 点击唯一 OCR 工具栏图标或按 O 切换选字。进入时结束正在进行的标注手势、隐藏截图放大镜、禁用绘图命中，显示识别进度。只配置 `.text` 分析和 `.textSelection` 交互；系统附加 Live Text/quick action 按钮设为隐藏，避免两个 OCR 入口。图像中识别到文字的命中区域显示 I-beam，非文字区恢复普通光标；鼠标离开/退出模式恢复此前光标，不强制覆盖别的应用。
 
 画布使用 CanvasView + NSScrollView/NSClipView。VisionKit 路线将 overlay 加入完整 documentView，通过 delegate.contentsRect(for:) 返回分析图像在 overlay bounds 中的归一化内容矩形。图像矩形由 NSView.convert 转入 overlay 坐标，再按 bounds 归一化。两条路线共用 CanvasTransform 的裁剪、缩放、平移和命中映射。VisionKit 在布局变化时调用 setContentsRectNeedsUpdate；VisionKit 文字命中按左上原点传点，归一化内容矩形沿用视图转换。分块路线使用原图行和字符位置绘制高亮。Cmd-A 选择当前分析结果中的全部可选文字。Cmd-C 与菜单 Copy 由 TextSelectionCommands 读取当前选择模型的 `selectedText`，并调用统一 ClipboardWriter.writeText。空选区维持原剪贴板内容。
+
+Vision 可能将列表编号与同行正文识别为两个文本块。按图上顺序复制时，若相邻块的纵向中心差不超过较小行高的一半，且水平间距为 0 至两倍较小行高，用一个空格连接。跨行、相距较远或逆序的块仍换行。只影响选中文字的组合，不改动字符坐标和高亮。
 
 复制成功后窗口、模式和文本选区均保留，可以继续选字或改回标注。右键文字菜单以系统选字菜单为主，自定义项不重复 OCR 入口；图片动作另设“复制图片”“复制并关闭图片”避免歧义。退出选字清理 selection 与 cursor rect，但不销毁文档。Esc 先取消当前文本选择，再退出选字；普通截图的下一次 Esc 按会话取消规则处理。
 
@@ -54,6 +58,7 @@ Canvas 不将整个长图上传到单个 layer。ImagePipeline 根据可见源 r
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-28 | 统一截图原位选字、双击优先级及编号分块复制 | P7-01 · R01—R08 |
 | 2026-12-28 | 关联选字视图内存对照，说明连续识别的观测边界 | R04、P7-02 |
 | 2026-12-26 | 纯色图精确判定及系统识别冷启动复验 | P4-01、P7-01 |
 | 2026-12-21 | 记录混排与细字边界、字符定位回退及限制 | P4-05 |

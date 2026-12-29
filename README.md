@@ -6,7 +6,9 @@ Snaprill（屏笺）是一款独立 macOS 截图与贴图工具。此前技术�
 
 当前为 macOS 开发版，正在做回归验证，尚未正式发行。支持单屏截图、标注、贴图、OCR 选字和长截图。贴图恢复默认关闭，可在设置中开启。
 
-Chrome 网页可手动滚动。默认自动滚动在部分页面可能没有位移，控制条提供仅本次启用的 [Chrome 兼容模式](docs/02-domains/20261210-scroll-capture.md#target)。该模式使用系统滚轮，运行时请保持 Chrome 在前台，鼠标停在网页选区内。切换窗口前先暂停。
+点「截图」后，单击窗口或桌面空白处选窗或选屏，也可以直接拖动框选。松手即出现悬浮栏，拖左侧把手可移开工具栏。按 O 在原图上拖选文字，⌘C 复制选中文字。双击截图复制图片并结束，普通复制保留界面。贴图右键可单独调整不透明度。 [操作与例外](docs/02-domains/20261210-capture-edit-pin.md#capture)
+
+选区内点「长截图」或按 S，点一下原窗口使它回到前台。注意控制条的「向下滚动」或开始按钮。完成后可继续标注，Esc 可退回短图。Chrome 网页可手动滚动。默认自动滚动在部分页面可能没有位移，控制条提供仅本次启用的 [Chrome 兼容模式](docs/02-domains/20261210-scroll-capture.md#target)。该模式使用系统滚轮，运行时请保持 Chrome 在前台，鼠标停在网页选区内。切换窗口前先暂停。
 
 [文档总索引](docs/README.md) 是阅读入口；[实施与验证](docs/06-delivery/20261210-implementation-validation.md) 集中维护 P0—P7 开发计划、checklist、阶段退出条件与验收完成定义。换机继续前阅读[开发交接说明](docs/06-delivery/20261210-developer-handoff.md)。应用使用 AppKit、ScreenCaptureKit、VisionKit 和本地图像处理。
 

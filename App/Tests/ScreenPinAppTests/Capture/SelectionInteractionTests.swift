@@ -94,6 +94,56 @@ final class SelectionInteractionTests: XCTestCase {
         XCTAssertTrue(root.registry.windows(ownedBy: .session(token.id)).isEmpty)
     }
 
+    func testQuickSelectionGesturePriorityAndBounds() {
+        let bounds = CGRect(x: 0, y: 0, width: 1000, height: 700)
+        let chosen = CGRect(x: 60, y: 80, width: 460, height: 300)
+        let start = CGPoint(x: 100, y: 150)
+        let selecting = SelectionGesture(start: start, proposed: chosen, locked: false)
+        XCTAssertEqual(selecting.area(to: start, within: bounds), chosen)
+        XCTAssertEqual(
+            selecting.area(to: CGPoint(x: 55, y: 20), within: bounds),
+            CGRect(x: 55, y: 20, width: 45, height: 130)
+        )
+        let moving = SelectionGesture(start: start, proposed: chosen, locked: true)
+        XCTAssertEqual(
+            moving.area(to: CGPoint(x: 1000, y: 700), within: bounds).origin,
+            CGPoint(x: 540, y: 400)
+        )
+        let sizing = SelectionGesture(start: chosen.origin, proposed: chosen, locked: true)
+        XCTAssertEqual(
+            sizing.area(to: .zero, within: bounds),
+            CGRect(x: 0, y: 0, width: 520, height: 380)
+        )
+    }
+
+    @MainActor func testQuickCaptureFreezesOnceAndCleansUpAfterReselect() async throws {
+        let (root, fixture, space, _) = try FrozenCaptureTests.makeFixture()
+        let sessions = SessionCoordinator(
+            prepareWindow: root.prepareCapture(in:mode:token:),
+            windows: root.windows,
+            registry: root.registry
+        )
+        sessions.quickCapture = root.quickCapture(_:token:)
+        let live = try sessions.start(in: space, mode: .rectangle) { error in
+            XCTFail(error.operation)
+        }
+        defer { sessions.cancelActive() }
+        let overlay = try await findOverlay(in: root.registry, token: live)
+        let input = try XCTUnwrap(overlay.contentView as? QuickSelectionView)
+        input.hover(CGPoint(x: 145, y: 120))
+        XCTAssertEqual(input.area, CGRect(x: 100, y: 80, width: 100, height: 80))
+        input.fullScreenSelection()
+        try await waitFor { root.registry.foremostDocument != nil }
+        let window = try XCTUnwrap(root.registry.foremostDocument as? EditorWindow)
+        XCTAssertTrue(window.styleMask.isEmpty)
+        XCTAssertTrue(window.editorContent?.toolbar.floating == true)
+        window.editorContent?.inline?.onBack?()
+        try await waitFor { root.registry.windows(ownedBy: .session(live.id)).first !== overlay }
+        XCTAssertEqual(fixture.frameRequests, 1)
+        await sessions.cancelAndWait()
+        XCTAssertEqual(root.registry.count, 0)
+    }
+
     @MainActor private func findOverlay(in registry: WindowRegistry, token: SessionToken)
         async throws -> NSWindow
     {

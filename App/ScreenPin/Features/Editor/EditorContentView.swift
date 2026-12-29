@@ -5,7 +5,8 @@ import ScreenPinCore
     let toolbar = EditorToolbarView(frame: .zero)
     let options = ToolOptionsView(frame: .zero)
     let canvas: CanvasView
-    private let scroll = NSScrollView()
+    let scroll = NSScrollView()
+    var inline: InlineEditor? { didSet { needsLayout = true } }
 
     init(frame: CGRect, image: CGImage, crop: PixelRect) {
         canvas = CanvasView(image: image, crop: crop)
@@ -34,6 +35,12 @@ import ScreenPinCore
 
     override func layout() {
         super.layout()
+        if let inline {
+            inline.layout(self)
+            scroll.layoutSubtreeIfNeeded()
+            canvas.updateLayout()
+            return
+        }
         let height: CGFloat = 44
         toolbar.frame = CGRect(x: 0, y: bounds.maxY - height, width: bounds.width, height: height)
         let optionsHeight: CGFloat = [.pan, .ocr].contains(canvas.router.mode) ? 0 : 32

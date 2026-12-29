@@ -11,8 +11,11 @@ import ScreenPinCore
 
     static func statusMenu(target: AnyObject, actions: Actions) -> NSMenu {
         let menu = NSMenu()
+        let quick = action("截图", target: target, selector: actions.capture)
+        quick.tag = CaptureMode.rectangle.rawValue
+        menu.addItem(quick)
         menu.addItem(action("打开屏笺", target: target, selector: actions.open))
-        for mode in CaptureMode.allCases {
+        for mode in [CaptureMode.display, .window, .scroll] {
             let item = action(mode.title, target: target, selector: actions.capture)
             item.tag = mode.rawValue
             menu.addItem(item)
@@ -47,7 +50,7 @@ extension CaptureMode {
     var title: String {
         switch self {
         case .display: "截取全屏"
-        case .rectangle: "截取矩形"
+        case .rectangle: "截图"
         case .window: "截取窗口"
         case .scroll: "长截图"
         }

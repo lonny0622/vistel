@@ -1,8 +1,13 @@
 import AppKit
 
 @MainActor class EditorWindow: NSWindow {
+    var didClose: (() -> Void)?
+    override var canBecomeKey: Bool { editorContent?.inline != nil || super.canBecomeKey }
+    override var subtitle: String { didSet { editorContent?.inline?.notify(subtitle) } }
     var commands: EditorController?
     var editorContent: EditorContentView? { contentView as? EditorContentView }
+
+    func closeEditor() { if editorContent?.inline != nil { close() } else { performClose(nil) } }
 
     override func resignKey() {
         editorContent?.canvas.ocr?.stopDrag()
@@ -16,16 +21,44 @@ import AppKit
             if !event.isARepeat { commands?.ocr?.escape() }
             return
         }
+        if editorContent?.inline?.handle(event, in: self) == true { return }
         super.sendEvent(event)
     }
 
     private func handleTextCommand(_ event: NSEvent) -> Bool {
+        if attachedSheet == nil, let input = firstResponder as? NSTextView {
+            return editText(input, event: event)
+        }
+        if editorContent?.inline?.fullScreen(event, in: self) == true { return true }
         guard attachedSheet == nil, let canvas = editorContent?.canvas else { return false }
         if canvas.ocr?.commands?.handle(event) == true { return true }
         // Consume text commands while the overlay is still being prepared.
         return canvas.router.mode == .ocr
             && event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command
             && ["a", "c"].contains(event.charactersIgnoringModifiers?.lowercased() ?? "")
+    }
+
+    // The menu-bar app has no standard Edit menu to route these responder actions.
+    private func editText(_ input: NSTextView, event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard !input.hasMarkedText(), flags == .command || flags == [.command, .shift],
+            let key = event.charactersIgnoringModifiers?.lowercased(),
+            flags == .command || key == "z"
+        else { return false }
+        if event.isARepeat && (key == "v" || key == "x") { return true }
+        switch key {
+        case "a": input.selectAll(nil)
+        case "v" where input.isEditable: input.paste(nil)
+        case "x" where input.isEditable: input.cut(nil)
+        case "z" where input.allowsUndo:
+            if flags.contains(.shift) {
+                input.undoManager?.redo()
+            } else {
+                input.undoManager?.undo()
+            }
+        default: return false
+        }
+        return true
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

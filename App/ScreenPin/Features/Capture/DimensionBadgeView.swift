@@ -3,7 +3,7 @@ import ScreenPinCore
 
 @MainActor enum DimensionBadgeView {
     static func draw(size: PixelRegionSize, by selection: CGRect, in bounds: CGRect) {
-        draw("\(size.width) × \(size.height) px", by: selection, in: bounds)
+        draw(size.label, by: selection, in: bounds)
     }
 
     static func draw(_ label: String, by selection: CGRect, in bounds: CGRect) {
@@ -29,10 +29,13 @@ import ScreenPinCore
     struct PixelRegionSize {
         let width: Int
         let height: Int
+        var label: String { "\(width) × \(height) px" }
 
-        init(_ region: CaptureRegion) {
-            width = Int(region.pixels.width)
-            height = Int(region.pixels.height)
+        init(_ region: CaptureRegion) { self.init(region.pixels) }
+
+        init(_ pixels: PixelRect) {
+            width = Int(pixels.width)
+            height = Int(pixels.height)
         }
     }
 }

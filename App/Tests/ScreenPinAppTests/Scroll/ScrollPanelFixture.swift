@@ -211,7 +211,7 @@ extension ChromeTrial {
     func manualWheel(_ panel: ScrollControlsPanel, external: Bool) async throws {
         if fixture.fractionalProbe { return try await verifyFractionalScroll(panel) }
         panel.manual.performClick(nil)
-        try await wait { panel.heading.stringValue == "请手动向下滚动" }
+        try await wait { panel.heading.stringValue == "向下滚动" }
         print("trial_manual_ready", panel.primary.title)
         let start = try await fixture.read()
         XCTAssertEqual(start.wheels, 0)

@@ -18,6 +18,7 @@ import ScreenPinCore
         case draining(SessionToken, Task<Void, Never>)
     }
 
+    var quickCapture: ((CaptureSpace, SessionToken) async throws(ScreenPinError) -> Void)?
     private let prepareWindow: PrepareWindow
     private let windows: WindowCoordinator
     private let registry: WindowRegistry
@@ -74,6 +75,11 @@ import ScreenPinCore
     ) async {
         defer { if case .draining(let cancelled, _) = state, cancelled == token { state = .idle } }
         do throws(ScreenPinError) {
+            if mode == .rectangle, let quickCapture {
+                try await quickCapture(space, token)
+                _ = finish(token)
+                return
+            }
             let window = try await prepareWindow(space, mode, token)
             guard finish(token) else {
                 await windows.close(window)

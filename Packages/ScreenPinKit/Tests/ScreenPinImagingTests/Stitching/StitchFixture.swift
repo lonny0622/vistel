@@ -28,17 +28,29 @@ struct StitchFixture {
 
     enum Content {
         case texture, repeated, sparse, local, fixed, allChanged, blank
+        case list(edgeDelta: UInt8, numbered: Bool)
         func index(row: Int, column: Int, height: Int, offset: Int) -> Int {
             switch self {
-            case .fixed where row < 10: row + 500
-            case .fixed where row >= height - 8: row - height + 800
+            case .fixed: fixedIndex(row, height: height, offset: offset)
             case .local where row < 18 && column < 20: row + 900
             case .allChanged: 1900 + row * 5
             case .repeated: (row + offset) % 10
+            case .list(_, let numbered): listIndex(row + offset, column: column, numbered: numbered)
             case .sparse where (row + offset) % 14 > 3 || column > 40: -1
             case .blank: -1
             default: row + offset
             }
+        }
+
+        private func fixedIndex(_ row: Int, height: Int, offset: Int) -> Int {
+            if row < 10 { return row + 500 }
+            if row >= height - 8 { return row - height + 800 }
+            return row + offset
+        }
+
+        private func listIndex(_ row: Int, column: Int, numbered: Bool) -> Int {
+            guard row % 12 < 7 else { return -1 }
+            return numbered && column < 48 ? row : row % 12
         }
     }
 
@@ -49,8 +61,11 @@ struct StitchFixture {
             for column in 0..<size.width {
                 let index = content.index(row: row, column: column, height: height, offset: offset)
                 let raw = (index + 3) * (index + 109) * (column + 7) + 13 * column * column
-                let value =
+                var value =
                     index == -1 ? 253 : UInt8(truncatingIfNeeded: raw ^ (raw >> 8) ^ (raw >> 19))
+                if case .list(let delta, _) = content, index != -1, column >= 48 {
+                    value = UInt8(clamping: Int(min(250, value)) + Int(delta))
+                }
                 result.append(contentsOf: [value, value, value, 255])
             }
         }

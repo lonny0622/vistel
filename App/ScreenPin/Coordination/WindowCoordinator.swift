@@ -159,7 +159,8 @@ import ScreenPinImaging
             await close(prepared)
             throw ScreenPinError(.cancelled, operation: "pinWindow")
         }
-        pin.setFrame(window.frame, display: false)
+        let frame = window.editorContent?.inline?.pinFrame(in: window) ?? window.frame
+        pin.setFrame(frame, display: false)
         pin.editorContent?.canvas.setZoom(window.editorContent?.canvas.zoom)
         pin.makeKeyAndOrderFront(nil)
         pin.displayIfNeeded()
@@ -198,6 +199,8 @@ import ScreenPinImaging
         window.makeFirstResponder(nil)
         window.discardCursorRects()
         record.window.editorContent?.toolbar.removeAllToolTips()
+        record.window.didClose?()
+        record.window.didClose = nil
         record.window.commands?.invalidate()
         record.window.commands = nil
         window.contentView = nil

@@ -12,9 +12,12 @@ public struct RecognizedLine: Sendable {
 
 /// Original-pixel coordinates with a top-left origin. The core owns centers, overlap only supplies context.
 enum TiledTextRecognizer {
-    static func recognize(_ image: CGImage, images: ImagePipeline, owner: LeaseOwner)
-        async throws(ScreenPinError) -> [RecognizedLine]
-    {
+    static func recognize(
+        _ image: CGImage,
+        images: ImagePipeline,
+        owner: LeaseOwner,
+        refineEnglish: Bool = false
+    ) async throws(ScreenPinError) -> [RecognizedLine] {
         var lines: [RecognizedLine] = []
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         for row in stride(from: 0, to: image.height, by: 1024) {
@@ -27,7 +30,22 @@ enum TiledTextRecognizer {
                     throw ScreenPinError(.resourceLimit, operation: "visionTile")
                 }
                 let charge = try await images.reserveBytes(UInt64(pixels * 4), owner: owner)
-                let result = autoreleasepool { read(image, core: core, tile: tile) }
+                let result = autoreleasepool {
+                    let first = read(
+                        image,
+                        core: core,
+                        tile: tile,
+                        languages: ["zh-Hans", "en-US"]
+                    )
+                    guard refineEnglish, core == bounds, !Task.isCancelled,
+                        case .success(let rows) = first, Self.englishOnly(rows)
+                    else { return first }
+                    let english = read(image, core: core, tile: tile, languages: ["en-US"])
+                    guard case .success(let result) = english, result.count == rows.count else {
+                        return first
+                    }
+                    return english
+                }
                 await images.release(charge.leaseID)
                 lines.append(contentsOf: try result.get())
             }
@@ -35,15 +53,21 @@ enum TiledTextRecognizer {
         return sortLines(lines)
     }
 
-    private static func read(_ image: CGImage, core: CGRect, tile: CGRect) -> Result<
-        [RecognizedLine], ScreenPinError
-    > {
+    // Restrict the second pass to short Latin-only selections. Never re-read long tiles.
+    private static func englishOnly(_ rows: [RecognizedLine]) -> Bool {
+        rows.allSatisfy { $0.text.utf8.allSatisfy { $0 < 128 } }
+            && rows.contains { $0.text.contains(where: { $0.isLetter }) }
+    }
+
+    private static func read(_ image: CGImage, core: CGRect, tile: CGRect, languages: [String])
+        -> Result<[RecognizedLine], ScreenPinError>
+    {
         guard let crop = image.cropping(to: tile) else {
             return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
         }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["zh-Hans", "en-US"]
+        request.recognitionLanguages = languages
         request.usesLanguageCorrection = false
         do { try VNImageRequestHandler(cgImage: crop, orientation: .up).perform([request]) } catch {
             return .failure(

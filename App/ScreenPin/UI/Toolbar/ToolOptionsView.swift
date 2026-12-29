@@ -11,6 +11,36 @@ import ScreenPinCore
     private enum Tool { case stroke, text, mosaic }
     private var tool: Tool = .stroke
 
+    private var swatches: [NSButton] = []
+    private let palette: [(String, NSColor)] = [
+        ("红色", .systemRed), ("黄色", .systemYellow), ("绿色", .systemGreen), ("蓝色", .systemBlue),
+        ("白色", .white), ("黑色", .black),
+    ]
+    func useInlinePalette() {
+        for (index, entry) in palette.enumerated() {
+            let button = NSButton(title: "", target: self, action: #selector(chooseColor(_:)))
+            button.isBordered = false
+            button.wantsLayer = true
+            button.tag = index
+            button.frame = CGRect(x: 10 + index * 25, y: 7, width: 18, height: 18)
+            button.layer?.backgroundColor = entry.1.cgColor
+            button.layer?.cornerRadius = 9
+            button.layer?.borderColor = NSColor.separatorColor.cgColor
+            button.layer?.borderWidth = 1
+            button.setAccessibilityLabel(entry.0)
+            button.toolTip = entry.0
+            swatches.append(button)
+            addSubview(button)
+        }
+    }
+
+    var preferredWidth: CGFloat { swatches.first?.isHidden == false ? 280 : 172 }
+
+    @objc private func chooseColor(_ button: NSButton) {
+        color.color = palette[button.tag].1
+        changed()
+    }
+
     override init(frame: NSRect) {
         super.init(frame: frame)
         color.setAccessibilityLabel("描边颜色")
@@ -50,6 +80,8 @@ import ScreenPinCore
         let kind = router.selection?.kind
         isHidden =
             kind == nil && (router.mode == .select || router.mode == .pan || router.mode == .ocr)
+        for button in swatches { button.isHidden = true }
+        width.frame.origin.x = 136
         let cropping = router.mode == .crop
         confirm.isHidden = !cropping
         cancel.isHidden = !cropping
@@ -91,19 +123,28 @@ import ScreenPinCore
         tool = .mosaic
         color.deactivate()
         color.isHidden = true
-        configure("仅底图 · 块", value: Double(block), range: 4...64)
+        configure("色块", value: Double(block), range: 4...64)
     }
 
     private func configure(_ title: String, value: Double, range: ClosedRange<Double>) {
+        let inline = !swatches.isEmpty && tool != .mosaic
+        if inline {
+            color.isHidden = true
+            width.frame.origin.x = 250
+            for button in swatches {
+                button.isHidden = false
+                button.layer?.borderWidth = color.color == palette[button.tag].1 ? 2 : 1
+            }
+        }
         width.minValue = range.lowerBound
         width.maxValue = range.upperBound
         width.increment = tool == .stroke ? 0.5 : 1
         width.doubleValue = value
         width.setAccessibilityLabel(title + "，单位为原图像素")
         label.frame = CGRect(
-            x: color.isHidden ? 8 : 54,
+            x: inline ? 162 : (color.isHidden ? 8 : 54),
             y: 6,
-            width: color.isHidden ? 126 : 82,
+            width: color.isHidden && !inline ? 126 : 82,
             height: 20
         )
         label.stringValue = "\(title) \(value.formatted()) px"

@@ -110,7 +110,7 @@ import XCTest
         try await wait { registry.count == 5 }
         let windows = registry.windows(ownedBy: .session(trial.request.token.id))
         let panel = try XCTUnwrap(windows.compactMap { $0 as? ScrollControlsPanel }.first)
-        try await wait { panel.heading.stringValue == "从当前起点向下截取" }
+        try await wait { panel.heading.stringValue == "长截图" }
         _ = try await trial.fixture.read()
         panel.manual.performClick(nil)
         try await wait { panel.height.stringValue.hasPrefix("已拼") }
@@ -231,7 +231,7 @@ extension ChromeTrial {
         }
         panel.chromeWheel.performClick(nil)
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "正在自动滚动" }
+        try await wait { panel.heading.stringValue == "自动滚动中" }
         XCTAssertFalse(panel.isKeyWindow)
         XCTAssertTrue(resolver.chromeWheelEnabled)
         let testKey = mode == "hotkey" || mode == "inflight"

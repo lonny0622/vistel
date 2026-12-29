@@ -35,7 +35,7 @@ import ScreenPinMacPlatform
         activeCanvas = canvas
         canvas.router.select(.ocr)
         canvas.window?.makeFirstResponder(canvas)
-        canvas.window?.subtitle = "正在识别文字…"
+        canvas.window?.subtitle = "正在识别…"
         presentation = Task { @MainActor [weak self, weak canvas] in
             await pending?.value
             guard let self, let canvas, !Task.isCancelled, canvas.router.mode == .ocr else {
@@ -45,8 +45,7 @@ import ScreenPinMacPlatform
                 _ = try await present(id, on: canvas)
                 guard !Task.isCancelled, let view else { return }
                 canvas.window?.makeFirstResponder(view)
-                canvas.window?.subtitle =
-                    status == .noText ? "未识别到文字，可裁剪后重试或返回编辑。" : "拖动选择文字，⌘C 复制。细字可能漏识，可放大查看。"
+                canvas.window?.subtitle = selectionHint(view)
             } catch {
                 guard !Task.isCancelled else { return }
                 stop()
@@ -55,15 +54,21 @@ import ScreenPinMacPlatform
         }
     }
 
+    private func selectionHint(_ view: OCRViewState) -> String {
+        if status == .noText { return "没找到文字" }
+        if view.lines.contains(where: { $0.rect.height <= 20 }) { return "细字可能漏识，放大看看" }
+        return "拖选文字，⌘C 复制"
+    }
+
     private func message(_ error: ScreenPinError) -> String {
         switch error.code {
-        case .busy: "另一项识别仍在进行，请稍后重试。"
+        case .busy: "正在识别另一张图，稍后重试"
         case .timeout: "文字识别超时，请重试。"
-        case .resourceLimit: "图像超出识别预算，请裁剪后重试。"
+        case .resourceLimit: "图片太大，裁小一点再试"
         case .unsupported: "当前设备不支持文字识别。"
         case .staleRevision: "图像已更新，请重新识别。"
         case .cancelled: ""
-        default: "未能识别文字，请重试。"
+        default: "没能识别，再试一次"
         }
     }
 
@@ -199,12 +204,13 @@ import ScreenPinMacPlatform
     }
 
     private func runAnalysis(_ input: OCRSnapshot) async -> Result<LiveTextResult, ScreenPinError> {
+        let inline = (activeCanvas?.window as? EditorWindow)?.editorContent?.inline != nil
         let task = Task {
             @MainActor [queue, adapter] () -> Result<LiveTextResult, ScreenPinError> in
             do throws(ScreenPinError) {
                 return .success(
                     try await queue.analyze { () async throws(ScreenPinError) in
-                        try await adapter.recognize(input)
+                        try await adapter.recognize(input, inlineSelection: inline)
                     }
                 )
             } catch { return .failure(error) }

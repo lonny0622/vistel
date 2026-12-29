@@ -29,6 +29,11 @@
 		A00000000000000000000084 /* DocumentImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000026; };
 		A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000027; };
 		A00000000000000000000090 /* CaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A0; };
+		C8DDF53CFE64D83AB89820E1 /* FloatingToolbarLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F629B4CFC294BFAD5D78FBB; };
+		171744A38BCE25E5F15CA22F /* InlineEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75C311B9507B32C70CF049E; };
+		246107C995144CAE681B271B /* QuickCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EDFEBCEBA2626ECEB264D5; };
+		DBA274D7AC5A5633269B2862 /* SelectionGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B57856945A7FDD6668816439; };
+		E8B57379127E339EFF3909BA /* QuickSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56052D1C02E5176F16E99737; };
 		A00000000000000000000091 /* CaptureViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A1; };
 		A00000000000000000000092 /* SelectionOverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A2; };
 		A00000000000000000000093 /* SelectionContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A3; };
@@ -113,6 +118,11 @@
 		A00000000000000000000026 /* DocumentImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentImageFixture.swift; sourceTree = "<group>"; };
 		A00000000000000000000027 /* FrozenCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/FrozenCaptureTests.swift; sourceTree = "<group>"; };
 		A000000000000000000000A0 /* CaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/CaptureController.swift; sourceTree = "<group>"; };
+		0F629B4CFC294BFAD5D78FBB /* FloatingToolbarLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/FloatingToolbarLayout.swift; sourceTree = "<group>"; };
+		A75C311B9507B32C70CF049E /* InlineEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/InlineEditor.swift; sourceTree = "<group>"; };
+		C9EDFEBCEBA2626ECEB264D5 /* QuickCaptureSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/QuickCaptureSession.swift; sourceTree = "<group>"; };
+		B57856945A7FDD6668816439 /* SelectionGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionGesture.swift; sourceTree = "<group>"; };
+		56052D1C02E5176F16E99737 /* QuickSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/QuickSelectionView.swift; sourceTree = "<group>"; };
 		A000000000000000000000A1 /* CaptureViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/CaptureViewState.swift; sourceTree = "<group>"; };
 		A000000000000000000000A2 /* SelectionOverlayWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionOverlayWindow.swift; sourceTree = "<group>"; };
 		A000000000000000000000A3 /* SelectionContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionContentView.swift; sourceTree = "<group>"; };
@@ -230,6 +240,11 @@
 				A000000000000000000000A2 /* SelectionOverlayWindow.swift */,
 				A000000000000000000000A1 /* CaptureViewState.swift */,
 				A000000000000000000000A0 /* CaptureController.swift */,
+				0F629B4CFC294BFAD5D78FBB /* FloatingToolbarLayout.swift */,
+				A75C311B9507B32C70CF049E /* InlineEditor.swift */,
+				C9EDFEBCEBA2626ECEB264D5 /* QuickCaptureSession.swift */,
+				B57856945A7FDD6668816439 /* SelectionGesture.swift */,
+				56052D1C02E5176F16E99737 /* QuickSelectionView.swift */,
 				A0000000000000000000001F /* MainPanelController.swift */,
 				A0000000000000000000001E /* MainMenuBuilder.swift */,
 				A0000000000000000000001D /* SessionCoordinator.swift */,
@@ -355,6 +370,11 @@
 				A00000000000000000000092 /* SelectionOverlayWindow.swift in Sources */,
 				A00000000000000000000091 /* CaptureViewState.swift in Sources */,
 				A00000000000000000000090 /* CaptureController.swift in Sources */,
+				C8DDF53CFE64D83AB89820E1 /* FloatingToolbarLayout.swift in Sources */,
+				171744A38BCE25E5F15CA22F /* InlineEditor.swift in Sources */,
+				246107C995144CAE681B271B /* QuickCaptureSession.swift in Sources */,
+				DBA274D7AC5A5633269B2862 /* SelectionGesture.swift in Sources */,
+				E8B57379127E339EFF3909BA /* QuickSelectionView.swift in Sources */,
 				A00000000000000000000081 /* MainPanelController.swift in Sources */,
 				A00000000000000000000080 /* MainMenuBuilder.swift in Sources */,
 				A0000000000000000000000F /* SessionCoordinator.swift in Sources */,

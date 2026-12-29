@@ -4,6 +4,45 @@ import Testing
 
 @testable import ScreenPinImaging
 
+@Test func stitchNumberedListToleratesSmallEdgeRounding() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .list(edgeDelta: 0, numbered: true))
+    for (index, offset) in [19, 37, 55, 73].enumerated() {
+        let revision = UInt64(index + 1)
+        let content = StitchFixture.Content.list(
+            edgeDelta: index.isMultiple(of: 2) ? 2 : 0,
+            numbered: true
+        )
+        let candidate = try await fixture.propose(offset, sequence: revision + 1, content: content)
+        let expected = try PixelSize(width: 96, height: 120 + offset)
+        #expect(candidate.projectedSize == expected)
+        let result = try await fixture.engine.commit(candidate.id, expectedRevision: revision)
+        #expect(result == .committed(revision: revision + 1, size: expected))
+    }
+    let output = try await fixture.result()
+    let golden = fixture.rows(offset: 0, content: .list(edgeDelta: 0, numbered: true), length: 193)
+    // Exact number columns expose skipped rows or duplicated seams.
+    for row in 0..<193 {
+        let start = row * 96 * 4
+        #expect(output[start..<(start + 48 * 4)] == golden[start..<(start + 48 * 4)])
+    }
+    await fixture.end()
+}
+
+@Test func stitchListRejectsAmbiguityAndLargerEdgeChanges() async throws {
+    for numbered in [false, true] {
+        let fixture = try StitchFixture()
+        let first = StitchFixture.Content.list(edgeDelta: 0, numbered: numbered)
+        try await fixture.start(content: first)
+        let next = StitchFixture.Content.list(edgeDelta: numbered ? 3 : 2, numbered: numbered)
+        let candidate = try await fixture.propose(19, sequence: 2, content: next)
+        let result = try await fixture.engine.commit(candidate.id, expectedRevision: 1)
+        #expect(result == .rejected(.ambiguousAlignment))
+        #expect(try await fixture.result() == fixture.rows(offset: 0, content: first))
+        await fixture.end()
+    }
+}
+
 @Test func stitchKnownRowsPreserveOneHeaderAndLastFooter() async throws {
     let fixture = try StitchFixture()
     try await fixture.start(content: .fixed)

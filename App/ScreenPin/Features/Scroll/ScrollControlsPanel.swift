@@ -71,7 +71,7 @@ import ScreenPinMacPlatform
 
     @objc private func changedOption() {
         detail.stringValue =
-            chromeWheel.state == .on ? "使用系统滚轮，切窗可能误投。点自动后将鼠标停在网页选区。" : "请先点一下目标窗口，再选择开始方式。"
+            chromeWheel.state == .on ? "使用系统滚轮，切窗可能误投。点自动后将鼠标停在网页选区。" : "先点一下要滚动的窗口"
     }
 
     private func install(_ button: NSButton, title: String, at origin: CGPoint) {
@@ -112,7 +112,31 @@ import ScreenPinMacPlatform
         return false
     }
 
-    static func origin(avoiding area: CGRect, visible: CGRect) -> CGPoint? {
+    static func make(avoiding area: CGRect, visible: CGRect, inline: Bool) -> ScrollControlsPanel? {
+        let compact = CGSize(width: 540, height: 116)
+        if inline, let point = origin(avoiding: area, visible: visible, size: compact) {
+            let panel = ScrollControlsPanel(origin: point)
+            panel.setFrame(CGRect(origin: point, size: compact), display: false)
+            panel.preview.frame = CGRect(x: 10, y: 8, width: 105, height: 100)
+            panel.heading.frame = CGRect(x: 130, y: 82, width: 160, height: 24)
+            panel.height.frame = CGRect(x: 295, y: 84, width: 190, height: 20)
+            panel.detail.frame = CGRect(x: 130, y: 42, width: 218, height: 38)
+            panel.chromeWheel.frame = CGRect(x: 352, y: 52, width: 180, height: 22)
+            let buttons = [panel.primary, panel.manual, panel.finish, panel.discard]
+            for (index, button) in buttons.enumerated() {
+                button.frame = CGRect(x: 128 + index * 100, y: 8, width: 98, height: 32)
+            }
+            return panel
+        }
+        guard let point = origin(avoiding: area, visible: visible) else { return nil }
+        return ScrollControlsPanel(origin: point)
+    }
+
+    static func origin(
+        avoiding area: CGRect,
+        visible: CGRect,
+        size: CGSize = ScrollControlsPanel.size
+    ) -> CGPoint? {
         guard visible.width >= size.width, visible.height >= size.height else { return nil }
         let left = min(max(area.midX - size.width / 2, visible.minX), visible.maxX - size.width)
         let bottom = min(max(area.midY - size.height / 2, visible.minY), visible.maxY - size.height)
@@ -157,6 +181,7 @@ import ScreenPinMacPlatform
             )
             panel.isReleasedWhenClosed = false
             panel.ignoresMouseEvents = true
+            panel.setAccessibilityElement(false)
             panel.hidesOnDeactivate = false
             panel.hasShadow = false
             panel.level = .floating

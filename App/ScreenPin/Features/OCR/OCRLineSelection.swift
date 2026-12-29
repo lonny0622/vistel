@@ -49,13 +49,26 @@ struct OCRLineSelection {
     }
 
     var text: String {
-        let parts = spans.map { index, selection in
+        var result = ""
+        var previous: CGRect?
+        for (index, selection) in spans {
             let line = lines[index]
+            if let previous { result += Self.separator(previous, line.rect) }
             let lower = line.text.index(line.text.startIndex, offsetBy: selection.lowerBound)
             let upper = line.text.index(line.text.startIndex, offsetBy: selection.upperBound)
-            return String(line.text[lower..<upper])
+            result += line.text[lower..<upper]
+            previous = line.rect
         }
-        return parts.joined(separator: "\n")
+        return result
+    }
+
+    // Vision can return the list number and its label as separate observations.
+    static func separator(_ left: CGRect, _ right: CGRect) -> String {
+        let height = min(left.height, right.height)
+        let gap = right.minX - left.maxX
+        guard height > 0, abs(left.midY - right.midY) <= height / 2, gap >= 0, gap <= 2 * height
+        else { return "\n" }
+        return " "
     }
 
     var highlights: [CGRect] {

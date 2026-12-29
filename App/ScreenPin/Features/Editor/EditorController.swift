@@ -65,7 +65,9 @@ import UniformTypeIdentifiers
             return
         }
         if let mode = command.mode {
-            canvas.router.select(mode)
+            canvas.router.select(
+                window.editorContent?.inline != nil && canvas.router.mode == mode ? .select : mode
+            )
             return
         }
         if command == .undo || command == .redo {
@@ -94,7 +96,7 @@ import UniformTypeIdentifiers
         case .copyImage: copyImage(nil)
         case .savePNG: savePNG(nil)
         case .saveJPEG: saveJPEG(nil)
-        case .close: window.performClose(nil)
+        case .close: window.closeEditor()
         default: return
         }
     }
@@ -194,11 +196,11 @@ import UniformTypeIdentifiers
     @objc func copyImage(_ sender: Any?) {
         begin { (request: ImageExportRequest) async throws(ScreenPinError) in
             _ = try await self.output.copyImage(request)
-            self.window?.subtitle = "已复制图片"
+            self.window?.subtitle = "已复制"
         }
     }
 
-    @objc private func copyImageAndClose(_ sender: Any?) {
+    @objc func copyImageAndClose(_ sender: Any?) {
         begin { (request: ImageExportRequest) async throws(ScreenPinError) in
             _ = try await self.copyAndClose(request)
         }
@@ -258,7 +260,7 @@ import UniformTypeIdentifiers
         switch error.code {
         case .clipboardFailed: message = "剪贴板写入失败，请重试。"
         case .ioFailed: message = "保存失败，请检查磁盘空间和目录权限。"
-        case .resourceLimit: message = "图像超出当前可用的处理内存。"
+        case .resourceLimit: message = "图片太大，裁小一点再试"
         case .staleRevision: message = "图像已变更，请重新执行操作。"
         case .cancelled: return
         default: message = "未能输出图片。"

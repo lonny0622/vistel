@@ -45,11 +45,13 @@ flowchart TD
 <a id="lifecycle"></a>
 ## 三、会话与窗口生命周期
 
-采集会话状态为 `idle → selecting → capturing → ended`；文档视图另有 `editing ↔ pinned → closed` 状态，不占用采集会话。进入长截图先冻结选择，走 `preparing → awaitingTarget → running/paused → finalizing → finished`。最终图片交给 DocumentStore 后，长截图会话结束，结果继续在普通编辑器或贴图显示；不保留采集线程和滚动任务。静态截图也先把像素租约交给 DocumentStore，成功登记 document 所有者的编辑窗口后才结束采集会话；失败释放租约并留在可重试选择状态。endSession 只关闭 session 所有者窗口，不能顺带关闭已接收结果的 document 窗口，因此用户能保留旧图并再次截图。
+统一截图由 SessionCoordinator 在同一代次内持有 QuickCaptureSession。冻结背景只在会话内有效，锁定或调整选区时仅向 DocumentStore 交接裁图。InlineEditor 复用 EditorContentView，在目标屏内定位画布、悬浮栏和参数面板。重选或取消会关闭临时编辑视图。转贴图时先获取同文档的新 view，独立贴图不随截图会话结束。滚动子会话使用独立令牌，隐藏短图，完成时转移首屏标注，放弃退回短图。失焦、锁屏和取消沿用会话清理路径。就地编辑期间保留这一会话，不能再次启动截图。
+
+独立编辑窗口路径的采集会话状态为 `idle → selecting → capturing → ended`；文档视图另有 `editing ↔ pinned → closed` 状态，不占用采集会话。进入长截图先冻结选择，走 `preparing → awaitingTarget → running/paused → finalizing → finished`。最终图片交给 DocumentStore 后，长截图会话结束，结果继续在普通编辑器或贴图显示；不保留采集线程和滚动任务。静态截图也先把像素租约交给 DocumentStore，成功登记 document 所有者的编辑窗口后才结束采集会话；失败释放租约并留在可重试选择状态。endSession 只关闭 session 所有者窗口，不能顺带关闭已接收结果的 document 窗口，因此用户能保留旧图并再次截图。
 
 每次发起操作创建唯一 SessionID 和 generation。WindowCoordinator 持有强引用的窗口登记表，子项包含选择蒙层、尺寸标签、工具栏、放大镜、滚动控制与预览。完成、Esc、权限撤回、锁屏、显示器拔出、应用退出都走同一个幂等 `endSession`：先使 generation 失效，再取消任务、停止 SCStream/输入、撤销局部事件监听和跟踪区、退出该会话所拥有的 OCR、恢复光标，最后关闭登记的会话窗口并清空引用。异步晚到结果必须释放，不得重开窗口。
 
-Esc 优先退出当前子模式（文字编辑/拖拽预览/裁剪/OCR），再次 Esc 取消截图；长截图使用非激活控制条或临时 Ctrl+Option+P 暂停；目标应用在前台时不承诺捕获裸 Esc。局部 Esc 仅在 ScreenPin key window 有效。主编辑器或贴图只有显式关闭才释放文档视图，ViewToken 计数归零关闭 document owner；独立 checkout 的 operation/view 租约不被误回收。捕获过滤器排除 ScreenPin 整个应用，包含捕获后新创建的预览与控制窗，避免预览被递归采进画面。
+Esc 优先退出当前子模式（文字编辑/拖拽预览/裁剪/OCR），就地编辑时再按 Esc 重选，再按一次退出截图；长截图使用非激活控制条或临时 Ctrl+Option+P 暂停；目标应用在前台时不承诺捕获裸 Esc。局部 Esc 仅在 ScreenPin key window 有效。主编辑器或贴图只有显式关闭才释放文档视图，ViewToken 计数归零关闭 document owner；独立 checkout 的 operation/view 租约不被误回收。捕获过滤器排除 ScreenPin 整个应用，包含捕获后新创建的预览与控制窗，避免预览被递归采进画面。
 
 状态栏不设置 AppKit 的多行原生 tooltip；功能通过菜单呈现。工具栏提示采用视图内提示层，离开即消失、持续悬停最多 5 秒；菜单 tracking 和模态面板期间不创建全局提示窗。尺寸标签和放大镜附属选择蒙层，不做无所有者顶层面板。选字与长截图模式不展示放大镜。失去应用焦点不销毁贴图，但隐藏瞬时提示；截图会话遭 Space 切换或锁屏暂停/取消，不能继续自动输入。
 
@@ -87,5 +89,6 @@ Esc 优先退出当前子模式（文字编辑/拖拽预览/裁剪/OCR），再�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-28 | 区分就地编辑会话与独立文档，明确滚动和贴图交接 | P7-01 |
 | 2026-12-28 | 同步单实例、AppKit、临时暂停键与滚动投递职责 | ScreenPinApp、ScreenPinMacPlatform |
 | 2026-12-10 | 创建五模块设计，并按 Claude 修正 owner/token、焦点、捕获排除和恢复删除授权 | R01—R10；独立重写设计 |

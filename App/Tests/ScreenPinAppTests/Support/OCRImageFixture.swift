@@ -1,6 +1,8 @@
 import AppKit
 import XCTest
 
+@testable import ScreenPinApp
+
 @MainActor enum OCRImageFixture {
     static func page(height: Int, rows: [(Int, String)], fontSize: CGFloat = 30) throws -> CGImage {
         let context = try XCTUnwrap(
@@ -84,7 +86,11 @@ import XCTest
         let down = try mouse(.leftMouseDown, view.convert(start, to: nil), view)
         let hit = view.hitTest(view.convert(start, to: view.superview))
         XCTAssertNotNil(hit)
-        XCTAssertFalse(hit === view)
+        if let ocr = view as? OCRViewState, ocr.native == nil {
+            XCTAssertTrue(hit === view)
+        } else {
+            XCTAssertFalse(hit === view)
+        }
         try XCTSkipUnless(
             NSApp.isActive && window.isKeyWindow,
             "VisionKit requires foreground. Active \(NSApp.isActive), key \(window.isKeyWindow), policy \(NSApp.activationPolicy().rawValue)."

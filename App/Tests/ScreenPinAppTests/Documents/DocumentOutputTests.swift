@@ -24,6 +24,40 @@ final class DocumentOutputTests: XCTestCase {
         XCTAssertEqual(fixture.board.pasteboardItems?.first?.types, [.png])
     }
 
+    @MainActor func testInlineDoubleClickOnlyClosesAfterWrite() async throws {
+        let fixture = try makeFixture()
+        let target = try await fixture.openDocument()
+        try DocumentImageFixture.installInline(in: target.window)
+        let event = try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: .leftMouseDown,
+                location: CGPoint(x: 170, y: 330),
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: target.window.windowNumber,
+                context: nil,
+                eventNumber: 2,
+                clickCount: 2,
+                pressure: 1
+            )
+        )
+        fixture.clipboard.rejectsWrites = true
+        target.window.sendEvent(event)
+        let limit = ContinuousClock.now + .seconds(3)
+        while target.window.subtitle.isEmpty && ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(target.window.subtitle.contains("失败"))
+        XCTAssertTrue(target.window.isVisible)
+        fixture.clipboard.rejectsWrites = false
+        target.window.sendEvent(event)
+        while target.window.isVisible && ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertFalse(target.window.isVisible)
+        XCTAssertNotNil(fixture.board.data(forType: .png))
+    }
+
     @MainActor func testCopyAndCloseClosesOnlyTheExportedViewAndKeepsPNG() async throws {
         let fixture = try makeFixture()
         let target = try await fixture.openDocument()

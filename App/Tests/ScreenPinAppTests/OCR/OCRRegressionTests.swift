@@ -16,7 +16,7 @@ import XCTest
         empty.editor.perform(.ocr)
         await empty.editor.ocr?.presentation?.value
         XCTAssertEqual(empty.editor.ocr?.status, .noText)
-        XCTAssertTrue(empty.window.subtitle.contains("未识别到文字"))
+        XCTAssertTrue(empty.window.subtitle.contains("没找到文字"))
         empty.editor.perform(.pen)
         XCTAssertEqual(empty.window.editorContent?.canvas.router.mode, .pen)
         XCTAssertNil(empty.editor.ocr?.view)

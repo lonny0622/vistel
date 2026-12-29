@@ -7,6 +7,15 @@ import XCTest
 @testable import ScreenPinImaging
 
 final class OCRMappingTests: XCTestCase {
+    func testCopyKeepsListNumberWithTextButSeparatesRowsAndDistantColumns() {
+        let number = CGRect(x: 8, y: 10, width: 30, height: 20)
+        let label = CGRect(x: 64, y: 8, width: 180, height: 24)
+        XCTAssertEqual(OCRLineSelection.separator(number, label), " ")
+        XCTAssertEqual(OCRLineSelection.separator(number, label.offsetBy(dx: 0, dy: 28)), "\n")
+        XCTAssertEqual(OCRLineSelection.separator(number, label.offsetBy(dx: 80, dy: 0)), "\n")
+        XCTAssertEqual(OCRLineSelection.separator(label, number), "\n")
+    }
+
     @MainActor func testNativeOverlayUsesFlattenedRevisionAndCrop() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

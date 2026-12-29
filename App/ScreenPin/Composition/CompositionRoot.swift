@@ -5,8 +5,8 @@ import ScreenPinImaging
 import ScreenPinMacPlatform
 
 @MainActor final class CompositionRoot {
-    private let images: ImagePipeline
-    private let documents: DocumentStore
+    let images: ImagePipeline
+    let documents: DocumentStore
     let settings: SettingsController
     let output: ExportService
     let capture: any CapturePort
@@ -49,6 +49,43 @@ import ScreenPinMacPlatform
             documents: documents,
             images: images
         )
+    }
+
+    func quickCapture(_ space: CaptureSpace, token: SessionToken) async throws(ScreenPinError) {
+        do throws(ScreenPinError) {
+            let windows = try await capture.captureWindows(in: space)
+            let frozen = try await capture.captureFrozenDisplay(in: space, token: token)
+            let image = try await images.presentationCGImage(frozen.image)
+            guard !Task.isCancelled else {
+                throw ScreenPinError(.cancelled, operation: "quickCapture")
+            }
+            let desktop = QuickSelectionView.Desktop(
+                image: NSImage(cgImage: image, size: .zero),
+                space: space,
+                windows: windows
+            )
+            let session = QuickCaptureSession(root: self, frame: frozen, desktop: desktop)
+            try await session.run()
+        } catch {
+            await images.releaseAll(owner: .session(token))
+            throw error
+        }
+        await images.releaseAll(owner: .session(token))
+    }
+
+    func inlineScroll(_ request: ScrollRequest) throws(ScreenPinError) -> ScrollController {
+        guard let capture = capture as? ScreenCaptureService, scrolling == nil else {
+            throw ScreenPinError(.unsupported, operation: "inlineScroll")
+        }
+        return try makeScrollController(capture: capture, request: request)
+    }
+
+    func runInlineScroll(_ controller: ScrollController, reference: CGImage)
+        async throws(ScreenPinError) -> DocumentHandle
+    {
+        scrolling = controller
+        defer { scrolling = nil }
+        return try await controller.run(reference: reference)
     }
 
     /// Transfer a fresh session's frozen display pixels to a document window.

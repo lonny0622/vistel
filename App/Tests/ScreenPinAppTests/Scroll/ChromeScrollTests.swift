@@ -102,7 +102,7 @@ final class ChromeScrollTests: XCTestCase {
                 $0 as? ScrollControlsPanel
             }.first
         )
-        try await wait { panel.heading.stringValue == "从当前起点向下截取" }
+        try await wait { panel.heading.stringValue == "长截图" }
         _ = try await fixture.read()
         panel.manual.performClick(nil)
         let height = "已拼 \(Int(request.region.pixels.height)) px"

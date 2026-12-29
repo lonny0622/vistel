@@ -7,6 +7,22 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ScrollOutputTests: XCTestCase {
+    @MainActor func testInlineTargetAlreadyFocusedWhenControlsAppear() async throws {
+        let trial = try ScrollPanelFixture()
+        let area = ScrollControlsPanel.frame(for: trial.request.region)
+        trial.controller.manualTarget = 42_424
+        trial.controller.selectionPointer = { CGPoint(x: area.midX, y: area.midY) }
+        let task = Task { try await trial.controller.run(reference: trial.reference) }
+        defer { task.cancel() }
+        let panel = try await trial.panel()
+        try await trial.wait { panel.height.stringValue == "已拼 24 px" }
+        XCTAssertEqual(panel.heading.stringValue, "向下滚动")
+        XCTAssertEqual(panel.chromeWheel.state, .off)
+        panel.discard.performClick(nil)
+        _ = await task.result
+        XCTAssertEqual(trial.registry.count, 0)
+    }
+
     @MainActor func testStitchedDocumentContextMenuHandlesFailureRevisionRaceAndClose() async throws
     {
         let fixture = try DocumentOutputFixture(diskFull: false)

@@ -26,7 +26,9 @@ import VisionKit
 
     public init(images: ImagePipeline) { self.images = images }
 
-    public func recognize(_ snapshot: OCRSnapshot) async throws(ScreenPinError) -> LiveTextResult {
+    public func recognize(_ snapshot: OCRSnapshot, inlineSelection: Bool = false)
+        async throws(ScreenPinError) -> LiveTextResult
+    {
         let owner = LeaseOwner.operation(OperationID())
         let source = try await images.retain(snapshot.image.leaseID, owner: owner)
         do throws(ScreenPinError) {
@@ -35,7 +37,7 @@ import VisionKit
                 return LiveTextResult(lines: [])
             }
             let image = try await images.presentationCGImage(source)
-            let result = try await analyze(image, owner: owner)
+            let result = try await analyze(image, owner: owner, inlineSelection: inlineSelection)
             await images.releaseAll(owner: owner)
             return result
         } catch {
@@ -44,10 +46,10 @@ import VisionKit
         }
     }
 
-    private func analyze(_ image: CGImage, owner: LeaseOwner) async throws(ScreenPinError)
-        -> LiveTextResult
+    private func analyze(_ image: CGImage, owner: LeaseOwner, inlineSelection: Bool)
+        async throws(ScreenPinError) -> LiveTextResult
     {
-        if max(image.width, image.height) <= Limits.maxLiveTextEdge,
+        if !inlineSelection, max(image.width, image.height) <= Limits.maxLiveTextEdge,
             image.width * image.height <= Limits.maxOCRPixels, ImageAnalyzer.isSupported
         {
             do {
@@ -61,7 +63,12 @@ import VisionKit
                 if Task.isCancelled { throw ScreenPinError(.cancelled, operation: "liveText") }
             }
         }
-        let lines = try await TiledTextRecognizer.recognize(image, images: images, owner: owner)
+        let lines = try await TiledTextRecognizer.recognize(
+            image,
+            images: images,
+            owner: owner,
+            refineEnglish: inlineSelection
+        )
         return LiveTextResult(lines: lines)
     }
 }

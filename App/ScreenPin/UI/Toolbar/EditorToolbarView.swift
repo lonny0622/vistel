@@ -4,6 +4,39 @@ import AppKit
     private let more = NSButton()
     private(set) var buttons: [ToolbarAction: NSButton] = [:]
     var invoke: ((ToolbarAction) -> Void)?
+    var floating = false {
+        didSet {
+            guard floating else { return }
+            FloatingToolbarLayout.style(self)
+            let grip = NSImageView(
+                image: NSImage(
+                    systemSymbolName: "circle.grid.2x2.fill",
+                    accessibilityDescription: "拖动工具栏"
+                ) ?? NSImage()
+            )
+            grip.frame = CGRect(x: 5, y: 14, width: 14, height: 20)
+            grip.contentTintColor = .secondaryLabelColor
+            addSubview(grip)
+            for button in Array(buttons.values) + [more] {
+                button.isBordered = false
+                button.refusesFirstResponder = true
+                button.contentTintColor = .labelColor
+            }
+            refresh()
+            needsLayout = true
+        }
+    }
+    var moveBar: ((CGPoint) -> Void)?
+    private var anchor: CGPoint?
+    override func mouseDown(with event: NSEvent) {
+        anchor = convert(event.locationInWindow, from: nil)
+    }
+    override func mouseDragged(with event: NSEvent) {
+        guard let anchor else { return }
+        let point = event.locationInWindow
+        moveBar?(CGPoint(x: point.x - anchor.x, y: point.y - anchor.y))
+    }
+
     private var visibleCount = -1
     private var state = ToolbarViewState()
     private static let step: CGFloat = 34
@@ -79,6 +112,14 @@ import AppKit
             button.contentTintColor = active ? .controlAccentColor : .labelColor
             button.layer?.backgroundColor =
                 active ? NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor : nil
+            if floating && action == .copyImage {
+                button.layer?.backgroundColor = NSColor.systemBlue.cgColor
+                button.contentTintColor = .white
+                button.attributedTitle = NSAttributedString(
+                    string: " 复制",
+                    attributes: [.foregroundColor: NSColor.white]
+                )
+            }
         }
     }
 
@@ -89,6 +130,10 @@ import AppKit
 
     override func layout() {
         super.layout()
+        if floating {
+            FloatingToolbarLayout.layout(buttons, more: more, bounds: bounds)
+            return
+        }
         let actions = ToolbarAction.allCases.filter { $0 != .close }
         let capacity = max(0, Int((bounds.width - 16) / Self.step) - 1)
         more.isHidden = capacity >= actions.count
