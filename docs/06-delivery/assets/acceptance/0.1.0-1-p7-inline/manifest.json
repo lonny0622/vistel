@@ -3234,5 +3234,556 @@
       }
     },
     "limits": "独立探针的高峰随样图内容和绘制方式变化，不能推广到其他图片和设备。系统高水位不等于应用图像预算。实验通道转换未进入生产代码。P7-02 保留原待测范围。"
+  },
+  "ocr_tile_conversion": {
+    "date": "2026-12-29",
+    "base_commit": "21b54394cf15946e721899b3ee748fcdd3d1847d",
+    "task": "P7-02 · R04 / A04、A05",
+    "status": "本机部分验证，延期项未变",
+    "environment": "M4、16 GiB、macOS 27.3、单屏 2×，固定开发签名、Debug。未改系统设置，未使用外部模型。",
+    "quality_inputs_sha256": "35004ff4d65866b8049ff81075e7f7554d13bb1c16097c7ccc9e8feebbc07ea6",
+    "change": "就地大图通过 Accelerate vImage 按实际行跨度从已计费的预乘 RGBA8 快照分块写入 BGRA，沿用原预留、识别参数、重叠和坐标。小图首轮及放大复核功能保持不变。无额外等待。",
+    "commands": [
+      "python3 -B scripts/check_docs.py；python3 -B scripts/check_quality.py --require-production；python3 -B scripts/run_sdk_probe.py；xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "固定签名 build-for-testing 和 test-without-building，添加 SCREENPIN_BENCHMARK 编译条件。PerformanceTrialTests/testMemory 设置 SCREENPIN_BENCHMARK=inline，testSelectedBenchmark 设置 inlineOCR。签名专项运行 ImageAnalysisQueueTests、OCRMappingTests、OCRModeTests、OCRRegressionTests、OCRSelectionTests。",
+      "本地根 local-results/inline。original、candidate 及各自的 -wide 副本仅在测试中增加计时、结果摘要、轮数及样图尺寸参数。生产源码已分别按基线提交和工作树逐文件核实。每个 run 自成新进程，日志在副本下 <run>/log。opt-final 使用工作区原测试。",
+      "用 xcrun swiftc -parse-as-library -target arm64-apple-macos14.4 分别链接两个签名构建产生的 ScreenPin*.o，对同一 replay.swift 执行独立回放。直接调用 LiveTextImageAdapter.recognize(inlineSelection: true)，无窗口、无模拟输入。"
+    ],
+    "signed": {
+      "method": "standard 与 repeat 为 2000×1000 图、12 次文字绘制。dense 用相同尺寸和 105 次文字绘制。wide、wide_reverse 为 3584×1024、105 次绘制，超出画布的内容裁掉。每组预热 5 轮，随后 100 轮或宽图 50 轮。宽图首组和部分常规对照期间有独立编译，反向宽图复验无同时编译。全部计时含触发识别至选字视图完成显示。每次关窗检查窗口、计费、租约和队列，静置 3 秒后弱引用清零。",
+      "fields": "peak 为进程物理高水位，含启动和预热。ms 为识别耗时，phys、rss 为关闭后物理占用、驻留 MiB，数组顺序为中位数、p95、最大。idle 为静置 3 秒物理占用。volatile 为可回收账目最大值。text 为结果数和文字 UTF-8 字节数。digest 对自造样例的文本、行框及光标位置取摘要，所有轮次逐组一致。",
+      "test_sources_sha256": {
+        "original": {
+          "TrialHarness.swift": "151db6d2f472bbcdcdc01c4056f169926c0ec65e0095ec4ba7484eae573f3771",
+          "PerformanceTrialTests.swift": "b9710ae41b4c1eef59cc8db898f95264579a6ab3f70cefe43f0dd1058bdcbb5d"
+        },
+        "original-wide": {
+          "TrialHarness.swift": "41be5f0a5482ddc7e5b88284f6e126d3cd18eb707f6fae2c2157d734d54fdce7",
+          "PerformanceTrialTests.swift": "b9710ae41b4c1eef59cc8db898f95264579a6ab3f70cefe43f0dd1058bdcbb5d"
+        }
+      },
+      "runs": {
+        "standard": {
+          "before": {
+            "n": 100,
+            "peak": 319.33,
+            "ms": [
+              226.05,
+              230.35,
+              241.63
+            ],
+            "phys": [
+              200.7,
+              209.75,
+              232.59
+            ],
+            "idle": 140.55,
+            "rss": [
+              213.84,
+              246.77,
+              247.42
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532127693833000",
+            "sha256": "11b04626bfb35697f9dd452eadfaa8ceb12ee5e529f947a0d550483ceae5d3ef",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          },
+          "after": {
+            "n": 100,
+            "peak": 320.39,
+            "ms": [
+              225.1,
+              229.24,
+              232.72
+            ],
+            "phys": [
+              196.94,
+              224.13,
+              232.99
+            ],
+            "idle": 166.3,
+            "rss": [
+              226.3,
+              259.86,
+              266.22
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532184346465000",
+            "sha256": "89233a9aa06825775192f38ca3e2fec5d384eceac318d8890718b7f28197d8af",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          }
+        },
+        "repeat": {
+          "before": {
+            "n": 100,
+            "peak": 319.77,
+            "ms": [
+              226.1,
+              230.04,
+              259.06
+            ],
+            "phys": [
+              200.13,
+              210.05,
+              211.42
+            ],
+            "idle": 167.11,
+            "rss": [
+              216.95,
+              249.89,
+              250.16
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532298296435000",
+            "sha256": "7f34ab4b927d22c60759e4be799be9ca02c488b7eb45ebc4e2efd58d000d9260",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          },
+          "after": {
+            "n": 100,
+            "peak": 313.66,
+            "ms": [
+              224.84,
+              228.71,
+              232.02
+            ],
+            "phys": [
+              187.31,
+              215.39,
+              217.64
+            ],
+            "idle": 157.83,
+            "rss": [
+              210.38,
+              242.03,
+              242.86
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532333194929000",
+            "sha256": "eee586118e56ea275bbdf928fb5b6d48f3f9966720407c24538658b9725784c8",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          }
+        },
+        "dense": {
+          "before": {
+            "n": 100,
+            "peak": 314.8,
+            "ms": [
+              289.76,
+              325.3,
+              331.17
+            ],
+            "phys": [
+              209.46,
+              222.34,
+              230.39
+            ],
+            "idle": 181.06,
+            "rss": [
+              199.84,
+              238.52,
+              243.28
+            ],
+            "volatile": 15.27,
+            "text": [
+              [
+                50,
+                807
+              ]
+            ],
+            "run": "inline-1798532255984531000",
+            "sha256": "d05b2fd781fdcfe2ba53e1b77772badcdd648167e7f7ccf47227fb482357ce0e",
+            "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32"
+          },
+          "after": {
+            "n": 100,
+            "peak": 315.61,
+            "ms": [
+              255.04,
+              272.31,
+              310.63
+            ],
+            "phys": [
+              189.29,
+              207.36,
+              214.38
+            ],
+            "idle": 151.52,
+            "rss": [
+              211.62,
+              219.23,
+              253.86
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                50,
+                807
+              ]
+            ],
+            "run": "inline-1798532218439365000",
+            "sha256": "77707eb574214a4c49c8f70fa564e6d237a9d18a6b50c0f7991e4599408b6f15",
+            "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32"
+          }
+        },
+        "wide": {
+          "before": {
+            "n": 50,
+            "peak": 352.72,
+            "ms": [
+              231.43,
+              280.24,
+              315.17
+            ],
+            "phys": [
+              225.56,
+              249.06,
+              251.55
+            ],
+            "idle": 195.92,
+            "rss": [
+              247.51,
+              288.98,
+              290.44
+            ],
+            "volatile": 43.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532368474873000",
+            "sha256": "4fdf2cff90bbcaaf7e8c238f2093f9fb4f719930ab16bddebf1e4937453986ef",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          },
+          "after": {
+            "n": 50,
+            "peak": 341.0,
+            "ms": [
+              227.63,
+              240.3,
+              269.97
+            ],
+            "phys": [
+              225.36,
+              249.27,
+              253.91
+            ],
+            "idle": 184.39,
+            "rss": [
+              231.91,
+              261.09,
+              263.42
+            ],
+            "volatile": 28.0,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532390217823000",
+            "sha256": "0adef5ea49d6175738644430ff12108cb1ea6c26f8614dad5609ec8717124227",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          }
+        },
+        "wide_reverse": {
+          "before": {
+            "n": 50,
+            "peak": 353.52,
+            "ms": [
+              226.24,
+              230.43,
+              233.24
+            ],
+            "phys": [
+              226.37,
+              246.97,
+              252.55
+            ],
+            "idle": 186.02,
+            "rss": [
+              257.47,
+              288.89,
+              291.52
+            ],
+            "volatile": 43.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532646880401000",
+            "sha256": "b486356c42e92447647166e0897ed0822e7a426bce271f8b0b4d6ba277ec3b8f",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          },
+          "after": {
+            "n": 50,
+            "peak": 313.99,
+            "ms": [
+              223.42,
+              231.97,
+              247.62
+            ],
+            "phys": [
+              237.07,
+              258.09,
+              263.39
+            ],
+            "idle": 185.42,
+            "rss": [
+              252.44,
+              283.69,
+              286.75
+            ],
+            "volatile": 29.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532624510493000",
+            "sha256": "ab486d43732201889504e269f06c73b7ae9da95b3d58bf3872325f357a533332",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          }
+        }
+      }
+    },
+    "isolated": {
+      "method": "与 dense 相同的高密度文字样图，固定 sRGB 源图，每轮独立导入。每组预热 5 轮后计 50 轮，计时范围仅为识别方法。顺序先旧后新，再先新后旧。第一轮原版首次调用迟缓，冷启动不纳入预热后 p95。独立进程与签名应用的高水位不能互换。",
+      "source_sha256": "a01bfa545249bf6e40ea644cb6794ad450ac489b628c282c5159f6ad0059b62f",
+      "first": {
+        "before": {
+          "peak": 405.64,
+          "phys": [
+            341.21,
+            363.64,
+            363.67
+          ],
+          "idle": 357.97,
+          "ms": [
+            230.94,
+            235.4,
+            239.3
+          ],
+          "first_ms": 14235.22,
+          "used_heap_mib": [
+            36.02,
+            308.06
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "0afdb39af49059a39181b17e675e093de839f932270131906db6f96276118e48"
+        },
+        "after": {
+          "peak": 131.47,
+          "phys": [
+            70.03,
+            77.17,
+            80.53
+          ],
+          "idle": 61.99,
+          "ms": [
+            229.29,
+            234.01,
+            234.47
+          ],
+          "first_ms": 325.54,
+          "used_heap_mib": [
+            28.3,
+            28.34
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "b275c3d5d0f716659e4b493f76ea4d97cd421c2e8c6919603516ded1b9725b77"
+        }
+      },
+      "reverse": {
+        "before": {
+          "peak": 402.09,
+          "phys": [
+            346.27,
+            360.11,
+            360.14
+          ],
+          "idle": 338.36,
+          "ms": [
+            229.0,
+            234.76,
+            236.28
+          ],
+          "first_ms": 327.31,
+          "used_heap_mib": [
+            35.98,
+            306.73
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "8d98eadce22ad76ffd12ffa1d179747ae9e279d22a3cd6dac0e27e542e59a7f4"
+        },
+        "after": {
+          "peak": 132.14,
+          "phys": [
+            71.4,
+            81.17,
+            81.22
+          ],
+          "idle": 62.33,
+          "ms": [
+            227.5,
+            231.44,
+            234.35
+          ],
+          "first_ms": 322.28,
+          "used_heap_mib": [
+            28.3,
+            28.38
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "1fb2ed3900750b234824b37dd18e45a44d47c37d70b1513fc702c8a487956be5"
+        }
+      }
+    },
+    "workspace": {
+      "memory": {
+        "run": "inline-1798532458437304000",
+        "sha256": "a0892a227e2fbd050998bc0498f934c37697712ff44deb7ce1c564e6dff8ca56",
+        "peak": 322.41,
+        "phys": [
+          195.62,
+          194.76,
+          205.03,
+          165.34
+        ],
+        "rss": [
+          208.41,
+          207.96,
+          242.92,
+          207.97
+        ]
+      },
+      "timing": {
+        "run": "inlineOCR-1798532492541061000",
+        "sha256": "8e104db0e7c5672eb83769c541756bc648e208dfe558c8ab96f20f44bfc20a5d",
+        "ocr": [
+          226.192,
+          230.109,
+          232.094
+        ],
+        "ocr_cancel": [
+          0.76,
+          0.871,
+          1.017
+        ]
+      },
+      "fields": "phys 与 rss 为关闭后首末十轮中位数、最大值及静置值，单位 MiB。时间为 30 轮预热后样本的中位数、p95、最大值，单位 ms。"
+    },
+    "checks": {
+      "host": [
+        100,
+        2,
+        0
+      ],
+      "signed": [
+        25,
+        2,
+        0
+      ],
+      "counts": "用例总数、跳过数、失败数。首轮跳过原生窗口与就地各一项三行拖选，测试宿主未在前台。",
+      "existing_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "swiftpm": 104,
+      "foreground": [
+        2,
+        2,
+        0
+      ],
+      "logs_sha256": {
+        "swift.log": "86020d7c32ec0c4a29fa09d90b98ff6d6c15105caf7da5f1f5477e045bd9d97f",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "quality.json": "247926540810199ef2755ae990c66f486f5eb4b6f57911ec72c938ffbc0c1dd1",
+        "signed.log": "5bbae2bd68f5594b3b5f0c467028b0bdbf43b21a6c30555541e80e2aadf54216",
+        "foreground.log": "087cf4ac6bedb2b5afbe8c82914e79f319cf2d4f8534c310091e88d67e66746a",
+        "build.log": "6da4f1f1cf0cda1e33e1189cc44966d65acbef38b322f1607d924f9c0fb87b4f",
+        "signed-build.log": "aa1c50d014b4190e522a6ca52b8b9897891e4d28fba3145a72df25a6d40f297f",
+        "screen-recording.txt": "9740d8e59518ace764bcad72f0657a6974a7c2b2a597692dba3b3c6ad11088ab",
+        "scroll-access.txt": "09543605c0dc4f0cbc9edcfe9518513736e82f6bff2684984e9acdbc68176abc"
+      },
+      "foreground_note": "仅前置同一签名宿主重测两个拖选用例，仍被跳过。随后 CGSession 报告锁定，前台为 loginwindow。没有解锁、绕过焦点检查或归为通过。日志出现 MDB_MAP_FULL 与布局重入提示，另有 3 条历史探针告警。"
+    },
+    "limits": "常规 2 Mpx 宿主的物理峰值在不同进程间有涨有跌。未承诺全场景节省比例或冷启动改善。其他硬件、长时间实际使用及历史延期项仍待测。",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "backup": "local-results/inline/signed.6ptsdt1p/previous.app",
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "bb09794c32ab7b9a0a7929db9eb1419fa00578c9bba824fdf3c1ea820fda28bf",
+      "permissions": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=false\ndirected_events_allowed=false"
+      ],
+      "launch_services": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=true",
+        "directed_events_allowed=true"
+      ],
+      "note": "直接执行预检和 Launch Services 正常路径分开记录。正常启动三项均允许，原路径已恢复运行。"
+    },
+    "trials": "候选筛查在独立副本执行。未采用固定计算设备、后台识别、非 IOSurface 存储及改变窗口动画的实验。直接包装 RGBA 的试验未创建选字视图，未计作通过。未更改检查阈值或授权。"
   }
 }

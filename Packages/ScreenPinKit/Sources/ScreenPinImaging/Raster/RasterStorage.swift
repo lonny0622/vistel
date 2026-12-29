@@ -1,9 +1,10 @@
+import Accelerate
 import CoreGraphics
 import Foundation
 import ScreenPinCore
 
-struct RasterStorage {
-    let image: CGImage
+package struct RasterStorage: Sendable {
+    package let image: CGImage
     let rows: Data
     let size: PixelSize
     let byteCount: UInt64
@@ -77,6 +78,38 @@ struct RasterStorage {
 }
 
 extension RasterStorage {
+    /// Copy a top-left tile into the caller's locked buffer. Both layouts use premultiplied sRGB.
+    package func copyBGRA(
+        tile: CGRect,
+        into destination: UnsafeMutableRawBufferPointer,
+        bytesPerRow: Int
+    ) -> Bool {
+        let bounds = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        guard !tile.isEmpty, tile == tile.integral, bounds.contains(tile),
+            bytesPerRow >= Int(tile.width) * 4, destination.count / bytesPerRow >= Int(tile.height),
+            let output = destination.baseAddress
+        else { return false }
+        let offset = Int(tile.minY) * image.bytesPerRow + Int(tile.minX) * 4
+        return rows.withUnsafeBytes { bytes in
+            guard let start = bytes.baseAddress else { return false }
+            // vImage's source pointer is mutable in the C API but this operation only reads it.
+            var source = vImage_Buffer(
+                data: UnsafeMutableRawPointer(mutating: start.advanced(by: offset)),
+                height: vImagePixelCount(tile.height),
+                width: vImagePixelCount(tile.width),
+                rowBytes: image.bytesPerRow
+            )
+            var target = vImage_Buffer(
+                data: output,
+                height: source.height,
+                width: source.width,
+                rowBytes: bytesPerRow
+            )
+            return vImagePermuteChannels_ARGB8888(&source, &target, [2, 1, 0, 3], 0)
+                == kvImageNoError
+        }
+    }
+
     /// Compare every RGBA byte, ignoring row padding. Never classify by sampling.
     var isUniform: Bool {
         rows.withUnsafeBytes { buffer in

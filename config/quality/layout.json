@@ -297,6 +297,7 @@
         "Foundation",
         "ScreenPinCore",
         "ScreenPinApplication",
+        "Accelerate",
         "CoreGraphics",
         "CoreText",
         "ImageIO",
@@ -472,6 +473,7 @@
     "relative_depth_error": 4
   },
   "sdk_modules": [
+    "Accelerate",
     "Darwin",
     "AppKit",
     "ApplicationServices",

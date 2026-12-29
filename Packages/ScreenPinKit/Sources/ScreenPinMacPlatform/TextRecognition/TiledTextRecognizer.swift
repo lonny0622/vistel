@@ -14,11 +14,12 @@ public struct RecognizedLine: Sendable {
 /// Original-pixel coordinates with a top-left origin. The core owns centers, overlap only supplies context.
 enum TiledTextRecognizer {
     static func recognize(
-        _ image: CGImage,
+        _ raster: RasterStorage,
         images: ImagePipeline,
         owner: LeaseOwner,
         inlineSelection: Bool = false
     ) async throws(ScreenPinError) -> [RecognizedLine] {
+        let image = raster.image
         var lines: [RecognizedLine] = []
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         // Preserve the CGImage first pass on small inputs for mixed-script accuracy.
@@ -40,7 +41,7 @@ enum TiledTextRecognizer {
                 let charge = try await images.reserveBytes(bytes, owner: owner)
                 let review = inlineSelection && core == bounds
                 let result = autoreleasepool {
-                    read(image, area: (core, tile), buffer: buffer, reviewEnglish: review)
+                    read(raster, area: (core, tile), buffer: buffer, reviewEnglish: review)
                 }
                 await images.release(charge.leaseID)
                 lines.append(contentsOf: try result.get())
@@ -59,22 +60,22 @@ enum TiledTextRecognizer {
     }
 
     private static func read(
-        _ image: CGImage,
+        _ raster: RasterStorage,
         area: (core: CGRect, tile: CGRect),
         buffer: VisionBuffer?,
         reviewEnglish: Bool
     ) -> Result<[RecognizedLine], ScreenPinError> {
         let (core, tile) = area
-        guard let crop = image.cropping(to: tile) else {
-            return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
-        }
         let handler: VNImageRequestHandler
         if let buffer {
-            guard let prepared = buffer.handler(for: crop) else {
+            guard let prepared = buffer.handler(for: raster, tile: tile) else {
                 return .failure(ScreenPinError(.resourceLimit, operation: "visionBuffer"))
             }
             handler = prepared
         } else {
+            guard let crop = raster.image.cropping(to: tile) else {
+                return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
+            }
             handler = VNImageRequestHandler(cgImage: crop, orientation: .up)
         }
         let first = analyze(handler, core: core, tile: tile, languages: ["zh-Hans", "en-US"])
@@ -246,37 +247,51 @@ private struct VisionBuffer {
         return UInt64((stride * height + 16383) & ~16383)
     }
 
-    func handler(for image: CGImage) -> VNImageRequestHandler? {
+    func handler(for raster: RasterStorage, tile: CGRect) -> VNImageRequestHandler? {
+        makeHandler { data, stride in raster.copyBGRA(tile: tile, into: data, bytesPerRow: stride) }
+    }
+
+    private func makeHandler(fill: (UnsafeMutableRawBufferPointer, Int) -> Bool)
+        -> VNImageRequestHandler?
+    {
         var pixels: CVPixelBuffer?
         let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary
         let format = kCVPixelFormatType_32BGRA
         let status = CVPixelBufferCreate(nil, width, height, format, attributes, &pixels)
-        guard status == kCVReturnSuccess, let pixels,
-            CVPixelBufferGetDataSize(pixels) <= reservation,
-            CVPixelBufferGetBytesPerRow(pixels) * height <= reservation, draw(image, into: pixels)
+        guard status == kCVReturnSuccess, let pixels else { return nil }
+        let stride = CVPixelBufferGetBytesPerRow(pixels)
+        let length = CVPixelBufferGetDataSize(pixels)
+        guard length <= reservation, stride >= width * 4, length / stride >= height,
+            CVPixelBufferLockBaseAddress(pixels, []) == kCVReturnSuccess
         else { return nil }
+        let ready =
+            CVPixelBufferGetBaseAddress(pixels).map { address in
+                fill(UnsafeMutableRawBufferPointer(start: address, count: length), stride)
+            } ?? false
+        guard CVPixelBufferUnlockBaseAddress(pixels, []) == kCVReturnSuccess, ready else {
+            return nil
+        }
         return VNImageRequestHandler(cvPixelBuffer: pixels, orientation: .up)
     }
 
-    private func draw(_ image: CGImage, into pixels: CVPixelBuffer) -> Bool {
-        guard CVPixelBufferLockBaseAddress(pixels, []) == kCVReturnSuccess else { return false }
-        defer { CVPixelBufferUnlockBaseAddress(pixels, []) }
-        guard let data = CVPixelBufferGetBaseAddress(pixels),
-            let space = CGColorSpace(name: CGColorSpace.sRGB),
-            let context = CGContext(
-                data: data,
-                width: width,
-                height: height,
-                bitsPerComponent: 8,
-                bytesPerRow: CVPixelBufferGetBytesPerRow(pixels),
-                space: space,
-                bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue
-                    | CGImageAlphaInfo.premultipliedFirst.rawValue
-            )
-        else { return false }
-        if width != image.width { context.interpolationQuality = .high }
-        context.setBlendMode(.copy)
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        return true
+    func handler(for image: CGImage) -> VNImageRequestHandler? {
+        makeHandler { storage, stride in
+            guard let data = storage.baseAddress, let space = CGColorSpace(name: CGColorSpace.sRGB),
+                let context = CGContext(
+                    data: data,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: stride,
+                    space: space,
+                    bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue
+                        | CGImageAlphaInfo.premultipliedFirst.rawValue
+                )
+            else { return false }
+            context.interpolationQuality = .high
+            context.setBlendMode(.copy)
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
     }
 }
