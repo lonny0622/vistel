@@ -6,6 +6,51 @@ import XCTest
 @testable import ScreenPinApp
 
 @MainActor final class OCRModeTests: XCTestCase {
+    func testReusedNativeViewDoesNotShareSelectionsOrRespondToOldController() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let first = try await nativeText("Original document", fixture: fixture)
+        let other = try await nativeText("Another window", fixture: fixture)
+        let original = try XCTUnwrap(first.view?.subviews.first)
+        XCTAssertFalse(original === other.view?.subviews.first)
+        let stale = try XCTUnwrap(first.view?.native)
+        stale.selectAllText()
+        XCTAssertTrue(stale.selectedText.contains("Original"))
+        first.stop()
+        XCTAssertNil(original.superview)
+        XCTAssertNil(original.window)
+        XCTAssertNotNil(first.textOverlays)
+        let next = try await nativeText("Replacement text", fixture: fixture)
+        XCTAssertTrue(original === next.view?.subviews.first)
+        let current = try XCTUnwrap(next.view?.native)
+        XCTAssertTrue(current.selectedText.isEmpty)
+        current.selectAllText()
+        stale.clearSelection()
+        stale.clear()
+        XCTAssertTrue(stale.selectedText.isEmpty)
+        XCTAssertTrue(current.selectedText.contains("Replacement"))
+        XCTAssertFalse(current.selectedText.contains("Original"))
+        XCTAssertTrue(other.view?.selectedText.isEmpty == true)
+        next.stop()
+        other.stop()
+        try await Task.sleep(for: .milliseconds(2200))
+        let later = try await nativeText("Later document", fixture: fixture)
+        XCTAssertFalse(original === later.view?.subviews.first)
+        later.stop()
+    }
+
+    private func nativeText(_ text: String, fixture: DocumentOutputFixture) async throws
+        -> OCRCoordinator
+    {
+        let image = try OCRImageFixture.page(height: 240, rows: [(36, text)])
+        let target = try await fixture.openDocument(image: image)
+        let ocr = try XCTUnwrap(target.editor.ocr)
+        target.editor.perform(.ocr)
+        await ocr.presentation?.value
+        XCTAssertNotNil(ocr.view?.native)
+        return ocr
+    }
+
     func testSingleButtonAndEscapeBackToArrow() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

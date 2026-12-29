@@ -8,6 +8,7 @@ import ScreenPinMacPlatform
     private let documents: DocumentStore
     private let images: ImagePipeline
     private let adapter: LiveTextImageAdapter
+    weak var textOverlays: LiveTextController.ReuseSlot?
     private(set) var status: OCRStatus = .idle
     private(set) var snapshot: OCRSnapshot?
     private(set) var result: LiveTextResult?
@@ -100,7 +101,13 @@ import ScreenPinMacPlatform
             guard let result, attempt == token, canvas.window != nil,
                 canvas.transform.crop == input.sourceCrop
             else { throw ScreenPinError(.staleRevision, operation: "ocrCanvas") }
-            let bound = OCRViewState(input: input, image: image, result: result, canvas: canvas)
+            let bound = OCRViewState(
+                input: input,
+                image: image,
+                result: result,
+                canvas: canvas,
+                slot: textOverlays
+            )
             view = bound
             bound.bind(self)
             return key

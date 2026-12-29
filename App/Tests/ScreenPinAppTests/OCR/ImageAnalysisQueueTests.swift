@@ -4,8 +4,34 @@ import ScreenPinMacPlatform
 import XCTest
 
 @testable import ScreenPinApp
+@testable import ScreenPinImaging
 
 final class ImageAnalysisQueueTests: XCTestCase {
+    @MainActor func testRepeatedOCRReleasesOnlyItsOwnBorrow() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument(
+            image: OCRImageFixture.page(height: 80, rows: [])
+        )
+        let owner = LeaseOwner.operation(OperationID())
+        let read = try await fixture.documents.checkout(target.id, owner: owner)
+        let key = OCRSessionKey(documentID: target.id, contentRevision: 1, generation: 1)
+        let input = OCRSnapshot(key: key, image: read.source, sourceCrop: read.snapshot.crop)
+        let adapter = LiveTextImageAdapter(images: fixture.images)
+        let owners = await fixture.images.closedOwnerCount
+        let leases = await fixture.images.activeLeaseCount
+        for _ in 0..<100 {
+            let result = try await adapter.recognize(input)
+            XCTAssertFalse(result.hasText)
+        }
+        let remaining = await fixture.images.activeLeaseCount
+        let closed = await fixture.images.closedOwnerCount
+        XCTAssertEqual(remaining, leases)
+        XCTAssertEqual(closed, owners)
+        _ = try await fixture.images.presentationCGImage(read.source)
+        await fixture.images.release(read.source.leaseID)
+    }
+
     @MainActor func testTimeoutKeepsSlotUntilLateResultReturns() async throws {
         let queue = ImageAnalysisQueue(timeout: .milliseconds(60))
         let latch = AnalysisLatch()

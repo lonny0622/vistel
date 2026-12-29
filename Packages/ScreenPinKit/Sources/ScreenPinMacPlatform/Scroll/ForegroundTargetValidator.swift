@@ -42,18 +42,38 @@ import ScreenPinCore
             let focus = AXScrollDriver.focus(pid: row.pid, bounds: row.bounds, selection: selection)
         else { return nil }
         let window = try descriptor(row, in: space, owner: foreground)
+        return bind(window: window, foreground: foreground, focus: focus, selection: selection)
+    }
+
+    private func bind(
+        window: WindowDescriptor,
+        foreground: NSRunningApplication,
+        focus: ScrollFocus,
+        selection: CGRect
+    ) -> ScrollObservation? {
         var chrome: ChromeWheelDriver?
         if chromeWheelEnabled {
             chrome = ChromeWheelDriver.bind(app: foreground, focus: focus, selection: selection)
             guard chrome != nil else { return nil }
         }
-        return ScrollObservation(
+        var observation = ScrollObservation(
             window: window,
             point: chrome?.point ?? CGPoint(x: selection.midX, y: selection.midY),
             workspace: workspace,
             focus: focus,
             chrome: chrome
         )
+        if chrome == nil, focus.control == nil, foreground.bundleIdentifier == "com.google.Chrome" {
+            guard
+                let page = AXScrollDriver.webArea(
+                    at: observation.point,
+                    pid: window.pid,
+                    window: focus.window
+                )
+            else { return nil }
+            observation.chromePage = page
+        }
+        return observation
     }
 
     private func descriptor(

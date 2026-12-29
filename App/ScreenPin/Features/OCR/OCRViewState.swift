@@ -18,7 +18,13 @@ import ScreenPinMacPlatform
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
 
-    init(input: OCRSnapshot, image: CGImage, result: LiveTextResult, canvas: CanvasView) {
+    init(
+        input: OCRSnapshot,
+        image: CGImage,
+        result: LiveTextResult,
+        canvas: CanvasView,
+        slot: LiveTextController.ReuseSlot?
+    ) {
         key = input.key
         size = input.image.size
         selection = OCRLineSelection(lines: result.lines)
@@ -26,7 +32,7 @@ import ScreenPinMacPlatform
         self.image = image
         super.init(frame: canvas.bounds)
         canvas.installOCR(self)
-        native = LiveTextController(result: result, host: self)
+        native = LiveTextController(result: result, host: self, slot: slot)
         update(canvas.transform)
         setAccessibilityLabel("图像文字选择")
     }

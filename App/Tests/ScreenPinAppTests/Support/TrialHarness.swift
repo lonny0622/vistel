@@ -9,6 +9,35 @@
     @testable import ScreenPinImaging
 
     enum TrialHarness {
+        static func sampleMemory(_ index: Int) throws {
+            var info = task_vm_info_data_t()
+            let capacity = MemoryLayout.size(ofValue: info) / MemoryLayout<integer_t>.size
+            var count = mach_msg_type_number_t(capacity)
+            let result = withUnsafeMutablePointer(to: &info) { pointer in
+                pointer.withMemoryRebound(to: integer_t.self, capacity: capacity) { buffer in
+                    task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), buffer, &count)
+                }
+            }
+            guard result == KERN_SUCCESS else {
+                throw ScreenPinError(.ioFailed, operation: "taskVMInfo")
+            }
+            print(
+                "bench_vm",
+                index,
+                info.phys_footprint,
+                info.resident_size,
+                info.internal,
+                info.external,
+                info.compressed,
+                info.reusable,
+                info.device,
+                info.purgeable_volatile_resident,
+                info.purgeable_volatile_pmap,
+                info.ledger_purgeable_volatile,
+                info.ledger_phys_footprint_peak
+            )
+        }
+
         @MainActor static func run(_ operation: @escaping @MainActor () async throws -> Void) {
             var done = false
             let run = Task { @MainActor in
@@ -50,7 +79,7 @@
             guard
                 [
                     "analysis", "control", "soak", "windows", "recognition", "overlay", "inline",
-                    "inlineControl",
+                    "inlineControl", "inlineRecognition",
                 ].contains(trial)
             else { return XCTFail("Missing memory mode") }
             print("bench_pid", ProcessInfo.processInfo.processIdentifier, trial)
@@ -66,7 +95,7 @@
             let count = ["analysis", "control"].contains(trial) ? 35 : 105
             for index in 0..<count {
                 let target = try await fixture.openDocument(image: image)
-                if trial == "inline" || trial == "inlineControl" {
+                if trial.hasPrefix("inline") {
                     try DocumentImageFixture.installInline(in: target.window)
                 }
                 let coordinator = try XCTUnwrap(target.editor.ocr)
@@ -85,9 +114,11 @@
                 XCTAssertEqual(after, 0)
                 XCTAssertEqual(leases, 0)
                 let remaining = try TrialHarness.residentBytes()
+                try TrialHarness.sampleMemory(index)
                 print("bench_ocr_memory", index, charged, rss, after, leases, remaining)
             }
             try await Task.sleep(for: .seconds(3))
+            try TrialHarness.sampleMemory(count)
             print("bench_idle", objects.allObjects.count, try TrialHarness.residentBytes())
             XCTAssertTrue(objects.allObjects.isEmpty)
         }
@@ -103,9 +134,20 @@
                 return
             }
             let coordinator = try XCTUnwrap(target.editor.ocr)
-            if trial == "recognition" || trial == "overlay" {
-                try await analyze(target, fixture: fixture, coordinator: coordinator)
+            if ["inlineRecognition", "recognition", "overlay"].contains(trial) {
+                let inline = trial == "inlineRecognition"
+                let result = try await analyze(
+                    target,
+                    fixture: fixture,
+                    coordinator: inline ? nil : coordinator
+                )
+                if let result {
+                    XCTAssertTrue(result.hasText)
+                    XCTAssertFalse(result.usesNativeOverlay)
+                    objects.add(result)
+                }
                 XCTAssertNil(coordinator.view)
+                if inline { return }
             } else {
                 let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
                 coordinator.toggle(target.id, on: canvas, after: nil)
@@ -126,8 +168,8 @@
         @MainActor private func analyze(
             _ target: DocumentOutputFixture.Target,
             fixture: DocumentOutputFixture,
-            coordinator: OCRCoordinator
-        ) async throws {
+            coordinator: OCRCoordinator?
+        ) async throws -> LiveTextResult? {
             // Analyze first, independently of the editor’s OCR presentation.
             let owner = LeaseOwner.operation(OperationID())
             do {
@@ -136,7 +178,14 @@
                 await fixture.images.release(read.source.leaseID)
                 let key = OCRSessionKey(documentID: target.id, contentRevision: 1, generation: 1)
                 let input = OCRSnapshot(key: key, image: lease, sourceCrop: read.snapshot.crop)
-                _ = try await coordinator.enterOCR(input)
+                if let coordinator {
+                    _ = try await coordinator.enterOCR(input)
+                    return nil
+                }
+                let adapter = LiveTextImageAdapter(images: fixture.images)
+                let result = try await adapter.recognize(input, inlineSelection: true)
+                await fixture.images.release(lease.leaseID)
+                return result
             } catch {
                 await fixture.images.releaseAll(owner: owner)
                 throw error

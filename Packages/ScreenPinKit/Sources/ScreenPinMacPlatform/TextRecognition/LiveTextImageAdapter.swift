@@ -30,18 +30,19 @@ import VisionKit
         async throws(ScreenPinError) -> LiveTextResult
     {
         let owner = LeaseOwner.operation(OperationID())
+        // No other task receives this owner. Each tile releases its own reservation.
         let source = try await images.retain(snapshot.image.leaseID, owner: owner)
         do throws(ScreenPinError) {
             if try await images.isUniform(source) {
-                await images.releaseAll(owner: owner)
+                await images.release(source.leaseID)
                 return LiveTextResult(lines: [])
             }
             let image = try await images.presentationCGImage(source)
             let result = try await analyze(image, owner: owner, inlineSelection: inlineSelection)
-            await images.releaseAll(owner: owner)
+            await images.release(source.leaseID)
             return result
         } catch {
-            await images.releaseAll(owner: owner)
+            await images.release(source.leaseID)
             throw error
         }
     }

@@ -291,6 +291,7 @@ final class ChromeScrollTests: XCTestCase {
             if resolver.chromeWheelEnabled { _ = try await fixture.read() }
             try fixture.check(target)
         } catch { throw ScreenPinError(.targetLost, operation: "unexpectedChromeWindow") }
+        if target.driver == .directedEvent, fixture.simulateIgnoredWheel { return }
         try await resolver.scrollOnce(target: target, distance: distance, token: token)
         deliveries += 1
         print("trial_delivered", target.driver, distance)

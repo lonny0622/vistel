@@ -12,6 +12,7 @@ typealias ScrollDelivery = @MainActor () -> Bool
     let focus: ScrollFocus
 
     var chrome: ChromeWheelDriver?
+    var chromePage: AXUIElement?
 
     var driver: ScrollDriver {
         if chrome != nil { return .chromeWheel }
@@ -20,6 +21,11 @@ typealias ScrollDelivery = @MainActor () -> Bool
 
     func matches(_ fresh: Self) -> Bool {
         guard driver == fresh.driver else { return false }
+        switch (chromePage, fresh.chromePage) {
+        case (nil, nil): break
+        case (let page?, let next?) where CFEqual(page, next): break
+        default: return false
+        }
         if let chrome, let other = fresh.chrome, !chrome.matches(other) { return false }
         return window.matchesTarget(fresh.window) && point == fresh.point
             && workspace == fresh.workspace && focus.matches(fresh.focus)

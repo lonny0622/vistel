@@ -5,8 +5,34 @@ import ScreenPinImaging
 import XCTest
 
 @testable import ScreenPinApp
+@testable import ScreenPinMacPlatform
+
+extension ChromeScrollFixture {
+    var simulateIgnoredWheel: Bool {
+        ProcessInfo.processInfo.environment["SCREENPIN_CHROME_INPUT"] == "recover"
+    }
+}
 
 final class ScrollOutputTests: XCTestCase {
+    @MainActor func testChromeWheelCarriesWindowAndLocalPointWithoutPosting() throws {
+        let height = CGDisplayBounds(CGMainDisplayID()).height
+        let point = CGPoint(x: -360, y: 260.5)
+        let frame = CGRect(x: -600, y: height - 425.5, width: 480, height: 362)
+        let source = try XCTUnwrap(DirectedScrollDriver.event(at: point, distance: 42.8))
+        let wheel = try XCTUnwrap(
+            DirectedScrollDriver.windowWheel(source, frame: frame, number: 54321)
+        )
+        let event = try XCTUnwrap(NSEvent(cgEvent: wheel))
+        XCTAssertEqual(event.type, .scrollWheel)
+        XCTAssertEqual(event.windowNumber, 54321)
+        XCTAssertEqual(event.scrollingDeltaY, -42)
+        XCTAssertEqual(event.scrollingDeltaX, 0)
+        XCTAssertEqual(wheel.location, CGPoint(x: 240, y: 197))
+        XCTAssertEqual(source.location, point)
+        XCTAssertNil(DirectedScrollDriver.windowWheel(source, frame: frame, number: 0))
+        XCTAssertNil(DirectedScrollDriver.windowWheel(source, frame: .zero, number: 54321))
+    }
+
     @MainActor func testChromeFallbackOffersCompatibilityWithoutStartingInput() throws {
         let panel = ScrollControlsPanel(origin: .zero)
         defer { panel.close() }
@@ -218,5 +244,29 @@ final class ScrollOutputTests: XCTestCase {
         let window = try XCTUnwrap(result as? EditorWindow)
         window.makeKeyAndOrderFront(nil)
         return window
+    }
+}
+
+extension ChromeTrial {
+    func verifyDefaultFallback(_ panel: ScrollControlsPanel) async throws {
+        panel.primary.performClick(nil)
+        try await wait { panel.heading.stringValue == "已切换到手动" }
+        let page = try await fixture.read()
+        guard case .running(let manual) = await session.state, manual.mode == .manual,
+            page.wheels == 0, page.offset == 0, manual.image.revision == 1,
+            !panel.chromeWheel.isHidden, panel.chromeWheel.state == .off,
+            !resolver.chromeWheelEnabled
+        else { throw ScreenPinError(.targetLost, operation: "verifyFallback") }
+        print("trial_recovered_manual", page, manual.image.revision)
+    }
+
+    func verifyExplicitOptIn(_ panel: ScrollControlsPanel) async throws {
+        try await wait { panel.heading.stringValue == "已暂停" }
+        try await Task.sleep(for: .milliseconds(550))
+        let page = try await fixture.read()
+        guard page.wheels == 0, page.offset == 0, !resolver.chromeWheelEnabled,
+            panel.chromeWheel.state == .on, panel.detail.stringValue.contains("误投")
+        else { throw ScreenPinError(.targetLost, operation: "noPrematureWheel") }
+        print("trial_explicit_confirmation", page, panel.detail.stringValue)
     }
 }

@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import ScreenPinCore
 
 @MainActor enum DirectedScrollDriver {
@@ -19,10 +19,56 @@ import ScreenPinCore
         return event
     }
 
+    // A PID-directed wheel has no AppKit window by default. Preserve the window
+    // number and its local top-left point when constructing the event for Chrome.
+    static func windowWheel(_ source: CGEvent, frame: CGRect, number: Int) -> CGEvent? {
+        let height = CGDisplayBounds(CGMainDisplayID()).height
+        let global = CGPoint(x: source.location.x, y: height - source.location.y)
+        guard number > 0, height > 0, frame.contains(global), source.type == .scrollWheel else {
+            return nil
+        }
+        let local = CGPoint(x: global.x - frame.minX, y: frame.maxY - global.y)
+        // AppKit converts this location to Quartz coordinates. Setting location
+        // on the copy afterwards invalidates the receiver's in-window position.
+        guard
+            let base = NSEvent.mouseEvent(
+                with: .mouseMoved,
+                location: CGPoint(x: local.x, y: height - local.y),
+                modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: number,
+                context: nil,
+                eventNumber: 0,
+                clickCount: 0,
+                pressure: 0
+            ), let wheel = base.cgEvent?.copy()
+        else { return nil }
+        wheel.type = .scrollWheel
+        wheel.flags = []
+        for field: CGEventField in [
+            .scrollWheelEventDeltaAxis1, .scrollWheelEventPointDeltaAxis1,
+            .scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventIsContinuous,
+        ] { wheel.setIntegerValueField(field, value: source.getIntegerValueField(field)) }
+        guard wheel.location == local, let converted = NSEvent(cgEvent: wheel),
+            converted.windowNumber == number, converted.type == .scrollWheel,
+            converted.scrollingDeltaY < 0, converted.scrollingDeltaX == 0
+        else { return nil }
+        return wheel
+    }
+
     static func delivery(for target: ScrollObservation, distance: Double) -> ScrollDelivery? {
-        guard CGPreflightPostEventAccess(), let event = event(at: target.point, distance: distance)
+        guard CGPreflightPostEventAccess(), let source = event(at: target.point, distance: distance)
         else { return nil }
         let pid = target.window.pid
+        let event: CGEvent
+        if target.chromePage != nil {
+            let frame = ScreenCoordinateMapper.appKitRect(target.window.bounds)
+            let number = Int(target.window.id.rawValue)
+            guard let bound = windowWheel(source, frame: frame, number: number) else { return nil }
+            event = bound
+        } else {
+            event = source
+        }
         return {
             event.postToPid(pid)
             return true

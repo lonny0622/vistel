@@ -229,7 +229,9 @@ extension ChromeTrial {
             try await checkManualOutput(task.value)
             return
         }
+        if mode == "recover" { try await verifyDefaultFallback(panel) }
         panel.chromeWheel.performClick(nil)
+        if mode == "recover" { try await verifyExplicitOptIn(panel) }
         panel.primary.performClick(nil)
         try await wait { panel.heading.stringValue == "自动滚动中" }
         XCTAssertFalse(panel.isKeyWindow)

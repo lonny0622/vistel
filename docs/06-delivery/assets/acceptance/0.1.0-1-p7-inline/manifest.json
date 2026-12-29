@@ -796,6 +796,401 @@
       "ChromeScrollFixture.swift": "e297d2352a49e3eecd602d741ce2af7c8d078f9d2b8b38cc10284a71006dceb8",
       "ChromeBoundaryTrial.swift": "6b7618efbfeb1c04fe06527e6c901a6bc57798fa2b7851c06134f3f235bfda57",
       "trial.py": "fe91307f1e843ecaedd9f1143c927c77e5256278b7dd82907b2b485c07753065"
-    }
+    },
+    "implementation_commit": "6eaea2fb669bea6907abb4f629d6591ffb196cdc"
+  },
+  "ocr_and_chrome": {
+    "date": "2026-12-29",
+    "base_commit": "6eaea2fb669bea6907abb4f629d6591ffb196cdc",
+    "scope": "P5-02、P7-01、P7-02 · R04、R06 · A04、A06、A09。以此提交后的本地工作树为准。M4 16 GiB，macOS 27.3，单屏 2×，Chrome 159.0.8154.108。",
+    "inputs_sha256": "8f1908614ee580a0f5c95c2b39431f0d4b2b4231d3310132c5a85b8eb1989669",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "backup": "local-results/inline/signed.gn9aipbd/previous.app",
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "0b344a8d0582b2babc4fa2e390d068594683de09fb8764e7d99081ebe9f4c66f"
+    },
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "preflight": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=true\ndirected_events_allowed=true"
+    ],
+    "checks": {
+      "swiftpm": 102,
+      "host": 97,
+      "signed_subset": 20,
+      "failures": 0,
+      "warnings": "3 条既有探针长度警告",
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "quality.json": "3ca9be13fb34ab96ee16687790ec5a70197b7f75578045e36bc95b3efc43165b",
+        "swift.log": "6dc4e6e4d1c9f603ae91e1805ddabaca343a860f1b22e7dba379788c0796bfdd",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "build.log": "36d52ab17a6e77c08b3ada2368858d295e58f75c3f46cd15dd3155b2f0bbb860",
+        "final-signed.log": "fbcd1bda922b4942b3894055e24dc433c81ec63adfab5845726e296fa8439a42"
+      }
+    },
+    "commands": [
+      "python3 -B scripts/check_quality.py --require-production",
+      "python3 -B scripts/run_sdk_probe.py",
+      "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "同上文的独立 Debug 构建及严格验签，固定签名 build-for-testing、test-without-building 筛选 ImageAnalysisQueueTests、OCRModeTests、OCRMappingTests、ScrollOutputTests。构建日志在 local-results/inline/window。",
+      "性能宿主设 SCREENPIN_BENCHMARK 编译条件，分别设同名环境变量为 soak、inline、inlineRecognition，运行 PerformanceTrialTests/testMemory。",
+      "ChromeScrollTests/testOptInLiveCapture 使用 SCREENPIN_CHROME_TRIAL=1 和独立配置，严格分支 SCREENPIN_CHROME_REQUIRE_AUTO=1。手动边界设 SCREENPIN_CHROME_BOUNDARY=move 或 close。兼容回退设 SCREENPIN_CHROME_COMPATIBILITY=1、SCREENPIN_CHROME_PANEL=1、SCREENPIN_CHROME_INPUT=recover。",
+      "python3 -B scripts/check_docs.py"
+    ],
+    "memory": {
+      "method": "2 Mpx 固定样本，每组独立进程开关 105 次，前 5 次预热。MiB 三元组为关闭后首十轮中位数、末十轮中位数和静置 3 秒。峰值为任务 ledger_phys_footprint_peak。各组窗口、计费、租约、队列清零，静置后弱引用清零。原始日志在 local-results/inline/diagnostics/<run>/log。",
+      "runs": {
+        "native_before": {
+          "run": "soak-1798526080058296000",
+          "sha256": "0bcbdcd7efb8fd4953fa62df8ee1160119e4c4da1e5703b87fdcedde5342b6c5",
+          "footprint": [
+            185.5,
+            353.9,
+            288.6
+          ],
+          "rss": [
+            206.5,
+            367.0,
+            372.8
+          ]
+        },
+        "native_after": {
+          "run": "soak-1798526523121339000",
+          "sha256": "703680da6381e59c3cffd7d1e94eee0fcb295921fcfde950f75e2b0252a2e511",
+          "footprint": [
+            174.9,
+            173.5,
+            94.6
+          ],
+          "rss": [
+            203.0,
+            201.5,
+            193.8
+          ]
+        },
+        "native_after_repeat": {
+          "run": "soak-1798526588829179000",
+          "sha256": "ec3eb032c29936017584b3f7e0814af33fb4791420faa0a65596bb84471ee827",
+          "footprint": [
+            176.4,
+            180.1,
+            101.0
+          ],
+          "rss": [
+            195.4,
+            191.0,
+            183.2
+          ]
+        },
+        "native_final": {
+          "run": "soak-1798526970195913000",
+          "sha256": "ae1dfcf48565fbf9ee2ada90424eed3337be30736dc9b0849ae9cb5d1ff874e2",
+          "footprint": [
+            174.3,
+            173.4,
+            104.1
+          ],
+          "rss": [
+            202.0,
+            189.6,
+            184.3
+          ],
+          "ledger_purgeable_volatile": [
+            8.7,
+            0.5,
+            0.0
+          ],
+          "footprint_peak": 198.5
+        },
+        "inline_before": {
+          "run": "inline-1798526043954151000",
+          "sha256": "714b8ad9aef8c0a4b4be5e1c44bcab0a3eea038d4554623547e70a5222bc491e",
+          "footprint": [
+            328.1,
+            328.1,
+            187.6
+          ],
+          "rss": [
+            252.8,
+            276.8,
+            258.2
+          ]
+        },
+        "inline_after": {
+          "run": "inline-1798526552384423000",
+          "sha256": "26d6a2922cb08324441247a59252df029efcb5acd7f363e05463be18907b3127",
+          "footprint": [
+            331.3,
+            333.7,
+            189.1
+          ],
+          "rss": [
+            315.1,
+            971.6,
+            956.5
+          ]
+        },
+        "inline_extra": {
+          "run": "inline-1798526651754772000",
+          "sha256": "9f83634e1cd363b422362335b113c75ac3fcff8aa553c97124beb38e958c2dc7",
+          "footprint": [
+            303.1,
+            331.4,
+            180.7
+          ],
+          "rss": [
+            301.6,
+            467.5,
+            391.1
+          ],
+          "ledger_purgeable_volatile": [
+            81.2,
+            218.7,
+            176.7
+          ],
+          "footprint_peak": 396.3
+        },
+        "inline_final": {
+          "run": "inline-1798526999938881000",
+          "sha256": "8b38127575534e680ce42596619410a8c6db06c627a12f37d0b23d1a37980f42",
+          "footprint": [
+            325.4,
+            324.3,
+            181.7
+          ],
+          "rss": [
+            253.9,
+            310.3,
+            277.6
+          ],
+          "ledger_purgeable_volatile": [
+            23.9,
+            77.4,
+            62.1
+          ],
+          "footprint_peak": 389.3
+        },
+        "recognition_before": {
+          "run": "inlineRecognition-1798526009444308000",
+          "sha256": "4aa70353036ca3c73a567cdb2a2f30b27aa015481a60d278f28e1eb3b80f85dc",
+          "footprint": [
+            239.8,
+            231.9,
+            169.0
+          ],
+          "rss": [
+            235.6,
+            292.2,
+            273.1
+          ]
+        },
+        "recognition_final": {
+          "run": "inlineRecognition-1798526686631042000",
+          "sha256": "253fbf6663bb53a6f253d08532590dae47371753d486ba51495b9f08ab00557a",
+          "footprint": [
+            239.8,
+            236.0,
+            173.3
+          ],
+          "rss": [
+            286.6,
+            250.6,
+            250.5
+          ],
+          "ledger_purgeable_volatile": [
+            69.7,
+            34.4,
+            38.2
+          ],
+          "footprint_peak": 355.8
+        }
+      },
+      "retention": "100 次空图识别，适配器新增的关闭记录从 100 降至 0。独立编辑和贴图的空原生视图最多留一份、2 秒过期。跨窗口和旧控制器隔离回归通过。就地截图没有使用此复用机制，RSS 峰值成因仍需跟踪。",
+      "scope": "before 仅加采样。after 与 repeat 为修复后的首组，extra 和 final 增加可回收账目。内存专项在加入 Chrome 修复前执行，之后 OCR 源码未改。",
+      "inputs_before_chrome": "2ce7a47c242b9501c7d2122cf3dace41bad064523c50a89a1206b25b378d2540"
+    },
+    "chrome": {
+      "logs": "专项和控制条日志在 local-results/inline/<run>/log。试探性驱动和 AppKit 接收进程在 local-results/inline/diagnostics/<run>/log。",
+      "previous": {
+        "strict": {
+          "run": "trial-1798526865733814000",
+          "sha256": "c96f58918193aa421c8c5e1c38e35292135fc7e9a1579f603d07a4a8b4e929ba"
+        },
+        "manual": {
+          "run": "trial-1798526888390880000",
+          "sha256": "3ae3417eba1dc6f4eb96e116d6f7a8a7d1f45392494473c260275b8f5bb001a5"
+        },
+        "recover": {
+          "run": "trial-1798526849660235000",
+          "sha256": "b2709066fb1f0a7b10aeb16c2c179a535303fd0b837d1ed19cd016f15f4e9a05"
+        }
+      },
+      "before": "真实两次定向调用，0 次页面事件、0 pt，保持 928×1218 首帧。单独的测试页自滚和显式兼容模式均输出 928×4512。",
+      "diagnostics": {
+        "baseline": {
+          "run": "trial-1798526219487891000",
+          "sha256": "ad8bf3ce59652f11187adb942cd1b26404b2b203efb199d9065f49ef47c7db51",
+          "passed": false
+        },
+        "window": {
+          "run": "trial-1798526237815326000",
+          "sha256": "183b05db7dadc985ccc8d06c96eb55c0810e845bd62e780dcc4c55a40b0aac1f",
+          "passed": false
+        },
+        "stamp": {
+          "run": "trial-1798526255141534000",
+          "sha256": "0894872259c33594261b9ef2269b1aad074430375b59d04e2836ecf0dc65e850",
+          "passed": false
+        },
+        "precise": {
+          "run": "trial-1798526273124633000",
+          "sha256": "8f4607880aa57a6af1ee3ff6d9f5b593d0455f6c713ea4244c15d7ff6e7916a6",
+          "passed": false
+        },
+        "line": {
+          "run": "trial-1798526290949687000",
+          "sha256": "f9e87ca3cb40b81bc58b1962dbe6b3e2ac93e339ec25aec30f856f522a3781e3",
+          "passed": false
+        },
+        "bound": {
+          "run": "trial-1798527075564843000",
+          "sha256": "96c9bb61ed413f1b00cc0e7cde63b484e39b7561b4216aa774c43ebaae2f0d73",
+          "passed": false
+        },
+        "global": {
+          "run": "trial-1798527093750848000",
+          "sha256": "949ecff7c9bd1f9321aad3aa579399f020bf237ccf0a4acf2544a72672656806",
+          "passed": false
+        },
+        "relative": {
+          "run": "trial-1798527176665586000",
+          "sha256": "e324b4229f6b8904bd413b1497f0fa449f643c88a4574c3b7634de268973e5ba",
+          "passed": true
+        }
+      },
+      "receiver": {
+        "recv": {
+          "run": "receiver-1798526959877686000",
+          "sha256": "54585e5eea2bae59cec9916a0cec409e50d65fd830e9f5c92a53568d970b3183"
+        },
+        "recv4": {
+          "run": "receiver-1798527034738521000",
+          "sha256": "de33d8bb92d9871b2cc423eb78ffad3a1671f4ec091976c97584236c071f2ae5"
+        },
+        "recv5": {
+          "run": "receiver-1798527114110441000",
+          "sha256": "a0ee8e75f99369e218a96f3a548eb8e9b4e588ef2221b314f21e71bb8251a8bd"
+        },
+        "recv6": {
+          "run": "receiver-1798527157659363000",
+          "sha256": "3bbfa592908c2199689815450696d915ca14fbbe97aaf748d8e2af25f83b975d"
+        }
+      },
+      "receiver_notes": "独立自建窗口只接收本次进程定向事件。普通滚轮到进程时窗口号为零。绑定编号但全局坐标未命中视图。绑定编号且用窗口左上角为原点、不再覆盖 location，窗口内读数 (240,165) 命中视图。未读取 Chrome 内部事件。",
+      "trials": {
+        "strict": {
+          "run": "trial-1798527357432458000",
+          "sha256": "7b60ec53af98add4e43144246fc2390974bd5d2579657b4a060795450e6f4ec6",
+          "passed": true,
+          "deliveries": 11,
+          "compatibility": 0
+        },
+        "recover": {
+          "run": "trial-1798527380926768000",
+          "sha256": "3b277981a70fb0ee5d49d5651751ce26037ace1e23c2ea0231db7fd723d8492e",
+          "passed": true,
+          "deliveries": 0,
+          "compatibility": 11
+        },
+        "move": {
+          "run": "trial-1798527397423676000",
+          "sha256": "bc73eb7597cb385ad99f6a149efbb517bacb86a0d1ec08fc247a32493d3e1b64",
+          "passed": true,
+          "deliveries": 0,
+          "compatibility": 0
+        },
+        "close": {
+          "run": "trial-1798527402954572000",
+          "sha256": "a5058e3cfd36948fb321a2944dac83de98802108dfac965a5844fe2ab27f19f1",
+          "passed": true,
+          "deliveries": 0,
+          "compatibility": 0
+        },
+        "auto-panel": {
+          "run": "trial-1798527409008902000",
+          "sha256": "591cd3411ec2e7fea906cb2f71d7f3a8b66544080dd8e4a72429494c93937d3a",
+          "passed": false,
+          "deliveries": 1,
+          "compatibility": 0
+        },
+        "auto-move": {
+          "run": "trial-1798527450212015000",
+          "sha256": "9b874ed0340d0d7eadc98f4af722218641480a3fc8dbd13072922fc35bb95b76",
+          "passed": false,
+          "deliveries": 0,
+          "compatibility": 0
+        },
+        "auto-close": {
+          "run": "trial-1798527471398836000",
+          "sha256": "bb7e74d0aabdde26bc6e49e1a1293c276a297c4e838af5810044e49a3c13af3f",
+          "passed": false,
+          "deliveries": 0,
+          "compatibility": 0
+        },
+        "retry-panel": {
+          "run": "trial-1798527565826958000",
+          "sha256": "2594c5935a462f890a12fb251df3001f82a95d8650baaa68c10190faf2ef85c2",
+          "passed": true,
+          "deliveries": 11,
+          "compatibility": 0
+        },
+        "retry-move": {
+          "run": "trial-1798527578267069000",
+          "sha256": "ce1f6466e07867ee76813396151ec6164f87cb475fff7f97a6a1b259dc460a77",
+          "passed": false,
+          "deliveries": 1,
+          "compatibility": 0
+        },
+        "retry-close": {
+          "run": "trial-1798527594214982000",
+          "sha256": "a2988df4b75e480e3856b6dc5898eb73094f081fc71c016da64e52b22e5486d3",
+          "passed": true,
+          "deliveries": 1,
+          "compatibility": 0
+        },
+        "settled-move": {
+          "run": "trial-1798527626736867000",
+          "sha256": "dd237c32644f1e670a4e8682cbb1bafa7fa202fe6766f69707195158863c53b3",
+          "passed": true,
+          "deliveries": 1,
+          "compatibility": 0
+        },
+        "settled-close": {
+          "run": "trial-1798527633283312000",
+          "sha256": "e813e45b6eda6257ba4b0fed796cd57c518c9c9027ffb1ced4c4ec86ce821457",
+          "passed": true,
+          "deliveries": 1,
+          "compatibility": 0
+        }
+      },
+      "strict": "正式工程默认定向，兼容关闭。暂停 5 秒前后 426 pt 和 2 次，8 次到 1647 pt，11 次可能到底，页面未自行移动。928×4512 PNG，164 行分隔线、128 行固定区，复制一次关闭。",
+      "recover": "只在测试驱动中模拟忽略默认滚轮。回退保留版本 1，勾选后 0 pt、0 事件，显式继续后兼容模式完成。临时测试夹具只在隔离窗口核验后将指针定位到网页，测试结束恢复。",
+      "safety": "move、close 是原手动边界。auto-*、retry-* 与 settled-* 是控制条自动运行中的补测，单独测试副本只改夹具，生产文件逐个核对指纹。首轮出现系统录屏确认，控制条中断，移窗和关窗未绑定。用户确认、复核弹窗移出测试区后再测。默认控制条及自动关窗通过。首次重试移窗的夹具在页面回报首轮前取样，因位置变化中止。settled-* 在页面确认首个滚轮后再移窗或关窗，均暂停、保留首帧，650 ms 后投递次数仍为 1。"
+    },
+    "pending": "就地 OCR 驻留波动、真实 AXScrollDown、其他设备及之前延期的回归和复核。测试宿主仍有 MDB_MAP_FULL 日志。"
   }
 }

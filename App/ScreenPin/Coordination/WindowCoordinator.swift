@@ -2,6 +2,7 @@ import AppKit
 import ScreenPinApplication
 import ScreenPinCore
 import ScreenPinImaging
+import ScreenPinMacPlatform
 
 @MainActor final class WindowCoordinator: NSObject, NSWindowDelegate {
     private struct OpenWindow {
@@ -13,6 +14,7 @@ import ScreenPinImaging
     private let images: ImagePipeline
     private let registry: WindowRegistry
     private let output: ExportService
+    private let textOverlays = LiveTextController.ReuseSlot()
     private var presenting: Set<ViewTokenID> = []
     private var windows: [ObjectIdentifier: OpenWindow] = [:]
     private var closing: [ViewTokenID: Task<Void, Never>] = [:]
@@ -124,6 +126,7 @@ import ScreenPinImaging
         controller.startScroll = startScroll
         window.editorContent?.toolbar.setScrollAvailable(startScroll != nil)
         controller.ocr = OCRCoordinator(documents: documents, images: images)
+        controller.ocr?.textOverlays = textOverlays
         window.commands = controller
         window.editorContent?.canvas.router.commit = { [weak controller] mutation in
             controller?.enqueue(.edit(mutation))
