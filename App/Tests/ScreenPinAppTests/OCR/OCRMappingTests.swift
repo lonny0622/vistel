@@ -7,6 +7,67 @@ import XCTest
 @testable import ScreenPinImaging
 
 final class OCRMappingTests: XCTestCase {
+    @MainActor func testInlineEnglishReviewKeepsBothLinesAndReleasesBuffer() async throws {
+        let images = ImagePipeline()
+        let input = try await inlineInput(images, height: 241)
+        let adapter = LiveTextImageAdapter(images: images)
+        let result = try await adapter.recognize(input, inlineSelection: true)
+        XCTAssertEqual(result.lines.map(\.text), ["Northern range", "Southern range"])
+        await images.release(input.image.leaseID)
+        let remaining = await images.chargedBytes
+        XCTAssertEqual(remaining, 0)
+    }
+
+    @MainActor func testInlineOddStridePreservesCoordinatesAcrossTiles() async throws {
+        let images = ImagePipeline()
+        let input = try await inlineInput(images, height: 1317)
+        let adapter = LiveTextImageAdapter(images: images)
+        let prior = await images.chargedBytes
+        let result = try await adapter.recognize(input, inlineSelection: true)
+        XCTAssertFalse(result.usesNativeOverlay)
+        let first = try XCTUnwrap(result.lines.first { $0.text.contains("Northern") })
+        let last = try XCTUnwrap(result.lines.first { $0.text.contains("Southern") })
+        XCTAssertLessThan(first.rect.midY, 110)
+        XCTAssertGreaterThan(last.rect.midY, 1150)
+        XCTAssertEqual(result.lines.filter { $0.text.contains("Southern") }.count, 1)
+        let remaining = await images.chargedBytes
+        XCTAssertEqual(remaining, prior)
+        await images.release(input.image.leaseID)
+    }
+
+    @MainActor func testInlineBufferReservesPaddingAndReleasesOnRefusal() async throws {
+        let bytes = UInt64(663 * 1317 * 4)
+        // First tile has 1024 core rows plus 120 overlap rows.
+        let images = ImagePipeline(byteLimit: bytes + UInt64(663 * 1144 * 4))
+        let input = try await inlineInput(images, height: 1317)
+        let adapter = LiveTextImageAdapter(images: images)
+        do {
+            _ = try await adapter.recognize(input, inlineSelection: true)
+            XCTFail("An unpadded tile budget must not admit a padded buffer")
+        } catch { XCTAssertEqual(error.code, .resourceLimit) }
+        let remaining = await images.chargedBytes
+        let leases = await images.activeLeaseCount
+        XCTAssertEqual(remaining, bytes)
+        XCTAssertEqual(leases, 1)
+        _ = try await images.presentationCGImage(input.image)
+        await images.release(input.image.leaseID)
+    }
+
+    @MainActor private func inlineInput(_ images: ImagePipeline, height: Int) async throws
+        -> OCRSnapshot
+    {
+        let image = try OCRImageFixture.page(
+            height: height,
+            rows: [(32, "Northern range"), (height - 98, "Southern range")]
+        )
+        let crop = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: 663, height: height)))
+        let owner = LeaseOwner.operation(OperationID())
+        let source = try await images.importImage(crop, owner: owner)
+        let key = OCRSessionKey(documentID: DocumentID(), contentRevision: 1, generation: 1)
+        let rect = try PixelRect(x: 0, y: 0, width: 663, height: Double(height))
+        return OCRSnapshot(key: key, image: source, sourceCrop: rect)
+    }
+
     @MainActor func testInlineMixedListKeepsNumberedLinesAndOriginalCoordinates() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

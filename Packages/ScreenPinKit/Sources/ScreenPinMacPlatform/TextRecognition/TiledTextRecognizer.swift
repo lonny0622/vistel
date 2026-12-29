@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreVideo
 import Foundation
 import ScreenPinCore
 import ScreenPinImaging
@@ -16,10 +17,14 @@ enum TiledTextRecognizer {
         _ image: CGImage,
         images: ImagePipeline,
         owner: LeaseOwner,
-        refineEnglish: Bool = false
+        inlineSelection: Bool = false
     ) async throws(ScreenPinError) -> [RecognizedLine] {
         var lines: [RecognizedLine] = []
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        // Preserve the CGImage first pass on small inputs for mixed-script accuracy.
+        let small =
+            image.height <= 1024 && image.width <= 1792 && image.width * image.height <= 1_000_000
+        let buffered = inlineSelection && !small
         for row in stride(from: 0, to: image.height, by: 1024) {
             for column in stride(from: 0, to: image.width, by: 3584) {
                 if Task.isCancelled { throw ScreenPinError(.cancelled, operation: "visionTile") }
@@ -29,31 +34,20 @@ enum TiledTextRecognizer {
                 guard pixels <= Limits.maxOCRPixels else {
                     throw ScreenPinError(.resourceLimit, operation: "visionTile")
                 }
-                let charge = try await images.reserveBytes(UInt64(pixels * 4), owner: owner)
+                let buffer =
+                    buffered ? VisionBuffer(width: Int(tile.width), height: Int(tile.height)) : nil
+                let bytes = buffer?.reservation ?? UInt64(pixels * 4)
+                let charge = try await images.reserveBytes(bytes, owner: owner)
+                let review = inlineSelection && core == bounds
                 let result = autoreleasepool {
-                    let first = read(
-                        image,
-                        core: core,
-                        tile: tile,
-                        languages: ["zh-Hans", "en-US"]
-                    )
-                    guard refineEnglish, core == bounds, !Task.isCancelled,
-                        case .success(let rows) = first, Self.englishOnly(rows)
-                    else { return first }
-                    let english = read(image, core: core, tile: tile, languages: ["en-US"])
-                    guard case .success(let result) = english, result.count == rows.count else {
-                        return first
-                    }
-                    return english
+                    read(image, area: (core, tile), buffer: buffer, reviewEnglish: review)
                 }
                 await images.release(charge.leaseID)
                 lines.append(contentsOf: try result.get())
             }
         }
         let sorted = sortLines(lines)
-        guard refineEnglish, image.height <= 1024, image.width <= 1792,
-            image.width * image.height <= 1_000_000, !Task.isCancelled,
-            sorted.contains(where: needsMixedReview)
+        guard inlineSelection, small, !Task.isCancelled, sorted.contains(where: needsMixedReview)
         else { return sorted }
         return await reviewMixed(image, lines: sorted, images: images, owner: owner)
     }
@@ -64,23 +58,47 @@ enum TiledTextRecognizer {
             && rows.contains { $0.text.contains(where: { $0.isLetter }) }
     }
 
-    private static func read(_ image: CGImage, core: CGRect, tile: CGRect, languages: [String])
-        -> Result<[RecognizedLine], ScreenPinError>
-    {
+    private static func read(
+        _ image: CGImage,
+        area: (core: CGRect, tile: CGRect),
+        buffer: VisionBuffer?,
+        reviewEnglish: Bool
+    ) -> Result<[RecognizedLine], ScreenPinError> {
+        let (core, tile) = area
         guard let crop = image.cropping(to: tile) else {
             return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
         }
-        return analyze(crop, core: core, tile: tile, languages: languages)
+        let handler: VNImageRequestHandler
+        if let buffer {
+            guard let prepared = buffer.handler(for: crop) else {
+                return .failure(ScreenPinError(.resourceLimit, operation: "visionBuffer"))
+            }
+            handler = prepared
+        } else {
+            handler = VNImageRequestHandler(cgImage: crop, orientation: .up)
+        }
+        let first = analyze(handler, core: core, tile: tile, languages: ["zh-Hans", "en-US"])
+        guard reviewEnglish, !Task.isCancelled, case .success(let rows) = first, englishOnly(rows)
+        else { return first }
+        let english = analyze(handler, core: core, tile: tile, languages: ["en-US"])
+        guard case .success(let result) = english, result.count == rows.count else { return first }
+        return english
     }
 
-    private static func analyze(_ crop: CGImage, core: CGRect, tile: CGRect, languages: [String])
-        -> Result<[RecognizedLine], ScreenPinError>
-    {
+    private static func analyze(
+        _ handler: VNImageRequestHandler,
+        core: CGRect,
+        tile: CGRect,
+        languages: [String]
+    ) -> Result<[RecognizedLine], ScreenPinError> {
+        guard !Task.isCancelled else {
+            return .failure(ScreenPinError(.cancelled, operation: "visionTile"))
+        }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = languages
         request.usesLanguageCorrection = false
-        do { try VNImageRequestHandler(cgImage: crop, orientation: .up).perform([request]) } catch {
+        do { try handler.perform([request]) } catch {
             return .failure(
                 ScreenPinError(.analysisFailed, operation: "visionTile", retryable: true)
             )
@@ -111,30 +129,16 @@ enum TiledTextRecognizer {
         images: ImagePipeline,
         owner: LeaseOwner
     ) async -> [RecognizedLine] {
-        let width = image.width * 2
-        let height = image.height * 2
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let buffer = VisionBuffer(width: image.width * 2, height: image.height * 2)
         let charge: ByteReservation
-        do {
-            charge = try await images.reserveBytes(UInt64(width * height * 4), owner: owner)
-        } catch { return lines }
+        do { charge = try await images.reserveBytes(buffer.reservation, owner: owner) } catch {
+            return lines
+        }
         let reviewed = autoreleasepool { () -> [RecognizedLine] in
-            guard !Task.isCancelled,
-                let context = CGContext(
-                    data: nil,
-                    width: width,
-                    height: height,
-                    bitsPerComponent: 8,
-                    bytesPerRow: width * 4,
-                    space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                )
-            else { return lines }
-            context.interpolationQuality = .high
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-            guard let enlarged = context.makeImage(), !Task.isCancelled,
+            guard !Task.isCancelled, let handler = buffer.handler(for: image),
                 case .success(let rows) = analyze(
-                    enlarged,
+                    handler,
                     core: bounds,
                     tile: bounds,
                     languages: ["zh-Hans", "en-US"]
@@ -228,5 +232,51 @@ enum TiledTextRecognizer {
             }
         }
         return groups.flatMap { $0.sorted { $0.rect.minX < $1.rect.minX } }
+    }
+}
+
+/// Supply Vision with one bounded BGRA surface instead of asking it to convert each CGImage.
+private struct VisionBuffer {
+    let width: Int
+    let height: Int
+
+    // Allow padding for row and allocation alignment. Reject a larger layout before drawing.
+    var reservation: UInt64 {
+        let stride = (width * 4 + 255) & ~255
+        return UInt64((stride * height + 16383) & ~16383)
+    }
+
+    func handler(for image: CGImage) -> VNImageRequestHandler? {
+        var pixels: CVPixelBuffer?
+        let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary
+        let format = kCVPixelFormatType_32BGRA
+        let status = CVPixelBufferCreate(nil, width, height, format, attributes, &pixels)
+        guard status == kCVReturnSuccess, let pixels,
+            CVPixelBufferGetDataSize(pixels) <= reservation,
+            CVPixelBufferGetBytesPerRow(pixels) * height <= reservation, draw(image, into: pixels)
+        else { return nil }
+        return VNImageRequestHandler(cvPixelBuffer: pixels, orientation: .up)
+    }
+
+    private func draw(_ image: CGImage, into pixels: CVPixelBuffer) -> Bool {
+        guard CVPixelBufferLockBaseAddress(pixels, []) == kCVReturnSuccess else { return false }
+        defer { CVPixelBufferUnlockBaseAddress(pixels, []) }
+        guard let data = CVPixelBufferGetBaseAddress(pixels),
+            let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: data,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: CVPixelBufferGetBytesPerRow(pixels),
+                space: space,
+                bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue
+                    | CGImageAlphaInfo.premultipliedFirst.rawValue
+            )
+        else { return false }
+        if width != image.width { context.interpolationQuality = .high }
+        context.setBlendMode(.copy)
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return true
     }
 }

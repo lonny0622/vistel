@@ -68,7 +68,7 @@ import VisionKit
             image,
             images: images,
             owner: owner,
-            refineEnglish: inlineSelection
+            inlineSelection: inlineSelection
         )
         return LiveTextResult(lines: lines)
     }

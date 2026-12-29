@@ -1191,6 +1191,343 @@
       "recover": "只在测试驱动中模拟忽略默认滚轮。回退保留版本 1，勾选后 0 pt、0 事件，显式继续后兼容模式完成。临时测试夹具只在隔离窗口核验后将指针定位到网页，测试结束恢复。",
       "safety": "move、close 是原手动边界。auto-*、retry-* 与 settled-* 是控制条自动运行中的补测，单独测试副本只改夹具，生产文件逐个核对指纹。首轮出现系统录屏确认，控制条中断，移窗和关窗未绑定。用户确认、复核弹窗移出测试区后再测。默认控制条及自动关窗通过。首次重试移窗的夹具在页面回报首轮前取样，因位置变化中止。settled-* 在页面确认首个滚轮后再移窗或关窗，均暂停、保留首帧，650 ms 后投递次数仍为 1。"
     },
-    "pending": "就地 OCR 驻留波动、真实 AXScrollDown、其他设备及之前延期的回归和复核。测试宿主仍有 MDB_MAP_FULL 日志。"
+    "pending": "就地 OCR 驻留波动、真实 AXScrollDown、其他设备及之前延期的回归和复核。测试宿主仍有 MDB_MAP_FULL 日志。",
+    "implementation_commit": "5e9d3e83f580a98ac5094df980c13c8424b7bcf2"
+  },
+  "inline_memory": {
+    "date": "2026-12-29",
+    "base_commit": "5e9d3e83f580a98ac5094df980c13c8424b7bcf2",
+    "scope": "P7-02 · R04、A04/A05 的就地 OCR 部分。M4 16 GiB、macOS 27.3、单屏 2×、固定身份 Debug 宿主。基线为上列提交，修复后为本地工作树。",
+    "inputs_sha256": "c631306fdeb3e05696699dfaaa154c3c56493b56fea581220c59e797c7506e4c",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "backup": "local-results/inline/signed.4q7lc4vg/previous.app",
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "518f29290c34da34df5eb1031d1f302c5381c016b2c9dd3aecdc94814997a497"
+    },
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "launch_services": {
+      "screen-recording": [
+        "screen_recording_allowed=true"
+      ],
+      "scroll-access": [
+        "accessibility_allowed=true",
+        "directed_events_allowed=true"
+      ]
+    },
+    "checks": {
+      "swiftpm": 102,
+      "host": 100,
+      "signed_ocr": 25,
+      "failures": 0,
+      "existing_probe_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "swift.log": "64198b4f990764b2a4404d77e157f9b3966f13b48ebb8821f755920ffcd7cafc",
+        "quality.json": "58017a6c12f5e12c571c6f5d1e5905ded5542ca5517e863ba5808039f8e3095a",
+        "build.log": "476c2ec80bce8af236f424efbd2b63a2c157cd1fb714170990aff63ee165bcf5",
+        "final-signed.log": "437f8c90e092d9eac41218192d71ebeb69ecfe5d89ff3d45f26d888a3371924e"
+      }
+    },
+    "commands": [
+      "python3 -B scripts/check_docs.py",
+      "python3 -B scripts/check_quality.py --require-production",
+      "python3 -B scripts/run_sdk_probe.py",
+      "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "按前文打包并校验。签名 build-for-testing 和 test-without-building，筛选 ImageAnalysisQueueTests、OCRModeTests、OCRMappingTests、OCRSelectionTests、OCRRegressionTests。",
+      "签名 Debug 宿主编译条件 SCREENPIN_BENCHMARK，运行 PerformanceTrialTests/testMemory，环境变量 SCREENPIN_BENCHMARK 分别取 inline 与 inlineRecognition。延迟使用 testSelectedBenchmark 和 inlineOCR。每组独立进程。",
+      "日志位于 local-results/inline/residency/<run>/log。内存组在约第 12、47、92 次读取该宿主的 vmmap -summary。各点数据来自进程自身 task_vm_info，不将 vmmap 分类与其相加。"
+    ],
+    "method": "基线与修复组用同一张 2000×1000 自造混排图。每次新开文档，预热 5 次后采 100 次。inline 通过就地编辑器进入选字，inlineRecognition 只调用识别适配器。small-inline、alternate-inline、confirm-inline 另用 1012×546 mixedList 样例，依次测原放大复核、显式缓冲复核和最终代码。临时夹具逐次断言五行均含 Mountains and rivers，最后一组与生产门禁逐文件核对。每轮关闭后窗口、图像计费、租约均归零且队列空闲，静置 3 秒后跟踪对象弱引用归零。",
+    "sample_fields": "MiB。rss、footprint、volatile 数组依次为关闭后首十轮中位数、末十轮中位数、p95、最大采样、静置 3 秒读数。分别取 resident_size、phys_footprint、ledger_purgeable_volatile。process_peak 是进程 ledger_phys_footprint_peak；max_open_sample 为关闭前驻留采样最大值；charge_mb 为关闭前图像计费采样最大值。rss_volatile_r 表示两组同时读数的 Pearson 相关系数。",
+    "runs": {
+      "before-inline": {
+        "run": "inline-1798528746355841000",
+        "n": 100,
+        "rss": [
+          237.4,
+          257.0,
+          346.5,
+          378.1,
+          218.9
+        ],
+        "footprint": [
+          326.1,
+          328.9,
+          329.4,
+          329.5,
+          179.1
+        ],
+        "volatile": [
+          8.7,
+          34.4,
+          129.9,
+          160.5,
+          15.3
+        ],
+        "process_peak": 376.3,
+        "charge_mb": 7.6,
+        "rss_decreases": 44,
+        "max_open_sample": 393.9,
+        "log_sha256": "4dfe8fa84957914facc756945d64e1759dface4a3974195d7e4aba38340762d8",
+        "rss_volatile_r": 0.95
+      },
+      "before-inlineRecognition": {
+        "run": "inlineRecognition-1798528788705053000",
+        "n": 100,
+        "rss": [
+          231.8,
+          327.4,
+          367.7,
+          424.4,
+          260.8
+        ],
+        "footprint": [
+          234.7,
+          225.6,
+          256.1,
+          256.7,
+          162.2
+        ],
+        "volatile": [
+          19.1,
+          164.3,
+          206.3,
+          244.5,
+          107.0
+        ],
+        "process_peak": 354.1,
+        "charge_mb": 7.6,
+        "rss_decreases": 32,
+        "max_open_sample": 424.9,
+        "log_sha256": "e693ad81712f934dd85f7c92c994cbcf5bbc0590f8b87135038855abe2ea2e0f",
+        "rss_volatile_r": 0.932
+      },
+      "final-inline": {
+        "run": "inline-1798529216245424000",
+        "n": 100,
+        "rss": [
+          216.1,
+          190.2,
+          232.3,
+          237.9,
+          171.3
+        ],
+        "footprint": [
+          325.8,
+          327.7,
+          328.1,
+          334.2,
+          186.0
+        ],
+        "volatile": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "process_peak": 374.6,
+        "charge_mb": 7.6,
+        "rss_decreases": 32,
+        "max_open_sample": 241.0,
+        "log_sha256": "ff7904153b5bf7ad92c6ccfb38dccec5a50962705d861d40dc1cf70cc07ec88f",
+        "rss_volatile_r": 0.099
+      },
+      "repeat-inline": {
+        "run": "inline-1798529319567121000",
+        "n": 100,
+        "rss": [
+          220.4,
+          216.1,
+          241.7,
+          243.7,
+          200.3
+        ],
+        "footprint": [
+          325.0,
+          329.2,
+          329.2,
+          330.0,
+          179.1
+        ],
+        "volatile": [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "process_peak": 375.9,
+        "charge_mb": 7.6,
+        "rss_decreases": 26,
+        "max_open_sample": 244.3,
+        "log_sha256": "12a49646b6aa1efccb183aeed855edf5f6c645425818bc3fdf69e59a2761ef35",
+        "rss_volatile_r": 0.283
+      },
+      "final-inlineRecognition": {
+        "run": "inlineRecognition-1798529259047937000",
+        "n": 100,
+        "rss": [
+          204.2,
+          231.8,
+          231.8,
+          231.9,
+          205.7
+        ],
+        "footprint": [
+          198.8,
+          187.7,
+          201.5,
+          207.4,
+          157.5
+        ],
+        "volatile": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "process_peak": 324.2,
+        "charge_mb": 7.6,
+        "rss_decreases": 27,
+        "max_open_sample": 232.4,
+        "log_sha256": "302aa426fd1c3939bc0a7661cc726ab397ff1045501e568edb2dd423e7d62d79",
+        "rss_volatile_r": 0.028
+      },
+      "small-inline": {
+        "run": "inline-1798529359852474000",
+        "n": 100,
+        "rss": [
+          211.2,
+          220.1,
+          383.3,
+          415.0,
+          244.3
+        ],
+        "footprint": [
+          296.4,
+          297.5,
+          298.1,
+          299.3,
+          167.5
+        ],
+        "volatile": [
+          16.4,
+          31.7,
+          200.7,
+          232.4,
+          61.2
+        ],
+        "process_peak": 349.5,
+        "charge_mb": 2.1,
+        "rss_decreases": 27,
+        "max_open_sample": 436.2,
+        "log_sha256": "ff67fa2db3be1abf0e159fabf7bac4461d4231cc055310dbbeb7f4b042319a9c",
+        "rss_volatile_r": 0.995
+      },
+      "alternate-inline": {
+        "run": "inline-1798529459982261000",
+        "n": 100,
+        "rss": [
+          208.0,
+          204.7,
+          266.5,
+          272.9,
+          201.4
+        ],
+        "footprint": [
+          296.1,
+          273.6,
+          309.0,
+          311.2,
+          151.0
+        ],
+        "volatile": [
+          5.3,
+          8.5,
+          72.2,
+          78.6,
+          8.5
+        ],
+        "process_peak": 356.7,
+        "charge_mb": 2.1,
+        "rss_decreases": 27,
+        "max_open_sample": 291.9,
+        "log_sha256": "66a5139eed569835c2e91e81f164aeff826a285b4864f8828120aa8efd1f7299",
+        "rss_volatile_r": 0.963
+      },
+      "confirm-inline": {
+        "run": "inline-1798529634949272000",
+        "n": 100,
+        "rss": [
+          236.0,
+          260.2,
+          268.8,
+          279.1,
+          252.2
+        ],
+        "footprint": [
+          299.5,
+          297.5,
+          301.2,
+          303.0,
+          174.6
+        ],
+        "volatile": [
+          10.6,
+          16.9,
+          39.2,
+          47.7,
+          26.5
+        ],
+        "process_peak": 351.4,
+        "charge_mb": 2.1,
+        "rss_decreases": 34,
+        "max_open_sample": 283.8,
+        "log_sha256": "00015e11f8106a826f9f73621b58e2c102ffea140a90aeec0f4ee938b26c4582",
+        "rss_volatile_r": 0.668
+      }
+    },
+    "timing": {
+      "run": "inlineOCR-1798529299418896000",
+      "log_sha256": "cb75160ba1f3982807ea36232666a0113af473694709f558fb8e42bdf20e4367",
+      "ocr": {
+        "n": 30,
+        "p95_ms": 235.19,
+        "max_ms": 239.0
+      },
+      "ocr_cancel": {
+        "n": 30,
+        "p95_ms": 1.08,
+        "max_ms": 1.14
+      }
+    },
+    "small_fixture_sha256": "5d264700bc9bcd005c1e27e6ca3090349d1c946bdfa00053b3afdfeec195c2fd",
+    "accuracy": "全图统一使用 BGRA 输入时，小图中两处 and 误为 ana。仅恢复放大复核和补色彩空间均未解决，RGBA 试验未产生可用视图。最终小图首轮保留 CGImage，只在放大复核使用显式缓冲，未改变混排断言。2 Mpx 采样后只改动小图放大分支及其插值开关，2 Mpx 原尺寸绘制不经过该分支。最终小图与 25 项签名专项另行验证。",
+    "runner_note": "首次全量门禁启动与签名宿主重叠，测试进程在连接前退出，未计作通过。后续按顺序独立运行。",
+    "experiment_logs_sha256": {
+      "scaled-buffer.log": "b86fcea8baac83cfde4504f6be28142ea80758b017fea8ae561b00b21a2d3d71",
+      "scaled-original.log": "9f2a9452a605b33c57da74c3495cfae40e723791a72e585a3ee036870a2e3a57",
+      "srgb.log": "402a0a5046268012e1da4b18de00b45128873cae00576b3290c5d917e7e77339",
+      "color.log": "408284e1cf10c46c0d6e65e912990875cedc4a1e2a1bd9644dcdb527a202ad42",
+      "overlap.json": "491e43602c6729aef4a4df1e25a3d63cca319290acdb4f8242ca7b95f334759a",
+      "alternate-signed.log": "bf49eb09da47c03680c957ddd3971369843a102c0f627664c59805e17468ad1f"
+    },
+    "limits": "固定样例中大图关闭后的 RSS 波动减小。未复现历史 971.6 MiB 的末十轮读数，不能推断其全部成因。试验版一次直接识别英语图耗时 13.69 s，未纳入预热后延迟。保留初次请求超时风险、测试宿主 MDB_MAP_FULL 和小图驻留观察，不扩展为最低系统、全部设备或实际桌面通过。"
   }
 }

@@ -15,7 +15,7 @@
             print("bench_pid", ProcessInfo.processInfo.processIdentifier, trial)
             switch trial {
             case "capture": try await capture()
-            case "ocr": try await recognition()
+            case "ocr", "inlineOCR": try await recognition(inline: trial == "inlineOCR")
             case "preview": try await previews()
             case "canvas": try await canvasRounds()
             default: XCTFail("Unknown performance trial")
@@ -47,12 +47,13 @@
             }
         }
 
-        @MainActor private func recognition() async throws {
+        @MainActor private func recognition(inline: Bool) async throws {
             let fixture = try DocumentOutputFixture(diskFull: false)
             addTeardownBlock { try await fixture.cleanUp() }
             let image = try benchmarkImage(width: 2000, height: 1000)
             for index in 0..<35 {
                 let target = try await fixture.openDocument(image: image)
+                if inline { try DocumentImageFixture.installInline(in: target.window) }
                 let coordinator = try XCTUnwrap(target.editor.ocr)
                 let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
                 let start = ContinuousClock.now
@@ -62,6 +63,7 @@
                 guard coordinator.result?.hasText == true, coordinator.view != nil else {
                     throw ScreenPinError(.analysisFailed, operation: "benchmarkOCR")
                 }
+                if inline { XCTAssertEqual(coordinator.result?.usesNativeOverlay, false) }
                 metric("ocr", index, since: start)
                 coordinator.stop()
                 coordinator.toggle(target.id, on: canvas, after: nil)
