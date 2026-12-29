@@ -16,6 +16,7 @@
         var empty = 0
         var unknown = 0
         var resident = 0
+        var largePages = 0
 
         init(image: CGImage) {
             let page = Int(getpagesize())
@@ -55,10 +56,14 @@
                 if info.user_tag == VM_MEMORY_IOSURFACE, size == bytes {
                     record(address, pages: info.pages_resident)
                 }
+                if info.user_tag == VM_MEMORY_MALLOC_LARGE {
+                    largePages += Int(info.pages_resident) + Int(info.pages_swapped_out)
+                }
                 if address > UInt64.max - size { break }
                 address += size
             }
             print("bench_surface", index, bytes, mappings, volatile, empty, unknown, resident)
+            print("bench_large", index, largePages * Int(getpagesize()))
         }
 
         private mutating func record(_ address: mach_vm_address_t, pages: UInt32) {
@@ -113,6 +118,9 @@
                 var sample = SurfaceSample(image: image)
                 try sample.collect(index)
             }
+            var heap = malloc_statistics_t()
+            malloc_zone_statistics(nil, &heap)
+            print("bench_heap", index, heap.size_in_use, heap.size_allocated)
         }
 
         @MainActor static func run(_ operation: @escaping @MainActor () async throws -> Void) {

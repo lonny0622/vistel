@@ -2108,5 +2108,1131 @@
       }
     },
     "limits": "旧日志无可回收及映射字段，回放未复现 971.6 MiB。数据支持 Vision 执行时形成的可回收图像缓冲是主要候选原因，尺寸相同不能确认归属。步幅和时间抽样限制可见范围。长探针的 BGRA 物理峰值高于 CGImage，仍需跟踪；延期项未验证。"
+  },
+  "ocr_physical_peak": {
+    "date": "2026-12-29",
+    "tasks": "P7-02 · R04 / A04、A05",
+    "status": "本机部分验证，原延期范围不变",
+    "base_commit": "38a9b033764d6641b07f934c30029e9b8cab6dd5",
+    "comparison": "5e9d3e83f580a98ac5094df980c13c8424b7bcf2",
+    "environment": "M4、16 GiB、macOS 27.3、单屏 2×，固定开发身份 Debug 宿主。生产代码与上轮相同。",
+    "quality_inputs_sha256": "b4da548b2efc86a55b0f11fde33e6f74338c065574bdb3d586b2fda581adff2d",
+    "checks": {
+      "swiftpm": 102,
+      "host": 100,
+      "existing_probe_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "quality.json": "75193f3a87cf20d338b53dd16b59af90aeffec0778c90a0412c55937969085ae",
+        "swift.log": "8c90c63824dcb988e7df76754b30d50fa0e7ddd1991a7f689a1c4fcf5daeea18",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "signed-build.log": "e19674bea31b54817e7a36980ab252340c3d10660b3b9501d458ba76a3d18778",
+        "old/signed-build.log": "28929786e2eec2279670935a83c1d77ae3ce7a35e19e763420f35897a4107972",
+        "pulse/signed-build.log": "8bd341d2382b11353fdf98a969c4013f418b966557a2cf83cec86a01ef8ab8cb",
+        "stress/signed-build.log": "48be76a71b7c0eac9d6d37e4d12adf9c194c1bb9edbcdffd5b0f8db7f20512e7",
+        "contrast/signed-build.log": "0a6df4f76c420276b50f8a785f749be315239adf5b76d385f82093a84ca55949",
+        "paced/signed-build.log": "bd089fc82c0bf83791d68c5f50d812b37dfc36f7265ce2c3a01db5d854b3b357"
+      }
+    },
+    "commands": [
+      "python3 -B scripts/check_docs.py",
+      "python3 -B scripts/check_quality.py --require-production",
+      "python3 -B scripts/run_sdk_probe.py",
+      "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "在 Debug 签名宿主启用 SCREENPIN_BENCHMARK 编译条件，build-for-testing 后按组设置同名环境变量。执行 xcodebuild test-without-building -only-testing:ScreenPinAppTests/PerformanceTrialTests/testMemory。原始日志在 local-results/inline/peak/<副本目录>/<run>/log。"
+    ],
+    "signed": {
+      "method": "local-results/inline/peak/，旧版位于 old/。签名 Debug 宿主 PerformanceTrialTests/testMemory，SCREENPIN_BENCHMARK 取各组后缀。每组独立进程，2 Mpx 样例，预热 5 轮后 100 轮，关窗及静置 3 秒读数。队列、窗口、图像计费、租约和静置后跟踪弱引用均归零。",
+      "fields": "MiB。phys、rss、heap_used 和 heap_allocated 各为关闭后首末十轮中位数、最大、静置值。heap 使用 malloc_zone_statistics 的 size_in_use 与 size_allocated。large 为每十次及静置后 VM_MEMORY_MALLOC_LARGE 映射的驻留与换出页折算总量。各口径不能相加。peak 为进程物理高水位，轮次从 1 起，包含预热。within_95pct_round 为首次达到最终峰值 95% 的轮次。",
+      "harness_sha256": "68aba277072199c6f85ec46b07f4ff5343d33e756b7f368d3672820087089008",
+      "runs": {
+        "old-inline": {
+          "run": "inline-1798531053836221000",
+          "sha256": "3931727d9952bb276f80c31bea5dfedad75375194cfe5f8cf575f8bd89140c96",
+          "phys": [
+            331.98,
+            333.59,
+            351.11,
+            190.85
+          ],
+          "rss": [
+            293.7,
+            307.8,
+            409.78,
+            291.92
+          ],
+          "peak": 404.49,
+          "peak_round": 18,
+          "within_95pct_round": 4,
+          "heap_used": [
+            60.53,
+            62.49,
+            73.85,
+            61.91
+          ],
+          "heap_allocated": [
+            132.48,
+            136.59,
+            148.33,
+            136.61
+          ],
+          "large": [
+            26.97,
+            36.52,
+            36.5,
+            36.52,
+            36.52,
+            36.5,
+            44.16,
+            44.16,
+            36.5,
+            38.41,
+            36.52,
+            36.52
+          ],
+          "max_volatile": 153.78,
+          "max_charged_bytes": 8000000
+        },
+        "current-inline": {
+          "run": "inline-1798531091725804000",
+          "sha256": "8284860f321e61f385ab24e76547f5c153d11d83dfd00bcd5a3771ca927f43e3",
+          "phys": [
+            324.26,
+            319.34,
+            325.5,
+            176.64
+          ],
+          "rss": [
+            218.52,
+            224.02,
+            242.58,
+            208.19
+          ],
+          "peak": 388.74,
+          "peak_round": 9,
+          "within_95pct_round": 2,
+          "heap_used": [
+            48.33,
+            52.21,
+            61.74,
+            51.89
+          ],
+          "heap_allocated": [
+            114.82,
+            116.7,
+            126.61,
+            116.62
+          ],
+          "large": [
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.95
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000
+        },
+        "current-inlineRecognition": {
+          "run": "inlineRecognition-1798531126539578000",
+          "sha256": "0bb8184718bd99d6094f17b69f6e86796b14911d6222c2d5055e5d4b01b82ee7",
+          "phys": [
+            195.12,
+            186.17,
+            203.49,
+            171.06
+          ],
+          "rss": [
+            199.16,
+            200.8,
+            226.86,
+            183.33
+          ],
+          "peak": 321.11,
+          "peak_round": 4,
+          "within_95pct_round": 2,
+          "heap_used": [
+            48.34,
+            48.57,
+            60.05,
+            48.28
+          ],
+          "heap_allocated": [
+            116.77,
+            114.93,
+            126.7,
+            114.94
+          ],
+          "large": [
+            26.95,
+            26.95,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.97
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000
+        },
+        "current-inlineControl": {
+          "run": "inlineControl-1798531160791700000",
+          "sha256": "3e92fcd67fa4b2a76371ab08b2db8ce65388125ba31bd23fe005ff2b28eefd66",
+          "phys": [
+            101.05,
+            96.06,
+            108.52,
+            78.02
+          ],
+          "rss": [
+            133.96,
+            122.29,
+            159.77,
+            122.23
+          ],
+          "peak": 212.39,
+          "peak_round": 1,
+          "within_95pct_round": 1,
+          "heap_used": [
+            20.0,
+            20.71,
+            30.35,
+            20.5
+          ],
+          "heap_allocated": [
+            72.0,
+            72.0,
+            81.8,
+            72.0
+          ],
+          "large": [
+            19.09,
+            19.09,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19
+          ],
+          "max_volatile": 0.97,
+          "max_charged_bytes": 8000000
+        }
+      }
+    },
+    "isolated": {
+      "reference": "ocr_residency_forensics.isolated.long-pixel 日志和源码指纹已复核。独立进程，2000×1000，输入与正式宿主分开。",
+      "sources_sha256": {
+        "measure": "dbd585a0a4613eaaaa09ef07d1697b85598fe31773ff8689799c39521b50a3dd",
+        "zones": "8fc7550df7c5520060bcc482e680ad8190243f098a771a5fbe59b66f15652a3c",
+        "draw": "c50174437fb28d2d59944ed58083bc56238e0c012339444f09533186cac36d53",
+        "matrix": "33bbc9642247ebe52e407a1e2ed8155ae385fe775a0b6c06df0a515116e06188"
+      },
+      "method": "本地 swiftc 编译。measure 与 zones 参数依次为 cg 或 pixel 或 initPixel、2000、1000、轮数、original 或 fixed 或 fresh。original 每轮重新绘图，sRGB、105 次绘制调用，画布外部分裁掉。fixed 复用同一 DeviceRGB 12 行图，fresh 每轮重绘 DeviceRGB 12 行。initPixel 跳过 perform。zones 在静置 10 秒后仅对独立进程调用 malloc_zone_pressure_relief，未改系统设置或应用。首次调用有冷启动长尾。",
+      "fields": "MiB。phys 为首轮、末轮、静置 3 秒、静置 10 秒、进程物理峰值。large 为首轮、末轮、静置 10 秒。heap 为首轮、末轮、静置 10 秒及请求释放空闲内存后，每项为在用与分配。时间从准备图片到 perform 后的采样，不能用于产品延迟验收。",
+      "runs": {
+        "cg-original": {
+          "sha256": "c6ff2a73d8a1689d8ca0984518555c0e29415f8fe1687fa3cb8f87e40f32cbc7",
+          "n": 55,
+          "phys": [
+            99.88,
+            89.7,
+            45.91,
+            45.72,
+            143.61
+          ],
+          "peak_round": 5,
+          "large": [
+            12.0,
+            12.0,
+            12.0
+          ],
+          "peak_volatile": 313.27,
+          "first_ms": 447,
+          "median_ms": 292.0
+        },
+        "pixel-original": {
+          "sha256": "fc8f1e9b2dc0f6859a6e974b8ec618687289ceab2313f270560c8b2af49b660f",
+          "n": 55,
+          "phys": [
+            58.3,
+            359.19,
+            355.63,
+            355.45,
+            416.56
+          ],
+          "peak_round": 44,
+          "large": [
+            12.0,
+            299.0,
+            299.0
+          ],
+          "peak_volatile": 0.0,
+          "first_ms": 14115,
+          "median_ms": 291.0
+        },
+        "cg-fixed": {
+          "sha256": "bed89d5473c1c9fc3b89192c4bac9cd9637f7fc15ec8540e10ebff2842751867",
+          "n": 55,
+          "phys": [
+            112.16,
+            106.14,
+            54.89,
+            54.74,
+            141.74
+          ],
+          "peak_round": 45,
+          "large": [
+            9.8,
+            9.8,
+            9.8
+          ],
+          "peak_volatile": 175.73,
+          "first_ms": 357,
+          "median_ms": 260.0
+        },
+        "pixel-fixed": {
+          "sha256": "f8db20fc0d53d8faa74fbb0177f448a9ec111afc003d383b666273f45c906cbb",
+          "n": 55,
+          "phys": [
+            69.74,
+            60.97,
+            49.95,
+            42.28,
+            124.66
+          ],
+          "peak_round": 7,
+          "large": [
+            17.4,
+            17.4,
+            3.0
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 361,
+          "median_ms": 257.5
+        },
+        "zone-initPixel": {
+          "sha256": "ae162ea8abc0e63570ae8b969f3f01cc95d2defb3eeb9395c94e1d0c6a79edb7",
+          "n": 55,
+          "phys": [
+            23.14,
+            23.08,
+            15.28,
+            15.28,
+            38.5
+          ],
+          "peak_round": 9,
+          "large": [
+            7.6,
+            7.6,
+            0
+          ],
+          "peak_volatile": 7.64,
+          "heap": [
+            [
+              9.55,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ]
+          ],
+          "after_relief": 15.28,
+          "reported_relief": 0.0
+        },
+        "zone-pixel": {
+          "sha256": "93f3710d65b4191d3b0e24f4fb57fb9d4079fe1ee9ef91c03dc59e60bdf59ce0",
+          "n": 55,
+          "phys": [
+            69.45,
+            59.05,
+            47.81,
+            47.69,
+            132.66
+          ],
+          "peak_round": 8,
+          "large": [
+            9.8,
+            10.6,
+            10.6
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 17262,
+          "median_ms": 257.0,
+          "heap": [
+            [
+              28.35,
+              90.69
+            ],
+            [
+              28.43,
+              94.81
+            ],
+            [
+              28.38,
+              94.81
+            ],
+            [
+              28.38,
+              94.81
+            ]
+          ],
+          "after_relief": 47.69,
+          "reported_relief": 0.0
+        },
+        "zone-cg": {
+          "sha256": "c9082b6eacfc5c041447383783ca79819eb682a97139a9c4b72481d6d11fa2a9",
+          "n": 55,
+          "phys": [
+            111.92,
+            101.92,
+            50.67,
+            50.55,
+            134.64
+          ],
+          "peak_round": 6,
+          "large": [
+            9.8,
+            9.8,
+            9.8
+          ],
+          "peak_volatile": 152.81,
+          "first_ms": 382,
+          "median_ms": 259.5,
+          "heap": [
+            [
+              22.97,
+              63.03
+            ],
+            [
+              23.02,
+              79.03
+            ],
+            [
+              22.97,
+              79.03
+            ],
+            [
+              22.97,
+              79.03
+            ]
+          ],
+          "after_relief": 50.55,
+          "reported_relief": 0.0
+        },
+        "cross-fixed": {
+          "sha256": "dde7a3b3ee42b02d0e86b42f7e30bbe26f50a392b5a143e3f0ae00d258aa21d5",
+          "n": 46,
+          "phys": [
+            69.88,
+            60.69,
+            49.67,
+            49.53,
+            124.55
+          ],
+          "peak_round": 6,
+          "large": [
+            17.4,
+            17.4,
+            17.4
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 332,
+          "median_ms": 266,
+          "heap": [
+            [
+              28.32,
+              74.69
+            ],
+            [
+              28.38,
+              90.7
+            ],
+            [
+              28.34,
+              90.7
+            ],
+            [
+              28.34,
+              90.7
+            ]
+          ],
+          "after_relief": 49.53,
+          "reported_relief": 0.0
+        },
+        "cross-fresh": {
+          "sha256": "9a7a8bc004dbb7ff8b99b6ed435a60ceeee577799e7589ebd8d888837367504c",
+          "n": 46,
+          "phys": [
+            54.58,
+            44.86,
+            41.49,
+            41.34,
+            124.27
+          ],
+          "peak_round": 6,
+          "large": [
+            17.4,
+            231.3,
+            231.3
+          ],
+          "peak_volatile": 229.22,
+          "first_ms": 419,
+          "median_ms": 260,
+          "heap": [
+            [
+              28.18,
+              78.69
+            ],
+            [
+              265.91,
+              324.05
+            ],
+            [
+              265.87,
+              324.05
+            ],
+            [
+              265.87,
+              324.05
+            ]
+          ],
+          "after_relief": 41.34,
+          "reported_relief": 0.0
+        },
+        "cross-original": {
+          "sha256": "0bf96edee7c99f03c36b2505db84b1be9fbb5215e31bedb6f101c2e1c565fae4",
+          "n": 46,
+          "phys": [
+            57.47,
+            349.8,
+            346.24,
+            346.08,
+            416.25
+          ],
+          "peak_round": 36,
+          "large": [
+            12.0,
+            299.0,
+            299.0
+          ],
+          "peak_volatile": 0.0,
+          "first_ms": 455,
+          "median_ms": 295,
+          "heap": [
+            [
+              28.21,
+              78.69
+            ],
+            [
+              307.95,
+              369.86
+            ],
+            [
+              307.89,
+              369.86
+            ],
+            [
+              307.89,
+              369.86
+            ]
+          ],
+          "after_relief": 346.08,
+          "reported_relief": 0.0
+        }
+      }
+    },
+    "draw_only": {
+      "method": "swiftc -O draw.swift。initPixel 2000 1000 40 加样例名。仅创建像素缓冲和识别处理器，无 perform。original、srgb、device 为逐轮重绘，分别是 sRGB 105、sRGB 12、DeviceRGB 12 次文字绘制。fixed 复用 sRGB 12 次绘制样图。raster 和 direct 均逐轮重建 sRGB RGBA 数据提供者，前者用 CGContext.draw，后者直接交换红蓝通道。下列各项为物理峰值、末轮物理占用、最大可回收账目（MiB）、日志 SHA-256。",
+      "excluded": "另一个试探性 match 分支尝试 RGBA 缓冲，测试进程异常退出，无有效数据。其余对照均使用 BGRA。",
+      "runs": {
+        "original": [
+          39.53,
+          8.75,
+          244.5,
+          "decd10e587fadbafc27b771fe9fbf7f72761ee2b5a9b0c43cc6cbf0e653a2eaa"
+        ],
+        "srgb": [
+          39.42,
+          8.66,
+          244.5,
+          "addc932bbdd0053f7b75ca5d008600700b08c213428e79da8514b4c1fde14eaa"
+        ],
+        "device": [
+          39.45,
+          8.81,
+          244.5,
+          "c801d4ffafdc979f8786d006eef3f2650755c811b43e2710d26e543e6aabf3da"
+        ],
+        "fixed": [
+          38.49,
+          23.2,
+          7.64,
+          "982842e4561341141066dadd592d61fb9809bfe8ed8f405c2a1f3a3b2f20c945"
+        ],
+        "raster": [
+          46.94,
+          31.58,
+          244.5,
+          "0a36b28e123d62716e72f1095c954d5094ad30ede5307c207c5cea67576a75b0"
+        ],
+        "direct": [
+          38.38,
+          30.58,
+          0.0,
+          "d0f025433733ed6557a42a586d871702faa90a7c9e9c40c42c43b401b900e4e6"
+        ]
+      }
+    },
+    "image_comparison": {
+      "method": "swiftc matrix.swift。pixel 2000 1000 40 加样例名和绘制次数。每次单独启动，均执行 Vision。srgb 和 device 每轮以相应空间重绘。105 次绘制有部分超出画布，不能视作 105 个可见行。raster 与 direct 从同一底图逐次复制新 RGBA 源图，构造参数对应 RasterStorage。仅 direct 以手动通道交换替代 CGContext.draw，此实验不作产品实现或精度验收。",
+      "fields": "MiB。phys 依次为第一轮、末轮、静置 3 秒、物理峰值。heap 为首末轮在用堆字节。heap_by_stage 按第 3、20、40 轮记录裁剪后、创建目标缓冲后、画入后、初始化处理器后、perform 后、释放池退出后的在用堆。results 为每轮识别结果条数去重，不记录正文。",
+      "runs": {
+        "device-105": {
+          "sha256": "4cc1d55c700c512bab0354feca278b5754972ac22184b3db953f75d5456e6ef0",
+          "phys": [
+            57.19,
+            351.41,
+            347.84,
+            408.7
+          ],
+          "max_large": 299.0,
+          "heap": [
+            28.21,
+            307.95
+          ],
+          "max_volatile": 7.64,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              37.34,
+              37.34,
+              46.32,
+              46.32,
+              46.52,
+              46.22
+            ],
+            [
+              190.01,
+              190.02,
+              198.99,
+              199.0,
+              199.19,
+              198.88
+            ],
+            [
+              308.06,
+              308.06,
+              308.06,
+              308.06,
+              308.26,
+              307.95
+            ]
+          ]
+        },
+        "device-12": {
+          "sha256": "e1d3a224628d1030c7e0a8d2581bc877eb425ca269a32108f51bbc60dce1002e",
+          "phys": [
+            54.38,
+            45.13,
+            41.75,
+            124.39
+          ],
+          "max_large": 231.3,
+          "heap": [
+            28.19,
+            265.9
+          ],
+          "max_volatile": 221.58,
+          "results": [
+            45
+          ],
+          "heap_by_stage": [
+            [
+              35.89,
+              35.89,
+              43.56,
+              43.56,
+              43.73,
+              43.55
+            ],
+            [
+              166.25,
+              166.25,
+              173.91,
+              173.92,
+              174.08,
+              173.9
+            ],
+            [
+              265.92,
+              265.92,
+              265.92,
+              265.92,
+              266.09,
+              265.9
+            ]
+          ]
+        },
+        "direct-105": {
+          "sha256": "efc4182acc031ea6688a0c668d9dc7d96d06576d0c972ff439996b6c76f1b71f",
+          "phys": [
+            80.08,
+            69.64,
+            58.44,
+            135.05
+          ],
+          "max_large": 19.6,
+          "heap": [
+            20.78,
+            20.85
+          ],
+          "max_volatile": 0.0,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              28.46,
+              28.46,
+              28.46,
+              28.46,
+              28.65,
+              20.82
+            ],
+            [
+              28.49,
+              28.49,
+              28.49,
+              28.49,
+              28.68,
+              20.85
+            ],
+            [
+              28.49,
+              28.49,
+              28.49,
+              28.49,
+              28.69,
+              20.85
+            ]
+          ]
+        },
+        "raster-105": {
+          "sha256": "3d217bc078d7695c94a417caa0f95aa47d619f528e65d26b22016301c5a45dda",
+          "phys": [
+            80.58,
+            374.34,
+            363.14,
+            416.42
+          ],
+          "max_large": 306.6,
+          "heap": [
+            28.46,
+            308.18
+          ],
+          "max_volatile": 7.64,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              45.11,
+              45.11,
+              54.09,
+              54.09,
+              54.28,
+              46.44
+            ],
+            [
+              197.77,
+              197.77,
+              206.75,
+              206.75,
+              206.95,
+              199.11
+            ],
+            [
+              315.82,
+              315.82,
+              315.82,
+              315.82,
+              316.02,
+              308.18
+            ]
+          ]
+        },
+        "srgb-105": {
+          "sha256": "9672c5daf05137df7a92d79c5538edfec2ae0dfbd9e1e411ce764bce8f351ce3",
+          "phys": [
+            57.58,
+            360.06,
+            356.5,
+            417.38
+          ],
+          "max_large": 299.0,
+          "heap": [
+            28.25,
+            307.99
+          ],
+          "max_volatile": 0.0,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              37.37,
+              37.38,
+              46.36,
+              46.36,
+              46.56,
+              46.26
+            ],
+            [
+              190.06,
+              190.06,
+              199.04,
+              199.04,
+              199.24,
+              198.93
+            ],
+            [
+              308.1,
+              308.1,
+              308.1,
+              308.1,
+              308.3,
+              307.99
+            ]
+          ]
+        },
+        "srgb-12": {
+          "sha256": "7f268e090b8874ad6280d1dd056a4e1d08990f5c211408d121a09c03ed133fe8",
+          "phys": [
+            55.55,
+            56.13,
+            60.81,
+            132.94
+          ],
+          "max_large": 63.2,
+          "heap": [
+            28.19,
+            265.91
+          ],
+          "max_volatile": 53.48,
+          "results": [
+            45
+          ],
+          "heap_by_stage": [
+            [
+              35.9,
+              35.9,
+              43.56,
+              43.57,
+              43.73,
+              43.55
+            ],
+            [
+              166.25,
+              166.25,
+              173.92,
+              173.92,
+              174.08,
+              173.9
+            ],
+            [
+              265.92,
+              265.92,
+              265.92,
+              265.93,
+              266.09,
+              265.91
+            ]
+          ]
+        }
+      }
+    },
+    "sampled_peak": {
+      "method": "独立副本 pulse/，生产代码与基线相符，仅将测试循环缩短至 15 次，每 10 ms 请求一次本进程 task_vm_info，结束后静置 3 秒。取样和输出会影响时序，不能替代系统高水位。以系统单调时钟将读数关联到阶段。",
+      "fields": "MiB。peak 为系统高水位。highest 与 idle 分别为物理占用最高的一个采样和最后一个采样，依次列出物理占用、图形账目含压缩、神经网络账目含压缩、非易失可清除账目、易失可清除账目，不能相加。phase 为最高采样所在阶段，phase_max 按 0 打开、1 执行测试操作、2 显示和关闭、3 清理、4 末次关闭后排列，未采到填 null。",
+      "harness_sha256": "22e7b5d92b5989d3dc47fc0875bfd26da287c3a491fb1e35382ab0c2dcc17cd7",
+      "runs": {
+        "inline": {
+          "run": "inline-1798531461559423000",
+          "sha256": "fc3a76adcc32639d1ffc3de16eb6d9cb7066862ee49f525b673120dfefc78391",
+          "samples": 972,
+          "peak": 376.06,
+          "highest": [
+            374.64,
+            108.12,
+            66.94,
+            54.45,
+            1.02
+          ],
+          "phase": 1,
+          "phase_max": [
+            348.33,
+            374.64,
+            330.75,
+            329.39,
+            329.55
+          ],
+          "idle": [
+            150.58,
+            2.73,
+            48.06,
+            1.53,
+            0.0
+          ],
+          "max_graphics": 108.12,
+          "max_neural": 66.94,
+          "max_interval_ms": 25.6
+        },
+        "inlineRecognition": {
+          "run": "inlineRecognition-1798531473161067000",
+          "sha256": "35c4d66706279fe3e596b3fc0eb04eb7647024177fc49a27e8cce6bee12ea47e",
+          "samples": 837,
+          "peak": 325.34,
+          "highest": [
+            325.34,
+            109.8,
+            48.06,
+            38.58,
+            0.97
+          ],
+          "phase": 1,
+          "phase_max": [
+            280.49,
+            325.34,
+            269.91,
+            263.81,
+            202.03
+          ],
+          "idle": [
+            159.86,
+            2.17,
+            48.06,
+            1.55,
+            0.0
+          ],
+          "max_graphics": 109.8,
+          "max_neural": 66.94,
+          "max_interval_ms": 18.38
+        },
+        "inlineControl": {
+          "run": "inlineControl-1798531483855255000",
+          "sha256": "c3b95b2400fc85c7a56ad984820a63860975654fd08f6230a7d6cbc10acd0220",
+          "samples": 928,
+          "peak": 212.16,
+          "highest": [
+            175.53,
+            69.8,
+            0.0,
+            22.56,
+            0.97
+          ],
+          "phase": 1,
+          "phase_max": [
+            166.8,
+            175.53,
+            175.05,
+            174.47,
+            99.09
+          ],
+          "idle": [
+            81.03,
+            2.17,
+            0.0,
+            4.61,
+            1.02
+          ],
+          "max_graphics": 69.8,
+          "max_neural": 0.0,
+          "max_interval_ms": 13.54
+        }
+      },
+      "excluded": "临时采样首轮计时器继承主线程隔离，测试进程退出。将采样回调改为 @Sendable 并隔离于主线程之外后重测。失败轮不计入结果。",
+      "excluded_log_sha256": "4402101d2736c7323145d4a648c8e9483cd2e0f04451bb9374d6fc76ef768585"
+    },
+    "fixture_replay": {
+      "method": "签名副本 stress 将原样图绘制循环由 12 次改为 105 次，宿主仍只生成一次 DeviceRGB 底图，每轮经应用导入。contrast 仅再改测试副本的同尺寸 RGBA 到 BGRA 转换，直接交换红蓝通道。paced 保留原绘制，仅在锁定缓冲前添加 25 ms 同步等待，用于探查时序敏感性，未精确配平。各组独立进程、5 轮预热、100 轮统计，字段同 signed。只验证固定样例可以识别，未验证完整文本、延迟及不同输入的兼容性。",
+      "fixture_sha256": "2831ca423e9c9d5c9e413b43c06f09b53ce98a5bec9d2c1d542cc79c72f5c16e",
+      "contrast_source_sha256": "82b5e7e639ac184aa4b686cd646303b93ec062104f0399644375ca117a76024e",
+      "paced_source_sha256": "b3e150089d0c1eb1223045d8b74187504c299435ec3c70cd1149da22136583c0",
+      "runs": {
+        "stress": {
+          "run": "inline-1798531495180356000",
+          "sha256": "f1c561f8f6721fccbe429d5d5253718ef3d21100e9302a204cd1afa61ecbf588",
+          "phys": [
+            328.03,
+            328.03,
+            332.95,
+            202.19
+          ],
+          "rss": [
+            223.56,
+            205.62,
+            244.61,
+            193.48
+          ],
+          "peak": 370.28,
+          "peak_round": 42,
+          "within_95pct_round": 2,
+          "heap_used": [
+            50.11,
+            50.65,
+            61.67,
+            52.32
+          ],
+          "heap_allocated": [
+            120.73,
+            118.92,
+            130.47,
+            120.7
+          ],
+          "large": [
+            29.17,
+            29.17,
+            29.16,
+            29.16,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.16,
+            29.16
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 37.214
+        },
+        "contrast": {
+          "run": "inline-1798531534785474000",
+          "sha256": "ed487f5a4b5355dcf4dd605f2c15e33225feebd073096127e163efefef9ba8f0",
+          "phys": [
+            196.13,
+            188.14,
+            209.88,
+            159.78
+          ],
+          "rss": [
+            207.18,
+            216.86,
+            249.83,
+            175.55
+          ],
+          "peak": 312.83,
+          "peak_round": 2,
+          "within_95pct_round": 2,
+          "heap_used": [
+            54.3,
+            56.05,
+            65.71,
+            55.87
+          ],
+          "heap_allocated": [
+            118.36,
+            118.36,
+            128.16,
+            118.36
+          ],
+          "large": [
+            29.16,
+            44.42,
+            37.36,
+            36.78,
+            44.42,
+            44.42,
+            36.78,
+            44.42,
+            44.42,
+            44.42,
+            44.42,
+            21.52
+          ],
+          "max_volatile": 16.28,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 41.068
+        },
+        "paced": {
+          "run": "inline-1798531591491400000",
+          "sha256": "40de530a20c0e237c0fc5db7f2eae83edcc2a2dd354e01219f79571fbc29c8fd",
+          "phys": [
+            216.33,
+            203.14,
+            224.99,
+            174.55
+          ],
+          "rss": [
+            219.1,
+            216.98,
+            252.67,
+            201.7
+          ],
+          "peak": 312.34,
+          "peak_round": 3,
+          "within_95pct_round": 2,
+          "heap_used": [
+            62.08,
+            63.63,
+            73.18,
+            48.21
+          ],
+          "heap_allocated": [
+            126.21,
+            130.12,
+            139.91,
+            114.83
+          ],
+          "large": [
+            44.44,
+            44.44,
+            29.17,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            29.17,
+            29.17,
+            29.17
+          ],
+          "max_volatile": 16.28,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 40.133
+        }
+      }
+    },
+    "limits": "独立探针的高峰随样图内容和绘制方式变化，不能推广到其他图片和设备。系统高水位不等于应用图像预算。实验通道转换未进入生产代码。P7-02 保留原待测范围。"
   }
 }
