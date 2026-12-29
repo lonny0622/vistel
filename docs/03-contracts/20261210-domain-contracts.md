@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-26 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-29 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -144,7 +144,8 @@ func closeView(_ token: ViewToken) async
 func closeView(_ token: ViewToken, ifRevision revision: Revision) async -> Bool
 // ImagePipeline actor；返回的租约由调用方释放。
 func render(_ document: DocumentRead, purpose: RenderPurpose, owner: LeaseOwner) async throws -> RasterLease
-// 编辑画布底图不含可编辑矢量对象，仅供叠加同版本对象，不用于复制或 OCR。
+// 编辑画布底图与裁剪区域像素尺寸一致，含马赛克，不含可编辑矢量对象。
+// 仅供叠加同版本对象，不用于复制或 OCR。
 func canvasBackground(_ document: DocumentRead, owner: LeaseOwner) async throws -> RasterLease
 func renderTile(_ document: DocumentRead, tile: TileRequest, owner: LeaseOwner) async throws -> RasterLease
 // Imaging 的 SDK bridge，仅 app/MacPlatform 使用，不进入 Application port；借用期由 view lease 保护。
@@ -344,6 +345,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-29 | 明确画布底图保留裁剪后的像素尺寸 | ImagePipeline.canvasBackground |
 | 2026-12-26 | 补充手动启用的 Chrome 驱动与锚点语义 | ScrollTarget |
 | 2026-12-22 | 统一清单上限为 16 MiB，按恢复区 1 GiB 预算核对写入 | P7-02 |
 | 2026-12-22 | 收窄清理接口，显式操作并持久化后才可删除 | P6-04 |

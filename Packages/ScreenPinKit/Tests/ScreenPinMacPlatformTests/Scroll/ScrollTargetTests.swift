@@ -193,18 +193,19 @@ import Testing
     #expect(DirectedScrollDriver.event(at: point, distance: 0.8) == nil)
 }
 
+private func row(_ owner: Int32, _ layer: Int, _ number: UInt32, _ rect: CGRect) -> [String: Any] {
+    [
+        kCGWindowBounds as String: rect.dictionaryRepresentation,
+        kCGWindowOwnerPID as String: owner, kCGWindowNumber as String: number,
+        kCGWindowLayer as String: layer,
+    ]
+}
+
 @MainActor @Test func scrollTargetOcclusionCannotSelectUnderlyingWindow() throws {
     let selection = CGRect(x: -120, y: 30, width: 80, height: 70)
-    func row(_ pid: Int32, _ rect: CGRect) -> [String: Any] {
-        [
-            kCGWindowBounds as String: rect.dictionaryRepresentation,
-            kCGWindowOwnerPID as String: pid, kCGWindowNumber as String: UInt32(7),
-            kCGWindowLayer as String: 0,
-        ]
-    }
-    let full = row(101, selection)
-    let partial = row(101, selection.offsetBy(dx: -10, dy: 0))
-    let foreign = row(102, selection)
+    let full = row(101, 0, 7, selection)
+    let partial = row(101, 0, 7, selection.offsetBy(dx: -10, dy: 0))
+    let foreign = row(102, 0, 7, selection)
     let current = ForegroundTargetValidator.firstHit(in: [full], selection: selection, pid: 101)
     #expect(current?.id.rawValue == 7)
     for obstruction in [partial, foreign] {
@@ -217,41 +218,38 @@ import Testing
     }
 }
 
-@MainActor @Test func scrollCaptureWindowTracksMovementWithoutAuthorizingInput() throws {
-    let box = CGRect(x: 20, y: 40, width: 300, height: 500)
-    let center = CGPoint(x: 100, y: 100)
-    func row(_ pid: Int32, _ number: UInt32, _ rect: CGRect, _ layer: Int = 0) -> [String: Any] {
-        [
-            kCGWindowBounds as String: rect.dictionaryRepresentation,
-            kCGWindowOwnerPID as String: pid, kCGWindowNumber as String: number,
-            kCGWindowLayer as String: layer,
-        ]
+@MainActor @Test func larkRequiresMatchingWindowPairAndConsistentHits() {
+    typealias Validator = ForegroundTargetValidator
+    let frame = CGRect(x: 234, y: 30, width: 1686, height: 989)
+    let box = CGRect(x: 739, y: 155, width: 500, height: 650)
+    func accepts(_ top: [String: Any], lark: Bool = true, miss: Bool = false) -> Bool {
+        let evidence = Validator.Visibility(
+            display: frame,
+            visible: [185, 164],
+            isDock: { _ in false },
+            hit: { miss && $0.x > box.midX ? 185 : 164 },
+            isLark: lark
+        )
+        let hit = Validator.firstHit(
+            in: [top, row(7, 0, 164, frame)],
+            selection: box,
+            pid: 7,
+            visibility: evidence
+        )
+        return hit?.id.rawValue == 164
     }
-    let full = row(101, 7, box)
-    let cover = row(102, 8, box, 8)
-    func passive(_ rows: [[String: Any]]) -> ForegroundTargetValidator.Row? {
-        ForegroundTargetValidator.captureWindow(in: rows, center: center, pid: 101)
-    }
-    let original = try #require(passive([cover, full]))
-    #expect(original.id.rawValue == 7)
-    #expect(ForegroundTargetValidator.firstHit(in: [cover, full], selection: box, pid: 101) == nil)
-    #expect(passive([cover]) == nil)
-    #expect(passive([row(101, 7, box.offsetBy(dx: 10, dy: 0))]) != original)
-    #expect(passive([row(101, 9, box), full]) != original)
-    #expect(passive([row(102, 9, box), full]) == nil)
+    #expect(accepts(row(7, 0, 185, frame)))
+    #expect(!accepts(row(7, 0, 185, frame), lark: false))
+    #expect(!accepts(row(7, 0, 185, frame), miss: true))
+    #expect(!accepts(row(8, 0, 185, frame)))
+    #expect(!accepts(row(7, 0, 185, frame.offsetBy(dx: 1, dy: 0))))
+    #expect(!accepts(row(7, 0, 186, frame)))
 }
 
 @MainActor @Test func scrollTargetRequiresIndependentEvidenceForInvisibleDockSurface() {
     typealias Validator = ForegroundTargetValidator
     let screen = CGRect(x: -2000, y: 0, width: 2000, height: 1200)
     let box = CGRect(x: -1500, y: 40, width: 300, height: 500)
-    func row(_ owner: Int32, _ layer: Int, _ number: UInt32, _ rect: CGRect) -> [String: Any] {
-        [
-            kCGWindowBounds as String: rect.dictionaryRepresentation,
-            kCGWindowOwnerPID as String: owner, kCGWindowNumber as String: number,
-            kCGWindowLayer as String: layer,
-        ]
-    }
     let level = Int(CGWindowLevelForKey(.dockWindow))
     let surface = row(102, level, 8, screen)
     let target = row(101, 0, 7, box)

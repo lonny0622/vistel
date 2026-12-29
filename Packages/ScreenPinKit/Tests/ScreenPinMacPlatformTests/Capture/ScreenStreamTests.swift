@@ -243,3 +243,27 @@ import Testing
     try await fixture.wait { await fixture.images.chargedBytes == 0 && fixture.stops == 1 }
     withExtendedLifetime(stream) {}
 }
+
+@MainActor @Test func scrollCaptureWindowTracksMovementWithoutAuthorizingInput() throws {
+    let box = CGRect(x: 20, y: 40, width: 300, height: 500)
+    let center = CGPoint(x: 100, y: 100)
+    func row(_ pid: Int32, _ number: UInt32, _ rect: CGRect, _ layer: Int = 0) -> [String: Any] {
+        [
+            kCGWindowBounds as String: rect.dictionaryRepresentation,
+            kCGWindowOwnerPID as String: pid, kCGWindowNumber as String: number,
+            kCGWindowLayer as String: layer,
+        ]
+    }
+    let full = row(101, 7, box)
+    let cover = row(102, 8, box, 8)
+    func passive(_ rows: [[String: Any]]) -> ForegroundTargetValidator.Row? {
+        ForegroundTargetValidator.captureWindow(in: rows, center: center, pid: 101)
+    }
+    let original = try #require(passive([cover, full]))
+    #expect(original.id.rawValue == 7)
+    #expect(ForegroundTargetValidator.firstHit(in: [cover, full], selection: box, pid: 101) == nil)
+    #expect(passive([cover]) == nil)
+    #expect(passive([row(101, 7, box.offsetBy(dx: 10, dy: 0))]) != original)
+    #expect(passive([row(101, 9, box), full]) != original)
+    #expect(passive([row(102, 9, box), full]) == nil)
+}

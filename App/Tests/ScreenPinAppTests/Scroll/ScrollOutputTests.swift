@@ -14,6 +14,28 @@ extension ChromeScrollFixture {
 }
 
 final class ScrollOutputTests: XCTestCase {
+    @MainActor func testLarkWheelTargetsTheVerifiedWindowWithoutPosting() throws {
+        let height = CGDisplayBounds(CGMainDisplayID()).height
+        let point = CGPoint(x: 989, y: 480)
+        let frame = CGRect(x: 234, y: height - 1019, width: 1686, height: 989)
+        let source = try XCTUnwrap(DirectedScrollDriver.event(at: point, distance: 227.5))
+        func routed(_ bundle: String, _ number: Int) -> CGEvent? {
+            DirectedScrollDriver.routedWheel(
+                source,
+                frame: frame,
+                number: number,
+                bundleIdentifier: bundle
+            )
+        }
+        let wheel = try XCTUnwrap(routed("com.electron.lark", 4321))
+        XCTAssertEqual(NSEvent(cgEvent: wheel)?.windowNumber, 4321)
+        XCTAssertEqual(wheel.location, CGPoint(x: 755, y: 450))
+        XCTAssertEqual(wheel.getIntegerValueField(.scrollWheelEventPointDeltaAxis1), -227)
+        XCTAssertNil(routed("com.electron.lark", 0))
+        XCTAssertTrue(routed("example.other", 4321) === source)
+        XCTAssertEqual(source.location, point)
+    }
+
     @MainActor func testChromeWheelCarriesWindowAndLocalPointWithoutPosting() throws {
         let height = CGDisplayBounds(CGMainDisplayID()).height
         let point = CGPoint(x: -360, y: 260.5)
@@ -39,9 +61,15 @@ final class ScrollOutputTests: XCTestCase {
         let image = try CommittedImage(revision: 1, size: PixelSize(width: 400, height: 800))
         let progress = RunningProgress(mode: .manual, image: image, activeDurationNanos: 1)
         let manual = ScrollViewState(state: .running(progress))
+        panel.setTarget(nil, mode: .manual)
         panel.update(manual, shortcut: true)
         XCTAssertTrue(panel.chromeWheel.isHidden)
-        panel.chromeMode = .automatic
+        XCTAssertTrue(panel.detail.stringValue.contains("自动继续"))
+        panel.setTarget("com.electron.lark", mode: .automatic)
+        panel.update(manual, shortcut: true)
+        XCTAssertEqual(panel.heading.stringValue, "已切换到手动")
+        XCTAssertTrue(panel.chromeWheel.isHidden)
+        panel.setTarget("com.google.Chrome", mode: .automatic)
         panel.update(manual, shortcut: true)
         XCTAssertEqual(panel.heading.stringValue, "已切换到手动")
         XCTAssertFalse(panel.chromeWheel.isHidden)

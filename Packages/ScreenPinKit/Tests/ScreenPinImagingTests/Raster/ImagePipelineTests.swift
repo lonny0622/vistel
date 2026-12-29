@@ -155,6 +155,38 @@ import Testing
     #expect(await pipeline.chargedBytes == 0)
 }
 
+@Test func longCaptureKeepsSinglePixelLinesOnCanvasAndInPNG() async throws {
+    let pipeline = ImagePipeline()
+    let store = DocumentStore(raster: pipeline)
+    let owner = LeaseOwner.operation(OperationID())
+    let size = try PixelSize(width: 64, height: 3260)
+    let row = Data(Array(repeating: [UInt8(0), 0, 0, 255, 255, 255, 255, 255], count: 32).joined())
+    var lines = Data()
+    for _ in 0..<size.height { lines.append(row) }
+    let held = try await pipeline.reserveBytes(UInt64(lines.count), owner: owner)
+    let source = try await pipeline.adoptRGBA8(
+        lines,
+        size: size,
+        bytesPerRow: 256,
+        reservation: held
+    )
+    let document = try await store.create(image: source, origin: .scrollCapture)
+    let read = try await store.checkout(document.documentID, owner: owner)
+    let canvas = try await pipeline.canvasBackground(read, owner: owner)
+    let output = try await pipeline.render(read, purpose: .export, owner: owner)
+    let png = try await pipeline.encode(output, format: .png, owner: owner)
+    let decoded = try await pipeline.decode(.external(png.bytes), owner: owner)
+    for raster in [canvas, decoded] {
+        #expect(raster.size == size)
+        let image = try await pipeline.presentationCGImage(raster)
+        let pixels = try #require(image.dataProvider?.data) as Data
+        #expect(pixels == lines)
+    }
+    await store.closeView(document.initialView)
+    await pipeline.releaseAll(owner: owner)
+    #expect(await pipeline.chargedBytes == 0)
+}
+
 @Test func uniformPixelsIgnorePaddingButPreserveEveryChannel() throws {
     let size = try PixelSize(width: 2, height: 2)
     var data = Data(repeating: 255, count: 24)

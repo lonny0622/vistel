@@ -5,6 +5,37 @@ import XCTest
 @testable import ScreenPinMacPlatform
 
 final class ScreenCoordinateMapperTests: XCTestCase {
+    @MainActor func testCrossingWindowMustBeVisibleOnTheSelectedDisplay() throws {
+        let left = try ScreenRect(x: 0, y: 0, width: 1920, height: 1080)
+        let space = CaptureSpace(
+            displayID: DisplayID(rawValue: 1),
+            epoch: 1,
+            appKitFrame: left,
+            pixelSize: try PixelSize(width: 1920, height: 1080)
+        )
+        func window(_ number: UInt32, _ bounds: ScreenRect) throws -> WindowDescriptor {
+            WindowDescriptor(
+                id: SystemWindowID(rawValue: number),
+                pid: 7,
+                bounds: bounds,
+                region: try WindowCatalog.visibleRegion(of: bounds, in: space),
+                title: nil,
+                ownerName: "Fixture"
+            )
+        }
+        let crossing = try window(8, ScreenRect(x: 1520, y: 180, width: 920, height: 300))
+        let backdrop = try window(7, left)
+        let ordered = [crossing, backdrop]
+        let hidden = WindowCatalog.selectionCandidates(ordered) { _ in 7 }
+        XCTAssertEqual(hidden.map(\.id.rawValue), [7])
+        let visible = WindowCatalog.selectionCandidates(ordered) { point in
+            XCTAssertTrue(CGRect(x: 1520, y: 180, width: 400, height: 300).contains(point))
+            return point.x > 1800 ? 8 : 7
+        }
+        XCTAssertEqual(visible.map(\.id.rawValue), [8, 7])
+        XCTAssertEqual(visible.first?.region.pixels.width, 400)
+    }
+
     func testAppKitSelectionMapsToIntegralPixelsOnLeftDisplay() throws {
         let display = CGRect(x: -100, y: 50, width: 100, height: 80)
         let selection = CGRect(x: -90.75, y: 69.25, width: 11.5, height: 10.5)

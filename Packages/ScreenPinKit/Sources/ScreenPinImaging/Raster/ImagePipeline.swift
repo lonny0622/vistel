@@ -70,16 +70,10 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         throws(ScreenPinError) -> RasterLease
     { try render(document, purpose: purpose, owner: owner, includeAnnotations: true) }
 
+    /// Keep one source pixel per canvas pixel at 100% zoom. Vector objects are drawn by the view.
     public func canvasBackground(_ document: DocumentRead, owner: LeaseOwner) throws(ScreenPinError)
         -> RasterLease
-    {
-        try render(
-            document,
-            purpose: .preview(maxLongEdge: Limits.maxPreviewEdge),
-            owner: owner,
-            includeAnnotations: false
-        )
-    }
+    { try render(document, purpose: .export, owner: owner, includeAnnotations: false) }
 
     private func render(
         _ document: DocumentRead,

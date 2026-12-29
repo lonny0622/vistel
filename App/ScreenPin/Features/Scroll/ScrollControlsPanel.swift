@@ -16,7 +16,8 @@ import ScreenPinMacPlatform
     let height = NSTextField(labelWithString: "选区参考")
     private var running = false
     private var switching = false
-    var chromeMode: ScrollMode?
+    private var requestedMode: ScrollMode?
+    private var isChrome = false
     private let wheelHint = "点自动后，鼠标停在网页内。切窗可能误投滚轮。"
     private static let size = CGSize(width: 344, height: 198)
 
@@ -97,8 +98,12 @@ import ScreenPinMacPlatform
     }
 
     func setTarget(_ pid: pid_t, mode: ScrollMode) {
-        let target = NSRunningApplication(processIdentifier: pid)
-        chromeMode = target?.bundleIdentifier == "com.google.Chrome" ? mode : nil
+        setTarget(NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, mode: mode)
+    }
+
+    func setTarget(_ bundleIdentifier: String?, mode: ScrollMode) {
+        requestedMode = mode
+        isChrome = bundleIdentifier == "com.google.Chrome"
     }
 
     func update(_ state: ScrollViewState, shortcut: Bool) {
@@ -117,9 +122,13 @@ import ScreenPinMacPlatform
     }
 
     private func updateWheel(_ model: ScrollViewState) {
-        if case .running(let progress) = model.state, progress.mode == .manual, let chromeMode {
-            chromeWheel.isHidden = false
-            if chromeMode == .automatic { heading.stringValue = "已切换到手动" }
+        if case .running(let progress) = model.state, progress.mode == .manual {
+            chromeWheel.isHidden = !isChrome
+            if requestedMode == .automatic {
+                heading.stringValue = "已切换到手动"
+            } else if requestedMode == .manual {
+                detail.stringValue += "\n暂停后可选「自动继续」"
+            }
             if !switching { chromeWheel.state = .off }
             return
         }

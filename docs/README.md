@@ -10,8 +10,8 @@
 | 为什么选原生 macOS、复用哪些代码 | [技术选型研究](04-research/20261210-platform-selection.md) | 含 SDK 编译证据和 Chrome 驱动取舍 |
 | 模块怎样协作、窗口由谁清理 | [系统架构](01-architecture/20261210-system-design.md) | 应用与四个库的职责、生命周期和权限边界 |
 | 统一截图、就地编辑和贴图不透明度怎样操作 | [截图、编辑与贴图](02-domains/20261210-capture-edit-pin.md) | 统一入口已接入，[新版桌面回归](06-delivery/20261210-implementation-validation.md#p7-inline)进行中 |
-| 动态页面、飞书聊天如何滚动拼接 | [长截图机制](02-domains/20261210-scroll-capture.md) | Chrome 159 默认自动滚动已在 2× 样例通过，兼容模式与实体滚轮已测，飞书和 Claude 客户端待测 |
-| 跨行选字、复制并保留界面 | [OCR 选字](02-domains/20261210-text-selection.md) | 单屏选字与复制已验证，跨屏及高驻留原因待查 |
+| 动态页面、飞书聊天如何滚动拼接 | [长截图机制](02-domains/20261210-scroll-capture.md) | Chrome 159 默认自动滚动已在 2× 样例通过，兼容模式与实体滚轮已测，[飞书手动和窄选区自动拼接已测](06-delivery/20261210-implementation-validation.md#p7-dual)，Claude 客户端待测 |
+| 跨行选字、复制并保留界面 | [OCR 选字](02-domains/20261210-text-selection.md) | 单屏复制和[同倍率双屏短图选字](06-delivery/20261210-implementation-validation.md#p7-dual)已验证，混合倍率与内存波动待查 |
 | 类型、方法、错误与存储字段 | [跨模块契约](03-contracts/20261210-domain-contracts.md) | 已实现类型与设计约束的对应关系 |
 | 每个模块、目录和文件负责什么 | [源码组织与分层](01-architecture/20261210-source-layout.md) | 当前工程采用，含生成的文件清单 |
 | 命名、抽象、函数规模及格式怎样约束 | [Swift 编码规范](05-governance/20261210-coding-standards.md) | 本项目采用；检查工具可执行 |

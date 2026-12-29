@@ -18,9 +18,36 @@ import ScreenPinCore
                 [.optionOnScreenOnly, .excludeDesktopElements],
                 kCGNullWindowID
             ) as? [[String: Any]] ?? []
-        return rows.compactMap { row in
+        let ordered = rows.compactMap { row -> WindowDescriptor? in
             guard let number = row[kCGWindowNumber as String] as? NSNumber else { return nil }
             return eligible[number.uint32Value]
+        }
+        return Self.selectionCandidates(ordered) {
+            NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: 0)
+        }
+    }
+
+    // Window Server lists a spanning window even when the compositor clips it to
+    // another Space. Check the intersection before the selection overlay is shown.
+    static func selectionCandidates(_ ordered: [WindowDescriptor], hit: (CGPoint) -> Int)
+        -> [WindowDescriptor]
+    {
+        ordered.filter { window in
+            let display = ScreenCoordinateMapper.appKitRect(window.region.space.appKitFrame)
+            let frame = ScreenCoordinateMapper.appKitRect(window.bounds)
+            if display.contains(frame) { return true }
+            let clipped = display.intersection(frame)
+            guard !clipped.isEmpty else { return false }
+            for x in [0.5, 0.05, 0.95] {
+                for y in [0.5, 0.05, 0.95] {
+                    let point = CGPoint(
+                        x: clipped.minX + x * clipped.width,
+                        y: clipped.minY + y * clipped.height
+                    )
+                    if hit(point) == Int(window.id.rawValue) { return true }
+                }
+            }
+            return false
         }
     }
 

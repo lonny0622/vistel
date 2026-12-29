@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import OSLog
 import ScreenPinCore
 
 @MainActor final class ForegroundTargetValidator: NSObject, ScrollDesktop {
@@ -33,14 +34,19 @@ import ScreenPinCore
         )
         guard display.contains(selection), let foreground = NSWorkspace.shared.frontmostApplication,
             foreground.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-            foreground.activationPolicy == .regular,
-            let row = Self.frontWindow(
-                over: selection,
-                pid: foreground.processIdentifier,
-                in: space
-            ),
-            let focus = AXScrollDriver.focus(pid: row.pid, bounds: row.bounds, selection: selection)
+            foreground.activationPolicy == .regular
         else { return nil }
+        let pid = foreground.processIdentifier
+        guard let row = Self.frontWindow(over: selection, pid: pid, in: space) else {
+            Logger().notice("scrollTarget: window hit validation failed")
+            return nil
+        }
+        guard
+            let focus = AXScrollDriver.focus(pid: row.pid, bounds: row.bounds, selection: selection)
+        else {
+            Logger().notice("scrollTarget: AX focus validation failed")
+            return nil
+        }
         let window = try descriptor(row, in: space, owner: foreground)
         return bind(window: window, foreground: foreground, focus: focus, selection: selection)
     }
@@ -61,7 +67,8 @@ import ScreenPinCore
             point: chrome?.point ?? CGPoint(x: selection.midX, y: selection.midY),
             workspace: workspace,
             focus: focus,
-            chrome: chrome
+            chrome: chrome,
+            bundleIdentifier: foreground.bundleIdentifier
         )
         if chrome == nil, focus.control == nil, foreground.bundleIdentifier == "com.google.Chrome" {
             guard
@@ -174,6 +181,7 @@ import ScreenPinCore
         let visible: Set<CGWindowID>
         let isDock: (pid_t) -> Bool
         let hit: (CGPoint) -> Int
+        var isLark = false
 
         func confirms(_ target: CGWindowID, over selection: CGRect) -> Bool {
             guard visible.contains(target) else { return false }
@@ -195,7 +203,9 @@ import ScreenPinCore
     {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? []
-        if let row = firstHit(in: rows, selection: selection, pid: pid) { return row }
+        let isLark =
+            NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.electron.lark"
+        if !isLark, let row = firstHit(in: rows, selection: selection, pid: pid) { return row }
         let display = CGDisplayBounds(space.displayID.rawValue)
         guard let visible = NSWindow.windowNumbers(options: .allApplications),
             display.size == ScreenCoordinateMapper.appKitRect(space.appKitFrame).size
@@ -216,7 +226,8 @@ import ScreenPinCore
                     y: space.appKitFrame.y + display.maxY - point.y
                 )
                 return NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
-            }
+            },
+            isLark: isLark
         )
         return firstHit(in: rows, selection: selection, pid: pid, visibility: evidence)
     }
@@ -227,6 +238,7 @@ import ScreenPinCore
         pid: pid_t,
         visibility: Visibility? = nil
     ) -> Row? {
+        var overlay: Row?
         for row in rows {
             guard let geometry = row[kCGWindowBounds as String] as? [String: Any],
                 let bounds = CGRect(dictionaryRepresentation: geometry as CFDictionary)
@@ -242,11 +254,21 @@ import ScreenPinCore
             {
                 continue
             }
+            let candidate = Row(id: SystemWindowID(rawValue: number), pid: pid, bounds: bounds)
             guard layer == Int(CGWindowLevelForKey(.normalWindow)), owner == pid,
-                bounds.contains(selection)
+                bounds.contains(selection), overlay == nil || overlay?.bounds == bounds,
+                overlay?.id != candidate.id
             else { return nil }
-            if let visibility, !visibility.confirms(number, over: selection) { return nil }
-            return Row(id: SystemWindowID(rawValue: number), pid: pid, bounds: bounds)
+            if let visibility, !visibility.confirms(number, over: selection) {
+                // Lark may have one non-interactive surface exactly over its content window.
+                // Only the next matching window may receive input, after all nine hits agree.
+                guard visibility.isLark, overlay == nil, visibility.visible.contains(number) else {
+                    return nil
+                }
+                overlay = candidate
+                continue
+            }
+            return candidate
         }
         return nil
     }

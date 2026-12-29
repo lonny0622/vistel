@@ -1,0 +1,296 @@
+{
+  "date": "2026-12-29",
+  "status": "受限",
+  "tasks": [
+    "P1-06",
+    "P3-07",
+    "P4-05",
+    "P7-01",
+    "P5-07"
+  ],
+  "source_commit": "ac40b872fedb689b4ccddb3664da91f05e69d72c",
+  "source": "构建时工作树干净。临时样例为独立进程，未链接到产品。",
+  "environment": {
+    "os": "macOS 27.2.1 (26B131)",
+    "cpu": "Apple M1 arm64",
+    "xcode": "27.3 (27C47)",
+    "swift": "6.4.4",
+    "displays": "两台外接显示器，扩展桌面。1 主屏 (0,0)，2 右屏 (1920,0)，各 1920×1080 pt / 1920×1080 px，1×。",
+    "permissions": "独立开发包初次预检三项均 false。用户允许后录屏 true，辅助功能、定向事件 false。 17:10 运行路径副本再次预检仍为 true/false/false。用户允许辅助功能后，17:11 同路径新进程预检三项均为 true。",
+    "clients": [
+      "Lark com.electron.lark 147.0.7727.149",
+      "Claude com.anthropic.claudefordesktop 19.56994.1"
+    ],
+    "separate_spaces": true,
+    "space_verification": "早期命令行未初始化 NSApplication 时报告 false。双屏样例运行期间使用 NSApplication.shared 初始化后，NSScreen.screensHaveSeparateSpaces 为 true。未单独验证真实 Space 切换。"
+  },
+  "build": {
+    "bundle": "local.snaprill.screenpin.development",
+    "version": "0.1.0 (1)",
+    "path": "local-results/development/Snaprill.app",
+    "executable_sha256": "5014fd16d9a79265f09c291e557af351bb686c1cd611347a6fd5da264b07c8f0",
+    "signature": "本机首次登记唯一有效 Apple Development 身份，Hardened Runtime，严格验签通过。未核对与另一台机器的证书一致性。 沙箱内一次复查报告 CSSMERR_TP_NOT_TRUSTED，使用完整系统钥匙串复查两个副本严格验签均通过。",
+    "observation": "最初两次向项目卷重定向预检日志失败（-10810），改用本机临时目录后成功。授权后系统重开 DerivedData/Build/Products/Debug 中的副本，核对两个可执行文件 SHA256 相同。",
+    "backup": "local-results/development/backup-before-sharp/Snaprill.previous"
+  },
+  "commands": [
+    "d=\"$PWD/local-results/development/DerivedData\" && xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug -destination platform=macOS,arch=arm64 -derivedDataPath \"$d\" SYMROOT=\"$d/Build/Products\" OBJROOT=\"$d/Build/Intermediates.noindex\" CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build",
+    "codesign --force --timestamp=none --options runtime --sign \"$FIXED_IDENTITY\" \"$d/Build/Products/Debug/Snaprill.app\"",
+    "ditto \"$d/Build/Products/Debug/Snaprill.app\" local-results/development/Snaprill.app && codesign --verify --strict local-results/development/Snaprill.app",
+    "open -n -W --stdout \"$TEMP_LOG\" local-results/development/Snaprill.app --args --check-screen-recording",
+    "同上更换日志文件并使用 --check-scroll-access。",
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+    "log show --last 15m --style compact --predicate 'subsystem == \"local.snaprill.screenpin.development\" AND category == \"lifecycle\"'",
+    "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py",
+    "python3 -B scripts/check_docs.py",
+    "plutil -extract CFBundleShortVersionString raw /Applications/Lark.app/Contents/Info.plist"
+  ],
+  "logs": {
+    "local-results/development/build.log": "86e750a8e637977904630afbacb36096bdbf76cfceb8f7c5f590da575357231d",
+    "local-results/acceptance/0.1.0-1-p7-dual/swift-test.log": "0dc8c10d15133dec736e0eed55a11c5584182665e584466f008650b16735844b",
+    "local-results/acceptance/0.1.0-1-p7-dual/lifecycle-4.log": "abd589949d691111e15a9fe479cdfb4c1f260afa7f54114753837b30bdccdc7f",
+    "local-results/acceptance/0.1.0-1-p7-dual/session-1.log": "861b14187898fedd8e2fafa6210ceec37d7e9f3955352f9773cecb017046a705",
+    "local-results/acceptance/0.1.0-1-p7-dual/session-2.log": "4c7a40f712290916fb118fb79af8e67562f87eddd47b5ede0664508499b8d322",
+    "local-results/acceptance/0.1.0-1-p7-dual/quality.json": "0854230acd264dc7b286017a8ea2b866a869e028c9032239ba95a0876351a8fd",
+    "local-results/acceptance/0.1.0-1-p7-dual/session-lark.log": "89e27df22368ac1db6a7fc47841336642be58748a09dbca6e43d1852aa7e0edb",
+    "local-results/acceptance/0.1.0-1-p7-dual/pixels.log": "7656121e21614b26ea9543b543c9ba641448ab1048df66df664679e18b3e482f",
+    "local-results/acceptance/0.1.0-1-p7-dual/red.log": "3fd1ab48064eb48d307d70c5b9f755529bf1945bae3538ba6c7fa2eefd088662",
+    "local-results/acceptance/0.1.0-1-p7-dual/green.log": "1eb8141ba3fe911e99349fc369aa9a4182b39873950c36092ecdd8abf3de54b8",
+    "local-results/acceptance/0.1.0-1-p7-dual/pixels-after.log": "cbd5b32a53fe913c715b79dd74099762a6d8aefe237d7ee8b2d10f6f0fd5b14a",
+    "local-results/acceptance/0.1.0-1-p7-dual/swift-after.log": "5b235de80b1aa2a6596d07b84131add60e88626921850cf681abd3a557c0245d",
+    "local-results/acceptance/0.1.0-1-p7-dual/sdk.json": "2a00abe52d32764d0b2be14fdc265cea909b1cc91b890c476eb6f7ef73caf989",
+    "local-results/acceptance/0.1.0-1-p7-dual/quality-after.json": "a0c69044f1ac730522c532350e936fa32db091627a51078448a9bd54d671aedc",
+    "local-results/acceptance/0.1.0-1-p7-dual/production.json": "7197f7af48a7b09159e61b2b97cff2998bbe7fbe5b8ece508e81d922cca286cb",
+    "local-results/sharp/build.log": "59af513234b105c7352187f581f149a308dfa965365bea99738161cb56f5de12",
+    "local-results/acceptance/0.1.0-1-p7-dual/repaired-ocr.log": "4ed125660e59cb0cea6bb9bcca2e6070abebc97f163392b0f77a9faee781127c",
+    "local-results/acceptance/0.1.0-1-p7-dual/reference-ocr.log": "705526f711d37f2f5f652a410f9e0893614d582ca9b8fe1d30e970cd26c7f2a5",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/wheel-before.log": "d455d205c40da5b2bc665abbc77aa787d707048a44cd2afa99a7a193ba9ad8e9",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/wheel-after.log": "ddcf21ac32db3bb74e3999ff5e468e817dc8b6046f779fc77d0c5085886ff0c0",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/cross-before.log": "82cab155a152507d44b5a6576c6d52a020e20834860db15d3973f95123cd515d",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/package.log": "63dccb5d02e54813ee7bb6dd29f8214a0a8443d0057a3df9028c3f2dd6c6b5b7",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/build.log": "f0f158adb95bc5291ad91f36d977bc55db7374186514279a2be1175171958833",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/production.json": "7097a0f01b4424d81a8b19cbf9dd17a38c28bfabda1edef84c534e463874e854",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/lark-red.log": "d51c10427ec9ea4d6baa89e4dd8eeec6427de9ada1b92e415e8c47865bec4b9a",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/package2.log": "16ebf28f80c6aa358e433bdfb56574b56ee70ca4a9b02d6ec55cd534699e9e83",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/build2.log": "b1ad8bf12bcc1a34373e116cd746338e7a844fc21e4a9feb34cc9a824c3f2c70",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/quality2.json": "c43f39e91e1c719266e5b12d77d77424bae97bb37dbd574cfecc3cf07e4b3f19",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/sdk.json": "2a00abe52d32764d0b2be14fdc265cea909b1cc91b890c476eb6f7ef73caf989",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/host-build2.log": "ffa27ae4937ce30fcc4cd26ded5fd1f56ef1520aa7842552aeb63dd741c8490d",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/sdk2.json": "7ee31f59942c2c5ab363a054ec9c70ed1f84962bd844f8be1a41d90af4f2724a",
+    "local-results/acceptance/0.1.0-1-p7-dual/fixes/production2.json": "ab2168540b8d685e93543f1c0fbcb0a238c4b545f6d2b3d9a28a894455525ed5"
+  },
+  "package_tests": "9 项 XCTest 和 93 项 Swift Testing 通过，含左上负坐标、跨屏裁切及锁屏通知代次测试。",
+  "fixture": {
+    "name": "DualFixture",
+    "sha256": "29edce1a4ffae7cfd0d0fe8d304526c568ef448158c279a2807f724ad58260cc",
+    "recipe": "独立 AppKit 样例。两块 1× 屏各用无边框普通窗口覆盖。左蓝 LEFT 01，右黄 RIGHT 02。在屏幕局部 AppKit 坐标 x=340、y=774/708/642 绘制三行 32 pt 系统中等字重编号、屏幕标识、双屏测试、Sample 123/223/323。最前方绿色窗口的全局 AppKit 框为 (1520,180,920,300)，预期左、右各可见 400×300 和 520×300。100 秒后样例自动退出。 左右底色 sRGB 分别为 (0.74,0.93,1) 和 (1,0.89,0.64)，绿色为 (0.75,0.96,0.82)。"
+  },
+  "cases": [
+    {
+      "id": "A01/R01",
+      "status": "通过",
+      "steps": "一次。主面板明确选显示器 2，点击截图，再单击绿色窗口右侧。",
+      "expected": "只冻结右屏，只吸附目标屏交集。",
+      "actual": "显示 RIGHT 02，初始 1920×1080 px，单击后绿色选区 (0,600,520,300)，角标 520×300 px。坐标以屏幕左上为原点。"
+    },
+    {
+      "id": "A01/A03/A05 · R01/R03/R04",
+      "status": "通过",
+      "steps": "右屏两次从 (1050,500) 反向拖至 (250,200)，按 I 创建贴图。第一次从右侧绿色选区按 Esc 后重选，第二次从主面板重新开始。",
+      "expected": "只显示右侧三行自造文字，800×300 px，加工具栏后窗口 800×380 pt。",
+      "actual": "两次均得到三行 RIGHT 02。首次贴图全局窗口 (2170,200,800,380)，按 O 后出现原生文字识别及拖选提示。首次用户误关闭，第二次重新建图。"
+    },
+    {
+      "id": "A05/R04",
+      "status": "受限",
+      "steps": "电脑操作工具在第一张贴图中两次从第一行向第三行拖选。",
+      "expected": "选中文字高亮。",
+      "actual": "原生文字层存在，但自动拖动后未观察到高亮，需用实际鼠标复核。"
+    },
+    {
+      "id": "A03/A05 · R03/R04",
+      "status": "通过",
+      "steps": "第二张右屏贴图用真实鼠标选字，再拖标题栏到另一屏，查看高亮并重选。",
+      "expected": "移动后选区保留，可再次选字。",
+      "actual": "用户确认右屏能选，移到左屏后高亮保留且可重新选字。两次窗口抽样均为 800×380 pt，采样时均在右侧。跨屏和选字结果取自用户反馈，未独立采到左侧高亮。仅覆盖同倍率短图。"
+    },
+    {
+      "id": "A01/R01",
+      "status": "失败",
+      "steps": "仅启动 DualFixture，显示器 1 截图，点击左屏局部 (1740,730)。",
+      "expected": "选中冻结画面中可见的窗口。",
+      "actual": "蓝底 LEFT 01 上未显示绿色窗口，单击却吸附到该窗口在左屏的几何交集 (1520,600,400,300)，内容仍为蓝色。未发现把右屏图像混入左屏。"
+    },
+    {
+      "id": "A01/R01",
+      "status": "受限",
+      "steps": "对照 MirrorFixture，将同一绿色窗口改至全局 (1400,180,920,300)，其余同上，左右文字宽度对调，45 秒后退出。首次运行与上轮样例重叠。",
+      "expected": "左屏可见绿色 520×300，选中该区域。",
+      "actual": "绿色 520×300 可见。点 (1740,730) 只吸附 400×300，而点 (1453,725) 选中 520×300。窗口列表显示旧窗口仍在且顺序在前，不能认定新样例单独运行有此误差。",
+      "input_sha256": "611b45b81f3ba32ce5a0c1b4fd42cfc867d824873871ecf8ddf7f237841c4037"
+    },
+    {
+      "id": "A01/R01",
+      "status": "通过",
+      "steps": "确认 DualFixture 和 MirrorFixture 均已退出，仅启动 MirrorFixture，再点左屏 (1740,730)。",
+      "expected": "显示并选中左屏 520×300 的绿色交集。",
+      "actual": "角标 520×300 px，左边界 1400，绿色区域与框线一致。两侧均未解码导出 PNG。"
+    },
+    {
+      "id": "A11/R08 · P1-06",
+      "status": "通过",
+      "steps": "用户从菜单栏点截图，拖框进入编辑，按 Control + Command + Q，解锁后再次截图并退出。1 轮。",
+      "expected": "中断时取消，解锁后无悬浮 UI，仍能再次截图。",
+      "actual": "本地时间 17:01:57 菜单打开，17:01:59 选择窗 5771，17:02:06 编辑窗 5772。17:02:09.746 进程 18187 收到 screenLocked。同一秒可见窗口清空。17:02:26 同一进程出现新选择窗 5787，随后出现编辑窗 5788，17:02:30 清空。用户确认解锁后无残留，能再次截图。",
+      "limits": "窗口查询只覆盖当前屏幕上的可见窗口。秒级记录不用于计算精确延迟，未观测真实锁屏时进程内各任务、流及观察者的销毁计数。"
+    },
+    {
+      "id": "A11/R08 · Space",
+      "status": "受限",
+      "steps": "用户尝试在截图编辑时按 Control + 方向键切换已有桌面并返回。",
+      "expected": "真正切换空间后取消活动截图。",
+      "actual": "用户未能确认成功切换。17:03:17 编辑窗口 5797 消失，17:03:20 再次可见，17:03:30 消失。期间无 workspaceChanged 日志，不能据此判定真实 Space 切换清理的成败。"
+    },
+    {
+      "id": "A11/R08 · 拔屏",
+      "status": "通过",
+      "steps": "主屏框选进入编辑，用户断开副屏视频连接再接回，重新截图。1 轮。",
+      "expected": "拓扑改变后不保留旧编辑浮层，恢复双屏后仍可截图。",
+      "actual": "17:04:30 主屏编辑窗口 5831 可见，17:04:34.956 首次 Display configuration changed，17:04:35 无可见窗口，17:04:38 活动屏数由 2 降为 1，17:04:42 恢复为 2。17:04:41.942 有一次 workspaceChanged，发生在重连期间。17:04:48 同一 PID 出现选择窗口 5914，随后进入编辑窗口 5915，17:04:52 清空。用户确认无残留并可再次截图。未覆盖断开当前截图所在屏。"
+    },
+    {
+      "id": "A02/R02/R10",
+      "status": "通过",
+      "steps": "用户实测一组。框选后悬停文字按钮，选择文字工具，输入 zhongwen，在有候选时按 Esc，再输入并确认“中文”。",
+      "expected": "有悬停提示，Esc 只取消组词，中文正常显示。",
+      "actual": "用户确认悬停提示、候选、Esc 与文字上图均正常。17:05:53 观察到短暂的 53×21 pt 提示级窗口。仅验证上述交互，不推断全部输入法或多行撤销重做。"
+    },
+    {
+      "id": "A07/R06 · Lark",
+      "status": "受限",
+      "steps": "用户在飞书样例正文框选后按 S，点击原窗口。只核对屏笺 UI 和窗口层级，不采集聊天正文，不留样例图像或内容摘要。",
+      "expected": "控制条显示正常，手动滚动时已有结果可以增长，对齐不确定时保留已拼部分。",
+      "actual": "17:07:40 出现四条边框与 540×116 控制条。按 1× 屏的 1186×2、2×724 外框和 ScrollControlsPanel.outline 间距推算选区 1180×722 px。观察到已暂停、往回滚一点、已拼 3260 px，完成可用。17:07:59 进入编辑窗，17:08:10 可见窗口清空。未通过读图确认细节。 另外两次控制条显示向下滚动，读数为 730 和 750 px，均与各自的初始选区高度相符。这两次未采到增长读数。 用户确认手动能拼，完成后内容连续，但编辑器内图片模糊。最初未授权时未成功触发自动滚动。"
+    },
+    {
+      "id": "A06/A07/A10 · R06/R07 · 长图编辑清晰度",
+      "status": "失败",
+      "steps": "自造 sRGB 白底，前 128 列每隔一列画一条黑色竖线，从 x=170 每 26 行画一行 14 pt 中英文和行号。按 scrollCapture 建文档，分别调用 canvasBackground 和 render(.export) 后 PNG 编解码。每个尺寸一次。",
+      "input_sha256": "05d50e1bcd04baff0936bbc5e65aa38cf7589e200fdaa34752354080fc10bea6",
+      "command": "d=\"$PWD/local-results/development/DerivedData/Build/Products/Debug\"\ncd local-results/acceptance/0.1.0-1-p7-dual\nxcrun swiftc -parse-as-library -target arm64-apple-macos14.4 -I \"$d\" \"$d\"/ScreenPin{Core,Application,Imaging}.o -o ComparePixels - < pixels.txt && ./ComparePixels | tee pixels.log",
+      "expected": "按原像素大小编辑可见单像素黑白线。PNG 像素与输入相同。",
+      "actual": "输入宽 1180。高度 722、2048 时画布底图为原尺寸，前 100 列无灰像素。高度 3260 时底图 741×2048，前 62 列均变灰。高度 7600 时为 318×2048，前 26 列均变灰。四个 PNG 解码后尺寸及 RGBA8 数据都与原图相等。",
+      "limits": "只对自造图比较，无真实聊天数据。比较了生成底图的实际尺寸与像素，未测屏幕最终合成或第三方软件压缩。"
+    }
+  ],
+  "window_sampling": "CGWindowListCopyWindowInfo 仅保留 Snaprill/屏笺的 PID、窗口号、层级、位置与大小。CGGetActiveDisplayList 查询屏数。每 250 ms 采样，状态改变时按 UTC 秒记录。未保存桌面截图。",
+  "quality": "工程结构与 Swift 规范检查零错误，保留研究探针已有的 3 条长度警告。未启动 Xcode 测试宿主。",
+  "follow_up": {
+    "source": "ac40b87 加 ImagePipeline.swift 与 ImagePipelineTests.swift 修改，未提交。",
+    "app_sha256": "041bda4d046e3166e8be79ca1aaa25761f758277f34e13e00222010b6f63c2f8",
+    "patch_sha256": "be7764c5d261f05c3cd3fe32b136e9962253760ad38d63900705208d8c4ff177",
+    "commands": [
+      "git diff ac40b87 -- Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift Packages/ScreenPinKit/Tests/ScreenPinImagingTests/Raster/ImagePipelineTests.swift | shasum -a 256",
+      "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM --filter longCaptureKeepsSinglePixelLinesOnCanvasAndInPNG",
+      "重用上述构建命令，将输出目录改为 local-results/sharp/DerivedData。使用同一固定身份签名并严格验签，核对名称、版本和指定要求一致。",
+      "d=\"$PWD/local-results/sharp/DerivedData/Build/Products/Debug\"\ncd local-results/acceptance/0.1.0-1-p7-dual\nxcrun swiftc -parse-as-library -target arm64-apple-macos14.4 -I \"$d\" \"$d\"/ScreenPin{Core,Application,Imaging}.o -o ComparePixels - < pixels.txt && ./ComparePixels | tee pixels-after.log",
+      "python3 -B scripts/run_sdk_probe.py",
+      "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production",
+      "按 production.json 中的 test-without-building 命令限定 -only-testing:ScreenPinAppTests/ImageAnalysisQueueTests/testNonuniformBlankUsesRealRecognition 和 -only-testing:ScreenPinAppTests/OCRMappingTests/testInlineMixedListKeepsNumberedLinesAndOriginalCoordinates。另将 git archive ac40b87 App Packages/ScreenPinKit 解到独立目录，用同配置和筛选执行 test。"
+    ],
+    "case": "A06/A07/A10 · 编辑器长图清晰度",
+    "status": "通过",
+    "steps": "对照同一组自造 14 pt 中英文、黑白细线及 64×3260 的公开接口回归。",
+    "actual": "旧代码测试尺寸及像素失败，修正后定向测试、103 项 Swift 包测试通过。1180×722、2048、3260、7600 对照均保留原像素宽高，首 100 列灰色样本数均为 0。PNG 解码后逐字节相同。",
+    "limits": "原包桌面用例与修复版分开记录。未实测极限尺寸下裁剪和马赛克的内存开销。",
+    "path": "local-results/development/Snaprill.app",
+    "permissions": "旧版正常退出，备份后将已签名的修复版移到固定开发路径。严格验签通过。启动前三项预检均为 true，正常启动并核对运行路径。",
+    "quality": {
+      "input_sha256": "4c0fb618e31aa2af26c247e377f86ca3015d6a7b8ceba821d2a81b24e9da620b",
+      "status": "失败",
+      "actual": "结构与规范检查零错误，3 条已有研究探针长度警告。SDK 编译探针通过。生产检查包测试与构建通过，100 项 Xcode 宿主测试中两项失败，共 3 处断言。双色空白图分析超时，定向复跑修复版和 ac40b87 均通过。两版的混排识别第 3 行均将 and 识别为 ana，第 5 行均将笺识别为箋。未放宽断言。"
+    },
+    "desktop": [
+      {
+        "id": "A07/R06 · 自动",
+        "status": "失败",
+        "steps": "用户指定的非敏感飞书样例。左屏上先框 (730,157,1090,670)，按 S，恢复飞书前台，未勾选 Chrome 兼容模式。点自动开始，再暂停、自动继续。将正文上滚并验证可下滚后复测。另框 (739,155,500,650) 点自动开始。",
+        "expected": "自动模式驱动页面，已拼高度增长。",
+        "actual": "有效的两次宽选区和一次窄选区都显示手动模式标题“向下滚动”。宽选区自动开始和自动继续都停在 670 px，窄选区停在 650 px。可下滚位置的宽、窄选区自动尝试前后，42000 个采样点中红通道差值大于 35 的点分别仅 4、2 个。同一宽选区手动滚动后为 6151 个。未确认目标解析、事件投递或无位移回退中的具体原因。",
+        "limits": "只比较应用窗口的正文像素与屏笺控制条。工具首次连接时自动返回飞书窗口可访问性树，未操作其他会话。未保存对话或截图到项目，未发送消息。前台变更、工具超时、控制条不可用的尝试不计入有效次数。一次提示已有截图进行中，后续同进程可再截图。"
+      },
+      {
+        "id": "A07/R06 · 手动",
+        "status": "受限",
+        "steps": "同一窗口。宽选区直接下滚约 345 px，再回到原位改试约 119 px。窄选区手动每次滚动 0.2 页，共九次。",
+        "expected": "确认位移后追加，无法对齐时保留已拼部分。",
+        "actual": "宽选区出现“往回滚一点”，回滚到原位可手动继续。窄选区依次显示 650、848、1046、1244、1442、1640、1838、2036、2234、2432 px。目标变化后暂停，点完成进入编辑器。未核对全部消息、动态加载或重复项。"
+      },
+      {
+        "id": "A07/A10 · 完成后编辑",
+        "status": "通过",
+        "steps": "在内存中对照 1× 飞书窗口首帧与 500×2432 长图点完成后的屏笺画面。飞书窗口左上角 (234,30)，从窗口内 (550,180) 起每 3 px 取样，x < 995，y < 730。对比屏笺同一全局位置的红通道，向下滚动一页再回到顶部重测。",
+        "expected": "深色像素及其与相邻亮区的反差仍可辨认，长图可滚动。",
+        "actual": "27416 个样本中原值低于 120 的 1527 个点，完成后均低于 140。其中右侧 3 px 原值大于 230 的 269 对，完成后均保持至少 100 的差值。下滚一页后对应位置仅 86 个暗点，回顶部恢复为 1527 个和 269 对。已关闭测试图。",
+        "limits": "仅抽样首屏。桌面工具返回 JPEG，阈值对照不等于逐像素无损验证。无损对照使用自造图。"
+      }
+    ],
+    "backup": "local-results/development/backup-before-scroll-fix/Snaprill.previous"
+  },
+  "repairs": {
+    "status": "受限",
+    "source": "ac40b87 加本次未提交修改，保留原尺寸画布修复。",
+    "commands": [
+      "git diff ac40b87 -- App Packages | shasum -a 256",
+      "复用开发构建命令，derivedDataPath 设为 local-results/scroll-fix/DerivedData，沿用开发身份和签名选项。严格验签并比较指定要求。",
+      "env SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" python3 -B scripts/check_quality.py --require-production"
+    ],
+    "first": {
+      "app_sha256": "d62d2501de3f8f3518499c1892875ada44d2fa8956a45848640ae9161f3d6c07",
+      "patch_sha256": "28220b33fff097a442222b63ada979c069d00b52a1cc2f2a48b718764f9d6ed1",
+      "build": "104 项包测试通过，101 项宿主测试中原有的混排 OCR 用例两处识别差异仍失败，新增事件路由与手动回退提示回归通过。",
+      "permissions": "三项 true。",
+      "cases": [
+        {
+          "id": "A07/R06",
+          "status": "失败",
+          "steps": "单独验证窗口滚轮构造。飞书个人助理 500×650，手动模式暂停后点自动继续。",
+          "actual": "合成滚轮修复前窗口号为 0，坐标 (989,480)，修复后为 4321、(755,450)，增量均 -227。实测提示已切换到手动，仍为 650 px。飞书有同进程同边界的两个普通窗口，前者编号 185，九处实际命中均为后者 164。该次另观察到桌面工具浮层与选区相交，不能只归因于窗口重叠。"
+        },
+        {
+          "id": "A01/R01",
+          "status": "通过",
+          "steps": "只启动 DualFixture。依次在显示器一 (1740,730) 和显示器二 (145,730) 单击。",
+          "actual": "左屏在 x=1540、1720、1740、1900，AppKit y=350 处均命中蓝色窗口，右屏 x=1950、2210 处命中跨屏窗口。左屏点击原误吸附位置后选区为整块蓝底，已无 400×300 误框。右屏绿色可见范围选中 520×300。未导出。"
+        }
+      ],
+      "path": "local-results/development/backup-before-lark-pair/Snaprill.previous"
+    },
+    "second": {
+      "app_sha256": "2b5a57a85a0a0686f99085d8cf8fb3b0c8a23ee9e66ce6c43a684245cc28b35a",
+      "patch_sha256": "d16b2e8c84ff9d736d09b5cabbd643fff1172c87e3c0cfc91104a256457da47e",
+      "tests": "窗口重叠回归修复前失败，修复后通过。105 项包测试通过。",
+      "path": "local-results/development/Snaprill.app",
+      "permissions": "与旧包同一签名要求，固定开发路径严格验签通过。录屏、辅助功能和定向事件预检均为 true。",
+      "quality": "SDK 编译探针和结构检查通过，已有研究探针 3 条长度警告。生产检查输入 f7b0748b9373f737cd02d94781d6d263cb076624207c6c8caf789ba76e1feebe。101 项宿主测试中 100 项通过，OCRMappingTests.testInlineMixedListKeepsNumberedLinesAndOriginalCoordinates 仍有两处断言失败。",
+      "cases": [
+        {
+          "id": "A07/R06 · 自动开始、暂停和自动继续",
+          "status": "通过",
+          "steps": "左屏 1×，飞书前台，个人助理已加载的正文区域 (739,155,270,650)，避开桌面工具浮层。按 S 后点自动开始，未勾 Chrome 兼容模式。出现目标变化暂停后复查原窗口，点自动继续，主动暂停，再点完成。过程中无手动滚动。",
+          "expected": "控制条显示自动滚动中且已拼高度增加，暂停后可从已拼部分恢复，完成后进入编辑器。",
+          "actual": "两个普通窗口边界均为 (234,30,1686,989)。窗口列表编号 185 在前，164 在后。九处命中均为 164。自动滚动中从 650 增至 1787 px，暂停时 3835 px。18:07:18 诊断窗口命中校验失败。再次确认原窗口后自动继续，读数依次为 4062、5654 px。主动暂停为 5882 px。点完成显示长截图编辑器和可滚动区域，随后关闭。",
+          "limits": "一次窄选区自动增长和恢复通过。直接比较前后飞书图像的工具读数不可用，以屏笺的已拼高度和编辑器状态为证。未核对全图接缝、重复消息、虚拟列表跳变、到底或历史加载。覆盖与命中依赖实际窗口布局。未重测原宽框，不保存聊天内容。"
+        },
+        {
+          "id": "A01/R01 · 反向布局",
+          "status": "通过",
+          "steps": "结束上一轮样例后仅启动 MirrorFixture。依次点击左屏局部 (1740,730)、右屏局部 (145,730)。",
+          "expected": "左屏选择绿色可见部分，右屏不会误吸附到 400×300。",
+          "actual": "左屏读到 520×300 px 角标。右屏只显示黄色，点击对应位置选中整块黄色底图。AppKit 在左屏 x=1740、右屏 x=1950 和 2210，y=350 处分别命中绿色窗口和右屏黄色背景窗口。退出选区，恢复鼠标所在显示器，样例退出。",
+          "limits": "仅对 1×、分开的空间、左右相邻的双屏进行验证。九点之外的极小可见部分可能不被选中。"
+        }
+      ]
+    }
+  }
+}

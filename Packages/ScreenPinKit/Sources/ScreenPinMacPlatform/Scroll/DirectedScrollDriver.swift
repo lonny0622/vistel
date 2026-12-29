@@ -20,7 +20,7 @@ import ScreenPinCore
     }
 
     // A PID-directed wheel has no AppKit window by default. Preserve the window
-    // number and its local top-left point when constructing the event for Chrome.
+    // number and its local top-left point for Chromium-based clients.
     static func windowWheel(_ source: CGEvent, frame: CGRect, number: Int) -> CGEvent? {
         let height = CGDisplayBounds(CGMainDisplayID()).height
         let global = CGPoint(x: source.location.x, y: height - source.location.y)
@@ -56,19 +56,30 @@ import ScreenPinCore
         return wheel
     }
 
-    static func delivery(for target: ScrollObservation, distance: Double) -> ScrollDelivery? {
-        guard CGPreflightPostEventAccess(), let source = event(at: target.point, distance: distance)
-        else { return nil }
-        let pid = target.window.pid
-        let event: CGEvent
-        if target.chromePage != nil {
-            let frame = ScreenCoordinateMapper.appKitRect(target.window.bounds)
-            let number = Int(target.window.id.rawValue)
-            guard let bound = windowWheel(source, frame: frame, number: number) else { return nil }
-            event = bound
-        } else {
-            event = source
+    static func routedWheel(
+        _ source: CGEvent,
+        frame: CGRect,
+        number: Int,
+        bundleIdentifier: String?
+    ) -> CGEvent? {
+        switch bundleIdentifier {
+        case "com.google.Chrome", "com.electron.lark":
+            return windowWheel(source, frame: frame, number: number)
+        default: return source
         }
+    }
+
+    static func delivery(for target: ScrollObservation, distance: Double) -> ScrollDelivery? {
+        let pid = target.window.pid
+        guard CGPreflightPostEventAccess(),
+            let source = event(at: target.point, distance: distance),
+            let event = routedWheel(
+                source,
+                frame: ScreenCoordinateMapper.appKitRect(target.window.bounds),
+                number: Int(target.window.id.rawValue),
+                bundleIdentifier: target.bundleIdentifier
+            )
+        else { return nil }
         return {
             event.postToPid(pid)
             return true
