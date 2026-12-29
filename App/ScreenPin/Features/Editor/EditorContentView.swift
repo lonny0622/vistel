@@ -37,7 +37,6 @@ import ScreenPinCore
         super.layout()
         if let inline {
             inline.layout(self)
-            scroll.layoutSubtreeIfNeeded()
             canvas.updateLayout()
             return
         }
@@ -56,7 +55,6 @@ import ScreenPinCore
             width: bounds.width,
             height: max(0, bounds.height - height - optionsHeight)
         )
-        scroll.layoutSubtreeIfNeeded()
         canvas.updateLayout()
     }
 }

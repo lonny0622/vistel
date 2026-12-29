@@ -210,6 +210,7 @@ import ScreenPinMacPlatform
         let compatibility = mode == .automatic && controls.chromeWheel.state == .on
         if compatibility { guard await waitForPointer(pid: pid) else { return } }
         configureChromeWheel?(compatibility)
+        controls.setTarget(pid, mode: mode)
         foreground = pid
         if state == .awaitingTarget {
             try await session.confirmScrollTarget(request.token, mode: mode)

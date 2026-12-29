@@ -15,6 +15,9 @@ import ScreenPinMacPlatform
     let detail = NSTextField(wrappingLabelWithString: "")
     let height = NSTextField(labelWithString: "选区参考")
     private var running = false
+    private var switching = false
+    var chromeMode: ScrollMode?
+    private let wheelHint = "点自动后，鼠标停在网页内。切窗可能误投滚轮。"
     private static let size = CGSize(width: 344, height: 198)
 
     override var canBecomeKey: Bool { false }
@@ -70,8 +73,9 @@ import ScreenPinMacPlatform
     }
 
     @objc private func changedOption() {
-        detail.stringValue =
-            chromeWheel.state == .on ? "使用系统滚轮，切窗可能误投。点自动后将鼠标停在网页选区。" : "先点一下要滚动的窗口"
+        switching = running && chromeWheel.state == .on
+        if switching { invoke?(.pause) }
+        detail.stringValue = chromeWheel.state == .on ? wheelHint : "先点一下要滚动的窗口"
     }
 
     private func install(_ button: NSButton, title: String, at origin: CGPoint) {
@@ -92,6 +96,11 @@ import ScreenPinMacPlatform
         if sender === discard { invoke?(.discard) }
     }
 
+    func setTarget(_ pid: pid_t, mode: ScrollMode) {
+        let target = NSRunningApplication(processIdentifier: pid)
+        chromeMode = target?.bundleIdentifier == "com.google.Chrome" ? mode : nil
+    }
+
     func update(_ state: ScrollViewState, shortcut: Bool) {
         running = state.running
         heading.stringValue = state.title
@@ -102,9 +111,24 @@ import ScreenPinMacPlatform
         manual.title = state.state == .awaitingTarget ? "手动开始" : "手动继续"
         manual.isHidden = running || state.primary == nil
         chromeWheel.isHidden = manual.isHidden
-        if running { chromeWheel.state = .off }
+        updateWheel(state)
         finish.isEnabled = state.image != nil && state.primary != nil
         discard.isEnabled = state.state != .cancelled && !isFinalizing(state.state)
+    }
+
+    private func updateWheel(_ model: ScrollViewState) {
+        if case .running(let progress) = model.state, progress.mode == .manual, let chromeMode {
+            chromeWheel.isHidden = false
+            if chromeMode == .automatic { heading.stringValue = "已切换到手动" }
+            if !switching { chromeWheel.state = .off }
+            return
+        }
+        if case .paused(_, .user) = model.state, switching {
+            detail.stringValue = wheelHint
+        } else {
+            chromeWheel.state = .off
+        }
+        switching = false
     }
 
     private func isFinalizing(_ state: ScrollState) -> Bool {

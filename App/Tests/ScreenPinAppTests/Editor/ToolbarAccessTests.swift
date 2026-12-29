@@ -4,6 +4,60 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ToolbarAccessTests: XCTestCase {
+    @MainActor func testInlineToolbarLeavesRoomForBadgeAndPalette() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let window = try await fixture.openDocument().window
+        try DocumentImageFixture.installInline(in: window)
+        let view = try XCTUnwrap(window.editorContent)
+        view.toolbar.buttons[.pen]?.performClick(nil)
+        view.layoutSubtreeIfNeeded()
+        let bar = view.toolbar.frame
+        XCTAssertFalse(view.options.isHidden)
+        XCTAssertTrue(view.bounds.contains(view.options.frame))
+        XCTAssertFalse(view.options.frame.intersects(view.scroll.frame))
+        XCTAssertFalse(view.options.frame.intersects(bar))
+        let low = CGRect(x: 80, y: 10, width: 160, height: 100)
+        let top = FloatingToolbarLayout.position(in: view.bounds, selection: low, dragged: nil)
+        XCTAssertGreaterThanOrEqual(top.minY, low.maxY + 27)
+    }
+
+    @MainActor func testFloatingGripDragsInWindowAndKeepsActionsReachable() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let window = try await fixture.openDocument().window
+        try DocumentImageFixture.installInline(in: window)
+        let view = try XCTUnwrap(window.editorContent)
+        view.layoutSubtreeIfNeeded()
+        let bar = view.toolbar
+        let grip = CGPoint(x: bar.frame.minX + 12, y: bar.frame.midY)
+        XCTAssertTrue(view.hitTest(grip) === bar)
+        for (kind, point) in [
+            (NSEvent.EventType.leftMouseDown, grip), (.leftMouseDragged, CGPoint(x: 34, y: 546)),
+            (.leftMouseUp, CGPoint(x: 34, y: 546)),
+        ] {
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: kind,
+                    location: point,
+                    modifierFlags: [],
+                    timestamp: 1,
+                    windowNumber: window.windowNumber,
+                    context: nil,
+                    eventNumber: 1,
+                    clickCount: 1,
+                    pressure: 1
+                )
+            )
+            window.sendEvent(event)
+        }
+        view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(bar.frame.origin, CGPoint(x: 22, y: 522))
+        let copy = try XCTUnwrap(bar.buttons[.copyImage])
+        let point = bar.convert(CGPoint(x: copy.frame.midX, y: copy.frame.midY), to: view)
+        XCTAssertTrue(view.hitTest(point) === copy)
+    }
+
     @MainActor func testFloatingBarStaysOnScreenAndDoesNotCoverSelection() throws {
         let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
         let region = CGRect(x: 800, y: 10, width: 600, height: 350)

@@ -675,6 +675,127 @@
         }
       }
     },
-    "limits": "以本地受控样例为限。Chrome 默认定向投递仍受限。未复测实体滚轮、双屏、锁屏、飞书、Claude、OCR 驻留或正式发行。"
+    "limits": "以本地受控样例为限。Chrome 默认定向投递仍受限。未复测实体滚轮、双屏、锁屏、飞书、Claude、OCR 驻留或正式发行。",
+    "implementation_commit": "0dbcca5ac95bf8c07b4235ee6ea385689973c170"
+  },
+  "follow_up": {
+    "date": "2026-12-29",
+    "base_commit": "0dbcca5ac95bf8c07b4235ee6ea385689973c170",
+    "scope": "P7-01a/b/c、P7-02，R02、R04、R06、R08。上述提交之后的本地工作树，沿用同一台 M4 单屏 2× 和 Chrome 159。宿主测试及隔离样例覆盖部分路径。",
+    "inputs_sha256": "f1f4354f4d14106440b108dab77ef33e4ca9862d11a86f617e4b0bda2e7d1dfc",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "8c24ac51c732d5c4e970259a5f536b4b2f3470ea59fe9a135c62e5726be95d18"
+    },
+    "direct_executable": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=false\ndirected_events_allowed=false"
+    ],
+    "preflight": [
+      "screen_recording_allowed=true",
+      "accessibility_allowed=true\ndirected_events_allowed=true"
+    ],
+    "checks": {
+      "swiftpm": 102,
+      "host": 94,
+      "failures": 0,
+      "warnings": 3,
+      "signed_subset": 15,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "quality.json": "2ea31020de0977f66ae4e5827e152af889a5c57b1e2390334f0a2b201e4453ba",
+        "swift.log": "d1925d8c905d4fadce4092f8784c5fd0eaab1ed837fb64c983a08a69ac80cc39",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "build.log": "fcf8359aedede10d234ff64c1689b9c36008c82569e23b2c70aab2345b6a0f19",
+        "final-signed.log": "76ac4562953d5867ac5f9d3cf55edd8e6fd9066c4a3ed3af6a98c563711d6ea7"
+      }
+    },
+    "commands": "按上文执行文档检查、生产门禁、SwiftPM 全量、SDK 编译和独立 Debug 构建。固定签名执行 build-for-testing、test-without-building，筛选 ToolbarAccessTests、OCRMappingTests、ScrollOutputTests。严格验签及 Launch Services 预检另在原路径独立开发包执行。日志根目录 local-results/inline/follow。",
+    "interaction": "首次 ToolbarAccessTests 报 4 个断言失败。仅修改命中区域后，窗口内拖动仍未生效。改用窗口事件跟踪把手，同时为角标和调色板留出空间。复验 900×650 pt 宿主窗口，拖动浮栏左侧把手到 (34,546)，原点变为 (22,522)，复制按钮命中正常。小选区上侧角标与调色板避让通过。",
+    "ocr": "在 1012×546 px 自造列表上，用英文优先会丢失中文。单独使用语言纠错仍把第五行 and 识别为 ana。初版测试直接进入底层 present，绕过了就地选字入口，遇到系统服务中断及后续失败。改由 editor.perform(.ocr) 和独立视图断言覆盖实际入口。五行编号、中文、英文短语和数字结尾正确，原坐标选中三行。单一样例不推算一般准确率。",
+    "memory": {
+      "procedure": "独立签名性能宿主，SCREENPIN_BENCHMARK 编译开关，PerformanceTrialTests/testMemory。2 Mpx 固定样本，每组独立进程，预热 5 轮再测 100 轮。下列为过程中各版本的对照。表内记录关闭后首末 10 次 RSS 中位数及静置三秒 RSS，单位 MiB。所有轮次核对窗口、队列、图像计费与租约。",
+      "native": {
+        "log": "local-results/inline/repeat/benchmark/soak-1798524902955677000/log",
+        "sha256": "fa8bdb606e0c9dba056c86bb9b05c639bf2609e345d3eb0e14f57755637045e2",
+        "median_mib": [
+          202.55,
+          278.56
+        ],
+        "idle_mib": 276.88,
+        "idle_tracked_objects": 0
+      },
+      "native_interaction_cleanup_experiment": {
+        "log": "local-results/inline/follow/soak-1798525052220052000/log",
+        "sha256": "7fab00e11b355e4d6c28234117e53b5ee7336bece6e92635167d5b86b5716fd5",
+        "median_mib": [
+          197.54,
+          274.3
+        ],
+        "idle_mib": 278.39,
+        "idle_tracked_objects": 0
+      },
+      "inline": {
+        "log": "local-results/inline/follow/inline-1798524997968020000/log",
+        "sha256": "f2c272f89ce8a1a1502c9b626d0d6bc797992b915f7122f86130da2bf859117c",
+        "median_mib": [
+          245.87,
+          356.58
+        ],
+        "idle_mib": 358.33,
+        "idle_tracked_objects": 0
+      },
+      "inlineControl": {
+        "log": "local-results/inline/follow/inlineControl-1798525099509208000/log",
+        "sha256": "4cd60f3b91951703e151b6879515680f18b0f6175a47e903277fa6294b3629c0",
+        "median_mib": [
+          142.27,
+          129.59
+        ],
+        "idle_mib": 129.53,
+        "idle_tracked_objects": 0
+      },
+      "inline_drawing_experiment": {
+        "log": "local-results/inline/follow/inline-1798525469933274000/log",
+        "sha256": "a95d66fff97105473d49c98a0b8eaf5e64faa1902dd5f0962a9e4ddef014b3a2",
+        "median_mib": [
+          260.21,
+          352.52
+        ],
+        "idle_mib": 325.64,
+        "idle_tracked_objects": 0
+      },
+      "limits": "soak 为系统选字，inline 为就地 Vision，inlineControl 只打开就地界面。两项实验分别尝试清空交互类型与改用 CGContext 绘制，均未见足够改善，已撤回。存在高驻留，未能判定具体内存持有方。"
+    },
+    "chrome": {
+      "log": "local-results/inline/trial-1798525808146981000/log",
+      "sha256": "6ea4943b6355fd2cf4970993db575b8e195e0100f97db8dd1242e7ae4eba9134",
+      "steps": "独立测试副本，仅测试夹具增加 recover 分支和定位自造页的指针保护。沿用 SCREENPIN_CHROME_TRIAL、SCREENPIN_CHROME_PANEL、SCREENPIN_CHROME_COMPATIBILITY 和签名 xctestrun 流程，SCREENPIN_CHROME_INPUT=recover。核实目标 PID、窗口和前台后临时移入指针，结束后若未移动则复原。先不勾选，点击自动，等待回退。勾选后等待暂停和额外 550 ms，核对页面未动、无系统滚轮、风险提示仍在，点击自动继续。",
+      "observations": [
+        "trial_recovered_manual Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) 1",
+        "trial_explicit_confirmation Reading(offset: 0.0, viewport: 613, end: 1647.0, wheels: 0) 点自动后，鼠标停在网页内。切窗可能误投滚轮。",
+        "trial_rows 164 164 128 4512",
+        "trial_decoded PixelSize(width: 928, height: 4512, pixelCount: 4187136)",
+        "trial_copy 1 closed true",
+        "trial_return_pointer true"
+      ],
+      "limits": "默认定向投递仍为零位移。确认切换兼容模式后到达页面末尾 1647 pt。未改变系统投递的安全条件。"
+    },
+    "runtime_notes": "测试宿主日志中出现 MDB_MAP_FULL，按测试进程与错误文字过滤统一日志确认来源为 Metal。移除编辑器布局中的递归布局调用，15 项签名专项中未再见布局警告。独立 Chrome 测试进程开始后、读取测试页视口之前仍有一次 AppKit 布局告警，来源待查。两组测试无失败，独立开发包启动后约 12 秒内未见这两种告警。未清理系统缓存。",
+    "fixture_sha256": {
+      "ChromeScrollFixture.swift": "e297d2352a49e3eecd602d741ce2af7c8d078f9d2b8b38cc10284a71006dceb8",
+      "ChromeBoundaryTrial.swift": "6b7618efbfeb1c04fe06527e6c901a6bc57798fa2b7851c06134f3f235bfda57",
+      "trial.py": "fe91307f1e843ecaedd9f1143c927c77e5256278b7dd82907b2b485c07753065"
+    }
   }
 }

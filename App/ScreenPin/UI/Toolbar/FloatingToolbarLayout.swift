@@ -2,6 +2,9 @@ import AppKit
 
 @MainActor enum FloatingToolbarLayout {
     static let size = CGSize(width: 626, height: 48)
+    private static let badgeClearance: CGFloat = 32
+    private static let paletteHeight: CGFloat = 32
+    private static let paletteGap: CGFloat = 7
     private static let groups: [[ToolbarAction]] = [
         [.rectangle, .arrow, .pen, .text, .mosaic], [.scrollCapture, .ocr, .pin],
         [.undo, .savePNG], [.close, .copyImage],
@@ -10,15 +13,46 @@ import AppKit
     static func position(in bounds: CGRect, selection: CGRect, dragged: CGPoint?) -> CGRect {
         let width = min(size.width, bounds.width - 12)
         let below = selection.minY - size.height - 12
-        let above = selection.maxY + 12
-        let fallback = above + size.height <= bounds.maxY ? above : selection.minY + 14
-        let origin = dragged ?? CGPoint(x: selection.maxX - width, y: below >= 6 ? below : fallback)
+        let above = selection.maxY + badgeClearance
+        let topLimit = bounds.maxY - size.height - 6
+        let reserve = paletteHeight + paletteGap
+        // Keep the bar still when a drawing tool reveals its palette.
+        let y: CGFloat
+        if below >= 6 + reserve {
+            y = below
+        } else if above + reserve <= topLimit {
+            y = above
+        } else if below >= 6 {
+            y = below
+        } else {
+            y = above <= topLimit ? above : selection.minY + 14
+        }
+        let origin = dragged ?? CGPoint(x: selection.maxX - width, y: y)
         return CGRect(
-            x: min(max(6, origin.x), bounds.maxX - width - 6),
-            y: min(max(6, origin.y), bounds.maxY - size.height - 6),
+            x: min(max(bounds.minX + 6, origin.x), bounds.maxX - width - 6),
+            y: min(max(bounds.minY + 6, origin.y), topLimit),
             width: width,
             height: size.height
         )
+    }
+
+    static func palette(in bounds: CGRect, by bar: CGRect, selection: CGRect, width: CGFloat)
+        -> CGRect
+    {
+        let safe = bounds.insetBy(dx: 6, dy: 6)
+        let x = min(bar.minX + 10, safe.maxX - width)
+        let below = bar.minY - paletteGap - paletteHeight
+        let above = bar.maxY + paletteGap
+        let adjacent = bar.minY >= selection.maxY ? [above, below] : [below, above]
+        let candidates =
+            adjacent + [selection.maxY + badgeClearance, selection.minY - 12 - paletteHeight]
+        let frames = candidates.map { CGRect(x: x, y: $0, width: width, height: paletteHeight) }
+            .filter { safe.contains($0) && !$0.intersects(bar) }
+        let protected = selection.union(
+            CGRect(x: selection.minX, y: selection.maxY, width: selection.width, height: 27)
+        )
+        return frames.first { !$0.intersects(protected) } ?? frames.first
+            ?? CGRect(x: x, y: safe.minY, width: width, height: paletteHeight)
     }
 
     static func style(_ view: NSView) {

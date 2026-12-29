@@ -50,10 +50,15 @@ enum TiledTextRecognizer {
                 lines.append(contentsOf: try result.get())
             }
         }
-        return sortLines(lines)
+        let sorted = sortLines(lines)
+        guard refineEnglish, image.height <= 1024, image.width <= 1792,
+            image.width * image.height <= 1_000_000, !Task.isCancelled,
+            sorted.contains(where: needsMixedReview)
+        else { return sorted }
+        return await reviewMixed(image, lines: sorted, images: images, owner: owner)
     }
 
-    // Restrict the second pass to short Latin-only selections. Never re-read long tiles.
+    // The English-only pass must never replace a line containing Chinese characters.
     private static func englishOnly(_ rows: [RecognizedLine]) -> Bool {
         rows.allSatisfy { $0.text.utf8.allSatisfy { $0 < 128 } }
             && rows.contains { $0.text.contains(where: { $0.isLetter }) }
@@ -65,6 +70,12 @@ enum TiledTextRecognizer {
         guard let crop = image.cropping(to: tile) else {
             return .failure(ScreenPinError(.invalidInput, operation: "visionCrop"))
         }
+        return analyze(crop, core: core, tile: tile, languages: languages)
+    }
+
+    private static func analyze(_ crop: CGImage, core: CGRect, tile: CGRect, languages: [String])
+        -> Result<[RecognizedLine], ScreenPinError>
+    {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = languages
@@ -86,6 +97,78 @@ enum TiledTextRecognizer {
             )
         }
         return .success(lines)
+    }
+
+    private static func needsMixedReview(_ line: RecognizedLine) -> Bool {
+        line.rect.height <= 36
+            && line.text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+            && line.text.utf8.contains { (97...122).contains($0) }
+    }
+
+    private static func reviewMixed(
+        _ image: CGImage,
+        lines: [RecognizedLine],
+        images: ImagePipeline,
+        owner: LeaseOwner
+    ) async -> [RecognizedLine] {
+        let width = image.width * 2
+        let height = image.height * 2
+        let charge: ByteReservation
+        do {
+            charge = try await images.reserveBytes(UInt64(width * height * 4), owner: owner)
+        } catch { return lines }
+        let reviewed = autoreleasepool { () -> [RecognizedLine] in
+            guard !Task.isCancelled,
+                let context = CGContext(
+                    data: nil,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: width * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return lines }
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+            guard let enlarged = context.makeImage(), !Task.isCancelled,
+                case .success(let rows) = analyze(
+                    enlarged,
+                    core: bounds,
+                    tile: bounds,
+                    languages: ["zh-Hans", "en-US"]
+                )
+            else { return lines }
+            return reviewLetters(lines, with: sortLines(rows))
+        }
+        await images.release(charge.leaseID)
+        return reviewed
+    }
+
+    // Vision can split the same row differently after scaling. Keep the first pass's
+    // whitespace, line boundaries and insertion points even if a letter changes.
+    private static func reviewLetters(_ original: [RecognizedLine], with review: [RecognizedLine])
+        -> [RecognizedLine]
+    {
+        var letters = review.lazy.flatMap(\.text).filter { !$0.isWhitespace }.makeIterator()
+        var result = original
+        var corrected = false
+        for (index, line) in original.enumerated() {
+            for position in line.text.indices where !line.text[position].isWhitespace {
+                guard let new = letters.next() else { return original }
+                let old = line.text[position]
+                if old == new { continue }
+                guard !corrected, needsMixedReview(line),
+                    old.isASCII && old.isLowercase && new.isASCII && new.isLowercase
+                else { return original }
+                var text = line.text
+                text.replaceSubrange(position...position, with: String(new))
+                result[index] = RecognizedLine(text: text, rect: line.rect, carets: line.carets)
+                corrected = true
+            }
+        }
+        return letters.next() == nil ? result : original
     }
 
     private static func sourceRect(_ normalized: CGRect, in tile: CGRect) -> CGRect {

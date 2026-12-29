@@ -48,7 +48,10 @@
         @MainActor func testMemory() throws {
             let trial = try XCTUnwrap(ProcessInfo.processInfo.environment["SCREENPIN_BENCHMARK"])
             guard
-                ["analysis", "control", "soak", "windows", "recognition", "overlay"].contains(trial)
+                [
+                    "analysis", "control", "soak", "windows", "recognition", "overlay", "inline",
+                    "inlineControl",
+                ].contains(trial)
             else { return XCTFail("Missing memory mode") }
             print("bench_pid", ProcessInfo.processInfo.processIdentifier, trial)
             TrialHarness.run { try await self.memory(trial) }
@@ -63,6 +66,9 @@
             let count = ["analysis", "control"].contains(trial) ? 35 : 105
             for index in 0..<count {
                 let target = try await fixture.openDocument(image: image)
+                if trial == "inline" || trial == "inlineControl" {
+                    try DocumentImageFixture.installInline(in: target.window)
+                }
                 let coordinator = try XCTUnwrap(target.editor.ocr)
                 objects.add(target.window)
                 objects.add(coordinator)
@@ -92,7 +98,7 @@
             fixture: DocumentOutputFixture,
             objects: NSHashTable<AnyObject>
         ) async throws {
-            if trial == "control" || trial == "windows" {
+            if trial == "control" || trial == "windows" || trial == "inlineControl" {
                 try await Task.sleep(for: .milliseconds(300))
                 return
             }
@@ -108,6 +114,7 @@
             }
             let result = try XCTUnwrap(coordinator.result)
             XCTAssertTrue(result.hasText)
+            if trial == "inline" { XCTAssertFalse(result.usesNativeOverlay) }
             objects.add(result)
             if trial == "overlay" {
                 let canvas = try XCTUnwrap(target.window.editorContent?.canvas)

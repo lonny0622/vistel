@@ -4,6 +4,42 @@ import XCTest
 @testable import ScreenPinApp
 
 @MainActor enum OCRImageFixture {
+    static func mixedList() throws -> CGImage {
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil,
+                width: 1012,
+                height: 546,
+                bitsPerComponent: 8,
+                bytesPerRow: 4048,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        )
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 1012, height: 546))
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        for index in 1...5 {
+            let y = 480 - (index - 1) * 103
+            ("00\(index)" as NSString).draw(
+                at: CGPoint(x: 37, y: y),
+                withAttributes: [
+                    .font: NSFont.boldSystemFont(ofSize: 28), .foregroundColor: NSColor.systemBlue,
+                ]
+            )
+            let line = "屏笺 · Sample line \(index)   Mountains and rivers   0\(512 + index * index)"
+            (line as NSString).draw(
+                at: CGPoint(x: 126, y: y),
+                withAttributes: [
+                    .font: NSFont.systemFont(ofSize: 28), .foregroundColor: NSColor.black,
+                ]
+            )
+        }
+        return try XCTUnwrap(context.makeImage())
+    }
+
     static func page(height: Int, rows: [(Int, String)], fontSize: CGFloat = 30) throws -> CGImage {
         let context = try XCTUnwrap(
             CGContext(

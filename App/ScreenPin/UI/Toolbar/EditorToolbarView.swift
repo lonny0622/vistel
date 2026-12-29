@@ -28,13 +28,35 @@ import AppKit
     }
     var moveBar: ((CGPoint) -> Void)?
     private var anchor: CGPoint?
-    override func mouseDown(with event: NSEvent) {
-        anchor = convert(event.locationInWindow, from: nil)
+
+    func handleGrip(_ event: NSEvent) -> Bool {
+        guard floating, !isHidden else { return false }
+        switch event.type {
+        case .leftMouseDown:
+            let point = convert(event.locationInWindow, from: nil)
+            guard bounds.contains(point), point.x < 24 else { return false }
+            anchor = point
+        case .leftMouseDragged:
+            guard let anchor else { return false }
+            let point = event.locationInWindow
+            moveBar?(CGPoint(x: point.x - anchor.x, y: point.y - anchor.y))
+        case .leftMouseUp where anchor != nil: anchor = nil
+        default: return false
+        }
+        return true
     }
-    override func mouseDragged(with event: NSEvent) {
-        guard let anchor else { return }
-        let point = event.locationInWindow
-        moveBar?(CGPoint(x: point.x - anchor.x, y: point.y - anchor.y))
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        if floating, hit?.superview === self, hit is NSImageView { return self }
+        return hit
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        if floating {
+            addCursorRect(CGRect(x: 0, y: 0, width: 24, height: bounds.height), cursor: .openHand)
+        }
     }
 
     private var visibleCount = -1

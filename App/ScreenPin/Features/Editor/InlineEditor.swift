@@ -75,12 +75,11 @@ import ScreenPinCore
             dragged: dragOrigin
         )
         view.toolbar.frame = bar
-        let below = bar.minY - 39
-        view.options.frame = CGRect(
-            x: bar.minX + 10,
-            y: below > 6 ? below : bar.maxY + 7,
-            width: view.options.preferredWidth,
-            height: 32
+        view.options.frame = FloatingToolbarLayout.palette(
+            in: bounds,
+            by: bar,
+            selection: initialArea,
+            width: view.options.preferredWidth
         )
     }
 
@@ -119,9 +118,9 @@ import ScreenPinCore
     }
 
     func handle(_ event: NSEvent, in window: EditorWindow) -> Bool {
-        guard window.attachedSheet == nil, let view = window.editorContent,
-            view.canvas.textInput == nil, view.canvas.router.mode != .ocr
-        else { return false }
+        guard window.attachedSheet == nil, let view = window.editorContent else { return false }
+        if view.toolbar.handleGrip(event) { return true }
+        guard view.canvas.textInput == nil, view.canvas.router.mode != .ocr else { return false }
         switch event.type {
         case .keyDown: return key(event, window: window, view: view)
         case .leftMouseDown: return press(event, window: window, view: view)

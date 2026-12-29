@@ -7,6 +7,36 @@ import XCTest
 @testable import ScreenPinApp
 
 final class ScrollOutputTests: XCTestCase {
+    @MainActor func testChromeFallbackOffersCompatibilityWithoutStartingInput() throws {
+        let panel = ScrollControlsPanel(origin: .zero)
+        defer { panel.close() }
+        let image = try CommittedImage(revision: 1, size: PixelSize(width: 400, height: 800))
+        let progress = RunningProgress(mode: .manual, image: image, activeDurationNanos: 1)
+        let manual = ScrollViewState(state: .running(progress))
+        panel.update(manual, shortcut: true)
+        XCTAssertTrue(panel.chromeWheel.isHidden)
+        panel.chromeMode = .automatic
+        panel.update(manual, shortcut: true)
+        XCTAssertEqual(panel.heading.stringValue, "已切换到手动")
+        XCTAssertFalse(panel.chromeWheel.isHidden)
+        XCTAssertEqual(panel.chromeWheel.state, .off)
+        var actions: [ScrollControlsPanel.Action] = []
+        panel.invoke = { actions.append($0) }
+        panel.chromeWheel.performClick(nil)
+        panel.update(manual, shortcut: true)
+        panel.update(.init(state: .paused(progress: progress, reason: .user)), shortcut: true)
+        XCTAssertEqual(actions, [.pause])
+        XCTAssertEqual(panel.chromeWheel.state, .on)
+        XCTAssertTrue(panel.detail.stringValue.contains("误投"))
+        panel.primary.performClick(nil)
+        XCTAssertEqual(actions, [.pause, .automatic])
+        panel.update(
+            .init(state: .paused(progress: progress, reason: .targetChanged)),
+            shortcut: true
+        )
+        XCTAssertEqual(panel.chromeWheel.state, .off)
+    }
+
     @MainActor func testInlineTargetAlreadyFocusedWhenControlsAppear() async throws {
         let trial = try ScrollPanelFixture()
         let area = ScrollControlsPanel.frame(for: trial.request.region)
