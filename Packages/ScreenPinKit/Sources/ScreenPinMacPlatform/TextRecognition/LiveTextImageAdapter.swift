@@ -37,8 +37,8 @@ import VisionKit
                 await images.release(source.leaseID)
                 return LiveTextResult(lines: [])
             }
-            let image = try await images.presentationCGImage(source)
-            let result = try await analyze(image, owner: owner, inlineSelection: inlineSelection)
+            let raster = try await images.storage(for: source)
+            let result = try await analyze(raster, owner: owner, inlineSelection: inlineSelection)
             await images.release(source.leaseID)
             return result
         } catch {
@@ -47,9 +47,10 @@ import VisionKit
         }
     }
 
-    private func analyze(_ image: CGImage, owner: LeaseOwner, inlineSelection: Bool)
+    private func analyze(_ raster: RasterStorage, owner: LeaseOwner, inlineSelection: Bool)
         async throws(ScreenPinError) -> LiveTextResult
     {
+        let image = raster.image
         if !inlineSelection, max(image.width, image.height) <= Limits.maxLiveTextEdge,
             image.width * image.height <= Limits.maxOCRPixels, ImageAnalyzer.isSupported
         {
@@ -65,7 +66,7 @@ import VisionKit
             }
         }
         let lines = try await TiledTextRecognizer.recognize(
-            image,
+            raster,
             images: images,
             owner: owner,
             inlineSelection: inlineSelection

@@ -8,8 +8,86 @@
     @testable import ScreenPinApp
     @testable import ScreenPinImaging
 
+    // Only sample the benchmark process. Matching size is a diagnostic signal, not ownership.
+    private struct SurfaceSample {
+        let bytes: Int
+        var mappings = 0
+        var volatile = 0
+        var empty = 0
+        var unknown = 0
+        var resident = 0
+        var largePages = 0
+
+        init(image: CGImage) {
+            let page = Int(getpagesize())
+            let size = image.width * image.height * 4
+            bytes = ((size + page - 1) / page) * page
+        }
+
+        mutating func collect(_ index: Int) throws {
+            var address: mach_vm_address_t = 0
+            var size: mach_vm_size_t = 0
+            var depth: natural_t = 0
+            let capacity =
+                MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<integer_t>.size
+            while true {
+                var info = vm_region_submap_info_data_64_t()
+                var count = mach_msg_type_number_t(capacity)
+                let result = withUnsafeMutablePointer(to: &info) { pointer in
+                    pointer.withMemoryRebound(to: integer_t.self, capacity: capacity) { fields in
+                        mach_vm_region_recurse(
+                            mach_task_self_,
+                            &address,
+                            &size,
+                            &depth,
+                            fields,
+                            &count
+                        )
+                    }
+                }
+                if result == KERN_INVALID_ADDRESS { break }
+                guard result == KERN_SUCCESS, size > 0 else {
+                    throw ScreenPinError(.ioFailed, operation: "benchmarkRegions")
+                }
+                if info.is_submap != 0 {
+                    depth += 1
+                    continue
+                }
+                if info.user_tag == VM_MEMORY_IOSURFACE, size == bytes {
+                    record(address, pages: info.pages_resident)
+                }
+                if info.user_tag == VM_MEMORY_MALLOC_LARGE {
+                    largePages += Int(info.pages_resident) + Int(info.pages_swapped_out)
+                }
+                if address > UInt64.max - size { break }
+                address += size
+            }
+            print("bench_surface", index, bytes, mappings, volatile, empty, unknown, resident)
+            print("bench_large", index, largePages * Int(getpagesize()))
+        }
+
+        private mutating func record(_ address: mach_vm_address_t, pages: UInt32) {
+            mappings += 1
+            resident += Int(pages) * Int(getpagesize())
+            var state: Int32 = 0
+            guard
+                mach_vm_purgable_control(mach_task_self_, address, VM_PURGABLE_GET_STATE, &state)
+                    == KERN_SUCCESS
+            else {
+                unknown += 1
+                return
+            }
+            switch state & VM_PURGABLE_STATE_MASK {
+            case VM_PURGABLE_VOLATILE: volatile += 1
+            case VM_PURGABLE_EMPTY: empty += 1
+            case VM_PURGABLE_NONVOLATILE: break
+            default: unknown += 1
+            }
+        }
+    }
+
     enum TrialHarness {
-        static func sampleMemory(_ index: Int) throws {
+        static func sampleMemory(_ index: Int, image: CGImage, idle: Bool = false) throws {
             var info = task_vm_info_data_t()
             let capacity = MemoryLayout.size(ofValue: info) / MemoryLayout<integer_t>.size
             var count = mach_msg_type_number_t(capacity)
@@ -36,6 +114,13 @@
                 info.ledger_purgeable_volatile,
                 info.ledger_phys_footprint_peak
             )
+            if idle || index % 10 == 4 {
+                var sample = SurfaceSample(image: image)
+                try sample.collect(index)
+            }
+            var heap = malloc_statistics_t()
+            malloc_zone_statistics(nil, &heap)
+            print("bench_heap", index, heap.size_in_use, heap.size_allocated)
         }
 
         @MainActor static func run(_ operation: @escaping @MainActor () async throws -> Void) {
@@ -114,11 +199,11 @@
                 XCTAssertEqual(after, 0)
                 XCTAssertEqual(leases, 0)
                 let remaining = try TrialHarness.residentBytes()
-                try TrialHarness.sampleMemory(index)
+                try TrialHarness.sampleMemory(index, image: image)
                 print("bench_ocr_memory", index, charged, rss, after, leases, remaining)
             }
             try await Task.sleep(for: .seconds(3))
-            try TrialHarness.sampleMemory(count)
+            try TrialHarness.sampleMemory(count, image: image, idle: true)
             print("bench_idle", objects.allObjects.count, try TrialHarness.residentBytes())
             XCTAssertTrue(objects.allObjects.isEmpty)
         }

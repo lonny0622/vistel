@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-26 |
+| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-29 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源
@@ -58,7 +58,7 @@ flowchart TD
 | --- | --- | --- |
 | ScreenPinCore | Foundation 值模型、单位、错误、校验和纯几何 | AppKit/SwiftUI/ScreenCaptureKit、文件 IO、全局状态和系统权限 |
 | ScreenPinApplication | 文档 actor、可测试用例、事务、滚动状态机、所需能力协议 | SDK 对象、具体文件实现、NSWindow、具体图像算法、向下直接构造平台对象 |
-| ScreenPinImaging | Core Graphics/Core Text 像素处理，执行 Application 的 raster port | UI、权限、AX、热键、直接写恢复文件 |
+| ScreenPinImaging | Core Graphics、Core Text 像素处理，Accelerate 负责分块通道转换，执行 Application 的 raster port | UI、权限、AX、热键、直接写恢复文件 |
 | ScreenPinMacPlatform | 捕获、AX、Live Text、系统事件、磁盘和剪贴板；实现 ports | 导入 app、维护全局文档真相、定义重复业务状态机 |
 | ScreenPinApp | CompositionRoot 装配、UI 状态与模式、窗口生命周期、SDK view host | 实现拼接/编码算法或恢复文件格式；从 View 直接访问 AX/磁盘 |
 
@@ -372,6 +372,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | ScreenPinImaging/Raster |
 | 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | ScreenPinMacPlatform/Scroll |
 | 2026-12-21 | 在 MacPlatform 登记 Vision 分块识别与字符定位 | P4-01 |
 | 2026-12-10 | 补齐五个模块及域内文件责任、测试资源和目录增长规范；登记 P0-01 采集和 P0-02 焦点探针 | 系统架构；layout.json；research/probes |

@@ -1528,6 +1528,2262 @@
       "overlap.json": "491e43602c6729aef4a4df1e25a3d63cca319290acdb4f8242ca7b95f334759a",
       "alternate-signed.log": "bf49eb09da47c03680c957ddd3971369843a102c0f627664c59805e17468ad1f"
     },
-    "limits": "固定样例中大图关闭后的 RSS 波动减小。未复现历史 971.6 MiB 的末十轮读数，不能推断其全部成因。试验版一次直接识别英语图耗时 13.69 s，未纳入预热后延迟。保留初次请求超时风险、测试宿主 MDB_MAP_FULL 和小图驻留观察，不扩展为最低系统、全部设备或实际桌面通过。"
+    "limits": "固定样例中大图关闭后的 RSS 波动减小。未复现历史 971.6 MiB 的末十轮读数，不能推断其全部成因。试验版一次直接识别英语图耗时 13.69 s，未纳入预热后延迟。保留初次请求超时风险、测试宿主 MDB_MAP_FULL 和小图驻留观察，不扩展为最低系统、全部设备或实际桌面通过。",
+    "implementation_commit": "ac40b872fedb689b4ccddb3664da91f05e69d72c"
+  },
+  "ocr_residency_forensics": {
+    "date": "2026-12-29",
+    "task": "P7-02 · R04",
+    "status": "部分验证，保留待测",
+    "production": {
+      "old": "5e9d3e83f580a98ac5094df980c13c8424b7bcf2",
+      "new": "ac40b872fedb689b4ccddb3664da91f05e69d72c",
+      "current": "ac40b872fedb689b4ccddb3664da91f05e69d72c"
+    },
+    "inputs_sha256": "560d7d64f231db6c3255c8a2fa971698b4d57609f133ef3b743b4cbd2041f1b6",
+    "checks": {
+      "swiftpm": 102,
+      "host": 100,
+      "signed_memory_runs": 8,
+      "failures": 0,
+      "existing_probe_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "swift.log": "1ce860e7e6904d359fc27b31e270210ebbf134cfbecdaf8b835274f444bbe9fd",
+        "quality.json": "b4445dbaa8b604ef41c58a7b39d9f246c039b68fe24e01134cc4b40a64456965",
+        "screen-recording.txt": "9740d8e59518ace764bcad72f0657a6974a7c2b2a597692dba3b3c6ad11088ab",
+        "scroll-access.txt": "09543605c0dc4f0cbc9edcfe9518513736e82f6bff2684984e9acdbc68176abc"
+      }
+    },
+    "package": "开发包哈希与 inline_memory.build 相同，codesign --verify --strict 通过，原路径恢复运行。录屏、辅助功能及定向事件预检均允许。本次仅改基准代码和文档。",
+    "historical": {
+      "source": "ocr_and_chrome.memory.runs.inline_after",
+      "sha256": "26d6a2922cb08324441247a59252df029efcb5acd7f363e05463be18907b3127",
+      "verified": true,
+      "fields": "MiB，首十轮中位数、末十轮中位数、最小、最大、每轮线性斜率",
+      "phys": [
+        331.34,
+        333.69,
+        304.14,
+        334.39,
+        0.05
+      ],
+      "rss": [
+        315.14,
+        971.59,
+        284.22,
+        1004.59,
+        7.32
+      ],
+      "internal": [
+        225.84,
+        882.75,
+        194.94,
+        915.72,
+        7.33
+      ],
+      "external": [
+        87.69,
+        87.7,
+        87.69,
+        87.7,
+        0.0
+      ],
+      "compressed": [
+        0.0,
+        16.22,
+        0.0,
+        17.02,
+        0.23
+      ],
+      "internal_plus_compressed": [
+        225.84,
+        899.0,
+        194.94,
+        932.0,
+        7.56
+      ],
+      "r_squared": 0.9954,
+      "rss_deltas_within_256_kib_of_one_image": 41,
+      "rss_deltas_total": 99,
+      "idle_3s_rss": 956.55
+    },
+    "commands": [
+      "python3 -B scripts/check_docs.py",
+      "python3 -B scripts/check_quality.py --require-production",
+      "python3 -B scripts/run_sdk_probe.py",
+      "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "固定开发身份签名 Debug，添加 SCREENPIN_BENCHMARK 编译条件。按组设置同名环境变量后用 xcodebuild test-without-building -only-testing:ScreenPinAppTests/PerformanceTrialTests/testMemory 运行。control 为 inlineControl，rec 为 inlineRecognition，full 和 replay 为 inline。",
+      "local-results/inline/forensics/<old|new|current>/<run>/log。old、new 在独立副本中临时按标签与大小聚合，current 使用工作树内 bench_surface。每组各自启动进程。",
+      "独立命令行探针位于同一本地目录。probe 的参数为 init、cg 或 pixel 之一，随后为 2000 1000 或 1600 960。extended 使用 cg 或 pixel 加 2000 1000。各组单独运行。"
+    ],
+    "harness_sha256": {
+      "old": "6111c2d333b1444c201226c3f96b0616f5399ae03bfe2ff0021c85a501dd18d4",
+      "new": "6111c2d333b1444c201226c3f96b0616f5399ae03bfe2ff0021c85a501dd18d4",
+      "current": "d81cef1c3d0dd200847a63a1dd560025b09fbe2ad4bd3b75d1a4b5c55c2b3a5a"
+    },
+    "method": "M4、单屏 2×。前 5 次预热，随后 100 次关闭后读 task_vm_info，再等 3 秒。窗口、图像计费、租约及忙碌状态清零，静置后被跟踪弱引用清零。以 mach_vm_region_recurse 查询本进程映射，筛选 VM_MEMORY_IOSURFACE 与按 16 KiB 页对齐的 4 字节像素总量，读 VM_PURGABLE_GET_STATE。未主动清缓存。",
+    "fields": {
+      "rss_phys_volatile": "MiB，resident_size、phys_footprint、ledger_purgeable_volatile 各为首末十轮中位数、p95、最大、静置 3 秒。peak 单列 ledger_phys_footprint_peak。",
+      "mapped": "每十次及静置后抽查。old-full 详列从 0 起的轮次、可回收账目 MiB、同尺寸映射驻留 MiB、volatile 数、empty 数。状态与驻留非原子读取。max_matched_resident 为同尺寸映射抽查最大驻留 MiB。",
+      "bench_surface": "轮次、对齐字节数、映射总数、volatile 数、empty 数、未知状态数、驻留字节。current-full 的 12 次抽查均无匹配映射。"
+    },
+    "signed": {
+      "old-control": {
+        "n": 100,
+        "rss": [
+          143.3,
+          154.85,
+          166.17,
+          169.45,
+          119.14
+        ],
+        "phys": [
+          98.87,
+          104.65,
+          104.67,
+          107.11,
+          66.2
+        ],
+        "volatile": [
+          1.02,
+          0.0,
+          1.02,
+          1.02,
+          0.0
+        ],
+        "peak": 212.31,
+        "max_matched_resident": 0.0,
+        "run": "inlineControl-1798530135770294000",
+        "sha256": "2dd201d28c9db2577bea7cd6d1844a2b9ddab1004e1706ed2ce4fe7bb1fb888f"
+      },
+      "old-full": {
+        "n": 100,
+        "rss": [
+          247.45,
+          477.21,
+          587.95,
+          644.72,
+          205.45
+        ],
+        "phys": [
+          330.52,
+          311.53,
+          338.95,
+          339.95,
+          161.94
+        ],
+        "volatile": [
+          26.74,
+          263.6,
+          374.39,
+          412.59,
+          7.64
+        ],
+        "mapped": [
+          [
+            4,
+            7.64,
+            7.64,
+            0,
+            1
+          ],
+          [
+            14,
+            61.12,
+            53.48,
+            7,
+            0
+          ],
+          [
+            24,
+            38.2,
+            38.2,
+            3,
+            6
+          ],
+          [
+            34,
+            15.28,
+            15.28,
+            1,
+            9
+          ],
+          [
+            44,
+            7.64,
+            7.64,
+            0,
+            10
+          ],
+          [
+            54,
+            76.41,
+            76.41,
+            10,
+            0
+          ],
+          [
+            64,
+            152.81,
+            152.81,
+            20,
+            0
+          ],
+          [
+            74,
+            229.22,
+            229.22,
+            30,
+            0
+          ],
+          [
+            84,
+            305.62,
+            305.62,
+            40,
+            0
+          ],
+          [
+            94,
+            382.03,
+            382.03,
+            50,
+            0
+          ],
+          [
+            104,
+            15.28,
+            15.28,
+            1,
+            53
+          ],
+          [
+            105,
+            7.64,
+            7.64,
+            0,
+            54
+          ]
+        ],
+        "peak": 386.89,
+        "max_matched_resident": 382.03,
+        "run": "inline-1798529944265680000",
+        "sha256": "c94259b4de950c697b5d54ab3f1e8db71771235cb16ff20ad19af49b776dc85d"
+      },
+      "old-replay": {
+        "n": 100,
+        "rss": [
+          243.83,
+          252.58,
+          294.77,
+          320.88,
+          210.2
+        ],
+        "phys": [
+          327.33,
+          317.65,
+          329.0,
+          332.91,
+          174.88
+        ],
+        "volatile": [
+          23.94,
+          49.66,
+          76.41,
+          99.33,
+          15.28
+        ],
+        "peak": 380.44,
+        "max_matched_resident": 61.12,
+        "run": "inline-1798530100688528000",
+        "sha256": "367f0a895e772eb194522f23786a92554c22ab6eb57f1df16ec84df659051eb0"
+      },
+      "new-full": {
+        "n": 100,
+        "rss": [
+          218.89,
+          193.5,
+          239.8,
+          240.16,
+          193.27
+        ],
+        "phys": [
+          325.03,
+          304.7,
+          330.39,
+          330.77,
+          179.63
+        ],
+        "volatile": [
+          1.02,
+          0.0,
+          1.02,
+          1.02,
+          0.0
+        ],
+        "peak": 386.63,
+        "max_matched_resident": 0.0,
+        "run": "inline-1798529983192449000",
+        "sha256": "28c05d9f4ed8e8bf40c88c995537645bb45ced6cea575f30f204681c6d746fc2"
+      },
+      "new-replay": {
+        "n": 100,
+        "rss": [
+          229.02,
+          217.77,
+          243.84,
+          244.23,
+          209.72
+        ],
+        "phys": [
+          326.43,
+          319.53,
+          332.38,
+          332.77,
+          181.41
+        ],
+        "volatile": [
+          1.02,
+          0.97,
+          1.02,
+          1.02,
+          0.97
+        ],
+        "peak": 382.39,
+        "max_matched_resident": 0.0,
+        "run": "inline-1798530183782649000",
+        "sha256": "696ca109e38b7cb809aea2cdab973255eabfe3243b21f9e5c2f933c992a0fc83"
+      },
+      "old-rec": {
+        "n": 100,
+        "rss": [
+          216.45,
+          311.3,
+          334.0,
+          360.25,
+          285.23
+        ],
+        "phys": [
+          235.63,
+          239.65,
+          245.75,
+          248.03,
+          157.38
+        ],
+        "volatile": [
+          11.51,
+          110.79,
+          129.89,
+          152.81,
+          99.33
+        ],
+        "peak": 355.38,
+        "max_matched_resident": 129.89,
+        "run": "inlineRecognition-1798530018966311000",
+        "sha256": "248fd2d99536d5c3655ac5e9493bc5c539e577c58e6547c5f694b34c07624bd0"
+      },
+      "new-rec": {
+        "n": 100,
+        "rss": [
+          204.88,
+          183.67,
+          223.25,
+          223.64,
+          183.69
+        ],
+        "phys": [
+          193.24,
+          188.31,
+          202.53,
+          203.38,
+          161.86
+        ],
+        "volatile": [
+          1.02,
+          0.0,
+          1.02,
+          1.02,
+          0.0
+        ],
+        "peak": 318.83,
+        "max_matched_resident": 0.0,
+        "run": "inlineRecognition-1798530054116926000",
+        "sha256": "f4995a3d3568eac2d5a6d7f96694e5dd3850ae7fbbadced113ab0c3ea61bf80b"
+      },
+      "current-full": {
+        "n": 100,
+        "rss": [
+          227.73,
+          225.59,
+          253.89,
+          259.12,
+          209.78
+        ],
+        "phys": [
+          323.08,
+          319.91,
+          327.45,
+          333.02,
+          177.25
+        ],
+        "volatile": [
+          8.66,
+          0.97,
+          8.66,
+          8.66,
+          0.97
+        ],
+        "peak": 389.58,
+        "max_matched_resident": 0.0,
+        "run": "inline-1798530318572047000",
+        "sha256": "4449f0eaaad31fcc69cecfb6eff54f91ed5975a61f0d4730c28b9df48f4a13c0"
+      }
+    },
+    "isolated": {
+      "source_sha256": {
+        "probe.swift": "c11776da2d0552b0106d0e704173c9100d222cd515b576c2bdb693619dba3c4a",
+        "extended.swift": "450f15768ad29ee867940b54eae1db954c7f837cd6c0ca2eb84ff619f65d3558"
+      },
+      "method": "自造中英文字图，裁剪后创建 VNImageRequestHandler。init 跳过识别，cg 使用 CGImage，pixel 显式绘制 BGRA CVPixelBuffer。accurate，zh-Hans 与 en-US，关闭语言纠正。long 组独立运行 105 轮，宿主与探针样例不同。",
+      "fields": "max_resident_mib_by_stage 为绘制前、裁剪后、初始化后、perform 后保留处理器、自动释放池退出后的同尺寸映射最大驻留。added_at_perform 统计执行后相对执行前新增的对象标识数量之和，still_volatile 为其中退出池后仍可回收的数量。只在进程内比较标识。",
+      "runs": {
+        "init-2000": {
+          "steps": 12,
+          "sha256": "35993baaf0bcbc946bb5f7b5a067a1460c640bf0a6f0cc343139b1fd59129022",
+          "bytes": 8011776,
+          "max_resident_mib_by_stage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "added_at_perform": 0,
+          "still_volatile": 0
+        },
+        "cg-2000": {
+          "steps": 12,
+          "sha256": "ee21f1885a3968bcbc132e07e4bdb6666c357efa7fa37aa80b204df183a094d2",
+          "bytes": 8011776,
+          "max_resident_mib_by_stage": [
+            76.41,
+            76.41,
+            76.41,
+            84.05,
+            84.05
+          ],
+          "added_at_perform": 11,
+          "still_volatile": 10
+        },
+        "pixel-2000": {
+          "steps": 12,
+          "sha256": "0f9b7b1cbaea0c12c828767ff40dd092c45d275f8d0ab321235d18702cd7e0bd",
+          "bytes": 8011776,
+          "max_resident_mib_by_stage": [
+            0.0,
+            0.0,
+            7.64,
+            7.64,
+            0.0
+          ],
+          "added_at_perform": 0,
+          "still_volatile": 0
+        },
+        "init-1600": {
+          "steps": 12,
+          "sha256": "bc58d0dd9696b0b7045bd7372f11e224040bcfa04f414668064757adafea5b5f",
+          "bytes": 6144000,
+          "max_resident_mib_by_stage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "added_at_perform": 0,
+          "still_volatile": 0
+        },
+        "cg-1600": {
+          "steps": 12,
+          "sha256": "458f5c8ff9f56ebfcec61dd833e74501dc755ec24d2e67ce592f9ce11b1849dc",
+          "bytes": 6144000,
+          "max_resident_mib_by_stage": [
+            64.45,
+            64.45,
+            64.45,
+            70.31,
+            70.31
+          ],
+          "added_at_perform": 12,
+          "still_volatile": 12
+        },
+        "pixel-1600": {
+          "steps": 12,
+          "sha256": "9a7de8e4bab668b63226f80839ae066c8de6eb26ff41a1150ff0bdd35404e8b4",
+          "bytes": 6144000,
+          "max_resident_mib_by_stage": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "added_at_perform": 0,
+          "still_volatile": 0
+        },
+        "long-cg": {
+          "steps": 105,
+          "sha256": "f8824e2e5a78a05a5b62547c44251db702b3133fad3a084d035688bc6daa358e",
+          "bytes": 8011776,
+          "max_resident_mib_by_stage": [
+            236.86,
+            236.86,
+            236.86,
+            236.86,
+            236.86
+          ],
+          "added_at_perform": 32,
+          "still_volatile": 31,
+          "rss": [
+            169.93,
+            281.89,
+            312.41,
+            335.08,
+            258.91
+          ],
+          "phys": [
+            102.85,
+            96.17,
+            99.06,
+            112.8,
+            52.28
+          ],
+          "volatile": [
+            72.59,
+            183.38,
+            213.94,
+            236.86,
+            160.45
+          ],
+          "peak": 147.0
+        },
+        "long-pixel": {
+          "steps": 105,
+          "sha256": "336adb6e9b36778f179bc0cc91dfbf7f5e1c56b1ec7d1304a1331a71ae6c43a6",
+          "bytes": 8011776,
+          "max_resident_mib_by_stage": [
+            0.0,
+            0.0,
+            7.64,
+            7.64,
+            0.0
+          ],
+          "added_at_perform": 0,
+          "still_volatile": 0,
+          "rss": [
+            167.16,
+            368.79,
+            370.33,
+            370.52,
+            190.34
+          ],
+          "phys": [
+            146.89,
+            350.36,
+            350.36,
+            350.38,
+            347.25
+          ],
+          "volatile": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak": 416.08
+        }
+      }
+    },
+    "limits": "旧日志无可回收及映射字段，回放未复现 971.6 MiB。数据支持 Vision 执行时形成的可回收图像缓冲是主要候选原因，尺寸相同不能确认归属。步幅和时间抽样限制可见范围。长探针的 BGRA 物理峰值高于 CGImage，仍需跟踪；延期项未验证。"
+  },
+  "ocr_physical_peak": {
+    "date": "2026-12-29",
+    "tasks": "P7-02 · R04 / A04、A05",
+    "status": "本机部分验证，原延期范围不变",
+    "base_commit": "38a9b033764d6641b07f934c30029e9b8cab6dd5",
+    "comparison": "5e9d3e83f580a98ac5094df980c13c8424b7bcf2",
+    "environment": "M4、16 GiB、macOS 27.3、单屏 2×，固定开发身份 Debug 宿主。生产代码与上轮相同。",
+    "quality_inputs_sha256": "b4da548b2efc86a55b0f11fde33e6f74338c065574bdb3d586b2fda581adff2d",
+    "checks": {
+      "swiftpm": 102,
+      "host": 100,
+      "existing_probe_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "logs_sha256": {
+        "quality.json": "75193f3a87cf20d338b53dd16b59af90aeffec0778c90a0412c55937969085ae",
+        "swift.log": "8c90c63824dcb988e7df76754b30d50fa0e7ddd1991a7f689a1c4fcf5daeea18",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "signed-build.log": "e19674bea31b54817e7a36980ab252340c3d10660b3b9501d458ba76a3d18778",
+        "old/signed-build.log": "28929786e2eec2279670935a83c1d77ae3ce7a35e19e763420f35897a4107972",
+        "pulse/signed-build.log": "8bd341d2382b11353fdf98a969c4013f418b966557a2cf83cec86a01ef8ab8cb",
+        "stress/signed-build.log": "48be76a71b7c0eac9d6d37e4d12adf9c194c1bb9edbcdffd5b0f8db7f20512e7",
+        "contrast/signed-build.log": "0a6df4f76c420276b50f8a785f749be315239adf5b76d385f82093a84ca55949",
+        "paced/signed-build.log": "bd089fc82c0bf83791d68c5f50d812b37dfc36f7265ce2c3a01db5d854b3b357"
+      }
+    },
+    "commands": [
+      "python3 -B scripts/check_docs.py",
+      "python3 -B scripts/check_quality.py --require-production",
+      "python3 -B scripts/run_sdk_probe.py",
+      "xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "在 Debug 签名宿主启用 SCREENPIN_BENCHMARK 编译条件，build-for-testing 后按组设置同名环境变量。执行 xcodebuild test-without-building -only-testing:ScreenPinAppTests/PerformanceTrialTests/testMemory。原始日志在 local-results/inline/peak/<副本目录>/<run>/log。"
+    ],
+    "signed": {
+      "method": "local-results/inline/peak/，旧版位于 old/。签名 Debug 宿主 PerformanceTrialTests/testMemory，SCREENPIN_BENCHMARK 取各组后缀。每组独立进程，2 Mpx 样例，预热 5 轮后 100 轮，关窗及静置 3 秒读数。队列、窗口、图像计费、租约和静置后跟踪弱引用均归零。",
+      "fields": "MiB。phys、rss、heap_used 和 heap_allocated 各为关闭后首末十轮中位数、最大、静置值。heap 使用 malloc_zone_statistics 的 size_in_use 与 size_allocated。large 为每十次及静置后 VM_MEMORY_MALLOC_LARGE 映射的驻留与换出页折算总量。各口径不能相加。peak 为进程物理高水位，轮次从 1 起，包含预热。within_95pct_round 为首次达到最终峰值 95% 的轮次。",
+      "harness_sha256": "68aba277072199c6f85ec46b07f4ff5343d33e756b7f368d3672820087089008",
+      "runs": {
+        "old-inline": {
+          "run": "inline-1798531053836221000",
+          "sha256": "3931727d9952bb276f80c31bea5dfedad75375194cfe5f8cf575f8bd89140c96",
+          "phys": [
+            331.98,
+            333.59,
+            351.11,
+            190.85
+          ],
+          "rss": [
+            293.7,
+            307.8,
+            409.78,
+            291.92
+          ],
+          "peak": 404.49,
+          "peak_round": 18,
+          "within_95pct_round": 4,
+          "heap_used": [
+            60.53,
+            62.49,
+            73.85,
+            61.91
+          ],
+          "heap_allocated": [
+            132.48,
+            136.59,
+            148.33,
+            136.61
+          ],
+          "large": [
+            26.97,
+            36.52,
+            36.5,
+            36.52,
+            36.52,
+            36.5,
+            44.16,
+            44.16,
+            36.5,
+            38.41,
+            36.52,
+            36.52
+          ],
+          "max_volatile": 153.78,
+          "max_charged_bytes": 8000000
+        },
+        "current-inline": {
+          "run": "inline-1798531091725804000",
+          "sha256": "8284860f321e61f385ab24e76547f5c153d11d83dfd00bcd5a3771ca927f43e3",
+          "phys": [
+            324.26,
+            319.34,
+            325.5,
+            176.64
+          ],
+          "rss": [
+            218.52,
+            224.02,
+            242.58,
+            208.19
+          ],
+          "peak": 388.74,
+          "peak_round": 9,
+          "within_95pct_round": 2,
+          "heap_used": [
+            48.33,
+            52.21,
+            61.74,
+            51.89
+          ],
+          "heap_allocated": [
+            114.82,
+            116.7,
+            126.61,
+            116.62
+          ],
+          "large": [
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.95
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000
+        },
+        "current-inlineRecognition": {
+          "run": "inlineRecognition-1798531126539578000",
+          "sha256": "0bb8184718bd99d6094f17b69f6e86796b14911d6222c2d5055e5d4b01b82ee7",
+          "phys": [
+            195.12,
+            186.17,
+            203.49,
+            171.06
+          ],
+          "rss": [
+            199.16,
+            200.8,
+            226.86,
+            183.33
+          ],
+          "peak": 321.11,
+          "peak_round": 4,
+          "within_95pct_round": 2,
+          "heap_used": [
+            48.34,
+            48.57,
+            60.05,
+            48.28
+          ],
+          "heap_allocated": [
+            116.77,
+            114.93,
+            126.7,
+            114.94
+          ],
+          "large": [
+            26.95,
+            26.95,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.95,
+            26.97,
+            26.97,
+            26.97,
+            26.97,
+            26.97
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000
+        },
+        "current-inlineControl": {
+          "run": "inlineControl-1798531160791700000",
+          "sha256": "3e92fcd67fa4b2a76371ab08b2db8ce65388125ba31bd23fe005ff2b28eefd66",
+          "phys": [
+            101.05,
+            96.06,
+            108.52,
+            78.02
+          ],
+          "rss": [
+            133.96,
+            122.29,
+            159.77,
+            122.23
+          ],
+          "peak": 212.39,
+          "peak_round": 1,
+          "within_95pct_round": 1,
+          "heap_used": [
+            20.0,
+            20.71,
+            30.35,
+            20.5
+          ],
+          "heap_allocated": [
+            72.0,
+            72.0,
+            81.8,
+            72.0
+          ],
+          "large": [
+            19.09,
+            19.09,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19,
+            17.19
+          ],
+          "max_volatile": 0.97,
+          "max_charged_bytes": 8000000
+        }
+      }
+    },
+    "isolated": {
+      "reference": "ocr_residency_forensics.isolated.long-pixel 日志和源码指纹已复核。独立进程，2000×1000，输入与正式宿主分开。",
+      "sources_sha256": {
+        "measure": "dbd585a0a4613eaaaa09ef07d1697b85598fe31773ff8689799c39521b50a3dd",
+        "zones": "8fc7550df7c5520060bcc482e680ad8190243f098a771a5fbe59b66f15652a3c",
+        "draw": "c50174437fb28d2d59944ed58083bc56238e0c012339444f09533186cac36d53",
+        "matrix": "33bbc9642247ebe52e407a1e2ed8155ae385fe775a0b6c06df0a515116e06188"
+      },
+      "method": "本地 swiftc 编译。measure 与 zones 参数依次为 cg 或 pixel 或 initPixel、2000、1000、轮数、original 或 fixed 或 fresh。original 每轮重新绘图，sRGB、105 次绘制调用，画布外部分裁掉。fixed 复用同一 DeviceRGB 12 行图，fresh 每轮重绘 DeviceRGB 12 行。initPixel 跳过 perform。zones 在静置 10 秒后仅对独立进程调用 malloc_zone_pressure_relief，未改系统设置或应用。首次调用有冷启动长尾。",
+      "fields": "MiB。phys 为首轮、末轮、静置 3 秒、静置 10 秒、进程物理峰值。large 为首轮、末轮、静置 10 秒。heap 为首轮、末轮、静置 10 秒及请求释放空闲内存后，每项为在用与分配。时间从准备图片到 perform 后的采样，不能用于产品延迟验收。",
+      "runs": {
+        "cg-original": {
+          "sha256": "c6ff2a73d8a1689d8ca0984518555c0e29415f8fe1687fa3cb8f87e40f32cbc7",
+          "n": 55,
+          "phys": [
+            99.88,
+            89.7,
+            45.91,
+            45.72,
+            143.61
+          ],
+          "peak_round": 5,
+          "large": [
+            12.0,
+            12.0,
+            12.0
+          ],
+          "peak_volatile": 313.27,
+          "first_ms": 447,
+          "median_ms": 292.0
+        },
+        "pixel-original": {
+          "sha256": "fc8f1e9b2dc0f6859a6e974b8ec618687289ceab2313f270560c8b2af49b660f",
+          "n": 55,
+          "phys": [
+            58.3,
+            359.19,
+            355.63,
+            355.45,
+            416.56
+          ],
+          "peak_round": 44,
+          "large": [
+            12.0,
+            299.0,
+            299.0
+          ],
+          "peak_volatile": 0.0,
+          "first_ms": 14115,
+          "median_ms": 291.0
+        },
+        "cg-fixed": {
+          "sha256": "bed89d5473c1c9fc3b89192c4bac9cd9637f7fc15ec8540e10ebff2842751867",
+          "n": 55,
+          "phys": [
+            112.16,
+            106.14,
+            54.89,
+            54.74,
+            141.74
+          ],
+          "peak_round": 45,
+          "large": [
+            9.8,
+            9.8,
+            9.8
+          ],
+          "peak_volatile": 175.73,
+          "first_ms": 357,
+          "median_ms": 260.0
+        },
+        "pixel-fixed": {
+          "sha256": "f8db20fc0d53d8faa74fbb0177f448a9ec111afc003d383b666273f45c906cbb",
+          "n": 55,
+          "phys": [
+            69.74,
+            60.97,
+            49.95,
+            42.28,
+            124.66
+          ],
+          "peak_round": 7,
+          "large": [
+            17.4,
+            17.4,
+            3.0
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 361,
+          "median_ms": 257.5
+        },
+        "zone-initPixel": {
+          "sha256": "ae162ea8abc0e63570ae8b969f3f01cc95d2defb3eeb9395c94e1d0c6a79edb7",
+          "n": 55,
+          "phys": [
+            23.14,
+            23.08,
+            15.28,
+            15.28,
+            38.5
+          ],
+          "peak_round": 9,
+          "large": [
+            7.6,
+            7.6,
+            0
+          ],
+          "peak_volatile": 7.64,
+          "heap": [
+            [
+              9.55,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ],
+            [
+              9.54,
+              39.66
+            ]
+          ],
+          "after_relief": 15.28,
+          "reported_relief": 0.0
+        },
+        "zone-pixel": {
+          "sha256": "93f3710d65b4191d3b0e24f4fb57fb9d4079fe1ee9ef91c03dc59e60bdf59ce0",
+          "n": 55,
+          "phys": [
+            69.45,
+            59.05,
+            47.81,
+            47.69,
+            132.66
+          ],
+          "peak_round": 8,
+          "large": [
+            9.8,
+            10.6,
+            10.6
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 17262,
+          "median_ms": 257.0,
+          "heap": [
+            [
+              28.35,
+              90.69
+            ],
+            [
+              28.43,
+              94.81
+            ],
+            [
+              28.38,
+              94.81
+            ],
+            [
+              28.38,
+              94.81
+            ]
+          ],
+          "after_relief": 47.69,
+          "reported_relief": 0.0
+        },
+        "zone-cg": {
+          "sha256": "c9082b6eacfc5c041447383783ca79819eb682a97139a9c4b72481d6d11fa2a9",
+          "n": 55,
+          "phys": [
+            111.92,
+            101.92,
+            50.67,
+            50.55,
+            134.64
+          ],
+          "peak_round": 6,
+          "large": [
+            9.8,
+            9.8,
+            9.8
+          ],
+          "peak_volatile": 152.81,
+          "first_ms": 382,
+          "median_ms": 259.5,
+          "heap": [
+            [
+              22.97,
+              63.03
+            ],
+            [
+              23.02,
+              79.03
+            ],
+            [
+              22.97,
+              79.03
+            ],
+            [
+              22.97,
+              79.03
+            ]
+          ],
+          "after_relief": 50.55,
+          "reported_relief": 0.0
+        },
+        "cross-fixed": {
+          "sha256": "dde7a3b3ee42b02d0e86b42f7e30bbe26f50a392b5a143e3f0ae00d258aa21d5",
+          "n": 46,
+          "phys": [
+            69.88,
+            60.69,
+            49.67,
+            49.53,
+            124.55
+          ],
+          "peak_round": 6,
+          "large": [
+            17.4,
+            17.4,
+            17.4
+          ],
+          "peak_volatile": 7.64,
+          "first_ms": 332,
+          "median_ms": 266,
+          "heap": [
+            [
+              28.32,
+              74.69
+            ],
+            [
+              28.38,
+              90.7
+            ],
+            [
+              28.34,
+              90.7
+            ],
+            [
+              28.34,
+              90.7
+            ]
+          ],
+          "after_relief": 49.53,
+          "reported_relief": 0.0
+        },
+        "cross-fresh": {
+          "sha256": "9a7a8bc004dbb7ff8b99b6ed435a60ceeee577799e7589ebd8d888837367504c",
+          "n": 46,
+          "phys": [
+            54.58,
+            44.86,
+            41.49,
+            41.34,
+            124.27
+          ],
+          "peak_round": 6,
+          "large": [
+            17.4,
+            231.3,
+            231.3
+          ],
+          "peak_volatile": 229.22,
+          "first_ms": 419,
+          "median_ms": 260,
+          "heap": [
+            [
+              28.18,
+              78.69
+            ],
+            [
+              265.91,
+              324.05
+            ],
+            [
+              265.87,
+              324.05
+            ],
+            [
+              265.87,
+              324.05
+            ]
+          ],
+          "after_relief": 41.34,
+          "reported_relief": 0.0
+        },
+        "cross-original": {
+          "sha256": "0bf96edee7c99f03c36b2505db84b1be9fbb5215e31bedb6f101c2e1c565fae4",
+          "n": 46,
+          "phys": [
+            57.47,
+            349.8,
+            346.24,
+            346.08,
+            416.25
+          ],
+          "peak_round": 36,
+          "large": [
+            12.0,
+            299.0,
+            299.0
+          ],
+          "peak_volatile": 0.0,
+          "first_ms": 455,
+          "median_ms": 295,
+          "heap": [
+            [
+              28.21,
+              78.69
+            ],
+            [
+              307.95,
+              369.86
+            ],
+            [
+              307.89,
+              369.86
+            ],
+            [
+              307.89,
+              369.86
+            ]
+          ],
+          "after_relief": 346.08,
+          "reported_relief": 0.0
+        }
+      }
+    },
+    "draw_only": {
+      "method": "swiftc -O draw.swift。initPixel 2000 1000 40 加样例名。仅创建像素缓冲和识别处理器，无 perform。original、srgb、device 为逐轮重绘，分别是 sRGB 105、sRGB 12、DeviceRGB 12 次文字绘制。fixed 复用 sRGB 12 次绘制样图。raster 和 direct 均逐轮重建 sRGB RGBA 数据提供者，前者用 CGContext.draw，后者直接交换红蓝通道。下列各项为物理峰值、末轮物理占用、最大可回收账目（MiB）、日志 SHA-256。",
+      "excluded": "另一个试探性 match 分支尝试 RGBA 缓冲，测试进程异常退出，无有效数据。其余对照均使用 BGRA。",
+      "runs": {
+        "original": [
+          39.53,
+          8.75,
+          244.5,
+          "decd10e587fadbafc27b771fe9fbf7f72761ee2b5a9b0c43cc6cbf0e653a2eaa"
+        ],
+        "srgb": [
+          39.42,
+          8.66,
+          244.5,
+          "addc932bbdd0053f7b75ca5d008600700b08c213428e79da8514b4c1fde14eaa"
+        ],
+        "device": [
+          39.45,
+          8.81,
+          244.5,
+          "c801d4ffafdc979f8786d006eef3f2650755c811b43e2710d26e543e6aabf3da"
+        ],
+        "fixed": [
+          38.49,
+          23.2,
+          7.64,
+          "982842e4561341141066dadd592d61fb9809bfe8ed8f405c2a1f3a3b2f20c945"
+        ],
+        "raster": [
+          46.94,
+          31.58,
+          244.5,
+          "0a36b28e123d62716e72f1095c954d5094ad30ede5307c207c5cea67576a75b0"
+        ],
+        "direct": [
+          38.38,
+          30.58,
+          0.0,
+          "d0f025433733ed6557a42a586d871702faa90a7c9e9c40c42c43b401b900e4e6"
+        ]
+      }
+    },
+    "image_comparison": {
+      "method": "swiftc matrix.swift。pixel 2000 1000 40 加样例名和绘制次数。每次单独启动，均执行 Vision。srgb 和 device 每轮以相应空间重绘。105 次绘制有部分超出画布，不能视作 105 个可见行。raster 与 direct 从同一底图逐次复制新 RGBA 源图，构造参数对应 RasterStorage。仅 direct 以手动通道交换替代 CGContext.draw，此实验不作产品实现或精度验收。",
+      "fields": "MiB。phys 依次为第一轮、末轮、静置 3 秒、物理峰值。heap 为首末轮在用堆字节。heap_by_stage 按第 3、20、40 轮记录裁剪后、创建目标缓冲后、画入后、初始化处理器后、perform 后、释放池退出后的在用堆。results 为每轮识别结果条数去重，不记录正文。",
+      "runs": {
+        "device-105": {
+          "sha256": "4cc1d55c700c512bab0354feca278b5754972ac22184b3db953f75d5456e6ef0",
+          "phys": [
+            57.19,
+            351.41,
+            347.84,
+            408.7
+          ],
+          "max_large": 299.0,
+          "heap": [
+            28.21,
+            307.95
+          ],
+          "max_volatile": 7.64,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              37.34,
+              37.34,
+              46.32,
+              46.32,
+              46.52,
+              46.22
+            ],
+            [
+              190.01,
+              190.02,
+              198.99,
+              199.0,
+              199.19,
+              198.88
+            ],
+            [
+              308.06,
+              308.06,
+              308.06,
+              308.06,
+              308.26,
+              307.95
+            ]
+          ]
+        },
+        "device-12": {
+          "sha256": "e1d3a224628d1030c7e0a8d2581bc877eb425ca269a32108f51bbc60dce1002e",
+          "phys": [
+            54.38,
+            45.13,
+            41.75,
+            124.39
+          ],
+          "max_large": 231.3,
+          "heap": [
+            28.19,
+            265.9
+          ],
+          "max_volatile": 221.58,
+          "results": [
+            45
+          ],
+          "heap_by_stage": [
+            [
+              35.89,
+              35.89,
+              43.56,
+              43.56,
+              43.73,
+              43.55
+            ],
+            [
+              166.25,
+              166.25,
+              173.91,
+              173.92,
+              174.08,
+              173.9
+            ],
+            [
+              265.92,
+              265.92,
+              265.92,
+              265.92,
+              266.09,
+              265.9
+            ]
+          ]
+        },
+        "direct-105": {
+          "sha256": "efc4182acc031ea6688a0c668d9dc7d96d06576d0c972ff439996b6c76f1b71f",
+          "phys": [
+            80.08,
+            69.64,
+            58.44,
+            135.05
+          ],
+          "max_large": 19.6,
+          "heap": [
+            20.78,
+            20.85
+          ],
+          "max_volatile": 0.0,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              28.46,
+              28.46,
+              28.46,
+              28.46,
+              28.65,
+              20.82
+            ],
+            [
+              28.49,
+              28.49,
+              28.49,
+              28.49,
+              28.68,
+              20.85
+            ],
+            [
+              28.49,
+              28.49,
+              28.49,
+              28.49,
+              28.69,
+              20.85
+            ]
+          ]
+        },
+        "raster-105": {
+          "sha256": "3d217bc078d7695c94a417caa0f95aa47d619f528e65d26b22016301c5a45dda",
+          "phys": [
+            80.58,
+            374.34,
+            363.14,
+            416.42
+          ],
+          "max_large": 306.6,
+          "heap": [
+            28.46,
+            308.18
+          ],
+          "max_volatile": 7.64,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              45.11,
+              45.11,
+              54.09,
+              54.09,
+              54.28,
+              46.44
+            ],
+            [
+              197.77,
+              197.77,
+              206.75,
+              206.75,
+              206.95,
+              199.11
+            ],
+            [
+              315.82,
+              315.82,
+              315.82,
+              315.82,
+              316.02,
+              308.18
+            ]
+          ]
+        },
+        "srgb-105": {
+          "sha256": "9672c5daf05137df7a92d79c5538edfec2ae0dfbd9e1e411ce764bce8f351ce3",
+          "phys": [
+            57.58,
+            360.06,
+            356.5,
+            417.38
+          ],
+          "max_large": 299.0,
+          "heap": [
+            28.25,
+            307.99
+          ],
+          "max_volatile": 0.0,
+          "results": [
+            50
+          ],
+          "heap_by_stage": [
+            [
+              37.37,
+              37.38,
+              46.36,
+              46.36,
+              46.56,
+              46.26
+            ],
+            [
+              190.06,
+              190.06,
+              199.04,
+              199.04,
+              199.24,
+              198.93
+            ],
+            [
+              308.1,
+              308.1,
+              308.1,
+              308.1,
+              308.3,
+              307.99
+            ]
+          ]
+        },
+        "srgb-12": {
+          "sha256": "7f268e090b8874ad6280d1dd056a4e1d08990f5c211408d121a09c03ed133fe8",
+          "phys": [
+            55.55,
+            56.13,
+            60.81,
+            132.94
+          ],
+          "max_large": 63.2,
+          "heap": [
+            28.19,
+            265.91
+          ],
+          "max_volatile": 53.48,
+          "results": [
+            45
+          ],
+          "heap_by_stage": [
+            [
+              35.9,
+              35.9,
+              43.56,
+              43.57,
+              43.73,
+              43.55
+            ],
+            [
+              166.25,
+              166.25,
+              173.92,
+              173.92,
+              174.08,
+              173.9
+            ],
+            [
+              265.92,
+              265.92,
+              265.92,
+              265.93,
+              266.09,
+              265.91
+            ]
+          ]
+        }
+      }
+    },
+    "sampled_peak": {
+      "method": "独立副本 pulse/，生产代码与基线相符，仅将测试循环缩短至 15 次，每 10 ms 请求一次本进程 task_vm_info，结束后静置 3 秒。取样和输出会影响时序，不能替代系统高水位。以系统单调时钟将读数关联到阶段。",
+      "fields": "MiB。peak 为系统高水位。highest 与 idle 分别为物理占用最高的一个采样和最后一个采样，依次列出物理占用、图形账目含压缩、神经网络账目含压缩、非易失可清除账目、易失可清除账目，不能相加。phase 为最高采样所在阶段，phase_max 按 0 打开、1 执行测试操作、2 显示和关闭、3 清理、4 末次关闭后排列，未采到填 null。",
+      "harness_sha256": "22e7b5d92b5989d3dc47fc0875bfd26da287c3a491fb1e35382ab0c2dcc17cd7",
+      "runs": {
+        "inline": {
+          "run": "inline-1798531461559423000",
+          "sha256": "fc3a76adcc32639d1ffc3de16eb6d9cb7066862ee49f525b673120dfefc78391",
+          "samples": 972,
+          "peak": 376.06,
+          "highest": [
+            374.64,
+            108.12,
+            66.94,
+            54.45,
+            1.02
+          ],
+          "phase": 1,
+          "phase_max": [
+            348.33,
+            374.64,
+            330.75,
+            329.39,
+            329.55
+          ],
+          "idle": [
+            150.58,
+            2.73,
+            48.06,
+            1.53,
+            0.0
+          ],
+          "max_graphics": 108.12,
+          "max_neural": 66.94,
+          "max_interval_ms": 25.6
+        },
+        "inlineRecognition": {
+          "run": "inlineRecognition-1798531473161067000",
+          "sha256": "35c4d66706279fe3e596b3fc0eb04eb7647024177fc49a27e8cce6bee12ea47e",
+          "samples": 837,
+          "peak": 325.34,
+          "highest": [
+            325.34,
+            109.8,
+            48.06,
+            38.58,
+            0.97
+          ],
+          "phase": 1,
+          "phase_max": [
+            280.49,
+            325.34,
+            269.91,
+            263.81,
+            202.03
+          ],
+          "idle": [
+            159.86,
+            2.17,
+            48.06,
+            1.55,
+            0.0
+          ],
+          "max_graphics": 109.8,
+          "max_neural": 66.94,
+          "max_interval_ms": 18.38
+        },
+        "inlineControl": {
+          "run": "inlineControl-1798531483855255000",
+          "sha256": "c3b95b2400fc85c7a56ad984820a63860975654fd08f6230a7d6cbc10acd0220",
+          "samples": 928,
+          "peak": 212.16,
+          "highest": [
+            175.53,
+            69.8,
+            0.0,
+            22.56,
+            0.97
+          ],
+          "phase": 1,
+          "phase_max": [
+            166.8,
+            175.53,
+            175.05,
+            174.47,
+            99.09
+          ],
+          "idle": [
+            81.03,
+            2.17,
+            0.0,
+            4.61,
+            1.02
+          ],
+          "max_graphics": 69.8,
+          "max_neural": 0.0,
+          "max_interval_ms": 13.54
+        }
+      },
+      "excluded": "临时采样首轮计时器继承主线程隔离，测试进程退出。将采样回调改为 @Sendable 并隔离于主线程之外后重测。失败轮不计入结果。",
+      "excluded_log_sha256": "4402101d2736c7323145d4a648c8e9483cd2e0f04451bb9374d6fc76ef768585"
+    },
+    "fixture_replay": {
+      "method": "签名副本 stress 将原样图绘制循环由 12 次改为 105 次，宿主仍只生成一次 DeviceRGB 底图，每轮经应用导入。contrast 仅再改测试副本的同尺寸 RGBA 到 BGRA 转换，直接交换红蓝通道。paced 保留原绘制，仅在锁定缓冲前添加 25 ms 同步等待，用于探查时序敏感性，未精确配平。各组独立进程、5 轮预热、100 轮统计，字段同 signed。只验证固定样例可以识别，未验证完整文本、延迟及不同输入的兼容性。",
+      "fixture_sha256": "2831ca423e9c9d5c9e413b43c06f09b53ce98a5bec9d2c1d542cc79c72f5c16e",
+      "contrast_source_sha256": "82b5e7e639ac184aa4b686cd646303b93ec062104f0399644375ca117a76024e",
+      "paced_source_sha256": "b3e150089d0c1eb1223045d8b74187504c299435ec3c70cd1149da22136583c0",
+      "runs": {
+        "stress": {
+          "run": "inline-1798531495180356000",
+          "sha256": "f1c561f8f6721fccbe429d5d5253718ef3d21100e9302a204cd1afa61ecbf588",
+          "phys": [
+            328.03,
+            328.03,
+            332.95,
+            202.19
+          ],
+          "rss": [
+            223.56,
+            205.62,
+            244.61,
+            193.48
+          ],
+          "peak": 370.28,
+          "peak_round": 42,
+          "within_95pct_round": 2,
+          "heap_used": [
+            50.11,
+            50.65,
+            61.67,
+            52.32
+          ],
+          "heap_allocated": [
+            120.73,
+            118.92,
+            130.47,
+            120.7
+          ],
+          "large": [
+            29.17,
+            29.17,
+            29.16,
+            29.16,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.17,
+            29.16,
+            29.16
+          ],
+          "max_volatile": 1.02,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 37.214
+        },
+        "contrast": {
+          "run": "inline-1798531534785474000",
+          "sha256": "ed487f5a4b5355dcf4dd605f2c15e33225feebd073096127e163efefef9ba8f0",
+          "phys": [
+            196.13,
+            188.14,
+            209.88,
+            159.78
+          ],
+          "rss": [
+            207.18,
+            216.86,
+            249.83,
+            175.55
+          ],
+          "peak": 312.83,
+          "peak_round": 2,
+          "within_95pct_round": 2,
+          "heap_used": [
+            54.3,
+            56.05,
+            65.71,
+            55.87
+          ],
+          "heap_allocated": [
+            118.36,
+            118.36,
+            128.16,
+            118.36
+          ],
+          "large": [
+            29.16,
+            44.42,
+            37.36,
+            36.78,
+            44.42,
+            44.42,
+            36.78,
+            44.42,
+            44.42,
+            44.42,
+            44.42,
+            21.52
+          ],
+          "max_volatile": 16.28,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 41.068
+        },
+        "paced": {
+          "run": "inline-1798531591491400000",
+          "sha256": "40de530a20c0e237c0fc5db7f2eae83edcc2a2dd354e01219f79571fbc29c8fd",
+          "phys": [
+            216.33,
+            203.14,
+            224.99,
+            174.55
+          ],
+          "rss": [
+            219.1,
+            216.98,
+            252.67,
+            201.7
+          ],
+          "peak": 312.34,
+          "peak_round": 3,
+          "within_95pct_round": 2,
+          "heap_used": [
+            62.08,
+            63.63,
+            73.18,
+            48.21
+          ],
+          "heap_allocated": [
+            126.21,
+            130.12,
+            139.91,
+            114.83
+          ],
+          "large": [
+            44.44,
+            44.44,
+            29.17,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            44.44,
+            29.17,
+            29.17,
+            29.17
+          ],
+          "max_volatile": 16.28,
+          "max_charged_bytes": 8000000,
+          "test_seconds": 40.133
+        }
+      }
+    },
+    "limits": "独立探针的高峰随样图内容和绘制方式变化，不能推广到其他图片和设备。系统高水位不等于应用图像预算。实验通道转换未进入生产代码。P7-02 保留原待测范围。"
+  },
+  "ocr_tile_conversion": {
+    "date": "2026-12-29",
+    "base_commit": "21b54394cf15946e721899b3ee748fcdd3d1847d",
+    "task": "P7-02 · R04 / A04、A05",
+    "status": "本机部分验证，延期项未变",
+    "environment": "M4、16 GiB、macOS 27.3、单屏 2×，固定开发签名、Debug。未改系统设置，未使用外部模型。",
+    "quality_inputs_sha256": "35004ff4d65866b8049ff81075e7f7554d13bb1c16097c7ccc9e8feebbc07ea6",
+    "change": "就地大图通过 Accelerate vImage 按实际行跨度从已计费的预乘 RGBA8 快照分块写入 BGRA，沿用原预留、识别参数、重叠和坐标。小图首轮及放大复核功能保持不变。无额外等待。",
+    "commands": [
+      "python3 -B scripts/check_docs.py；python3 -B scripts/check_quality.py --require-production；python3 -B scripts/run_sdk_probe.py；xcrun swift test --package-path Packages/ScreenPinKit --scratch-path local-results/SwiftPM",
+      "固定签名 build-for-testing 和 test-without-building，添加 SCREENPIN_BENCHMARK 编译条件。PerformanceTrialTests/testMemory 设置 SCREENPIN_BENCHMARK=inline，testSelectedBenchmark 设置 inlineOCR。签名专项运行 ImageAnalysisQueueTests、OCRMappingTests、OCRModeTests、OCRRegressionTests、OCRSelectionTests。",
+      "本地根 local-results/inline。original、candidate 及各自的 -wide 副本仅在测试中增加计时、结果摘要、轮数及样图尺寸参数。生产源码已分别按基线提交和工作树逐文件核实。每个 run 自成新进程，日志在副本下 <run>/log。opt-final 使用工作区原测试。",
+      "用 xcrun swiftc -parse-as-library -target arm64-apple-macos14.4 分别链接两个签名构建产生的 ScreenPin*.o，对同一 replay.swift 执行独立回放。直接调用 LiveTextImageAdapter.recognize(inlineSelection: true)，无窗口、无模拟输入。"
+    ],
+    "signed": {
+      "method": "standard 与 repeat 为 2000×1000 图、12 次文字绘制。dense 用相同尺寸和 105 次文字绘制。wide、wide_reverse 为 3584×1024、105 次绘制，超出画布的内容裁掉。每组预热 5 轮，随后 100 轮或宽图 50 轮。宽图首组和部分常规对照期间有独立编译，反向宽图复验无同时编译。全部计时含触发识别至选字视图完成显示。每次关窗检查窗口、计费、租约和队列，静置 3 秒后弱引用清零。",
+      "fields": "peak 为进程物理高水位，含启动和预热。ms 为识别耗时，phys、rss 为关闭后物理占用、驻留 MiB，数组顺序为中位数、p95、最大。idle 为静置 3 秒物理占用。volatile 为可回收账目最大值。text 为结果数和文字 UTF-8 字节数。digest 对自造样例的文本、行框及光标位置取摘要，所有轮次逐组一致。",
+      "test_sources_sha256": {
+        "original": {
+          "TrialHarness.swift": "151db6d2f472bbcdcdc01c4056f169926c0ec65e0095ec4ba7484eae573f3771",
+          "PerformanceTrialTests.swift": "b9710ae41b4c1eef59cc8db898f95264579a6ab3f70cefe43f0dd1058bdcbb5d"
+        },
+        "original-wide": {
+          "TrialHarness.swift": "41be5f0a5482ddc7e5b88284f6e126d3cd18eb707f6fae2c2157d734d54fdce7",
+          "PerformanceTrialTests.swift": "b9710ae41b4c1eef59cc8db898f95264579a6ab3f70cefe43f0dd1058bdcbb5d"
+        }
+      },
+      "runs": {
+        "standard": {
+          "before": {
+            "n": 100,
+            "peak": 319.33,
+            "ms": [
+              226.05,
+              230.35,
+              241.63
+            ],
+            "phys": [
+              200.7,
+              209.75,
+              232.59
+            ],
+            "idle": 140.55,
+            "rss": [
+              213.84,
+              246.77,
+              247.42
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532127693833000",
+            "sha256": "11b04626bfb35697f9dd452eadfaa8ceb12ee5e529f947a0d550483ceae5d3ef",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          },
+          "after": {
+            "n": 100,
+            "peak": 320.39,
+            "ms": [
+              225.1,
+              229.24,
+              232.72
+            ],
+            "phys": [
+              196.94,
+              224.13,
+              232.99
+            ],
+            "idle": 166.3,
+            "rss": [
+              226.3,
+              259.86,
+              266.22
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532184346465000",
+            "sha256": "89233a9aa06825775192f38ca3e2fec5d384eceac318d8890718b7f28197d8af",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          }
+        },
+        "repeat": {
+          "before": {
+            "n": 100,
+            "peak": 319.77,
+            "ms": [
+              226.1,
+              230.04,
+              259.06
+            ],
+            "phys": [
+              200.13,
+              210.05,
+              211.42
+            ],
+            "idle": 167.11,
+            "rss": [
+              216.95,
+              249.89,
+              250.16
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532298296435000",
+            "sha256": "7f34ab4b927d22c60759e4be799be9ca02c488b7eb45ebc4e2efd58d000d9260",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          },
+          "after": {
+            "n": 100,
+            "peak": 313.66,
+            "ms": [
+              224.84,
+              228.71,
+              232.02
+            ],
+            "phys": [
+              187.31,
+              215.39,
+              217.64
+            ],
+            "idle": 157.83,
+            "rss": [
+              210.38,
+              242.03,
+              242.86
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                45,
+                689
+              ]
+            ],
+            "run": "inline-1798532333194929000",
+            "sha256": "eee586118e56ea275bbdf928fb5b6d48f3f9966720407c24538658b9725784c8",
+            "digest": "eebec34daa9919a4f46be595079475f86134cf2e9edce448255110eb0f695b61"
+          }
+        },
+        "dense": {
+          "before": {
+            "n": 100,
+            "peak": 314.8,
+            "ms": [
+              289.76,
+              325.3,
+              331.17
+            ],
+            "phys": [
+              209.46,
+              222.34,
+              230.39
+            ],
+            "idle": 181.06,
+            "rss": [
+              199.84,
+              238.52,
+              243.28
+            ],
+            "volatile": 15.27,
+            "text": [
+              [
+                50,
+                807
+              ]
+            ],
+            "run": "inline-1798532255984531000",
+            "sha256": "d05b2fd781fdcfe2ba53e1b77772badcdd648167e7f7ccf47227fb482357ce0e",
+            "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32"
+          },
+          "after": {
+            "n": 100,
+            "peak": 315.61,
+            "ms": [
+              255.04,
+              272.31,
+              310.63
+            ],
+            "phys": [
+              189.29,
+              207.36,
+              214.38
+            ],
+            "idle": 151.52,
+            "rss": [
+              211.62,
+              219.23,
+              253.86
+            ],
+            "volatile": 16.28,
+            "text": [
+              [
+                50,
+                807
+              ]
+            ],
+            "run": "inline-1798532218439365000",
+            "sha256": "77707eb574214a4c49c8f70fa564e6d237a9d18a6b50c0f7991e4599408b6f15",
+            "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32"
+          }
+        },
+        "wide": {
+          "before": {
+            "n": 50,
+            "peak": 352.72,
+            "ms": [
+              231.43,
+              280.24,
+              315.17
+            ],
+            "phys": [
+              225.56,
+              249.06,
+              251.55
+            ],
+            "idle": 195.92,
+            "rss": [
+              247.51,
+              288.98,
+              290.44
+            ],
+            "volatile": 43.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532368474873000",
+            "sha256": "4fdf2cff90bbcaaf7e8c238f2093f9fb4f719930ab16bddebf1e4937453986ef",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          },
+          "after": {
+            "n": 50,
+            "peak": 341.0,
+            "ms": [
+              227.63,
+              240.3,
+              269.97
+            ],
+            "phys": [
+              225.36,
+              249.27,
+              253.91
+            ],
+            "idle": 184.39,
+            "rss": [
+              231.91,
+              261.09,
+              263.42
+            ],
+            "volatile": 28.0,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532390217823000",
+            "sha256": "0adef5ea49d6175738644430ff12108cb1ea6c26f8614dad5609ec8717124227",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          }
+        },
+        "wide_reverse": {
+          "before": {
+            "n": 50,
+            "peak": 353.52,
+            "ms": [
+              226.24,
+              230.43,
+              233.24
+            ],
+            "phys": [
+              226.37,
+              246.97,
+              252.55
+            ],
+            "idle": 186.02,
+            "rss": [
+              257.47,
+              288.89,
+              291.52
+            ],
+            "volatile": 43.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532646880401000",
+            "sha256": "b486356c42e92447647166e0897ed0822e7a426bce271f8b0b4d6ba277ec3b8f",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          },
+          "after": {
+            "n": 50,
+            "peak": 313.99,
+            "ms": [
+              223.42,
+              231.97,
+              247.62
+            ],
+            "phys": [
+              237.07,
+              258.09,
+              263.39
+            ],
+            "idle": 185.42,
+            "rss": [
+              252.44,
+              283.69,
+              286.75
+            ],
+            "volatile": 29.02,
+            "text": [
+              [
+                40,
+                720
+              ]
+            ],
+            "run": "inline-1798532624510493000",
+            "sha256": "ab486d43732201889504e269f06c73b7ae9da95b3d58bf3872325f357a533332",
+            "digest": "eaf4d0043f96184c521fab9aaa01e9721bfbc802349a8a3c2fbd897a6cc2b5b0"
+          }
+        }
+      }
+    },
+    "isolated": {
+      "method": "与 dense 相同的高密度文字样图，固定 sRGB 源图，每轮独立导入。每组预热 5 轮后计 50 轮，计时范围仅为识别方法。顺序先旧后新，再先新后旧。第一轮原版首次调用迟缓，冷启动不纳入预热后 p95。独立进程与签名应用的高水位不能互换。",
+      "source_sha256": "a01bfa545249bf6e40ea644cb6794ad450ac489b628c282c5159f6ad0059b62f",
+      "first": {
+        "before": {
+          "peak": 405.64,
+          "phys": [
+            341.21,
+            363.64,
+            363.67
+          ],
+          "idle": 357.97,
+          "ms": [
+            230.94,
+            235.4,
+            239.3
+          ],
+          "first_ms": 14235.22,
+          "used_heap_mib": [
+            36.02,
+            308.06
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "0afdb39af49059a39181b17e675e093de839f932270131906db6f96276118e48"
+        },
+        "after": {
+          "peak": 131.47,
+          "phys": [
+            70.03,
+            77.17,
+            80.53
+          ],
+          "idle": 61.99,
+          "ms": [
+            229.29,
+            234.01,
+            234.47
+          ],
+          "first_ms": 325.54,
+          "used_heap_mib": [
+            28.3,
+            28.34
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "b275c3d5d0f716659e4b493f76ea4d97cd421c2e8c6919603516ded1b9725b77"
+        }
+      },
+      "reverse": {
+        "before": {
+          "peak": 402.09,
+          "phys": [
+            346.27,
+            360.11,
+            360.14
+          ],
+          "idle": 338.36,
+          "ms": [
+            229.0,
+            234.76,
+            236.28
+          ],
+          "first_ms": 327.31,
+          "used_heap_mib": [
+            35.98,
+            306.73
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "8d98eadce22ad76ffd12ffa1d179747ae9e279d22a3cd6dac0e27e542e59a7f4"
+        },
+        "after": {
+          "peak": 132.14,
+          "phys": [
+            71.4,
+            81.17,
+            81.22
+          ],
+          "idle": 62.33,
+          "ms": [
+            227.5,
+            231.44,
+            234.35
+          ],
+          "first_ms": 322.28,
+          "used_heap_mib": [
+            28.3,
+            28.38
+          ],
+          "text": [
+            [
+              50,
+              807
+            ]
+          ],
+          "digest": "8715cd0f8d81b437327a6ccd4fc9ab50939617fef4376a70164ee7b8db7abc32",
+          "sha256": "1fb2ed3900750b234824b37dd18e45a44d47c37d70b1513fc702c8a487956be5"
+        }
+      }
+    },
+    "workspace": {
+      "memory": {
+        "run": "inline-1798532458437304000",
+        "sha256": "a0892a227e2fbd050998bc0498f934c37697712ff44deb7ce1c564e6dff8ca56",
+        "peak": 322.41,
+        "phys": [
+          195.62,
+          194.76,
+          205.03,
+          165.34
+        ],
+        "rss": [
+          208.41,
+          207.96,
+          242.92,
+          207.97
+        ]
+      },
+      "timing": {
+        "run": "inlineOCR-1798532492541061000",
+        "sha256": "8e104db0e7c5672eb83769c541756bc648e208dfe558c8ab96f20f44bfc20a5d",
+        "ocr": [
+          226.192,
+          230.109,
+          232.094
+        ],
+        "ocr_cancel": [
+          0.76,
+          0.871,
+          1.017
+        ]
+      },
+      "fields": "phys 与 rss 为关闭后首末十轮中位数、最大值及静置值，单位 MiB。时间为 30 轮预热后样本的中位数、p95、最大值，单位 ms。"
+    },
+    "checks": {
+      "host": [
+        100,
+        2,
+        0
+      ],
+      "signed": [
+        25,
+        2,
+        0
+      ],
+      "counts": "用例总数、跳过数、失败数。首轮跳过原生窗口与就地各一项三行拖选，测试宿主未在前台。",
+      "existing_warnings": 3,
+      "sdk_compile_only": "arm64-apple-macos14.4",
+      "swiftpm": 104,
+      "foreground": [
+        2,
+        2,
+        0
+      ],
+      "logs_sha256": {
+        "swift.log": "86020d7c32ec0c4a29fa09d90b98ff6d6c15105caf7da5f1f5477e045bd9d97f",
+        "sdk.json": "6e3a753084a5145d5b325c5a17e28f88713f4e1e26af4691c5ce17d50231ee92",
+        "quality.json": "247926540810199ef2755ae990c66f486f5eb4b6f57911ec72c938ffbc0c1dd1",
+        "signed.log": "5bbae2bd68f5594b3b5f0c467028b0bdbf43b21a6c30555541e80e2aadf54216",
+        "foreground.log": "087cf4ac6bedb2b5afbe8c82914e79f319cf2d4f8534c310091e88d67e66746a",
+        "build.log": "6da4f1f1cf0cda1e33e1189cc44966d65acbef38b322f1607d924f9c0fb87b4f",
+        "signed-build.log": "aa1c50d014b4190e522a6ca52b8b9897891e4d28fba3145a72df25a6d40f297f",
+        "screen-recording.txt": "9740d8e59518ace764bcad72f0657a6974a7c2b2a597692dba3b3c6ad11088ab",
+        "scroll-access.txt": "09543605c0dc4f0cbc9edcfe9518513736e82f6bff2684984e9acdbc68176abc"
+      },
+      "foreground_note": "仅前置同一签名宿主重测两个拖选用例，仍被跳过。随后 CGSession 报告锁定，前台为 loginwindow。没有解锁、绕过焦点检查或归为通过。日志出现 MDB_MAP_FULL 与布局重入提示，另有 3 条历史探针告警。"
+    },
+    "limits": "常规 2 Mpx 宿主的物理峰值在不同进程间有涨有跌。未承诺全场景节省比例或冷启动改善。其他硬件、长时间实际使用及历史延期项仍待测。",
+    "build": {
+      "app": {
+        "CFBundleDisplayName": "屏笺",
+        "CFBundleName": "Snaprill",
+        "CFBundleIdentifier": "local.snaprill.screenpin.development",
+        "CFBundleExecutable": "Snaprill"
+      },
+      "fixed_identity": true,
+      "requirement_matches": true,
+      "signature_verified": true,
+      "backup": "local-results/inline/signed.6ptsdt1p/previous.app",
+      "version": "0.1.0",
+      "build": "1",
+      "sha256": "bb09794c32ab7b9a0a7929db9eb1419fa00578c9bba824fdf3c1ea820fda28bf",
+      "permissions": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=false\ndirected_events_allowed=false"
+      ],
+      "launch_services": [
+        "screen_recording_allowed=true",
+        "accessibility_allowed=true",
+        "directed_events_allowed=true"
+      ],
+      "note": "直接执行预检和 Launch Services 正常路径分开记录。正常启动三项均允许，原路径已恢复运行。"
+    },
+    "trials": "候选筛查在独立副本执行。未采用固定计算设备、后台识别、非 IOSurface 存储及改变窗口动画的实验。直接包装 RGBA 的试验未创建选字视图，未计作通过。未更改检查阈值或授权。"
   }
 }

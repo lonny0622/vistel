@@ -5,6 +5,53 @@ import Testing
 
 @testable import ScreenPinImaging
 
+@Test func bgraTilePreservesPremultiplicationAndPaddedRows() throws {
+    let bytes = Data([
+        5, 4, 3, 6, 1, 2, 3, 7, 4, 5, 6, 8, 0, 0, 0, 0, 9, 8, 7, 9, 20, 30, 40, 50, 0, 0, 0, 0, 1,
+        1, 1, 1, 3, 2, 1, 3, 255, 0, 2, 255, 11, 9, 7, 12, 2, 2, 2, 2,
+    ])
+    let source = try RasterStorage(
+        size: PixelSize(width: 3, height: 3),
+        bytesPerRow: 16,
+        data: bytes
+    )
+    let tile = CGRect(x: 1, y: 1, width: 2, height: 2)
+    var target = Data(repeating: 99, count: 24)
+    let copied = target.withUnsafeMutableBytes {
+        source.copyBGRA(tile: tile, into: $0, bytesPerRow: 12)
+    }
+    #expect(copied)
+    #expect(
+        target
+            == Data([
+                40, 30, 20, 50, 0, 0, 0, 0, 99, 99, 99, 99, 2, 0, 255, 255, 7, 9, 11, 12, 99, 99,
+                99, 99,
+            ])
+    )
+    #expect(source.rows == bytes)
+}
+
+@Test func bgraTileRejectsInvalidRegionsAndBuffersWithoutWriting() throws {
+    let source = try RasterStorage(
+        size: PixelSize(width: 2, height: 2),
+        bytesPerRow: 8,
+        data: Data(repeating: 0, count: 16)
+    )
+    let full = CGRect(x: 0, y: 0, width: 2, height: 2)
+    let invalid: [(CGRect, Int)] = [
+        (.zero, 8), (full.offsetBy(dx: -1, dy: 0), 8), (full.offsetBy(dx: 0, dy: 1), 8),
+        (CGRect(x: 0.5, y: 0, width: 1, height: 1), 8), (full, 7), (full, 0), (full, 12),
+    ]
+    for (tile, stride) in invalid {
+        var target = Data(repeating: 99, count: 16)
+        let copied = target.withUnsafeMutableBytes {
+            source.copyBGRA(tile: tile, into: $0, bytesPerRow: stride)
+        }
+        #expect(!copied)
+        #expect(target == Data(repeating: 99, count: 16))
+    }
+}
+
 @Test func borrowedRasterSurvivesIndependentOwnerClosure() async throws {
     let pipeline = ImagePipeline(byteLimit: 16)
     let firstOwner = LeaseOwner.operation(OperationID())
