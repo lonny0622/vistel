@@ -65,7 +65,7 @@ private struct ChromeEvidenceState: Decodable {
             from: Data(contentsOf: directory.appendingPathComponent("chrome-config.json"))
         )
         guard config.url.scheme == "http", config.url.host == "127.0.0.1", config.url.port != nil,
-            config.url.path == "/snaprill-\(config.token)"
+            config.url.path == "/vistel-\(config.token)"
         else { throw CaptureProbeFailure("Chrome fixture URL is not the synthetic loopback page") }
     }
 

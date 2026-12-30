@@ -55,7 +55,7 @@ import VisionKit
     private let canvas: LiveTextEvidenceCanvas
     private let edgeScroll: LiveTextEvidenceEdgeScroll
     private let pasteboard = NSPasteboard(
-        name: NSPasteboard.Name("local.snaprill.research.live-text.\(UUID())")
+        name: NSPasteboard.Name("local.vistel.research.live-text.\(UUID())")
     )
     private var copied = false
 
@@ -68,7 +68,7 @@ import VisionKit
             backing: .buffered,
             defer: false
         )
-        window.title = "Snaprill P0-04 · \(fixture.source.height) px 自造长图"
+        window.title = "Vistel P0-04 · \(fixture.source.height) px 自造长图"
         window.isReleasedWhenClosed = false
         window.level = .floating
         window.collectionBehavior = .moveToActiveSpace

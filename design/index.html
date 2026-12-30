@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>屏笺 · Snaprill</title>
-<link rel="icon" href="assets/snaprill.svg" type="image/svg+xml">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vistel</title>
+<link rel="icon" href="Vistel/Glass/B-Float/macOS/Default.png" type="image/png">
 <style>
 /* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
    Put this @layer first; product CSS outside the layer wins ordinary layout rules.
@@ -65,16 +65,16 @@
 </style><link rel="stylesheet" href="assets/shell.css"><link rel="stylesheet" href="assets/editor.css"></head>
 <body>
 <div id="desktop">
-<header id="top"><nav aria-label="屏笺菜单"><span class="apple"><img src="assets/apple.svg" alt="Apple"></span><button data-menu="app" class="brand">屏笺</button><button data-menu="file">文件</button><button data-menu="edit" class="optional">编辑</button><button data-menu="win" class="optional">窗口</button><button data-menu="help" class="narrow">帮助</button></nav>
-<div id="status"><button data-menu="tray" aria-label="屏笺快捷菜单" data-i="scan"></button><span class="optional" data-i="battery-full"></span><span class="wifi" data-i="wifi"></span><span class="optional" data-i="search"></span><span class="controlGlyph optional" aria-hidden="true"><b></b><b></b></span><time id="clock"></time></div></header>
+<header id="top"><nav aria-label="Vistel 菜单"><span class="apple"><img src="assets/apple.svg" alt="Apple"></span><button data-menu="app" class="brand">Vistel</button><button data-menu="file">文件</button><button data-menu="edit" class="optional">编辑</button><button data-menu="win" class="optional">窗口</button><button data-menu="help" class="narrow">帮助</button></nav>
+<div id="status"><button data-menu="tray" aria-label="Vistel 快捷菜单"><img src="assets/VistelStatus.svg" width="18" height="18" alt=""></button><span class="optional" data-i="battery-full"></span><span class="wifi" data-i="wifi"></span><span class="optional" data-i="search"></span><span class="controlGlyph optional" aria-hidden="true"><b></b><b></b></span><time id="clock"></time></div></header>
 <main id="work">
 <section id="home" class="glass" aria-labelledby="appName">
 <div class="chrome"><div class="traffic"><button id="closeHome" aria-label="关闭主面板" class="red" title="关闭">×</button><button id="minimize" aria-label="最小化" class="amber" title="最小化">−</button><button id="centerHome" aria-label="切换面板大小" class="green" title="缩放">+</button></div><button class="roundBtn" id="gear" data-i="settings" aria-label="设置" title="设置  ⌘,"></button></div>
-<div class="identity"><img src="assets/snaprill.svg" alt="屏笺图标" width="512" height="512" draggable="false"><h1 id="appName">屏笺</h1><p>Snaprill</p></div>
+<div class="identity"><img src="Vistel/Glass/B-Float/macOS/Default.png" alt="Vistel 图标" width="512" height="512" draggable="false"><h1 id="appName">Vistel</h1></div>
 <button id="screenChoice" aria-label="选择目标显示器" aria-haspopup="menu"><span class="od-row" data-i="monitor"></span><span id="displayLabel" class="od-truncate">鼠标所在显示器</span><span class="od-row" data-i="chevrons-up-down" style="margin-left:auto"></span></button>
 <button class="cta" id="launch"><span class="od-row" data-i="scan"></span><span>开始截图</span><kbd id="keycap">F1</kbd></button>
 <p class="hint">单击选择窗口，拖动框选区域</p></section>
-<button class="glass" id="restore" hidden><img src="assets/snaprill.svg" alt="">打开屏笺</button>
+<button class="glass" id="restore" hidden><img src="Vistel/Glass/B-Float/macOS/Default.png" alt="">打开 Vistel</button>
 </main>
 <div id="pinLayer" hidden></div>
 <section id="capture" hidden aria-label="模拟截图画布"><canvas id="baseCanvas"></canvas><canvas id="inkCanvas"></canvas><div id="pick"></div><div id="sizeLabel"></div><div id="selectTip"></div><div id="ocrLayer" hidden></div></section>

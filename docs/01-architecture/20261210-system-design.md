@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 工程已采用，实测范围见实施清单 | ScreenPinApp、ScreenPinKit 四个 targets | 2026-12-10 | 2026-12-30 |
+| 工程已采用，实测范围见实施清单 | VistelApp、VistelKit 四个 targets | 2026-12-10 | 2026-12-30 |
 
 <a id="overview"></a>
 ## 一、方案与边界
 
 一次截图由系统采集生成不可变原图，进入独立文档，编辑、贴图和导出共用同一渲染链；长截图也生成相同文档。采用 [原生技术选择](../04-research/20261210-platform-selection.md#selection)，避免继续依赖闭源宿主。产品边界见 [范围](../00-product/20261210-scope.md#requirements)，公开字段和方法仅在 [契约](../03-contracts/20261210-domain-contracts.md) 定义。
 
-应用使用[单实例锁](../../App/ScreenPin/Composition/ScreenPinApp.swift)，由 AppKit 管理窗口、画布、系统菜单和设置。无注入模块、守护进程或自动拉起循环。双击应用无活动文档时打开轻量主面板（截图模式、贴图入口、设置），已有文档则激活最近窗口；状态栏提供截图、打开剪贴板图像、设置和退出入口。设置关闭后应用继续驻留，明确退出才结束进程。
+应用使用[单实例锁](../../App/Vistel/Composition/VistelApp.swift)，由 AppKit 管理窗口、画布、系统菜单和设置。无注入模块、守护进程或自动拉起循环。双击应用无活动文档时打开轻量主面板（截图模式、贴图入口、设置），已有文档则激活最近窗口；状态栏提供截图、打开剪贴板图像、设置和退出入口。设置关闭后应用继续驻留，明确退出才结束进程。
 
 <a id="modules"></a>
 ## 二、模块及依赖
@@ -21,9 +21,9 @@ flowchart TD
     Sessions --> Capture["ScreenCaptureService / ScrollSession"]
     Sessions --> OCR["OCRCoordinator / Live Text"]
     Docs --> Render["ImagePipeline / DocumentRenderer"]
-    Capture --> Platform["ScreenPinMacPlatform / 系统适配"]
+    Capture --> Platform["VistelMacPlatform / 系统适配"]
     OCR --> Platform
-    Render --> Core["ScreenPinCore / 几何与文档模型"]
+    Render --> Core["VistelCore / 几何与文档模型"]
     Docs --> Core
     Capture --> Core
     Docs --> Disk["PinRecoveryStore / JSON 与 PNG"]
@@ -36,11 +36,11 @@ flowchart TD
 | WindowCoordinator | 每个会话/文档窗口及临时浮层注册、焦点和关闭 | MainActor；所有窗口创建必须登记 |
 | DocumentStore | 文档模型、内容版本、撤销栈、持有像素引用 | 独立 actor；通过不可变快照供 UI 消费 |
 | ImagePipeline | 像素句柄、解码、渲染、拼接工作缓存与预算 | 像素与预算归 ImagePipeline actor，ImageCodec actor 独立串行编码，每条管线只预留一份在途编码输出 |
-| ScreenPinMacPlatform | ScreenCaptureKit、AX 动作、定向滚轮、可选的 Chrome 系统滚轮、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
+| VistelMacPlatform | ScreenCaptureKit、AX 动作、定向滚轮、可选的 Chrome 系统滚轮、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
 | OCRCoordinator | 每窗口展示状态；同一队列串行调度 VisionKit 整图与 Vision 分块请求 | UI 在 MainActor；识别任务异步，结果检查 revision |
 | PinRecoveryStore | 设置、可选恢复清单、图片写入、schema 迁移与回收 | 唯一恢复区域串行 actor；BlobStore/AtomicFileWriter 不另设队列，原子落盘 |
 
-具体编译边界与逐文件责任以源码组织规范为准。Xcode app 负责组合和展示，本地 ScreenPinKit 分 Core、Application、Imaging、MacPlatform 四个 targets，业务调用外部能力经 Application 定义的 ports。 [源码组织规范](20261210-source-layout.md#layers)
+具体编译边界与逐文件责任以源码组织规范为准。Xcode app 负责组合和展示，本地 VistelKit 分 Core、Application、Imaging、MacPlatform 四个 targets，业务调用外部能力经 Application 定义的 ports。 [源码组织规范](20261210-source-layout.md#layers)
 
 <a id="lifecycle"></a>
 ## 三、会话与窗口生命周期
@@ -51,7 +51,7 @@ flowchart TD
 
 每次发起操作创建唯一 SessionID 和 generation。WindowCoordinator 持有强引用的窗口登记表，子项包含选择蒙层、尺寸标签、工具栏、放大镜、滚动控制与预览。完成、Esc、权限撤回、锁屏、显示器拔出、应用退出都走同一个幂等 `endSession`：先使 generation 失效，再取消任务、停止 SCStream/输入、撤销局部事件监听和跟踪区、退出该会话所拥有的 OCR、恢复光标，最后关闭登记的会话窗口并清空引用。异步晚到结果必须释放，不得重开窗口。
 
-框选和就地编辑复用同一窗口，登记所有者从会话变为文档。按 Esc 直接退出截图，文字输入时优先处理输入法与文本编辑。点击关闭默认需确认，可以关闭提示。长截图运行和暂停期间均可用 Esc 结束整次截图。主编辑器或贴图只有显式关闭才释放文档视图，ViewToken 计数归零关闭 document owner；独立 checkout 的 operation/view 租约不被误回收。捕获过滤器排除 ScreenPin 整个应用，包含捕获后新创建的预览与控制窗，避免预览被递归采进画面。
+框选和就地编辑复用同一窗口，登记所有者从会话变为文档。按 Esc 直接退出截图，文字输入时优先处理输入法与文本编辑。点击关闭默认需确认，可以关闭提示。长截图运行和暂停期间均可用 Esc 结束整次截图。主编辑器或贴图只有显式关闭才释放文档视图，ViewToken 计数归零关闭 document owner；独立 checkout 的 operation/view 租约不被误回收。捕获过滤器排除 Vistel 整个应用，包含捕获后新创建的预览与控制窗，避免预览被递归采进画面。
 
 状态栏不设置 AppKit 的多行原生 tooltip；功能通过菜单呈现。工具栏提示采用视图内提示层，离开即消失、持续悬停最多 5 秒；菜单 tracking 和模态面板期间不创建全局提示窗。尺寸标签和放大镜附属选择蒙层，不做无所有者顶层面板。选字与长截图模式不展示放大镜。失去应用焦点不销毁贴图，但隐藏瞬时提示；截图会话遭 Space 切换或锁屏暂停/取消，不能继续自动输入。
 
@@ -95,5 +95,5 @@ flowchart TD
 | 2026-12-30 | 补充普通失焦时文档归属和退出时的保存顺序 | R08、R09 |
 | 2026-12-29 | 调整截图快捷键注册和退出生命周期 | Shell、QuickCaptureSession |
 | 2026-12-28 | 区分就地编辑会话与独立文档，明确滚动和贴图交接 | P7-01 |
-| 2026-12-28 | 同步单实例、AppKit、临时暂停键与滚动投递职责 | ScreenPinApp、ScreenPinMacPlatform |
+| 2026-12-28 | 同步单实例、AppKit、临时暂停键与滚动投递职责 | VistelApp、VistelMacPlatform |
 | 2026-12-10 | 创建五模块设计，并按 Claude 修正 owner/token、焦点、捕获排除和恢复删除授权 | R01—R10；独立重写设计 |

@@ -4,13 +4,13 @@ import plistlib
 
 DEVELOPMENT_ID = "local.snaprill.screenpin.development"
 PREVIEW_ID = "local.snaprill.screenpin.preview"
-DEVELOPMENT_FLAG = "SNAPRILL_DEVELOPMENT"
+DEVELOPMENT_FLAG = "VISTEL_DEVELOPMENT"
 PROBES = (b"--check-screen-recording", b"--check-scroll-access")
 
 
 def check_identity(settings, configuration, target):
     debug = configuration == "Debug"
-    app = target == "ScreenPinApp"
+    app = target == "VistelApp"
     expected = (DEVELOPMENT_ID if debug else PREVIEW_ID) + ("" if app else ".tests")
     errors = []
     prefix = configuration + "/" + target + ": "
@@ -38,16 +38,17 @@ def inspect_product(bundle, configuration, *, distribution_id=None):
         info = plistlib.loads((contents / "Info.plist").read_bytes())
         if not isinstance(info, dict):
             return ["invalid product plist"], {}
-        for key, value in {"CFBundleIdentifier": expected, "CFBundleExecutable": "Snaprill",
-                           "CFBundlePackageType": "APPL", "LSUIElement": True,
+        for key, value in {"CFBundleIdentifier": expected, "CFBundleExecutable": "Vistel",
+                           "CFBundleName": "Vistel", "CFBundleDisplayName": "Vistel",
+                           "CFBundleIconFile": "AppIcon", "CFBundlePackageType": "APPL", "LSUIElement": True,
                            "LSMinimumSystemVersion": "14.4"}.items():
             if info.get(key) != value:
                 errors.append(configuration + ": incorrect " + key)
         for key in ("CFBundleShortVersionString", "CFBundleVersion"):
             if not isinstance(info.get(key), str) or not info[key].strip():
                 errors.append(configuration + ": missing " + key)
-        executable = (contents / "MacOS/Snaprill").read_bytes()
-        dylib = contents / "MacOS/Snaprill.debug.dylib"
+        executable = (contents / "MacOS/Vistel").read_bytes()
+        dylib = contents / "MacOS/Vistel.debug.dylib"
         code = executable
         if dylib.exists():
             if not debug:

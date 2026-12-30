@@ -127,7 +127,7 @@ import ScreenCaptureKit
         )
         let output = ScrollEvidenceOutput(continuation: samples.continuation)
         let stream = SCStream(filter: filter, configuration: configuration, delegate: output)
-        let queue = DispatchQueue(label: "snaprill.scroll-evidence.frames")
+        let queue = DispatchQueue(label: "vistel.scroll-evidence.frames")
         try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
         let reader = Task { @MainActor in
             for await sample in samples.stream { journal.accept(sample) }

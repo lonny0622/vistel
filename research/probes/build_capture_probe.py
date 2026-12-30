@@ -19,8 +19,8 @@ SOURCES = ("CaptureProbe.swift", "CaptureFixture.swift", "CaptureProbePixels.swi
            "LiveTextEvidenceFixture.swift", "LiveTextEvidenceCanvas.swift", "LiveTextEvidenceProbe.swift",
            "LiveTextEvidenceGesture.swift", "LiveTextEvidenceTiledOCR.swift", "LiveTextEvidenceSelection.swift",
            "ChromeEvidenceProbe.swift", "ChromeEvidenceWindow.swift")
-BUNDLES = (("CaptureFixture", "local.snaprill.research.capture-fixture"),
-           ("CaptureProbe", "local.snaprill.research.capture"))
+BUNDLES = (("CaptureFixture", "local.vistel.research.capture-fixture"),
+           ("CaptureProbe", "local.vistel.research.capture"))
 
 
 def signing_identity(output):

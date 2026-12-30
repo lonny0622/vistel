@@ -20,13 +20,13 @@ FLAGS = ["-strict-concurrency=complete", "-warnings-as-errors", "-disable-upcomi
 
 class BuildGraphTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="screenpin-build-policy-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="vistel-build-policy-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
         self.layout = json.loads((PROJECT / "config/quality/layout.json").read_text())
 
     def package(self):
-        modules = {m["name"]: m for m in self.layout["modules"] if m["name"] != "ScreenPinApp"}
+        modules = {m["name"]: m for m in self.layout["modules"] if m["name"] != "VistelApp"}
         return {"dependencies": [], "swiftLanguageVersions": ["6"], "products": [{"name": name, "targets": [name], "type": {"library": ["automatic"]}} for name in modules], "targets": [
             {"name": name, "type": "regular", "exclude": [],
              "dependencies": [{"byName": [n, None]} for n in module["allowed_imports"] if n in modules],
@@ -39,7 +39,7 @@ class BuildGraphTests(unittest.TestCase):
 
     def test_forbidden_real_package_edge_is_rejected(self):
         data = self.package()
-        data["targets"][0]["dependencies"].append({"byName": ["ScreenPinMacPlatform", None]})
+        data["targets"][0]["dependencies"].append({"byName": ["VistelMacPlatform", None]})
         self.assertTrue(validate_package(self.root, self.layout, data))
 
     def test_package_cannot_hide_sources(self):
@@ -47,16 +47,16 @@ class BuildGraphTests(unittest.TestCase):
         self.assertTrue(validate_package(self.root, self.layout, data))
 
     def objects(self):
-        source = self.root / "App/ScreenPin/Composition/ScreenPinApp.swift"
+        source = self.root / "App/Vistel/Composition/VistelApp.swift"
         source.parent.mkdir(parents=True, exist_ok=True);source.write_text("struct Example {}")
-        modules = [m["name"] for m in self.layout["modules"] if m["name"] != "ScreenPinApp"]
+        modules = [m["name"] for m in self.layout["modules"] if m["name"] != "VistelApp"]
         objects = {"root": {"isa": "PBXGroup", "children": ["group", "product"]},
-            "group": {"isa": "PBXGroup", "path": "ScreenPin", "children": ["source"]},
-            "source": {"isa": "PBXFileReference", "path": "Composition/ScreenPinApp.swift"},
-            "product": {"isa": "PBXFileReference", "path": "ScreenPin.app", "sourceTree": "BUILT_PRODUCTS_DIR"},
+            "group": {"isa": "PBXGroup", "path": "Vistel", "children": ["source"]},
+            "source": {"isa": "PBXFileReference", "path": "Composition/VistelApp.swift"},
+            "product": {"isa": "PBXFileReference", "path": "Vistel.app", "sourceTree": "BUILT_PRODUCTS_DIR"},
             "buildfile": {"isa": "PBXBuildFile", "fileRef": "source"},
             "phase": {"isa": "PBXSourcesBuildPhase", "files": ["buildfile"]},
-            "app": {"isa": "PBXNativeTarget", "name": "ScreenPinApp", "buildPhases": ["phase"], "packageProductDependencies": modules}}
+            "app": {"isa": "PBXNativeTarget", "name": "VistelApp", "buildPhases": ["phase"], "packageProductDependencies": modules}}
         objects.update({name: {"isa": "XCSwiftPackageProductDependency", "productName": name} for name in modules})
         return objects
 
@@ -68,23 +68,23 @@ class BuildGraphTests(unittest.TestCase):
         self.assertTrue(validate_pbx(self.root, self.layout, objects))
 
     def test_one_source_does_not_pass_implementation_gate(self):
-        path = self.root / "App/ScreenPin/Composition/ScreenPinApp.swift"
+        path = self.root / "App/Vistel/Composition/VistelApp.swift"
         path.parent.mkdir(parents=True);path.write_text("struct Example {}")
         errors, calls = run_implementation_gate(self.root, self.layout)
         self.assertTrue(errors);self.assertEqual(calls, [])
 
     def seed_gate(self):
         paths = REQUIRED + [
-            "Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift",
-            "Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift",
-            "Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift",
-            "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift"]
+            "Packages/VistelKit/Sources/VistelCore/VistelError.swift",
+            "Packages/VistelKit/Sources/VistelApplication/Documents/DocumentStore.swift",
+            "Packages/VistelKit/Sources/VistelImaging/Raster/ImagePipeline.swift",
+            "Packages/VistelKit/Sources/VistelMacPlatform/Capture/ScreenCaptureService.swift"]
         for name in paths:
             path = self.root / name;path.parent.mkdir(parents=True, exist_ok=True);path.write_text("fixture")
-        scheme = self.root / "App/ScreenPin.xcodeproj/xcshareddata/xcschemes/ScreenPin.xcscheme"
-        scheme.write_text('<Scheme><TestAction><Testables><TestableReference skipped="NO"><BuildableReference BlueprintName="ScreenPinAppTests"/></TestableReference></Testables></TestAction></Scheme>')
+        scheme = self.root / "App/Vistel.xcodeproj/xcshareddata/xcschemes/Vistel.xcscheme"
+        scheme.write_text('<Scheme><TestAction><Testables><TestableReference skipped="NO"><BuildableReference BlueprintName="VistelAppTests"/></TestableReference></Testables></TestAction></Scheme>')
         for name, owner in self.layout["test_roots"].items():
-            if owner == "ScreenPinApp":continue
+            if owner == "VistelApp":continue
             path = self.root / name / "ExampleTests.swift";path.parent.mkdir(parents=True);path.write_text("fixture")
 
     def test_gate_runs_real_command_sequence_and_propagates_failure(self):
@@ -96,7 +96,7 @@ class BuildGraphTests(unittest.TestCase):
             errors, evidence = run_implementation_gate(self.root, self.layout, runner)
         self.assertTrue(errors);self.assertEqual(len(evidence), 2)
         self.assertIn("test", calls[0]);self.assertIn("build-for-testing", calls[1])
-        build_root = self.root.resolve() / "local-results/DerivedData/Build"
+        build_root = self.root.resolve() / "local-results/DerivedData.noindex/Build"
         self.assertIn(f"SYMROOT={build_root / 'Products'}", calls[1])
         self.assertIn(f"OBJROOT={build_root / 'Intermediates.noindex'}", calls[1])
 
@@ -116,26 +116,31 @@ class BuildGraphTests(unittest.TestCase):
     def test_release_cannot_use_debug_identity_or_diagnostics(self):
         settings = {"PRODUCT_BUNDLE_IDENTIFIER": "local.snaprill.screenpin.preview",
                     "ENABLE_HARDENED_RUNTIME": "YES"}
-        self.assertEqual(check_identity(settings, "Release", "ScreenPinApp"), [])
+        self.assertEqual(check_identity(settings, "Release", "VistelApp"), [])
         for key, value in [("PRODUCT_BUNDLE_IDENTIFIER", "local.snaprill.screenpin.development"),
-                           ("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "OTHER SNAPRILL_DEVELOPMENT"),
+                           ("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "OTHER VISTEL_DEVELOPMENT"),
                            ("ENABLE_HARDENED_RUNTIME", "NO"), ("ENABLE_TESTABILITY", "YES")]:
             with self.subTest(key=key):
-                self.assertTrue(check_identity({**settings, key: value}, "Release", "ScreenPinApp"))
+                self.assertTrue(check_identity({**settings, key: value}, "Release", "VistelApp"))
 
     def test_product_checks_compiled_flags_and_generated_plist(self):
-        bundle = self.root / "Snaprill.app"
+        bundle = self.root / "Vistel.app"
         folder = bundle / "Contents/MacOS"
         folder.mkdir(parents=True)
-        binary = folder / "Snaprill"
+        binary = folder / "Vistel"
         plist = folder.parent / "Info.plist"
-        info = {"CFBundleIdentifier": "local.snaprill.screenpin.preview", "CFBundleExecutable": "Snaprill",
+        info = {"CFBundleIdentifier": "local.snaprill.screenpin.preview", "CFBundleExecutable": "Vistel",
+                "CFBundleName": "Vistel", "CFBundleDisplayName": "Vistel", "CFBundleIconFile": "AppIcon",
                 "CFBundlePackageType": "APPL", "LSUIElement": True, "LSMinimumSystemVersion": "14.4",
                 "CFBundleVersion": "1", "CFBundleShortVersionString": "0.1.0"}
         self.assertTrue(inspect_product(bundle, "Release")[0])
         plist.write_bytes(plistlib.dumps(info))
         binary.write_bytes(b"clean")
         self.assertEqual(inspect_product(bundle, "Release")[0], [])
+        for key in ("CFBundleName", "CFBundleDisplayName", "CFBundleIconFile"):
+            plist.write_bytes(plistlib.dumps({**info, key: "Wrong"}))
+            self.assertIn("Release: incorrect " + key, inspect_product(bundle, "Release")[0])
+        plist.write_bytes(plistlib.dumps(info))
         for leak in (b"--check-screen-recording", b"--check-scroll-access", b"local.snaprill.screenpin.development"):
             binary.write_bytes(leak)
             self.assertTrue(inspect_product(bundle, "Release")[0])
@@ -144,11 +149,11 @@ class BuildGraphTests(unittest.TestCase):
         plist.write_bytes(plistlib.dumps(info))
         self.assertTrue(inspect_product(bundle, "Release")[0])
         self.assertTrue(inspect_product(bundle, "Debug")[0])
-        (folder / "Snaprill.debug.dylib").write_bytes(b"--check-screen-recording --check-scroll-access")
+        (folder / "Vistel.debug.dylib").write_bytes(b"--check-screen-recording --check-scroll-access")
         self.assertEqual(inspect_product(bundle, "Debug")[0], [])
 
     def test_distribution_rejects_local_identity_missing_ticket_or_wrong_team(self):
-        bundle = self.root / "Snaprill.app"
+        bundle = self.root / "Vistel.app"
         team = "TESTTEAM01"
         identifier = "org.example.fixture"
         details = ("Identifier=" + identifier + "\nTeamIdentifier=" + team

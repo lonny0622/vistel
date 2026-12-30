@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistel · Lantern 系列图标</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2f7;color:#182338;font:16px/1.6 system-ui,sans-serif}main{width:min(1280px,94%);margin:4vw auto}header,.tools,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.tools{justify-content:space-between}h1{font-size:36px;letter-spacing:-1px;margin:0}h1 small{font-size:16px;letter-spacing:0;font-weight:500;color:#566679;margin-left:12px}a{color:#115cd4;text-decoration:none}a:hover{text-decoration:underline}button{color:inherit;font:inherit;background:transparent;padding:6px 14px;border:0;border-radius:12px;cursor:pointer}button[aria-pressed=true]{background:#1966eb;color:white}.tools{padding:10px 18px 10px 10px;background:white;margin:24px 0;border-radius:18px}.tools nav{gap:2px}label{display:flex;gap:10px;align-items:center}output{min-width:62px;font-variant-numeric:tabular-nums}input{accent-color:#1768eb}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.preview{height:clamp(234px,26vw,340px);display:grid;place-items:center;border-radius:22px;background:#dfe6f2}body.dark .preview{background:#232834}body.clear .preview{background:linear-gradient(135deg,#96e3ed,#c1b2f0)}body.dark.clear .preview{background:linear-gradient(135deg,#203550,#56477c)}img{width:var(--edge,156px);height:auto;max-width:88%;filter:drop-shadow(0 5px 8px #15182b12)}article{min-width:0}article p{font-size:15px;color:#4d5d74;margin:0 0 10px}h2{font-size:20px;margin:18px 0 5px}article nav{font-size:14px;gap:16px}footer{margin-top:36px;padding:18px 0;border-top:1px solid #cad4e2;color:#53647c;font-size:14px}footer i{display:inline-block;border-radius:50%;width:14px;height:14px;margin-right:4px;vertical-align:middle}@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);row-gap:28px}.tools{padding:12px}label{margin-left:8px}}@media(max-width:520px){.grid{grid-template-columns:1fr}h1 small{display:block;margin:0}button{padding:6px 9px;font-size:14px}}
+.status{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:32px}.status h2{margin:0}.status span{display:flex;align-items:center;gap:26px;background:white;padding:14px 26px;border-radius:14px}.status img{filter:none;width:18px}.status img+img{width:54px}.status span+span{background:#18191d}.status span+span img{filter:invert(1)}
+</style>
+<main>
+<header><h1>Vistel <small>Lantern 系列 · 玻璃图标</small></h1><nav><a href="Comparison.png">与 Lantern 并排比较</a><a href="Appearances.png">全部外观</a></nav></header>
+<div class="tools"><nav id="modes" aria-label="macOS 外观"></nav><label>尺寸<input id="size" type="range" min="16" max="224" step="4" value="156"><output id="value" for="size">156 px</output></label></div>
+<div class="grid"></div>
+<section class="status">
+<h2>B 浮贴 · 状态栏</h2>
+<span><img src="../../assets/VistelStatus.svg" alt="浅色菜单栏 18 点"><img src="../../assets/VistelStatus.svg" alt=""></span>
+<span><img src="../../assets/VistelStatus.svg" alt="深色菜单栏 18 点"><img src="../../assets/VistelStatus.svg" alt=""></span>
+<a href="../../assets/VistelStatus.svg">单色模板 SVG</a>
+</section>
+<footer><i style="background:#9D5CFF"></i><i style="background:#00D8F0"></i><i style="background:#1A5EFF"></i> Display P3 · 1024 × 1024 · 分层打光 · 透光值 0.14 · 阴影不透明度 0.22
+<p>每款均可用 Apple Icon Composer 打开相应目录中的 Vistel.icon。SVG 用于查看几何结构。六种外观由 Icon Composer 导出，透明和着色模式是静态预览，实际效果随系统设置和壁纸变化。</p></footer>
+</main>
+<script>
+const items=[
+['A-Focus','A　框选','两组圆角矩形标出框选的起点与终点，青色圆点是要截取的目标。'],
+['B-Float','B　浮贴（采用）','蓝色贴图浮在青色窗口前，紫色圆点表示固定位置。'],
+['C-Scroll','C　拼接','三段画面上下相接，交叠的两道色带表现长截图的拼接过程。'],
+['D-Aperture','D　取景 V','两根胶囊交叠成 V，圆点落在取景口中，既像镜头又像拍摄目标。']]
+const modes={Default:'浅色',Dark:'深色',ClearLight:'透明浅色',ClearDark:'透明深色',TintedLight:'着色浅色',TintedDark:'着色深色'}
+const cards=items.map(([dir,name,summary])=>{
+ const a=document.createElement('article')
+ a.innerHTML='<div class="preview"><img alt="'+name+'"></div><h2>'+name+'</h2><p>'+summary+'</p><nav><a href="'+dir+'/Vistel.svg">矢量稿</a><a class="png">打开 PNG</a></nav>'
+ document.querySelector('.grid').append(a)
+ return {dir,a}
+})
+function show(mode){
+ document.body.classList.toggle('dark',mode.endsWith('Dark'))
+ document.body.classList.toggle('clear',mode.startsWith('Clear'))
+ for(const btn of document.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.value===mode))
+ for(const {a,dir} of cards){
+  const url=dir+'/macOS/'+mode+'.png'
+  a.querySelector('img').src=url
+  a.querySelector('.png').href=url
+ }
+}
+for(const [mode,text] of Object.entries(modes)){
+ const btn=document.createElement('button')
+ btn.textContent=text;btn.value=mode;btn.onclick=()=>show(mode)
+ document.getElementById('modes').append(btn)
+}
+const s=document.getElementById('size')
+s.oninput=()=>{document.documentElement.style.setProperty('--edge',s.value+'px');document.getElementById('value').value=s.value+' px'}
+s.oninput();show('Default')
+</script>
+</html>

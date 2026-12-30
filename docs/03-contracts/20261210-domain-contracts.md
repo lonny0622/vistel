@@ -9,9 +9,9 @@
 
 本篇定义新应用模块边界的完整提议。签名采用 Swift 记法但不是生产代码；下文记录类型的全部业务字段，内部 helper 不属于公共契约。实现创建公共 Swift 类型后，由同一次变更明确哪些定义转由源码维护，正文保留单位、时序、错误和所有权，不长期复制两份字段表。
 
-P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `ScreenPinError`、`ErrorCode` 的定义交给源码维护。 [像素类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Geometry/PixelGeometry.swift) · [错误类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift)
+P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `VistelError`、`ErrorCode` 的定义交给源码维护。 [像素类型](../../Packages/VistelKit/Sources/VistelCore/Geometry/PixelGeometry.swift) · [错误类型](../../Packages/VistelKit/Sources/VistelCore/VistelError.swift)
 
-所有 `throws` 操作仅对外抛 ScreenPinError，取消归一为 `.cancelled`。可选字段明确为 `?`；没有声明默认的调用入参必须显式提供。异步方法最多一次终结；不在内部无限重试。下列数字必须有限、非 NaN。数值溢出在分配前返回 `.invalidInput`，不能通过整型环绕绕过上限。
+所有 `throws` 操作仅对外抛 VistelError，取消归一为 `.cancelled`。可选字段明确为 `?`；没有声明默认的调用入参必须显式提供。异步方法最多一次终结；不在内部无限重试。下列数字必须有限、非 NaN。数值溢出在分配前返回 `.invalidInput`，不能通过整型环绕绕过上限。
 
 | 基础类型 | 定义和校验 |
 | --- | --- |
@@ -31,7 +31,7 @@ P1-01 已将 `PixelSize`、`PixelRect` 的构造和 `ScreenPinError`、`ErrorCod
 <a id="capture"></a>
 ## 二、采集、权限与临时窗口
 
-P2-01 提供锁定单屏的 `captureFrozenDisplay`、基于窗口目录条目的 `captureFrozenWindow` 和使用原始栅格的确认入口。矩形的交互范围仍以屏幕 point 表示，确认前转换为 `CaptureRegion` 的整数像素矩形。采集前只读检查授权，未授权返回 `permissionDenied`。滚动流仍在 P5 接入。 [采集 port](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/CapturePort.swift) · [ScreenCaptureKit 适配](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift)
+P2-01 提供锁定单屏的 `captureFrozenDisplay`、基于窗口目录条目的 `captureFrozenWindow` 和使用原始栅格的确认入口。矩形的交互范围仍以屏幕 point 表示，确认前转换为 `CaptureRegion` 的整数像素矩形。采集前只读检查授权，未授权返回 `permissionDenied`。滚动流仍在 P5 接入。 [采集 port](../../Packages/VistelKit/Sources/VistelApplication/Ports/CapturePort.swift) · [ScreenCaptureKit 适配](../../Packages/VistelKit/Sources/VistelMacPlatform/Capture/ScreenCaptureService.swift)
 
 | 类型 | 全部字段及语义 |
 | --- | --- |
@@ -51,7 +51,7 @@ P2-01 提供锁定单屏的 `captureFrozenDisplay`、基于窗口目录条目的
 | FrozenCapture | 记录快照与会话标识、目标屏、图像租约、采得帧的单调时间和可选窗口描述；确认消费此快照 |
 | CapturedFrame | token: SessionToken、sequence: UInt64、monotonicNanos: UInt64、region: CaptureRegion、image: RasterLease、streamEpoch: UInt64；sequence 在会话内递增 |
 | FrameHeartbeat | token: SessionToken、sequence: UInt64、monotonicNanos: UInt64、space: CaptureSpace、streamEpoch: UInt64；无新像素，不能伪造 RasterLease |
-| FrameObservation | enum pixels(CapturedFrame)、idle(FrameHeartbeat)、interrupted(ScreenPinError)；只有 complete 且像素有效的 SDK 帧可生成 pixels |
+| FrameObservation | enum pixels(CapturedFrame)、idle(FrameHeartbeat)、interrupted(VistelError)；只有 complete 且像素有效的 SDK 帧可生成 pixels |
 | WindowOwner | 枚举 session(SessionID)、document(DocumentID)、application |
 | WindowRole | 枚举 selector、dimensionLabel、magnifier、toolbar、scrollControls、scrollPreview、editor、pin、settings、mainPanel；提示为父视图内子层，不注册独立提示窗 |
 | EndReason | 枚举 completed、cancelled、permissionLost、displayChanged、locked、targetLost、quit |
@@ -80,13 +80,13 @@ func register(_ window: NSWindow, owner: WindowOwner, role: WindowRole) -> Manag
 func endSession(_ token: SessionToken, reason: EndReason) async
 ```
 
-冻结帧获取时核对显示器或窗口与 epoch。显示模式不采集指针，窗口过滤排除阴影。`rectangle` 和 `display` 从已显示的冻结帧确认，`window` 在候选获取成功并展示后才能确认。首次裁出的文档源图只包含选区，帧与文档的根坐标按裁出结果重新从 (0,0) 开始。 [冻结确认](../../App/ScreenPin/Composition/CompositionRoot.swift)
+冻结帧获取时核对显示器或窗口与 epoch。显示模式不采集指针，窗口过滤排除阴影。`rectangle` 和 `display` 从已显示的冻结帧确认，`window` 在候选获取成功并展示后才能确认。首次裁出的文档源图只包含选区，帧与文档的根坐标按裁出结果重新从 (0,0) 开始。 [冻结确认](../../App/Vistel/Composition/CompositionRoot.swift)
 
 WindowCoordinator 在 app 层，endSession 对过期 token 无副作用；重复调用安全，只关闭相应 session 的窗口。取消先使 token 失效、停止生产者，清理 UI 的绘制/contents 绑定，再关闭该 owner 的 lease。应用设置与 document 窗口不会随任意采集会话关闭。
 
 ### 2.1 租约及 owner 生命周期
 
-ImagePipeline 实现 Application.RasterPort。物理 buffer 在最后一份租约释放后回收；两个独立持有者分别取得 LeaseID。P1-02 实现 RGBA8 图像和预算预留，编码数据、裁剪与渲染按后续阶段扩展。已实现的类型及操作签名由源码维护。 [租约类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Raster/RasterLease.swift) · [已实现的 RasterPort](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/RasterPort.swift)
+ImagePipeline 实现 Application.RasterPort。物理 buffer 在最后一份租约释放后回收；两个独立持有者分别取得 LeaseID。P1-02 实现 RGBA8 图像和预算预留，编码数据、裁剪与渲染按后续阶段扩展。已实现的类型及操作签名由源码维护。 [租约类型](../../Packages/VistelKit/Sources/VistelCore/Raster/RasterLease.swift) · [已实现的 RasterPort](../../Packages/VistelKit/Sources/VistelApplication/Ports/RasterPort.swift)
 
 ```swift
 func reserveBytes(_ count: UInt64, owner: LeaseOwner) async throws -> ByteReservation
@@ -97,7 +97,7 @@ func releaseAll(owner: LeaseOwner) async
 func crop(_ image: RasterLease, rect: PixelRect, owner: LeaseOwner) async throws -> RasterLease
 ```
 
-retain 只接受仍存活的 raster lease，生成独立 LeaseID；release 幂等。releaseAll 关闭 owner，释放它已提交的图像租约，其他 owner 的独立租约保持有效。关闭的 owner 拒绝新分配和 retain，晚到导入返回 cancelled。在途预留持续计费，生产者须在缓冲解除引用后释放预留。预留成功转成图像时以新 LeaseID 交付，只计一次预算。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。 [ImagePipeline](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift)
+retain 只接受仍存活的 raster lease，生成独立 LeaseID；release 幂等。releaseAll 关闭 owner，释放它已提交的图像租约，其他 owner 的独立租约保持有效。关闭的 owner 拒绝新分配和 retain，晚到导入返回 cancelled。在途预留持续计费，生产者须在缓冲解除引用后释放预留。预留成功转成图像时以新 LeaseID 交付，只计一次预算。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。 [ImagePipeline](../../Packages/VistelKit/Sources/VistelImaging/Raster/ImagePipeline.swift)
 
 会话、操作和视图的 ID 只能在进程内新建，值拷贝共享同一生命周期。像素仓库按批清理已无任何持有者的关闭记录。仍持有旧 ID 的迟到任务继续被拒绝，同一会话不同代次独立判断。文档只登记活跃的 DocumentID。创建或恢复时由 openDocument 同时登记并取得源图租约，失败撤销登记。最后视图关闭即移除登记，单独解码 UUID 无法重新取得租约。
 
@@ -110,7 +110,7 @@ startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧�
 <a id="document"></a>
 ## 三、文档、标注与输出
 
-P1-02 的基础快照、视图 token 和文档读写入口定义已交由源码维护。快照为纯值，checkout 另持独立图像租约；标注、版本变更和输出事务随对应工作包实现。 [DocumentSnapshot](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Documents/DocumentSnapshot.swift) · [DocumentStore](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift)
+P1-02 的基础快照、视图 token 和文档读写入口定义已交由源码维护。快照为纯值，checkout 另持独立图像租约；标注、版本变更和输出事务随对应工作包实现。 [DocumentSnapshot](../../Packages/VistelKit/Sources/VistelCore/Documents/DocumentSnapshot.swift) · [DocumentStore](../../Packages/VistelKit/Sources/VistelApplication/Documents/DocumentStore.swift)
 
 | 类型 | 全部字段及语义 |
 | --- | --- |
@@ -180,14 +180,14 @@ func saveImage(_ request: ImageExportRequest, to url: URL) async throws -> Expor
 | ScrollTarget | id: ScrollTargetToken、window: WindowDescriptor、region: CaptureRegion、anchor: LogicalPoint、driver: ScrollDriver；driver = accessibility、directedEvent 或仅显式启用的 chromeWheel，后者的 anchor 为绑定时的真实指针位置；AX 元素由平台 registry 按 token 缓存 |
 | CommittedImage | revision: Revision、size: PixelSize；只描述已提交结果，不含租约 |
 | RunningProgress | mode: ScrollMode、image: CommittedImage、activeDurationNanos: UInt64；暂停时间不计入 active duration |
-| ScrollState | enum preparing、awaitingTarget、running(RunningProgress)、paused(progress: RunningProgress, reason: ScrollPauseReason)、finalizing(CommittedImage)、finished(documentID: DocumentID, reason: StopReason)、cancelled、failed(error: ScreenPinError, partial: CommittedImage?) |
+| ScrollState | enum preparing、awaitingTarget、running(RunningProgress)、paused(progress: RunningProgress, reason: ScrollPauseReason)、finalizing(CommittedImage)、finished(documentID: DocumentID, reason: StopReason)、cancelled、failed(error: VistelError, partial: CommittedImage?) |
 | ScrollPauseReason | user、targetChanged、ambiguousAlignment、layoutChanged、streamInterrupted、permissionLost、previewUnavailable |
 | StopReason | userFinished、confirmedBottom、probableBottom、pixelLimit、memoryLimit、durationLimit |
 | StitchCandidate | id: CandidateID、baseRevision: Revision?（首帧为 nil）、frameSequence: UInt64、shiftY: Int（原图像素向下新增为正）、overlap: Int、confidence: Double 0...1、projectedSize: PixelSize；内部候选 raster 的临时 lease 由 StitchEngine 管理 |
 | StitchOutcome | committed(revision: Revision, size: PixelSize)、duplicate、rejected(ScrollPauseReason)；拒绝和重复都不增长高度 |
 | ScrollProgress | token: SessionToken、state: ScrollState；纯值事件，不携带图像租约；首帧前允许 preparing/awaitingTarget，静态参考由采集 UI 自有租约展示 |
 | OCRSnapshot | documentID: DocumentID、contentRevision: Revision、generation: Generation、image: RasterLease、sourceCrop: PixelRect；图像已扁平化，可缩小。整图映射为 crop.origin + OCR像素×crop尺寸/image.size；分块先加上在分析图内的偏移再做同一映射 |
-| OCRStatus | idle、analyzing、ready、noText、unsupported、failed(ScreenPinError) |
+| OCRStatus | idle、analyzing、ready、noText、unsupported、failed(VistelError) |
 | OCRSessionKey | documentID: DocumentID、contentRevision: Revision、generation: Generation |
 
 ```swift
@@ -246,7 +246,7 @@ enterOCR 成功指分析已完成且绑定当前图；无文字以 noText 正常
 <a id="storage"></a>
 ## 五、设置与恢复文件
 
-P6-01/02 的设置、贴图和原图引用定义已交由 [设置类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/Settings.swift)、[恢复类型](../../Packages/ScreenPinKit/Sources/ScreenPinCore/Preferences/RecoveryManifest.swift) 和 [持久化端口](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Ports/PersistencePort.swift) 维护。下表约定磁盘兼容性。
+P6-01/02 的设置、贴图和原图引用定义已交由 [设置类型](../../Packages/VistelKit/Sources/VistelCore/Preferences/Settings.swift)、[恢复类型](../../Packages/VistelKit/Sources/VistelCore/Preferences/RecoveryManifest.swift) 和 [持久化端口](../../Packages/VistelKit/Sources/VistelApplication/Ports/PersistencePort.swift) 维护。下表约定磁盘兼容性。
 
 应用数据根下 `Settings/settings.json` 保存设置，`Recovery/manifest.json` 与 `Recovery/manifest.previous.json` 保存当前及上一份有效恢复清单，`Recovery/blobs/<sha256>.png` 保存原图。设置持久化为 UTF-8 JSON，schemaVersion=1。loadSettings 返回 SettingsLoad（ready(SettingsV1)、missing、corrupt(DiagnosticID)、incompatible(schemaVersion: Int)），不能把后三种转成有清理权限的 ready。UI 可使用默认值展示，但不自动覆写坏/新格式文件，也不因默认恢复关闭而删除恢复数据。可恢复的单字段缺失只在已验证当前 schema 后使用默认并记录诊断。恢复是另一份 JSON，不与设置共享写事务。SettingsV1 的磁盘字段保持下表，但公开构造器采用 init(validating: SettingsDraft, generation: UInt64)，SettingsDraft 分 CapturePreferences（capture/pin/scrollPause hotkey）、PinPreferences（恢复开关和清理意图）、AnnotationPreferences（描边/文字/马赛克）三组值；schemaVersion 固定 1，解码 init(from:) 单独验证，不引入十参数构造器。
 
@@ -254,7 +254,7 @@ P6-01/02 的设置、贴图和原图引用定义已交由 [设置类型](../../P
 | --- | --- |
 | SettingsV1 | schemaVersion: Int=1、generation: UInt64=1、recoveryCleanup: RecoveryCleanup=preserve、restorePinsOnLaunch: Bool=false、captureHotkey: Hotkey?=F1（122 / 0）、confirmCaptureExit: Bool=true、pinHotkey: Hotkey?=nil、scrollPauseHotkey: Hotkey=Ctrl+Option+P（keyCode 35 / modifiers 6144）、defaultStroke: StrokeStyle、defaultText: TextStyle、mosaicBlockSize: Int=12 |
 | RecoverySource | enum current、previous |
-| RecoveryLoad | enum disabled、empty、loaded(RecoveryManifestV1, source: RecoverySource)、protected(ScreenPinError)；异常/未知格式保留磁盘数据 |
+| RecoveryLoad | enum disabled、empty、loaded(RecoveryManifestV1, source: RecoverySource)、protected(VistelError)；异常/未知格式保留磁盘数据 |
 | RecoveryCleanup | enum preserve、requested(actionID: ActionID, settingsGeneration: UInt64)；仅用户主动关闭恢复时持久化 requested，默认 preserve |
 | RecoveryDeletionAuthorization | actionID: ActionID、settingsGeneration: UInt64；由 PinRecoveryStore 在对应 ready/关闭设置及 requested 匹配时生成，不可由默认值伪造 |
 | Hotkey | keyCode: UInt32、modifiers: UInt32（仅 Carbon 注册支持的 command/option/control/shift 掩码，仅 F1–F12 可无修饰键）。旧版截图键缺失或 null 时使用 F1，缺少退出确认字段时默认开启。保留贴图热键未设置的语义 |
@@ -312,7 +312,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 <a id="errors"></a>
 ## 六、错误分类与处理方
 
-`ScreenPinError` 携带稳定操作名、可重试信息与脱敏诊断标识。UI 文案本地化映射，OS 原始错误仅记录 domain/code 与脱敏上下文。 [错误字段](../../Packages/ScreenPinKit/Sources/ScreenPinCore/ScreenPinError.swift)
+`VistelError` 携带稳定操作名、可重试信息与脱敏诊断标识。UI 文案本地化映射，OS 原始错误仅记录 domain/code 与脱敏上下文。 [错误字段](../../Packages/VistelKit/Sources/VistelCore/VistelError.swift)
 
 | ErrorCode 枚举值 | 失败后状态与处理方 |
 | --- | --- |

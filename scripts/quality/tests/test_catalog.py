@@ -18,7 +18,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(validate_schema(self.layout), [])
 
     def test_typo_in_project_import_is_rejected(self):
-        self.layout["modules"][2]["allowed_imports"].append("ScreenPinImagni")
+        self.layout["modules"][2]["allowed_imports"].append("VistelImagni")
         self.assertTrue(validate_schema(self.layout))
 
     def test_invalid_types_fail_closed(self):

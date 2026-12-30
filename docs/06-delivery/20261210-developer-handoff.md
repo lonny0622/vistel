@@ -2,14 +2,14 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 开发版换机交接，进度见实施清单 | App、Packages/ScreenPinKit、docs、scripts、research、tools | 2026-12-10 | 2026-12-28 |
+| 开发版换机交接，进度见实施清单 | App、Packages/VistelKit、docs、scripts、research、tools | 2026-12-10 | 2026-12-30 |
 
 <a id="checkpoint"></a>
 ## 一、当前停在什么位置
 
 原电脑交付的是设计基线。仓库现有独立应用、四个库及宿主测试，开发版处于回归验证阶段。新电脑先核对 Git 和环境，截图、滚动、打开权限页或桌面测试按用户对该电脑和任务范围的授权进行。
 
-已提交设计基线 `c34916e`，开发计划和本交接说明也有独立提交。正式产品名为 Snaprill（屏笺），远端为 `git@github.com:lonny0622/snaprill.git`。换机前核对本地 `main` 与远端的提交差异，当前工程和可用证据以实施清单为准。
+已提交设计基线 `c34916e`，开发计划和本交接说明也有独立提交。正式产品名为 Vistel，远端为 `git@github.com:lonny0622/vistel.git`。换机前核对本地 `main` 与远端的提交差异，当前工程和可用证据以实施清单为准。
 
 已有技术选择、架构/契约、逐文件责任、编码和文档规则，以及质量检查器。接续时从[开发 checklist](20261210-implementation-validation.md#gates) 找到第一个未延期且具备执行条件的任务。任务、工作包和完整发布的完成条件见[验收完成定义](20261210-implementation-validation.md#definition-of-done)。
 
@@ -33,22 +33,22 @@ P0 的关键风险为非激活焦点和输入、idle 与到底证据、长图跨
 <a id="transfer"></a>
 ## 三、通过 GitHub 迁移到另一台电脑
 
-仓库为 [lonny0622/snaprill](https://github.com/lonny0622/snaprill)，本机 origin 已接入 `git@github.com:lonny0622/snaprill.git`。不导出源码包。原电脑以普通 push 上传 main，不改写历史；新电脑在推送完成后克隆到尚未存在的目录：
+仓库为 [lonny0622/vistel](https://github.com/lonny0622/vistel)，本机 origin 已接入 `git@github.com:lonny0622/vistel.git`。不导出源码包。原电脑以普通 push 上传 main，不改写历史；新电脑在推送完成后克隆到尚未存在的目录：
 
 ```sh
-git clone git@github.com:lonny0622/snaprill.git ~/Developer/snaprill
-cd ~/Developer/snaprill
+git clone git@github.com:lonny0622/vistel.git ~/Developer/vistel
+cd ~/Developer/vistel
 git status --short
 git log -3 --oneline
 ```
 
-SSH 使用新电脑本人的正常 GitHub 配置，不从原电脑复制私钥；也可将 clone 地址换成 `https://github.com/lonny0622/snaprill.git`，访问权限按该仓库实际设置处理。clone 成功后，检查 HEAD 是否与远端 main 一致，不只检查文件是否出现。
+SSH 使用新电脑本人的正常 GitHub 配置，不从原电脑复制私钥；也可将 clone 地址换成 `https://github.com/lonny0622/vistel.git`，访问权限按该仓库实际设置处理。clone 成功后，检查 HEAD 是否与远端 main 一致，不只检查文件是否出现。
 
 后续同步先核对 `git status --short` 与当前分支，再按实际状态 fetch/合并/推送；有分歧先比较提交，不强推或丢弃任一端内容。初始上传不代表发布了可安装应用，也不更改原 Claude 复核状态。
 
-项目根目录可不同，代码和检查脚本按仓库相对路径定位。Snaprill 是产品/仓库名，ScreenPin 是当前设计的技术工作名；模块/类型名的后续调整须同步目录清单和调用约束，不能部分替换。
+项目根目录可不同，代码和检查脚本按仓库相对路径定位。中英文产品名、工程与共享 scheme 均为 Vistel，应用目标为 VistelApp，本地包为 VistelKit。
 
-Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。贴图恢复默认关闭，已启用时的清单和图片保存在本机应用数据目录，Git 克隆不会带走这些数据。开发版沿用名称“屏笺 Snaprill”和标识 `local.snaprill.screenpin.development`，本机开发包位于 `local-results/development/Snaprill.app`。换机先核对签名身份和可用证书，系统授权以新电脑实际预检为准。见[开发身份及发行缺口](20261210-implementation-validation.md#p7-03-evidence)。
+Git 不携带被忽略的下载工具/编译缓存、私有数据、Snipaste/旧增强应用、激活信息、证书或系统权限。贴图恢复默认关闭，已启用时的清单和图片保存在本机应用数据目录，Git 克隆不会带走这些数据。开发版使用名称 Vistel，沿用标识 `local.snaprill.screenpin.development`，本机只保留 `/Applications/Vistel.app` 作为启动入口。临时构建和签名放在 `local-results/development.noindex/`，验签并安装后清理可执行副本。回退包用 `ditto -c -k --sequesterRsrc --keepParent` 压缩并核验，仅改后缀仍可能被系统作为应用收录。换机先核对签名身份和可用证书，系统授权以新电脑实际预检为准。见[开发身份及发行缺口](20261210-implementation-validation.md#p7-03-evidence)。
 
 <a id="environment"></a>
 ## 四、新电脑的环境准备与只读预检
@@ -83,9 +83,9 @@ python3 scripts/check_quality.py --self-test
 python3 scripts/run_sdk_probe.py
 ```
 
-bootstrap 会联网下载固定 SwiftLint 到项目忽略目录，不改系统工具；后四项不安装工具，也不启动 ScreenPin 或发送桌面输入。SDK 探针只编译。初次预检省略 `--record`，保留旧环境历史证据；需要记录新环境时再使用它，并说明输入/环境变化。
+bootstrap 会联网下载固定 SwiftLint 到项目忽略目录，不改系统工具；后四项不安装工具，也不启动 Vistel 或发送桌面输入。SDK 探针只编译。初次预检省略 `--record`，保留旧环境历史证据；需要记录新环境时再使用它，并说明输入/环境变化。
 
-开发验证时另行运行[生产检查](20261210-implementation-validation.md#prepush-check)。它会实际构建并启动测试宿主。先保存需要保留的工作，正常退出同一开发标识的屏笺实例。仅关闭主面板时菜单栏进程仍持有单实例锁。常规检查不启用 Chrome 输入、真实剪贴板或性能测试的可选分支。
+开发验证时另行运行[生产检查](20261210-implementation-validation.md#prepush-check)。它会实际构建并启动测试宿主。先保存需要保留的工作，正常退出同一开发标识的 Vistel 实例。仅关闭主面板时菜单栏进程仍持有单实例锁。常规检查不启用 Chrome 输入、真实剪贴板或性能测试的可选分支。
 
 <a id="review"></a>
 ## 五、外部评审与尚未闭环事项
@@ -101,7 +101,7 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 <a id="resume"></a>
 ## 六、恢复工作时可直接给接手 Agent 的指令
 
-> 这是独立重写的 Snaprill（技术工作名 ScreenPin）。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。换机先只读核对 Git 和环境，桌面测试按当前设备授权进行。按实施清单从第一个未延期且具备执行条件的任务继续，每个任务按完成定义留证据并更新原文。保留旧 SnipasteEnhanced。Claude 最终复核状态见评审交接。
+> 这是独立重写的 Vistel。先读 AGENTS.md 和 docs/06-delivery/20261210-developer-handoff.md，再读实施计划与源码/编码规范。换机先只读核对 Git 和环境，桌面测试按当前设备授权进行。按实施清单从第一个未延期且具备执行条件的任务继续，每个任务按完成定义留证据并更新原文。保留旧 SnipasteEnhanced。Claude 最终复核状态见评审交接。
 
 按清单依赖推进可验证的增量。已明确延期的项目保留待测，补验前核对目标应用、设备和授权。不要继承旧 SnipasteEnhanced 的授权、进程或安装流程；新应用单进程，不注入闭源宿主，不反复重签正式副本。
 
@@ -110,5 +110,7 @@ Claude 首轮与修订复核已指出的问题都已修订；原六项 P1 的设
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 说明唯一安装入口和回退包的归档方式 | 本机构建 |
+| 2026-12-30 | 同步 Vistel 工程名、开发包路径和 Git 远端 | 工程与工作区 |
 | 2026-12-28 | 更新开发阶段、工具链、恢复数据、签名及单实例测试前提 | 换机与生产检查 |
 | 2026-12-10 | 登记原电脑设计交接和 GitHub 远端，整理换机预检、授权边界与恢复入口 | 开发状态以实施清单为准 |

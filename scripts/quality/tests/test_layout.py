@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parents[3]
 
 class LayoutTests(unittest.TestCase):
     def setUp(self):
-        self.sandbox = tempfile.TemporaryDirectory(prefix="screenpin-layout-tests-")
+        self.sandbox = tempfile.TemporaryDirectory(prefix="vistel-layout-tests-")
         self.addCleanup(self.sandbox.cleanup)
         self.root = Path(self.sandbox.name).resolve()
         self.layout = json.loads((PROJECT / "config/quality/layout.json").read_text())
@@ -45,7 +45,7 @@ class LayoutTests(unittest.TestCase):
         self.assertTrue(any("unregistered" in x for x in errors))
 
     def test_module_cycles_are_rejected(self):
-        self.module["allowed_imports"].append("ScreenPinApplication")
+        self.module["allowed_imports"].append("VistelApplication")
         self.assertTrue(any("cycle" in x for x in check_graph(self.layout)))
 
     def test_leaf_capacity_is_enforced(self):
@@ -95,7 +95,7 @@ class LayoutTests(unittest.TestCase):
         self.assertIn(path, swift_files(self.root, self.layout))
 
     def test_non_swift_source_is_rejected(self):
-        path = self.root / "App/ScreenPin/Hidden.m"
+        path = self.root / "App/Vistel/Hidden.m"
         path.parent.mkdir(parents=True)
         path.write_text("void hidden(void) {}")
         errors, _ = check_membership(self.root, [], self.layout)

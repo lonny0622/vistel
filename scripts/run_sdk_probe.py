@@ -16,7 +16,7 @@ swift = subprocess.check_output(["xcrun", "--find", "swiftc"], text=True).strip(
 sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
 version = subprocess.check_output([swift, "--version"], text=True).strip()
 xcode = subprocess.check_output(["xcodebuild", "-version"], text=True).strip()
-with tempfile.TemporaryDirectory(prefix="screenpin-sdk-probe-") as cache:
+with tempfile.TemporaryDirectory(prefix="vistel-sdk-probe-") as cache:
     command = [swift, "-typecheck", "-swift-version", "6", "-strict-concurrency=complete",
                "-warnings-as-errors", "-default-isolation", "nonisolated",
                "-disable-upcoming-feature", "NonisolatedNonsendingByDefault", "-target", "arm64-apple-macos14.4", "-sdk", sdk,

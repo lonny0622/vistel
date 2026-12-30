@@ -26,7 +26,7 @@ sheet.addEventListener('pointerdown',e=>{if(e.target===sheet){const b=sheet.getB
 function ask(title,msg,onOK,ok='确定',extra=''){modal(title,'<p>'+msg+'</p>'+extra+'<div class="actions"><button id="back" class="plain">取消</button><button class="danger" id="agree">'+ok+'</button></div>',()=>{$('#back').onclick=dismiss;$('#agree').onclick=()=>{dismiss();onOK()}})}
 function toggle(id,name,label){return '<button type="button" role="switch" class="switch" aria-label="'+label+'" id="'+id+'" aria-checked="'+pref[name]+'"></button>'}
 function settings(){
- modal('屏笺设置','<h3 class="section">截图</h3><div class="group"><div class="row">'+icon('keyboard')+'<span class="od-fill">截图快捷键</span><button id="record" class="plain record">'+pref.shortcut+'</button><button class="plain" id="reset">恢复 F1</button></div><div class="row">'+icon('circle-help')+'<span class="od-fill">点击关闭按钮时确认</span>'+toggle('confirm','confirm','点击关闭按钮时确认')+'</div></div><p id="keyHint" class="minor help" aria-live="polite">点击快捷键可重新录入，按 Esc 取消。若 F1 用于亮度调节，请按 Fn + F1。</p><h3 class="section">贴图</h3><div class="group"><div class="row">'+icon('pin')+'<span class="od-fill">启动时恢复贴图</span>'+toggle('recover','restore','启动时恢复贴图')+'</div></div><p class="minor help">仅在本机保存原图和编辑记录。关闭后会清除恢复数据，已导出的文件不受影响。</p><h3 class="section">隐私与权限</h3><div class="group"><div class="row">'+icon('monitor')+'<span class="od-fill">屏幕录制</span><span class="ok">'+icon('circle-check')+'已允许</span></div></div><p class="minor help">此处演示授权状态，不会访问你的屏幕。</p>',()=>{
+ modal('Vistel 设置','<h3 class="section">截图</h3><div class="group"><div class="row">'+icon('keyboard')+'<span class="od-fill">截图快捷键</span><button id="record" class="plain record">'+pref.shortcut+'</button><button class="plain" id="reset">恢复 F1</button></div><div class="row">'+icon('circle-help')+'<span class="od-fill">点击关闭按钮时确认</span>'+toggle('confirm','confirm','点击关闭按钮时确认')+'</div></div><p id="keyHint" class="minor help" aria-live="polite">点击快捷键可重新录入，按 Esc 取消。若 F1 用于亮度调节，请按 Fn + F1。</p><h3 class="section">贴图</h3><div class="group"><div class="row">'+icon('pin')+'<span class="od-fill">启动时恢复贴图</span>'+toggle('recover','restore','启动时恢复贴图')+'</div></div><p class="minor help">仅在本机保存原图和编辑记录。关闭后会清除恢复数据，已导出的文件不受影响。</p><h3 class="section">隐私与权限</h3><div class="group"><div class="row">'+icon('monitor')+'<span class="od-fill">屏幕录制</span><span class="ok">'+icon('circle-check')+'已允许</span></div></div><p class="minor help">此处演示授权状态，不会访问你的屏幕。</p>',()=>{
  $('#record').onclick=()=>{recording=true;$('#record').textContent='请按键…';$('#record').classList.add('active');$('#keyHint').textContent='请按 F1–F12，或用 ⌘、⌥、⌃ 配合字母、数字或空格。'};
  $('#reset').onclick=()=>{pref.shortcut='F1';updateHome();settings()};
  $('#confirm').onclick=e=>{pref.confirm=!pref.confirm;e.currentTarget.setAttribute('aria-checked',pref.confirm)};
@@ -34,7 +34,7 @@ function settings(){
  })
 }
 function keyName(e){return (e.metaKey?'⌘':'')+(e.ctrlKey?'⌃':'')+(e.altKey?'⌥':'')+(e.shiftKey?'⇧':'')+(e.code==='Space'?'空格':e.code?.match(/^(Key[A-Z]|Digit[0-9])$/)?e.code.slice(-1):e.key.toUpperCase())}
-function about(){modal('关于屏笺','<div class="intro aboutArt"><img src="assets/snaprill.svg" alt="屏笺应用图标"><h2>屏笺 · Snaprill</h2><p>截取屏幕，随手标注，贴在桌面。</p><p class="minor">交互设计稿使用模拟桌面。快捷键和偏好设置仅在当前页面生效。</p></div>')}
+function about(){modal('关于 Vistel','<div class="intro aboutArt"><img src="Vistel/Glass/B-Float/macOS/Default.png" alt="Vistel 应用图标"><h2>Vistel</h2><p>截取屏幕，随手标注，贴在桌面。</p><p class="minor">交互设计稿使用模拟桌面。快捷键和偏好设置仅在当前页面生效。</p></div>')}
 function help(){
  const pairs=[['开始截图',pref.shortcut],['选择窗口或全屏','单击窗口或桌面'],['框选区域','按住拖动'],['荧光笔 / 序号标注','B / N'],['添加文字','T 后单击选区'],['文字完成 / 换行','回车 / ⇧ 回车'],['取消文字修改','Esc'],['移动或修改标注文字','V 后拖动或双击'],['识别文字','O'],['长截图','S'],['转为贴图','I'],['复制并保留','⌘ C'],['复制并关闭','双击选区或回车'],['保存 PNG','⌘ S'],['退出截图','Esc']];
  modal('操作指南','<div class="group">'+pairs.map(a=>'<div class="row"><span class="od-fill">'+a[0]+'</span><span class="keys"><kbd>'+a[1]+'</kbd></span></div>').join('')+'</div><p class="minor help">在模拟桌面中试用以上操作。按键如被浏览器或系统占用，可点击对应按钮。</p>')
@@ -45,7 +45,7 @@ function minimize(){home.hidden=true;restore.hidden=false;mode='desktop'}
 function start(){hideMenu();if(sheet.open)dismiss();window.startCapture?.()}
 function showDisplays(){pop($('#screenChoice'),displays.map((title,i)=>[i===pref.screen?'check':i===1?'laptop':'monitor',title,()=>{pref.screen=i;updateHome()},'',i===pref.screen]),{width:$('#screenChoice').offsetWidth})}
 function mainMenu(b){
- const open=['scan','截图',start,pref.shortcut],prefs=['settings','设置…',settings,'⌘ ,'],show=['app-window','显示主面板',showHome],hide=['minus','隐藏主面板',minimize,'⌘ H'],guide=['circle-help','操作指南',help],info=['info','关于屏笺',about];
+ const open=['scan','截图',start,pref.shortcut],prefs=['settings','设置…',settings,'⌘ ,'],show=['app-window','显示主面板',showHome],hide=['minus','隐藏主面板',minimize,'⌘ H'],guide=['circle-help','操作指南',help],info=['info','关于 Vistel',about];
  const menus={app:[info,'-',prefs,'-',open,mode==='home'?hide:show],file:[open,'-',show,prefs],edit:[['clipboard','从剪贴板贴图',()=>window.pastePin?.(),'⌘ V'],['pin','显示全部贴图',()=>window.revealPins?.()]],win:[mode==='home'?hide:show,['move','居中主面板',showHome],['pin','显示全部贴图',()=>window.revealPins?.()]],help:[guide,info],tray:[open,show,'-',prefs,guide]};
  pop(b,menus[b.dataset.menu])
 }

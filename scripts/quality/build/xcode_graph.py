@@ -31,11 +31,11 @@ def validate_pbx(root, layout, objects):
     if any(x.get("isa") in {"PBXFileSystemSynchronizedRootGroup", "XCRemoteSwiftPackageReference"} for x in objects.values()):
         errors.append("Use explicit source membership and local packages only")
     for item in objects.values():
-        if item.get("isa") == "XCLocalSwiftPackageReference" and (root / "App" / item.get("relativePath", "")).resolve() != (root / "Packages/ScreenPinKit").resolve():
+        if item.get("isa") == "XCLocalSwiftPackageReference" and (root / "App" / item.get("relativePath", "")).resolve() != (root / "Packages/VistelKit").resolve():
             errors.append("Unregistered local package reference")
     paths = source_paths(objects, root / "App")
-    app = next(m for m in layout["modules"] if m["name"] == "ScreenPinApp")
-    targets = {"ScreenPinApp": app["root"], **{Path(p).name: p for p, owner in layout["test_roots"].items() if owner == "ScreenPinApp"}}
+    app = next(m for m in layout["modules"] if m["name"] == "VistelApp")
+    targets = {"VistelApp": app["root"], **{Path(p).name: p for p, owner in layout["test_roots"].items() if owner == "VistelApp"}}
     actual_targets = set()
     for item in objects.values():
         if item.get("isa") != "PBXNativeTarget":continue
@@ -50,14 +50,14 @@ def validate_pbx(root, layout, objects):
         if members != expected:errors.append("Xcode source membership differs: " + name)
         products = {objects[x].get("productName") for x in item.get("packageProductDependencies", [])}
         required = set(app["allowed_imports"]) & {m["name"] for m in layout["modules"]}
-        if name == "ScreenPinApp" and products != required:errors.append("Xcode app package dependencies differ")
-    if "ScreenPinApp" not in actual_targets:errors.append("Missing ScreenPinApp native target")
-    if any((root / p).exists() for name, p in targets.items() if name == "ScreenPinAppTests") and "ScreenPinAppTests" not in actual_targets:errors.append("App tests are not a native target")
+        if name == "VistelApp" and products != required:errors.append("Xcode app package dependencies differ")
+    if "VistelApp" not in actual_targets:errors.append("Missing VistelApp native target")
+    if any((root / p).exists() for name, p in targets.items() if name == "VistelAppTests") and "VistelAppTests" not in actual_targets:errors.append("App tests are not a native target")
     return errors
 
 
 def check_xcode(root, layout):
-    path = root / "App/ScreenPin.xcodeproj/project.pbxproj"
+    path = root / "App/Vistel.xcodeproj/project.pbxproj"
     if not path.exists():return []
     result = subprocess.run(["/usr/bin/plutil", "-convert", "json", "-o", "-", str(path)],capture_output=True,text=True)
     if result.returncode:return ["Cannot parse Xcode project: " + result.stderr.strip()]
@@ -66,11 +66,11 @@ def check_xcode(root, layout):
 
 def check_effective_settings(root):
     errors = []
-    targets = ["ScreenPinApp"]
-    if (root / "App/Tests/ScreenPinAppTests").exists():targets.append("ScreenPinAppTests")
+    targets = ["VistelApp"]
+    if (root / "App/Tests/VistelAppTests").exists():targets.append("VistelAppTests")
     for configuration in ["Debug", "Release"]:
         for name in targets:
-            result = subprocess.run(["xcodebuild", "-project", str(root / "App/ScreenPin.xcodeproj"), "-target", name,
+            result = subprocess.run(["xcodebuild", "-project", str(root / "App/Vistel.xcodeproj"), "-target", name,
                                      "-configuration", configuration, "-showBuildSettings", "-json"],capture_output=True,text=True)
             if result.returncode:errors.append("Cannot inspect effective build settings: " + name);continue
             entries = [t for t in json.loads(result.stdout) if t.get("target") == name]

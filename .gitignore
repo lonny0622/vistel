@@ -1,6 +1,6 @@
 # Build and local tools
 .DS_Store
-/Packages/ScreenPinKit/.build/
+/Packages/VistelKit/.build/
 /DerivedData/
 /build/
 /dist/

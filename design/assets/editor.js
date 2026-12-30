@@ -409,7 +409,7 @@ capture.ondblclick=e=>{
  copyDoc(true)
 };
 capture.oncontextmenu=e=>{e.preventDefault();if(mode!=='edit')return;if(draft)finishText(true);pop(null,[['copy','复制图片',()=>copyDoc(false),'⌘ C'],['clipboard-copy','复制并关闭',()=>copyDoc(true),'↵'],'-',['download','保存 PNG…',()=>save(compose()),'⌘ S'],['file-image','保存 JPEG…',()=>save(compose(),true),'J']],{x:e.clientX,y:e.clientY})};
-function save(c,jpeg=false){const link=document.createElement('a');link.download='屏笺-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+(jpeg?'.jpg':'.png');link.href=c.toDataURL(jpeg?'image/jpeg':'image/png',.9);document.body.append(link);link.click();link.remove();toast('已请求下载 '+(jpeg?'JPEG':'PNG')+' 图片','download')}
+function save(c,jpeg=false){const link=document.createElement('a');link.download='Vistel-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+(jpeg?'.jpg':'.png');link.href=c.toDataURL(jpeg?'image/jpeg':'image/png',.9);document.body.append(link);link.click();link.remove();toast('已请求下载 '+(jpeg?'JPEG':'PNG')+' 图片','download')}
 async function copyDoc(close){
  const raster=doc,annotations=labels,c=compose(),n=session;lastCopy=c;window.hasPinCopy=true;
  try{const blob=new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(),'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);

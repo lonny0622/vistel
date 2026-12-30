@@ -14,7 +14,7 @@ PROJECT = Path(__file__).resolve().parents[3]
 
 class SafetyTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="screenpin-ast-tests-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="vistel-ast-tests-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
         self.path = self.root / "Example.swift"

@@ -24,7 +24,7 @@ class ChromeFixtureServer(HTTPServer):
     def __init__(self, directory):
         self.directory = directory
         self.token = uuid.uuid4().hex
-        self.page_path = f"/snaprill-{self.token}"
+        self.page_path = f"/vistel-{self.token}"
         self.page = (PROBES / "chrome-evidence-fixture.html").read_text().replace("__FIXTURE_TOKEN__", self.token).encode()
         super().__init__(("127.0.0.1", 0), ChromeFixtureHandler)
 

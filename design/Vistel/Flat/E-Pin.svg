@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" role="img" aria-label="Vistel">
+<path fill="#FFFFFF" d="M48 12H80C92.5 12 99 12 105 16C112 20.5 116 27 116 43V85C116 101 112 107.5 105 112C99 116 92.5 116 80 116H48C35.5 116 29 116 23 112C16 107.5 12 101 12 85V43C12 27 16 20.5 23 16C29 12 35.5 12 48 12Z"/>
+<path fill="#2464FF" d="M28 48Q28 38 38 38H94V87Q94 97 84 97H38Q28 97 28 87Z"/>
+<path fill="#0DD0BC" d="M28 83L45 66Q50 61 55 66L86 97H38Q28 97 28 87Z"/>
+<path fill="#2739C7" d="M55 97L79 73Q83 69 87 73L94 80V87Q94 97 84 97Z"/>
+<circle fill="white" cx="86" cy="41" r="22"/>
+<path fill="#FFF" d="M57 70L73 43L85 55Z"/>
+<circle fill="#FF644F" cx="86" cy="41" r="16"/>
+</svg>

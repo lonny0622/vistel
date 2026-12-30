@@ -17,7 +17,7 @@ def validate_distribution(bundle, identifier, team, runner=subprocess.run):
     errors, product = inspect_product(bundle, "Release", distribution_id=identifier)
     if errors:
         return errors, product
-    if (bundle / "Contents/PlugIns/ScreenPinAppTests.xctest").exists():
+    if (bundle / "Contents/PlugIns/VistelAppTests.xctest").exists():
         return ["Distribution includes a test bundle"], product
     checks = [
         ("signature", ["/usr/bin/codesign", "--verify", "--deep", "--strict"]),

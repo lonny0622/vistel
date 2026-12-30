@@ -1,0 +1,583 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AAAD4586CB6694D85E4E9BC2 /* VistelArtwork.png in Resources */ = {isa = PBXBuildFile; fileRef = 23505E3909D3E5CC0586BD36; };
+		A1DAFE982E2095CB27B07803 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1DAFE982E2095CB27B07804; };
+		A1DAFE982E2095CB27B07805 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1DAFE982E2095CB27B07806; };
+		1DCC32B1D8080DB83B4EC640 /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 172879268C63A5E5C057B795; };
+		4DAC42F03278622507BD833D /* Lucide.json in Resources */ = {isa = PBXBuildFile; fileRef = 0E2919636D28F676988DAE84; };
+		5EDAAC7215299D7A09AE037F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01409F201CC48CF2C3BE2D7F; };
+		737B034FF966691166F22A8E /* PinActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B6605BB12138AD11405CAE; };
+		6BD484C900C811A1CE61B014 /* GuidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EFA55397F6324A43D6196D; };
+		FC86C938A4EB7A4E5B2B60B2 /* MainPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852A77D24B3A2EB37C92206D; };
+		30F58F62B17615C6228EA52A /* IconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A884F39B0F48B6FA0DEDB411; };
+		11C28F0D91C5D8053E0A3EE2 /* DesignTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12603E96AC12774BED20B785; };
+		A00000000000000000000001 /* VistelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010; };
+		A00000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011; };
+		A00000000000000000000003 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
+		A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013; };
+		A00000000000000000000005 /* VistelCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000051; };
+		A00000000000000000000006 /* VistelApplication in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000052; };
+		A00000000000000000000007 /* VistelImaging in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000053; };
+		A00000000000000000000008 /* VistelMacPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000054; };
+		A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017; };
+		A0000000000000000000000A /* WindowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018; };
+		A0000000000000000000000B /* DocumentWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019; };
+		A0000000000000000000000C /* CompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001A; };
+		A0000000000000000000000D /* WindowRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001B; };
+		A0000000000000000000000E /* SessionCleanupBag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001C; };
+		A0000000000000000000000F /* SessionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D; };
+		A00000000000000000000080 /* MainMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001E; };
+		A00000000000000000000081 /* MainPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F; };
+		A00000000000000000000082 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000024; };
+		F827DD58422749FC993AED82 /* SettingsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8805B7A94CC84AF6A544A784; };
+		7A46CFFBED8E44BAA81DF528 /* ScrollInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015F093EC22C403EB7DE5088; };
+		784956FDF085475CB26B0ACE /* HotkeyRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7D3E17D806414F90AF507E; };
+		F12D155D96DF427AB6D25B0D /* ShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA4A766C35442ECBAB13397; };
+		A00000000000000000000083 /* WindowCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000025; };
+		A00000000000000000000084 /* DocumentImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000026; };
+		A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000027; };
+		A00000000000000000000090 /* CaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A0; };
+		C8DDF53CFE64D83AB89820E1 /* FloatingToolbarLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F629B4CFC294BFAD5D78FBB; };
+		171744A38BCE25E5F15CA22F /* InlineEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75C311B9507B32C70CF049E; };
+		246107C995144CAE681B271B /* QuickCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EDFEBCEBA2626ECEB264D5; };
+		DBA274D7AC5A5633269B2862 /* SelectionGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B57856945A7FDD6668816439; };
+		E8B57379127E339EFF3909BA /* QuickSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56052D1C02E5176F16E99737; };
+		A00000000000000000000091 /* CaptureViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A1; };
+		A00000000000000000000092 /* SelectionOverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A2; };
+		A00000000000000000000093 /* SelectionContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A3; };
+		A00000000000000000000094 /* DimensionBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A4; };
+		A00000000000000000000095 /* MagnifierView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A5; };
+		A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000028; };
+		A00000000000000000000096 /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A6; };
+		A00000000000000000000097 /* EditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A7; };
+		A00000000000000000000098 /* DocumentOutputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A8; };
+		A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000000A9; };
+		C0E5FD1614684F189416883A /* TrialHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7658D30F52BF4FCB98A2F2AC; };
+		02D62CDA416444FB9F918774 /* PerformanceTrialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67D818C2831A4C028164EC02; };
+		0F0DB067621D5EF2C61FB680 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51211DB45113292DC49F0A31; };
+		F4C53408496FBF73E3C7F39C /* CanvasEventRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8312EA6308EA7C137EE8D330; };
+		83D03983868799DB02178F7F /* CanvasTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDA2441A319F32CA43F7A4A; };
+		5D16BB713C2E4E11B429380A /* ImageViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718383E9871E4A11BB513B27; };
+		24937D287BF768BD8A483C0C /* ToolbarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4864FED3105388272433AEF0; };
+		6814CB786B8FA7D0D0C6CA16 /* EditorToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42659F39447DB97EC934409F; };
+		8084C2CD2C462042196078AE /* EditorContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37EB302B76394D523E3E46F2; };
+		C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E84CD8F40D11FDDD8DE2B8; };
+		BBB2035320084A21943BF162 /* AnnotationHitTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE90657B4AB51B0D8F29B72; };
+		D4E7048578954F3AB83B0D8E /* ShapeInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100152F519EC799B36EF8E7; };
+		281AC4758C3CB027F4C5D02E /* SelectionInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ED089AC0A2D1C329A0C0964; };
+		19D4D3E14B838A8FF8182BC2 /* SelectionHandlesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FD0462A5A150B62662D733; };
+		1CDC70D884027C7838E61B85 /* ToolOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CD80584849B85507A2A4D8; };
+		EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E564BAE20C236AAA83B3B91E; };
+		E90AC1F5CC08C02CDFFDF19B /* EditorViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 823E7F0DFB6B3EDE570E2170; };
+		19B2BEF9C23C90D9FC82233B /* PenInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D36D4E489401008BDB3BBFB; };
+		9F8EFF45627335E5D1E0E4BD /* TextInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248C1A4044238D6C9488C2BD; };
+		D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D678B32A38481B2C7E4BAC; };
+		D4C295D765BE602B4544D3C4 /* CropInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006CB9E271C9D2FF4B03CAF5; };
+		B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56EA80F386CF93D0E25485C; };
+		4A767EF923963F540BA140AB /* PinWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9057E90BDB747EF99451CD3A; };
+		1652A58C46871716B9A957E2 /* PinContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8C41D9CAE02F2EB21D8BBB; };
+		4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 869AE45563879E905AF849F7; };
+		F898096487E445DFA460DAD0 /* RecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7641F16110A0425891EE174A; };
+		3075E31E93A29BA81C788245 /* ToolbarViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEB02140F6D6C95B2D3321C; };
+		FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFAEBB7E3FA72F0392CE7ABF; };
+		C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0709E1DB83B40D0F721A04EE; };
+		03407592C4899A93E3BD20AB /* OCRCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4428FE4993A72A574E6512E7; };
+		2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 666A62ABFB21AC2A3C2BFDCA; };
+		B082A04C4EE4951717415D0F /* OCRViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466EEB9A245BBE7092BEB811; };
+		212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17ADA26FC07616077C569F3; };
+		37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4D3B34576A66332B998F94; };
+		0D828F444868406E1D4FCFDF /* TextSelectionCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EEFABECB352CF0456C196A; };
+		5A8199F778FDE420DEE0ABE1 /* OCRSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEB0FCC8C69AB5F291D4F80; };
+		048E971B18D0460F68767FA2 /* OCRLineSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89FCC9CCCD26672E2AE210C; };
+		1DE995DE5E11AC0AF789F2F3 /* OCRModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 609367446295192EB5EB9E64; };
+		DE654BFC2D86A78E9C8DE126 /* OCRRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F2AEDA73E565272A8C44888; };
+		D783AA544C9FDF198C20ECEC /* ScrollController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B7E2993F4B232D42C9041B2; };
+		C81D8F70748E3B79FB141C32 /* ScrollControlsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE9153B41AEA7B843B54F245; };
+		34E52DC92E76AF54C41D9251 /* ScrollPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DCEFB19B3993DAE009B9F87; };
+		84453ABFE2B09B02BD09D81C /* ScrollViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4DD481D1D70525ECD959001; };
+		9D0C0CCA5ABBF28CE50E0DAA /* ScrollControlsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970B828600839B2D93912F8C; };
+		7C8716B4E670477ABC740B02 /* ScrollPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8716B4E670477ABC740B01; };
+		6ACB9C81467E5C4EE8258021 /* ScrollPanelFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CCBDB5DCA45F1196A801A1; };
+		CF08795AB40D427593481D10 /* ChromeScrollFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF08795AB40D427593481D11; };
+		CF08795AB40D427593481D14 /* ChromeBoundaryTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF08795AB40D427593481D15; };
+		CF08795AB40D427593481D12 /* ChromeScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF08795AB40D427593481D13; };
+		2F3F49EA117936FF84570194 /* ScrollOutputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD75720BF6F4D4633F3996CF; };
+		599F57CE5D6B4A9A98381412 /* ScrollPerformanceTrialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03FC80D1024C4574B47860E2; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		23505E3909D3E5CC0586BD36 /* VistelArtwork.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Resources/VistelArtwork.png"; sourceTree = SOURCE_ROOT; };
+		A1DAFE982E2095CB27B07804 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		A1DAFE982E2095CB27B07806 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = "Resources/AppIcon.icon"; sourceTree = SOURCE_ROOT; };
+		172879268C63A5E5C057B795 /* Lucide-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Resources/Lucide-LICENSE.txt"; sourceTree = SOURCE_ROOT; };
+		0E2919636D28F676988DAE84 /* Lucide.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/Lucide.json"; sourceTree = SOURCE_ROOT; };
+		01409F201CC48CF2C3BE2D7F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/Features/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		E1B6605BB12138AD11405CAE /* PinActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/Features/Pin/PinActionsView.swift"; sourceTree = SOURCE_ROOT; };
+		69EFA55397F6324A43D6196D /* GuidePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/Features/Home/GuidePanel.swift"; sourceTree = SOURCE_ROOT; };
+		852A77D24B3A2EB37C92206D /* MainPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/Features/Home/MainPanelView.swift"; sourceTree = SOURCE_ROOT; };
+		A884F39B0F48B6FA0DEDB411 /* IconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/UI/Components/IconButton.swift"; sourceTree = SOURCE_ROOT; };
+		12603E96AC12774BED20B785 /* DesignTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vistel/UI/Components/DesignTheme.swift"; sourceTree = SOURCE_ROOT; };
+		A00000000000000000000010 /* VistelApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/VistelApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000011 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/AppDelegate.swift; sourceTree = "<group>"; };
+		A00000000000000000000012 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/StatusItemController.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* StatusItemControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/StatusItemControllerTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000014 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration/Base.xcconfig; sourceTree = "<group>"; };
+		A00000000000000000000015 /* Vistel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vistel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000016 /* VistelAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VistelAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000017 /* DocumentWindowFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/DocumentWindowFactory.swift; sourceTree = "<group>"; };
+		A00000000000000000000018 /* WindowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/WindowCoordinator.swift; sourceTree = "<group>"; };
+		A00000000000000000000019 /* DocumentWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/DocumentWindowTests.swift; sourceTree = "<group>"; };
+		A0000000000000000000001A /* CompositionRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/CompositionRoot.swift; sourceTree = "<group>"; };
+		A0000000000000000000001B /* WindowRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/WindowRegistry.swift; sourceTree = "<group>"; };
+		A0000000000000000000001C /* SessionCleanupBag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/SessionCleanupBag.swift; sourceTree = "<group>"; };
+		A0000000000000000000001D /* SessionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/SessionCoordinator.swift; sourceTree = "<group>"; };
+		A0000000000000000000001E /* MainMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/MainMenuBuilder.swift; sourceTree = "<group>"; };
+		A0000000000000000000001F /* MainPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Home/MainPanelController.swift; sourceTree = "<group>"; };
+		A00000000000000000000024 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsWindowController.swift; sourceTree = "<group>"; };
+		8805B7A94CC84AF6A544A784 /* SettingsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsController.swift; sourceTree = "<group>"; };
+		015F093EC22C403EB7DE5088 /* ScrollInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollInteraction.swift; sourceTree = "<group>"; };
+		9F7D3E17D806414F90AF507E /* HotkeyRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/HotkeyRouter.swift; sourceTree = "<group>"; };
+		FAA4A766C35442ECBAB13397 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Components/ShortcutRecorder.swift; sourceTree = "<group>"; };
+		A00000000000000000000025 /* WindowCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lifecycle/WindowCleanupTests.swift; sourceTree = "<group>"; };
+		A00000000000000000000026 /* DocumentImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentImageFixture.swift; sourceTree = "<group>"; };
+		A00000000000000000000027 /* FrozenCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/FrozenCaptureTests.swift; sourceTree = "<group>"; };
+		A000000000000000000000A0 /* CaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/CaptureController.swift; sourceTree = "<group>"; };
+		0F629B4CFC294BFAD5D78FBB /* FloatingToolbarLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/FloatingToolbarLayout.swift; sourceTree = "<group>"; };
+		A75C311B9507B32C70CF049E /* InlineEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/InlineEditor.swift; sourceTree = "<group>"; };
+		C9EDFEBCEBA2626ECEB264D5 /* QuickCaptureSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coordination/QuickCaptureSession.swift; sourceTree = "<group>"; };
+		B57856945A7FDD6668816439 /* SelectionGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionGesture.swift; sourceTree = "<group>"; };
+		56052D1C02E5176F16E99737 /* QuickSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/QuickSelectionView.swift; sourceTree = "<group>"; };
+		A000000000000000000000A1 /* CaptureViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/CaptureViewState.swift; sourceTree = "<group>"; };
+		A000000000000000000000A2 /* SelectionOverlayWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionOverlayWindow.swift; sourceTree = "<group>"; };
+		A000000000000000000000A3 /* SelectionContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/SelectionContentView.swift; sourceTree = "<group>"; };
+		A000000000000000000000A4 /* DimensionBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/DimensionBadgeView.swift; sourceTree = "<group>"; };
+		A000000000000000000000A5 /* MagnifierView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Capture/MagnifierView.swift; sourceTree = "<group>"; };
+		A00000000000000000000028 /* SelectionInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture/SelectionInteractionTests.swift; sourceTree = "<group>"; };
+		A000000000000000000000A6 /* EditorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorController.swift; sourceTree = "<group>"; };
+		A000000000000000000000A7 /* EditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorWindow.swift; sourceTree = "<group>"; };
+		A000000000000000000000A8 /* DocumentOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/DocumentOutputTests.swift; sourceTree = "<group>"; };
+		A000000000000000000000A9 /* DocumentOutputFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentOutputFixture.swift; sourceTree = "<group>"; };
+		7658D30F52BF4FCB98A2F2AC /* TrialHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/TrialHarness.swift; sourceTree = "<group>"; };
+		67D818C2831A4C028164EC02 /* PerformanceTrialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/PerformanceTrialTests.swift; sourceTree = "<group>"; };
+		51211DB45113292DC49F0A31 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasView.swift; sourceTree = "<group>"; };
+		8312EA6308EA7C137EE8D330 /* CanvasEventRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasEventRouter.swift; sourceTree = "<group>"; };
+		8FDA2441A319F32CA43F7A4A /* CanvasTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasTransform.swift; sourceTree = "<group>"; };
+		718383E9871E4A11BB513B27 /* ImageViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/ImageViewport.swift; sourceTree = "<group>"; };
+		4864FED3105388272433AEF0 /* ToolbarAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/ToolbarAction.swift; sourceTree = "<group>"; };
+		42659F39447DB97EC934409F /* EditorToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/EditorToolbarView.swift; sourceTree = "<group>"; };
+		37EB302B76394D523E3E46F2 /* EditorContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorContentView.swift; sourceTree = "<group>"; };
+		30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/EditorCanvasTests.swift; sourceTree = "<group>"; };
+		BBE90657B4AB51B0D8F29B72 /* AnnotationHitTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/AnnotationHitTester.swift; sourceTree = "<group>"; };
+		F100152F519EC799B36EF8E7 /* ShapeInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/Interactions/ShapeInteraction.swift; sourceTree = "<group>"; };
+		0ED089AC0A2D1C329A0C0964 /* SelectionInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/Interactions/SelectionInteraction.swift; sourceTree = "<group>"; };
+		C7FD0462A5A150B62662D733 /* SelectionHandlesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/SelectionHandlesView.swift; sourceTree = "<group>"; };
+		F7CD80584849B85507A2A4D8 /* ToolOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/ToolOptionsView.swift; sourceTree = "<group>"; };
+		E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/AnnotationInteractionTests.swift; sourceTree = "<group>"; };
+		823E7F0DFB6B3EDE570E2170 /* EditorViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorViewState.swift; sourceTree = "<group>"; };
+		4D36D4E489401008BDB3BBFB /* PenInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/Interactions/PenInteraction.swift; sourceTree = "<group>"; };
+		248C1A4044238D6C9488C2BD /* TextInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/Interactions/TextInteraction.swift; sourceTree = "<group>"; };
+		F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/AnnotationContentTests.swift; sourceTree = "<group>"; };
+		006CB9E271C9D2FF4B03CAF5 /* CropInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/Interactions/CropInteraction.swift; sourceTree = "<group>"; };
+		F56EA80F386CF93D0E25485C /* CropViewportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/CropViewportTests.swift; sourceTree = "<group>"; };
+		9057E90BDB747EF99451CD3A /* PinWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Pin/PinWindow.swift; sourceTree = "<group>"; };
+		AF8C41D9CAE02F2EB21D8BBB /* PinContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Pin/PinContextMenu.swift; sourceTree = "<group>"; };
+		869AE45563879E905AF849F7 /* PinWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/PinWindowTests.swift; sourceTree = "<group>"; };
+		7641F16110A0425891EE174A /* RecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/RecoveryTests.swift; sourceTree = "<group>"; };
+		FDEB02140F6D6C95B2D3321C /* ToolbarViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/ToolbarViewState.swift; sourceTree = "<group>"; };
+		AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/ToolbarAccessTests.swift; sourceTree = "<group>"; };
+		0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor/EditorRegressionTests.swift; sourceTree = "<group>"; };
+		4428FE4993A72A574E6512E7 /* OCRCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRCoordinator.swift; sourceTree = "<group>"; };
+		666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/ImageAnalysisQueueTests.swift; sourceTree = "<group>"; };
+		466EEB9A245BBE7092BEB811 /* OCRViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRViewState.swift; sourceTree = "<group>"; };
+		C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/OCRMappingTests.swift; sourceTree = "<group>"; };
+		7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/OCRImageFixture.swift; sourceTree = "<group>"; };
+		88EEFABECB352CF0456C196A /* TextSelectionCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/TextSelectionCommands.swift; sourceTree = "<group>"; };
+		4FEB0FCC8C69AB5F291D4F80 /* OCRSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/OCRSelectionTests.swift; sourceTree = "<group>"; };
+		D89FCC9CCCD26672E2AE210C /* OCRLineSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRLineSelection.swift; sourceTree = "<group>"; };
+		609367446295192EB5EB9E64 /* OCRModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/OCRModeTests.swift; sourceTree = "<group>"; };
+		2F2AEDA73E565272A8C44888 /* OCRRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCR/OCRRegressionTests.swift; sourceTree = "<group>"; };
+		6B7E2993F4B232D42C9041B2 /* ScrollController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollController.swift; sourceTree = "<group>"; };
+		CE9153B41AEA7B843B54F245 /* ScrollControlsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollControlsPanel.swift; sourceTree = "<group>"; };
+		3DCEFB19B3993DAE009B9F87 /* ScrollPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollPreviewView.swift; sourceTree = "<group>"; };
+		A4DD481D1D70525ECD959001 /* ScrollViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollViewState.swift; sourceTree = "<group>"; };
+		970B828600839B2D93912F8C /* ScrollControlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollControlsTests.swift; sourceTree = "<group>"; };
+		7C8716B4E670477ABC740B01 /* ScrollPreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollPreviewTests.swift; sourceTree = "<group>"; };
+		24CCBDB5DCA45F1196A801A1 /* ScrollPanelFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollPanelFixture.swift; sourceTree = "<group>"; };
+		CF08795AB40D427593481D11 /* ChromeScrollFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ChromeScrollFixture.swift; sourceTree = "<group>"; };
+		CF08795AB40D427593481D15 /* ChromeBoundaryTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ChromeBoundaryTrial.swift; sourceTree = "<group>"; };
+		CF08795AB40D427593481D13 /* ChromeScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ChromeScrollTests.swift; sourceTree = "<group>"; };
+		AD75720BF6F4D4633F3996CF /* ScrollOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollOutputTests.swift; sourceTree = "<group>"; };
+		03FC80D1024C4574B47860E2 /* ScrollPerformanceTrialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollPerformanceTrialTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000020 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000021 /* Vistel */,
+				23505E3909D3E5CC0586BD36 /* VistelArtwork.png */,
+				A1DAFE982E2095CB27B07804 /* Assets.xcassets */,
+				A1DAFE982E2095CB27B07806 /* AppIcon.icon */,
+				172879268C63A5E5C057B795 /* Lucide-LICENSE.txt */,
+				0E2919636D28F676988DAE84 /* Lucide.json */,
+				01409F201CC48CF2C3BE2D7F /* SettingsView.swift */,
+				E1B6605BB12138AD11405CAE /* PinActionsView.swift */,
+				69EFA55397F6324A43D6196D /* GuidePanel.swift */,
+				852A77D24B3A2EB37C92206D /* MainPanelView.swift */,
+				A884F39B0F48B6FA0DEDB411 /* IconButton.swift */,
+				12603E96AC12774BED20B785 /* DesignTheme.swift */,
+				A00000000000000000000022 /* VistelAppTests */,
+				A00000000000000000000014 /* Base.xcconfig */,
+				A00000000000000000000023 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000021 /* Vistel */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000010 /* VistelApp.swift */,
+				A00000000000000000000011 /* AppDelegate.swift */,
+				A0000000000000000000001A /* CompositionRoot.swift */,
+				A00000000000000000000012 /* StatusItemController.swift */,
+				A00000000000000000000017 /* DocumentWindowFactory.swift */,
+				A00000000000000000000018 /* WindowCoordinator.swift */,
+				A00000000000000000000024 /* SettingsWindowController.swift */,
+				8805B7A94CC84AF6A544A784 /* SettingsController.swift */,
+				015F093EC22C403EB7DE5088 /* ScrollInteraction.swift */,
+				9F7D3E17D806414F90AF507E /* HotkeyRouter.swift */,
+				FAA4A766C35442ECBAB13397 /* ShortcutRecorder.swift */,
+				A000000000000000000000A5 /* MagnifierView.swift */,
+				A000000000000000000000A6 /* EditorController.swift */,
+				A000000000000000000000A7 /* EditorWindow.swift */,
+				A4DD481D1D70525ECD959001 /* ScrollViewState.swift */,
+				3DCEFB19B3993DAE009B9F87 /* ScrollPreviewView.swift */,
+				CE9153B41AEA7B843B54F245 /* ScrollControlsPanel.swift */,
+				6B7E2993F4B232D42C9041B2 /* ScrollController.swift */,
+				D89FCC9CCCD26672E2AE210C /* OCRLineSelection.swift */,
+				88EEFABECB352CF0456C196A /* TextSelectionCommands.swift */,
+				466EEB9A245BBE7092BEB811 /* OCRViewState.swift */,
+				4428FE4993A72A574E6512E7 /* OCRCoordinator.swift */,
+				FDEB02140F6D6C95B2D3321C /* ToolbarViewState.swift */,
+				AF8C41D9CAE02F2EB21D8BBB /* PinContextMenu.swift */,
+				9057E90BDB747EF99451CD3A /* PinWindow.swift */,
+				006CB9E271C9D2FF4B03CAF5 /* CropInteraction.swift */,
+				248C1A4044238D6C9488C2BD /* TextInteraction.swift */,
+				4D36D4E489401008BDB3BBFB /* PenInteraction.swift */,
+				823E7F0DFB6B3EDE570E2170 /* EditorViewState.swift */,
+				F7CD80584849B85507A2A4D8 /* ToolOptionsView.swift */,
+				C7FD0462A5A150B62662D733 /* SelectionHandlesView.swift */,
+				0ED089AC0A2D1C329A0C0964 /* SelectionInteraction.swift */,
+				F100152F519EC799B36EF8E7 /* ShapeInteraction.swift */,
+				BBE90657B4AB51B0D8F29B72 /* AnnotationHitTester.swift */,
+				37EB302B76394D523E3E46F2 /* EditorContentView.swift */,
+				42659F39447DB97EC934409F /* EditorToolbarView.swift */,
+				4864FED3105388272433AEF0 /* ToolbarAction.swift */,
+				8FDA2441A319F32CA43F7A4A /* CanvasTransform.swift */,
+				718383E9871E4A11BB513B27 /* ImageViewport.swift */,
+				8312EA6308EA7C137EE8D330 /* CanvasEventRouter.swift */,
+				51211DB45113292DC49F0A31 /* CanvasView.swift */,
+				A000000000000000000000A4 /* DimensionBadgeView.swift */,
+				A000000000000000000000A3 /* SelectionContentView.swift */,
+				A000000000000000000000A2 /* SelectionOverlayWindow.swift */,
+				A000000000000000000000A1 /* CaptureViewState.swift */,
+				A000000000000000000000A0 /* CaptureController.swift */,
+				0F629B4CFC294BFAD5D78FBB /* FloatingToolbarLayout.swift */,
+				A75C311B9507B32C70CF049E /* InlineEditor.swift */,
+				C9EDFEBCEBA2626ECEB264D5 /* QuickCaptureSession.swift */,
+				B57856945A7FDD6668816439 /* SelectionGesture.swift */,
+				56052D1C02E5176F16E99737 /* QuickSelectionView.swift */,
+				A0000000000000000000001F /* MainPanelController.swift */,
+				A0000000000000000000001E /* MainMenuBuilder.swift */,
+				A0000000000000000000001D /* SessionCoordinator.swift */,
+				A0000000000000000000001C /* SessionCleanupBag.swift */,
+				A0000000000000000000001B /* WindowRegistry.swift */,
+			);
+			path = Vistel;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000022 /* VistelAppTests */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */, 7658D30F52BF4FCB98A2F2AC /* TrialHarness.swift */, 67D818C2831A4C028164EC02 /* PerformanceTrialTests.swift */, CF08795AB40D427593481D11 /* ChromeScrollFixture.swift */, CF08795AB40D427593481D15 /* ChromeBoundaryTrial.swift */, CF08795AB40D427593481D13 /* ChromeScrollTests.swift */, AD75720BF6F4D4633F3996CF /* ScrollOutputTests.swift */, 03FC80D1024C4574B47860E2 /* ScrollPerformanceTrialTests.swift */, 24CCBDB5DCA45F1196A801A1 /* ScrollPanelFixture.swift */, 970B828600839B2D93912F8C /* ScrollControlsTests.swift */, 7C8716B4E670477ABC740B01 /* ScrollPreviewTests.swift */, 2F2AEDA73E565272A8C44888 /* OCRRegressionTests.swift */, 609367446295192EB5EB9E64 /* OCRModeTests.swift */, 4FEB0FCC8C69AB5F291D4F80 /* OCRSelectionTests.swift */, 7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */, C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */, 666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */, 0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */, AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */, 869AE45563879E905AF849F7 /* PinWindowTests.swift */, 7641F16110A0425891EE174A /* RecoveryTests.swift */, F56EA80F386CF93D0E25485C /* CropViewportTests.swift */, F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */, E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */, 30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */,);
+			name = VistelAppTests;
+			path = Tests/VistelAppTests;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000023 /* Products */ = {
+			isa = PBXGroup;
+			children = (A00000000000000000000015 /* Vistel.app */, A00000000000000000000016 /* VistelAppTests.xctest */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000030 /* VistelApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000072;
+			buildPhases = (A00000000000000000000040 /* Sources */, A00000000000000000000042 /* Frameworks */, A00000000000000000000044 /* Resources */,);
+			buildRules = ();
+			dependencies = ();
+			name = VistelApp;
+			packageProductDependencies = (
+				A00000000000000000000051 /* VistelCore */,
+				A00000000000000000000052 /* VistelApplication */,
+				A00000000000000000000053 /* VistelImaging */,
+				A00000000000000000000054 /* VistelMacPlatform */,
+			);
+			productName = Vistel;
+			productReference = A00000000000000000000015 /* Vistel.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000000031 /* VistelAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000073;
+			buildPhases = (A00000000000000000000041 /* Sources */, A00000000000000000000043 /* Frameworks */,);
+			buildRules = ();
+			dependencies = (A00000000000000000000056 /* Test host */,);
+			name = VistelAppTests;
+			productName = VistelAppTests;
+			productReference = A00000000000000000000016 /* VistelAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000032 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A00000000000000000000031 = {TestTargetID = A00000000000000000000030; };
+				};
+			};
+			buildConfigurationList = A00000000000000000000071;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = A00000000000000000000020;
+			packageReferences = (A00000000000000000000050 /* VistelKit */,);
+			productRefGroup = A00000000000000000000023 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A00000000000000000000030 /* VistelApp */, A00000000000000000000031 /* VistelAppTests */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000044 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				/* Bundled artwork */
+				AAAD4586CB6694D85E4E9BC2 /* VistelArtwork.png in Resources */,
+				A1DAFE982E2095CB27B07803 /* Assets.xcassets in Resources */,
+				A1DAFE982E2095CB27B07805 /* AppIcon.icon in Resources */,
+				1DCC32B1D8080DB83B4EC640 /* Lucide-LICENSE.txt in Resources */,
+				4DAC42F03278622507BD833D /* Lucide.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000001 /* VistelApp.swift in Sources */,
+				5EDAAC7215299D7A09AE037F /* SettingsView.swift in Sources */,
+				737B034FF966691166F22A8E /* PinActionsView.swift in Sources */,
+				6BD484C900C811A1CE61B014 /* GuidePanel.swift in Sources */,
+				FC86C938A4EB7A4E5B2B60B2 /* MainPanelView.swift in Sources */,
+				30F58F62B17615C6228EA52A /* IconButton.swift in Sources */,
+				11C28F0D91C5D8053E0A3EE2 /* DesignTheme.swift in Sources */,
+				A00000000000000000000002 /* AppDelegate.swift in Sources */,
+				A00000000000000000000003 /* StatusItemController.swift in Sources */,
+				A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */,
+				A0000000000000000000000A /* WindowCoordinator.swift in Sources */,
+				A0000000000000000000000C /* CompositionRoot.swift in Sources */,
+				A00000000000000000000082 /* SettingsWindowController.swift in Sources */,
+				F827DD58422749FC993AED82 /* SettingsController.swift in Sources */,
+				7A46CFFBED8E44BAA81DF528 /* ScrollInteraction.swift in Sources */,
+				784956FDF085475CB26B0ACE /* HotkeyRouter.swift in Sources */,
+				F12D155D96DF427AB6D25B0D /* ShortcutRecorder.swift in Sources */,
+				A00000000000000000000095 /* MagnifierView.swift in Sources */,
+				A00000000000000000000096 /* EditorController.swift in Sources */,
+				A00000000000000000000097 /* EditorWindow.swift in Sources */,
+				84453ABFE2B09B02BD09D81C /* ScrollViewState.swift in Sources */,
+				34E52DC92E76AF54C41D9251 /* ScrollPreviewView.swift in Sources */,
+				C81D8F70748E3B79FB141C32 /* ScrollControlsPanel.swift in Sources */,
+				D783AA544C9FDF198C20ECEC /* ScrollController.swift in Sources */,
+				048E971B18D0460F68767FA2 /* OCRLineSelection.swift in Sources */,
+				0D828F444868406E1D4FCFDF /* TextSelectionCommands.swift in Sources */,
+				B082A04C4EE4951717415D0F /* OCRViewState.swift in Sources */,
+				03407592C4899A93E3BD20AB /* OCRCoordinator.swift in Sources */,
+				3075E31E93A29BA81C788245 /* ToolbarViewState.swift in Sources */,
+				1652A58C46871716B9A957E2 /* PinContextMenu.swift in Sources */,
+				4A767EF923963F540BA140AB /* PinWindow.swift in Sources */,
+				D4C295D765BE602B4544D3C4 /* CropInteraction.swift in Sources */,
+				9F8EFF45627335E5D1E0E4BD /* TextInteraction.swift in Sources */,
+				19B2BEF9C23C90D9FC82233B /* PenInteraction.swift in Sources */,
+				E90AC1F5CC08C02CDFFDF19B /* EditorViewState.swift in Sources */,
+				1CDC70D884027C7838E61B85 /* ToolOptionsView.swift in Sources */,
+				19D4D3E14B838A8FF8182BC2 /* SelectionHandlesView.swift in Sources */,
+				281AC4758C3CB027F4C5D02E /* SelectionInteraction.swift in Sources */,
+				D4E7048578954F3AB83B0D8E /* ShapeInteraction.swift in Sources */,
+				BBB2035320084A21943BF162 /* AnnotationHitTester.swift in Sources */,
+				8084C2CD2C462042196078AE /* EditorContentView.swift in Sources */,
+				6814CB786B8FA7D0D0C6CA16 /* EditorToolbarView.swift in Sources */,
+				24937D287BF768BD8A483C0C /* ToolbarAction.swift in Sources */,
+				83D03983868799DB02178F7F /* CanvasTransform.swift in Sources */,
+				5D16BB713C2E4E11B429380A /* ImageViewport.swift in Sources */,
+				F4C53408496FBF73E3C7F39C /* CanvasEventRouter.swift in Sources */,
+				0F0DB067621D5EF2C61FB680 /* CanvasView.swift in Sources */,
+				A00000000000000000000094 /* DimensionBadgeView.swift in Sources */,
+				A00000000000000000000093 /* SelectionContentView.swift in Sources */,
+				A00000000000000000000092 /* SelectionOverlayWindow.swift in Sources */,
+				A00000000000000000000091 /* CaptureViewState.swift in Sources */,
+				A00000000000000000000090 /* CaptureController.swift in Sources */,
+				C8DDF53CFE64D83AB89820E1 /* FloatingToolbarLayout.swift in Sources */,
+				171744A38BCE25E5F15CA22F /* InlineEditor.swift in Sources */,
+				246107C995144CAE681B271B /* QuickCaptureSession.swift in Sources */,
+				DBA274D7AC5A5633269B2862 /* SelectionGesture.swift in Sources */,
+				E8B57379127E339EFF3909BA /* QuickSelectionView.swift in Sources */,
+				A00000000000000000000081 /* MainPanelController.swift in Sources */,
+				A00000000000000000000080 /* MainMenuBuilder.swift in Sources */,
+				A0000000000000000000000F /* SessionCoordinator.swift in Sources */,
+				A0000000000000000000000E /* SessionCleanupBag.swift in Sources */,
+				A0000000000000000000000D /* WindowRegistry.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000041 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */, C0E5FD1614684F189416883A /* TrialHarness.swift in Sources */, 02D62CDA416444FB9F918774 /* PerformanceTrialTests.swift in Sources */, CF08795AB40D427593481D10 /* ChromeScrollFixture.swift in Sources */, CF08795AB40D427593481D14 /* ChromeBoundaryTrial.swift in Sources */, CF08795AB40D427593481D12 /* ChromeScrollTests.swift in Sources */, 2F3F49EA117936FF84570194 /* ScrollOutputTests.swift in Sources */, 599F57CE5D6B4A9A98381412 /* ScrollPerformanceTrialTests.swift in Sources */, 6ACB9C81467E5C4EE8258021 /* ScrollPanelFixture.swift in Sources */, 9D0C0CCA5ABBF28CE50E0DAA /* ScrollControlsTests.swift in Sources */, 7C8716B4E670477ABC740B02 /* ScrollPreviewTests.swift in Sources */, DE654BFC2D86A78E9C8DE126 /* OCRRegressionTests.swift in Sources */, 1DE995DE5E11AC0AF789F2F3 /* OCRModeTests.swift in Sources */, 5A8199F778FDE420DEE0ABE1 /* OCRSelectionTests.swift in Sources */, 37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */, 212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */, 2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */, C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */, FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */, 4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */, F898096487E445DFA460DAD0 /* RecoveryTests.swift in Sources */, B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */, D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */, EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */, C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000042 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000005 /* VistelCore in Frameworks */,
+				A00000000000000000000006 /* VistelApplication in Frameworks */,
+				A00000000000000000000007 /* VistelImaging in Frameworks */,
+				A00000000000000000000008 /* VistelMacPlatform in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000043 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A00000000000000000000050 /* VistelKit */ = {isa = XCLocalSwiftPackageReference; relativePath = ../Packages/VistelKit; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000000051 /* VistelCore */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = VistelCore; };
+		A00000000000000000000052 /* VistelApplication */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = VistelApplication; };
+		A00000000000000000000053 /* VistelImaging */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = VistelImaging; };
+		A00000000000000000000054 /* VistelMacPlatform */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000050; productName = VistelMacPlatform; };
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000055 /* Test host proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000032 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000030;
+			remoteInfo = VistelApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000056 /* Test host */ = {isa = PBXTargetDependency; target = A00000000000000000000030; targetProxy = A00000000000000000000055; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000061 /* Debug project */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A00000000000000000000014 /* Base.xcconfig */;
+			buildSettings = {ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; };
+			name = Debug;
+		};
+		A00000000000000000000062 /* Release project */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A00000000000000000000014 /* Base.xcconfig */;
+			buildSettings = {SWIFT_COMPILATION_MODE = wholemodule; };
+			name = Release;
+		};
+		A00000000000000000000063 /* Debug app */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "Vistel";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) VISTEL_DEVELOPMENT";
+				PRODUCT_MODULE_NAME = VistelApp;
+				PRODUCT_NAME = Vistel;
+			};
+			name = Debug;
+		};
+		A00000000000000000000064 /* Release app */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "Vistel";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(VISTEL_RELEASE_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = VistelApp;
+				PRODUCT_NAME = Vistel;
+			};
+			name = Release;
+		};
+		A00000000000000000000065 /* Debug app tests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vistel.app/Contents/MacOS/Vistel";
+			};
+			name = Debug;
+		};
+		A00000000000000000000066 /* Release app tests */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(VISTEL_RELEASE_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vistel.app/Contents/MacOS/Vistel";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000071 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000061, A00000000000000000000062,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000000000000000000072 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000063, A00000000000000000000064,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A00000000000000000000073 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000065, A00000000000000000000066,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000032 /* Project object */;
+}

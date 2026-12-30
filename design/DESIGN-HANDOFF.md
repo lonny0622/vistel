@@ -78,7 +78,7 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - `assets/apple.svg`
 - `assets/credits.json`
 - `assets/Lucide-LICENSE.txt`
-- `assets/snaprill.svg`
+- `assets/VistelStatus.svg`
 - `assets/stock/alps.jpg`
 - `assets/stock/credits.json`
 - `Vistel/A-Cobalt/AppIcon.png`
@@ -94,6 +94,9 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - `Vistel/C-Quartz/VistelTemplate.svg`
 - `Vistel/C-Quartz/VistelTemplate@2x.png`
 - `Vistel/Comparison.png`
+- [Vistel and Lantern side by side](Vistel/Glass/Comparison.png) · [Four layered Icon Composer studies](Vistel/Glass/index.html) · [macOS appearances](Vistel/Glass/Appearances.png)
+- [Float refinement](Vistel/Glass/B-Float-02/Comparison.png) compares the original with a smaller dot and two equal-width panes. The chosen app icon is the [original B](Vistel/Glass/B-Float/Vistel.icon/icon.json). Use its [default render](Vistel/Glass/B-Float/macOS/Default.png) for the main panel and About. The 18 pt menu bar template uses clear gaps to distinguish the anchor, capture and floating pane at small sizes.
+- [Vistel functional icon studies](Vistel/Flat/Comparison.png) — six candidates at full size and two small sizes. Editable SVGs and 1024 px PNGs are in `Vistel/Flat/`. These earlier studies are archived.
 
 ## Coding checklist for AI tools
 1. Inspect `index.html` and `DESIGN-MANIFEST.json` first and identify reusable components before coding.

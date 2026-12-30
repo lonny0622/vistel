@@ -14,7 +14,7 @@ import VisionKit
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Snaprill 自造长图画布")
+        setAccessibilityLabel("Vistel 自造长图画布")
         overlay.delegate = self
         overlay.preferredInteractionTypes = [.textSelection]
         overlay.isSupplementaryInterfaceHidden = true

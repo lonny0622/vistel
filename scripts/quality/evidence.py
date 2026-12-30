@@ -23,7 +23,7 @@ def quality_inputs(root, paths):
     scripts = list((root / "scripts").rglob("*.py"))
     layout = json.loads((root / "config/quality/layout.json").read_text())
     artifacts = layout.get("artifact_roots", [])
-    projects = [p for name in ["App", "Packages/ScreenPinKit"] for p in (root / name).rglob("*")
+    projects = [p for name in ["App", "Packages/VistelKit"] for p in (root / name).rglob("*")
                 if p.is_file() and p.name != ".DS_Store" and not any(p.relative_to(root).is_relative_to(a) for a in artifacts)]
     return paths + fixed + generated_docs + controls + scripts + projects
 

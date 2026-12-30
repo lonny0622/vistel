@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-30 |
+| P1 应用与四个库采用的工程约束 | App、Packages/VistelKit、config、scripts、research | 2026-12-10 | 2026-12-30 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源
@@ -17,13 +17,13 @@
 [发行包检查](../../scripts/check_release.py)单独核验已签名和装订公证票据的本地应用。与双配置构建的区别见[实施与验证](../06-delivery/20261210-implementation-validation.md#gates)。
 
 ```text
-ScreenPin/
+Vistel/
 ├── App/                              # Xcode 应用与界面集成
-│   ├── ScreenPin.xcodeproj/           # 工程文件、共享 scheme
+│   ├── Vistel.xcodeproj/           # 工程文件、共享 scheme
 │   ├── Configuration/                # xcconfig、Info.plist、entitlements
-│   ├── ScreenPin/                    # 应用 Swift 源码和资源
+│   ├── Vistel/                    # 应用 Swift 源码和资源
 │   └── Tests/                        # app 单元集成及 UI 测试
-├── Packages/ScreenPinKit/             # 一个本地 package，四个稳定边界 target
+├── Packages/VistelKit/             # 一个本地 package，四个稳定边界 target
 │   ├── Package.swift
 │   ├── Sources/                      # Core、Application、Imaging、MacPlatform
 │   └── Tests/                        # 与对应 target/domain 对齐
@@ -44,10 +44,10 @@ Swift 源码目录用 UpperCamelCase，名称是稳定业务/职责词；Swift �
 
 ```mermaid
 flowchart TD
-    App["ScreenPinApp：组合与展示"] --> Application["ScreenPinApplication：用例和 ports"]
-    App --> Mac["ScreenPinMacPlatform：Apple 系统适配"]
-    App --> Imaging["ScreenPinImaging：图像实现"]
-    App --> Core["ScreenPinCore：模型和纯规则"]
+    App["VistelApp：组合与展示"] --> Application["VistelApplication：用例和 ports"]
+    App --> Mac["VistelMacPlatform：Apple 系统适配"]
+    App --> Imaging["VistelImaging：图像实现"]
+    App --> Core["VistelCore：模型和纯规则"]
     Mac --> Imaging
     Mac --> Application
     Mac --> Core
@@ -58,11 +58,11 @@ flowchart TD
 
 | 编译模块 | 可以做 | 不允许做 |
 | --- | --- | --- |
-| ScreenPinCore | Foundation 值模型、单位、错误、校验和纯几何 | AppKit/SwiftUI/ScreenCaptureKit、文件 IO、全局状态和系统权限 |
-| ScreenPinApplication | 文档 actor、可测试用例、事务、滚动状态机、所需能力协议 | SDK 对象、具体文件实现、NSWindow、具体图像算法、向下直接构造平台对象 |
-| ScreenPinImaging | Core Graphics、Core Text 像素处理，Accelerate 负责分块通道转换，执行 Application 的 raster port | UI、权限、AX、热键、直接写恢复文件 |
-| ScreenPinMacPlatform | 捕获、AX、Live Text、系统事件、磁盘和剪贴板；实现 ports | 导入 app、维护全局文档真相、定义重复业务状态机 |
-| ScreenPinApp | CompositionRoot 装配、UI 状态与模式、窗口生命周期、SDK view host | 实现拼接/编码算法或恢复文件格式；从 View 直接访问 AX/磁盘 |
+| VistelCore | Foundation 值模型、单位、错误、校验和纯几何 | AppKit/SwiftUI/ScreenCaptureKit、文件 IO、全局状态和系统权限 |
+| VistelApplication | 文档 actor、可测试用例、事务、滚动状态机、所需能力协议 | SDK 对象、具体文件实现、NSWindow、具体图像算法、向下直接构造平台对象 |
+| VistelImaging | Core Graphics、Core Text 像素处理，Accelerate 负责分块通道转换，执行 Application 的 raster port | UI、权限、AX、热键、直接写恢复文件 |
+| VistelMacPlatform | 捕获、AX、Live Text、系统事件、磁盘和剪贴板；实现 ports | 导入 app、维护全局文档真相、定义重复业务状态机 |
+| VistelApp | CompositionRoot 装配、UI 状态与模式、窗口生命周期、SDK view host | 实现拼接/编码算法或恢复文件格式；从 View 直接访问 AX/磁盘 |
 
 App 是唯一依赖装配点，默认显式 initializer 注入。Application 定义它需要的协议，Imaging/MacPlatform 实现，禁止将所有依赖都经由 AppEnvironment 到处查找。AppEnvironment 只给应用/窗口装配使用，叶子视图得到窄参数或动作，不接收全套服务。
 
@@ -76,13 +76,13 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 以下为清单生成区。每个文件的说明是责任边界，不要求在文件里强行声明同名 class；纯值类型与紧密相关的短 enum 可以合放，规则见编码规范。增加 API 仍须遵循[契约权威](../03-contracts/20261210-domain-contracts.md#authority)，本表不复制其字段。
 
 <!-- layout:start -->
-### 4.1 ScreenPinApp
+### 4.1 VistelApp
 
-`App/ScreenPin/`
+`App/Vistel/`
 
 ```text
 ├── Composition/
-│   ├── ScreenPinApp.swift  # 唯一应用入口
+│   ├── VistelApp.swift  # 唯一应用入口
 │   ├── AppDelegate.swift  # 系统应用回调
 │   ├── CompositionRoot.swift  # 构造并注入依赖
 │   └── AppEnvironment.swift  # 【规划】限定应用级依赖的不可变容器
@@ -168,15 +168,15 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
         ├── InlineHintView.swift  # 【规划】视图内限时提示
         ├── ColorWell.swift  # 【规划】颜色参数控件
         ├── ShortcutRecorder.swift  # 局部快捷键录入
-        └── DesignTheme.swift  # 屏笺视觉参数、毛玻璃背景和本地图标
+        └── DesignTheme.swift  # Vistel 视觉参数、毛玻璃背景和本地图标
 ```
 
-### 4.2 ScreenPinCore
+### 4.2 VistelCore
 
-`Packages/ScreenPinKit/Sources/ScreenPinCore/`
+`Packages/VistelKit/Sources/VistelCore/`
 
 ```text
-├── ScreenPinError.swift  # 跨模块错误值
+├── VistelError.swift  # 跨模块错误值
 ├── Limits.swift  # 资源限制值及验证
 ├── Identity/
 │   ├── SessionIdentity.swift  # SessionID 和 generation
@@ -209,9 +209,9 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     └── RecoveryManifest.swift  # 版本化清单及 blob 引用
 ```
 
-### 4.3 ScreenPinApplication
+### 4.3 VistelApplication
 
-`Packages/ScreenPinKit/Sources/ScreenPinApplication/`
+`Packages/VistelKit/Sources/VistelApplication/`
 
 ```text
 ├── Documents/
@@ -242,9 +242,9 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     └── ImageCodecPort.swift  # 统一图像编解码及编码数据预算接口
 ```
 
-### 4.4 ScreenPinImaging
+### 4.4 VistelImaging
 
-`Packages/ScreenPinKit/Sources/ScreenPinImaging/`
+`Packages/VistelKit/Sources/VistelImaging/`
 
 ```text
 ├── Raster/
@@ -271,9 +271,9 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     └── ImageCodec.swift  # ImageIO 编解码唯一实现与尺寸验证
 ```
 
-### 4.5 ScreenPinMacPlatform
+### 4.5 VistelMacPlatform
 
-`Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/`
+`Packages/VistelKit/Sources/VistelMacPlatform/`
 
 ```text
 ├── Capture/
@@ -332,9 +332,9 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 <a id="tests"></a>
 ## 五、测试目录与场景文件
 
-Package 测试根固定为 `Packages/ScreenPinKit/Tests/<TargetName>Tests/`，仅在其下创建与被测业务域一致的子目录。例：Core 的 `Geometry/CoordinateMappingTests.swift`，Application 的 `Documents/DocumentStoreTests.swift`，Imaging 的 `Stitching/VerticalAlignmentTests.swift`，MacPlatform 的 `Capture/ScreenCoordinateMapperTests.swift`。测试按被验证的能力命名，不给每个 private helper 建镜像测试文件。
+Package 测试根固定为 `Packages/VistelKit/Tests/<TargetName>Tests/`，仅在其下创建与被测业务域一致的子目录。例：Core 的 `Geometry/CoordinateMappingTests.swift`，Application 的 `Documents/DocumentStoreTests.swift`，Imaging 的 `Stitching/VerticalAlignmentTests.swift`，MacPlatform 的 `Capture/ScreenCoordinateMapperTests.swift`。测试按被验证的能力命名，不给每个 private helper 建镜像测试文件。
 
-`App/Tests/ScreenPinAppTests/` 按 Capture、Editor、Pin、Scroll、OCR 等业务域放 controller/窗口集成测试；`App/Tests/ScreenPinUITests/Flows/` 放 CaptureEditPinFlowTests、OCRSelectionFlowTests、ScrollCaptureFlowTests，`Lifecycle/` 放 OverlayCleanupTests。测试输入按对应 target 的 `Fixtures/<Domain>/` 管理，合成图生成器放该 target 的 `Support/`，不出现项目级万能 TestUtils。
+`App/Tests/VistelAppTests/` 按 Capture、Editor、Pin、Scroll、OCR 等业务域放 controller/窗口集成测试；`App/Tests/VistelUITests/Flows/` 放 CaptureEditPinFlowTests、OCRSelectionFlowTests、ScrollCaptureFlowTests，`Lifecycle/` 放 OverlayCleanupTests。测试输入按对应 target 的 `Fixtures/<Domain>/` 管理，合成图生成器放该 target 的 `Support/`，不出现项目级万能 TestUtils。
 
 Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务一个场景时与测试同文件，跨文件使用再放该 target 的 `Support/`。测试依赖只增加 XCTest/Testing 及对应生产模块可见的下层依赖；UI test 可导入测试框架，禁止通过测试扩大生产 target 的依赖。真机与权限测试单独标记，不将无法运行当作通过。
 
@@ -343,11 +343,12 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 目录 | 文件及用途 | 约束 |
 | --- | --- | --- |
-| App/ScreenPin.xcodeproj | project.pbxproj；xcshareddata/xcschemes/ScreenPin.xcscheme | 共享 scheme 可入库；用户状态忽略；target 文件归属需与本清单一致 |
+| App/Vistel.xcodeproj | project.pbxproj；xcshareddata/xcschemes/Vistel.xcscheme | 共享 scheme 可入库；用户状态忽略；target 文件归属需与本清单一致 |
 | App/Configuration | Base.xcconfig 保存共享配置与本机 Release 验证标识 | 分配置设置在工程内，Info.plist 由 Xcode 生成。独立分配置文件和 entitlements 尚未采用，不存个人 Team 或证书私钥 |
-| App/Resources | Lucide.json、Lucide-LICENSE.txt 和 snaprill.svg | 随包分发的图标路径、许可与面板插图，来源为 design/assets。应用图标独立维护 |
-| App/ScreenPin/Resources | 规划中的 Assets.xcassets（AppIcon 和原创图标）与 Localizable.xcstrings | SF Symbols 不复制为逐工具图片；每个自有 imageset 有 Contents.json 与真实资源；不存业务代码 |
-| Packages/ScreenPinKit | Package.swift；Package.resolved 仅有实际解析依赖时出现 | 声明四 target 及本章 DAG；不为每个 feature 再造 package |
+| App/Resources | Lucide.json、Lucide-LICENSE.txt | 随包分发的功能图标路径与许可，来源为 design/assets |
+| App/Resources | AppIcon.icon、VistelArtwork.png、Assets.xcassets/VistelStatus.imageset | 系统图标与面板插图分别对应 design/Vistel/Glass/B-Float 下的 Vistel.icon 和 macOS/Default.png。菜单栏使用 design/assets/VistelStatus.svg 的 18 点单色模板 |
+| App/Vistel/Resources | 规划中的 Localizable.xcstrings | 存放本地化文案，不存业务代码 |
+| Packages/VistelKit | Package.swift；Package.resolved 仅有实际解析依赖时出现 | 声明四 target 及本章 DAG；不为每个 feature 再造 package |
 | config/quality | layout.json（路径/import/SDK 白名单）；policy.json（工具版本/门槛）；exceptions.json（窄例外） | 不用于应用运行配置；修改后生成并核验派生配置/文档 |
 | scripts | check_docs.py；check_quality.py；bootstrap_quality.py；run_sdk_probe.py | 保持少量命令入口，参数解析不承载业务算法 |
 | scripts/quality | configuration.py、evidence.py、repository.py、runner.py | 规则派生、输入指纹、Git/评审可见性与流程编排，入口不承载检查算法 |
@@ -375,7 +376,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 新增文件先判断能否落入已有职责；需要独立责任时更新 layout.json 的文件说明。新增子域要说明边界、输入输出与依赖，不先把东西放 Utils。重命名同步类型引用、target membership、测试及文档；不建立转发别名维持内部旧名。check_quality 检查清单 schema/容量/拼写、所有分支 import、已出现文件的归属与目录容量，屏蔽和危险模式经 SwiftSyntax 检查。排除仅匹配仓库根声明的 artifact path，不按任意路径分量忽略 build/dist；artifact path 不得与源码根重叠。非 Swift 产品源码一律拒绝，不能借 .m/.metal 绕过。
 
-实际存在 Package.swift 时，用 dump-package 核对四 target 的依赖、源路径、显式 sources/exclude 与隔离设置；Xcode 使用显式 PBXGroup/FileReference 的 source membership，暂不采用自动同步组，工具会拒绝不支持的配置而不静默跳过。local package 必须指向本仓库 ScreenPinKit，不允许额外远端依赖。构建检查还核对 Debug/Release 的有效设置。
+实际存在 Package.swift 时，用 dump-package 核对四 target 的依赖、源路径、显式 sources/exclude 与隔离设置；Xcode 使用显式 PBXGroup/FileReference 的 source membership，暂不采用自动同步组，工具会拒绝不支持的配置而不静默跳过。local package 必须指向本仓库 VistelKit，不允许额外远端依赖。构建检查还核对 Debug/Release 的有效设置。
 
 设计模式不要求所有计划文件存在；P1 起 --require-production 要求最小应用/四模块/测试/scheme，并实际运行 swift test、Debug build-for-testing、Release build、双配置产物检查和 Debug AppTests 的 test-without-building。单个占位 Swift 文件不能通过，UI 功能验收仍由实施矩阵完成。
 
@@ -384,16 +385,17 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
-| 2026-12-30 | 登记就地长图、贴图共用的 ImageViewport | App/ScreenPin/UI/Canvas |
-| 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/ScreenPin/Features/Scroll |
-| 2026-12-30 | 登记面板、贴图悬浮操作、设计组件与图标资源 | App/ScreenPin、App/Resources |
+| 2026-12-30 | 登记就地长图、贴图共用的 ImageViewport | App/Vistel/UI/Canvas |
+| 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/Vistel/Features/Scroll |
+| 2026-12-30 | 登记 B 原稿与状态栏模板的资源位置 | App/Resources |
+| 2026-12-30 | 登记面板、贴图悬浮操作、设计组件与图标资源 | App/Vistel、App/Resources |
 | 2026-12-30 | 区分规划与现有文件，说明发行包检查入口 | 工程检查 |
 | 2026-12-30 | 区分现有配置和规划资源，补双配置构建检查 | App、scripts/quality/build |
-| 2026-12-30 | 登记跨列文字合并与 Vision 缓冲职责 | ScreenPinMacPlatform/TextRecognition |
-| 2026-12-30 | 登记租约所有者关闭记录的维护职责 | ScreenPinImaging/Raster |
-| 2026-12-30 | 登记小图混排逐行复核职责 | ScreenPinMacPlatform/TextRecognition |
+| 2026-12-30 | 登记跨列文字合并与 Vision 缓冲职责 | VistelMacPlatform/TextRecognition |
+| 2026-12-30 | 登记租约所有者关闭记录的维护职责 | VistelImaging/Raster |
+| 2026-12-30 | 登记小图混排逐行复核职责 | VistelMacPlatform/TextRecognition |
 | 2026-12-29 | 登记目标交接、手动接管和预览控件职责 | Features/Scroll |
-| 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | ScreenPinImaging/Raster |
-| 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | ScreenPinMacPlatform/Scroll |
+| 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | VistelImaging/Raster |
+| 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | VistelMacPlatform/Scroll |
 | 2026-12-21 | 在 MacPlatform 登记 Vision 分块识别与字符定位 | P4-01 |
 | 2026-12-10 | 补齐五个模块及域内文件责任、测试资源和目录增长规范；登记 P0-01 采集和 P0-02 焦点探针 | 系统架构；layout.json；research/probes |

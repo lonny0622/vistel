@@ -117,7 +117,7 @@ python3 scripts/run_sdk_probe.py
 
 check_quality 默认只读，核验派生配置、清单 schema、文件归属/容量、全部条件分支 import 与危险语法、固定格式器/lint、实际 target 依赖和文件成员；不联网、不安装、不扫描旧项目。`--fix-format` 只格式化登记范围中的 Swift。修改清单或门槛后用 `--write-generated` 同步派生文档和配置，随后再次检查。首次准备执行 `python3 scripts/bootstrap_quality.py`，仅下载固定版本并核对 policy.json 记录的 SHA256，保存到已忽略的 local-results/tools。日常检查不联网。SwiftLint 依次从 `SWIFTLINT_BIN`、项目本地缓存或 PATH 获取，版本必须与 policy 一致，缺失/错版直接失败，不静默跳过。
 
-P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它要求最小应用、四个模块测试与共享 scheme，达到必要文件条件后实际运行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。检查两个配置的标识、Hardened Runtime 设置，以及生成的 Info.plist 和二进制中的开发诊断参数。两次构建均不签名，分发验签另行执行。阶段增量可以先单独验证当前目标，再记录整包门禁待补项。门禁通过命令行将 Xcode 的产物与中间文件落到仓库的 `local-results/DerivedData`。测试宿主与开发版共用单实例锁，执行前见[生产检查前提](../06-delivery/20261210-implementation-validation.md#prepush-check)。SDK 探针只做 type-check。 [门禁命令](../../scripts/quality/build/production.py) · [阶段证据](../06-delivery/20261210-implementation-validation.md#p1-01-evidence)
+P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它要求最小应用、四个模块测试与共享 scheme，达到必要文件条件后实际运行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。检查两个配置的标识、Hardened Runtime 设置，以及生成的 Info.plist 和二进制中的开发诊断参数。两次构建均不签名，分发验签另行执行。阶段增量可以先单独验证当前目标，再记录整包门禁待补项。门禁通过命令行将 Xcode 的产物与中间文件落到仓库的 `local-results/DerivedData.noindex`，避免 Spotlight 把测试包收录为重复应用。测试宿主与开发版共用单实例锁，执行前见[生产检查前提](../06-delivery/20261210-implementation-validation.md#prepush-check)。SDK 探针只做 type-check。 [门禁命令](../../scripts/quality/build/production.py) · [阶段证据](../06-delivery/20261210-implementation-validation.md#p1-01-evidence)
 
 .gitignore 的产物目录按根路径限定，不能用通用 build/ 把 scripts/quality/build 一并忽略。质量命令逐项核对维护输入在 Git tracked + untracked 非忽略集合内，漏入共享副本/提交即失败；.gitignore 本身也进入指纹。
 
@@ -139,6 +139,7 @@ SwiftLint 只允许单规则 disable:next，上一行注明 SP-EXC-0001 形式�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 将构建检查产物移入免索引目录 | 构建检查 |
 | 2026-12-30 | 规定危险语法例外在触发行标注完整登记 ID | 静态检查 |
 | 2026-12-30 | 说明生产检查中的 Release 编译与产物验证范围 | P7-03 |
 | 2026-12-28 | 关联真实构建测试与开发版单实例检查 | 工程核验 |

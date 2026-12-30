@@ -19,7 +19,7 @@ class SwiftRuleTests(unittest.TestCase):
             raise RuntimeError(str(errors))
 
     def assert_rule_rejects(self, source, rule):
-        with tempfile.TemporaryDirectory(prefix="screenpin-rule-tests-") as folder:
+        with tempfile.TemporaryDirectory(prefix="vistel-rule-tests-") as folder:
             path = Path(folder) / "Violation.swift"
             path.write_text(source)
             result = subprocess.run([self.lint, "lint", "--quiet", "--no-cache", "--reporter", "json",

@@ -10,7 +10,7 @@ from quality.repository import check_repository_inputs
 
 class RepositoryTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="screenpin-git-visibility-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="vistel-git-visibility-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
         subprocess.run(["git", "init", "-b", "main", "--quiet"], cwd=self.root, check=True)

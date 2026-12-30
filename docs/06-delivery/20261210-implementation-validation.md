@@ -7,6 +7,8 @@
 <a id="state"></a>
 ## 一、当前交付与下一步
 
+当前产品、应用显示名及工程统一为 [Vistel](#p7-vistel)。更名前的验收记录保留当时的应用路径、工具参数与证据文件。
+
 2026-12-30 的[设计稿原生界面回归](#p7-native-design)已通过。[等高列表误停修复版](#p7-equal-rows)的两组本地样例均自动滚到底并通过导出逐行校验。[长图与贴图查看改版](#p7-image-viewport)后，当前开发包已加入[贴图滚轮快捷键](#p7-pin-wheel)，并更新[悬停与手柄缩放](#p7-pin-grip)。
 
 2026-12-29 的[交互改版](#p7-inline)已更新到原路径的签名开发包。已验证桌面框选、图上选字与换行、双击复制和贴图调节。2× 编号重复列表的连续拼接和整数角标已复验，完全重复且位移不唯一的页面仍暂停。Chrome 159 在单屏 2× 隔离样例中通过[默认自动滚动](#p7-chrome-strict)。兼容模式仍默认关闭。
@@ -61,7 +63,7 @@
 <a id="p0-01-evidence"></a>
 #### 2.2.1 P0-01 单屏采集实验与证据
 
-[实验入口](../../research/probes/CaptureProbe.swift)和[构建脚本](../../research/probes/build_capture_probe.py)生成两个独立研究包，探针固定为 `CaptureProbe.app` / `local.snaprill.research.capture`，色块窗口固定为 `CaptureFixture.app` / `local.snaprill.research.capture-fixture`。包和原始日志放在忽略目录 `local-results/p0-01/`。探针输出权限状态、几何、像素尺寸和断言结果，屏幕图像只在进程内存中检查。
+[实验入口](../../research/probes/CaptureProbe.swift)和[构建脚本](../../research/probes/build_capture_probe.py)生成两个独立研究包，探针固定为 `CaptureProbe.app` / `local.vistel.research.capture`，色块窗口固定为 `CaptureFixture.app` / `local.vistel.research.capture-fixture`。包和原始日志放在忽略目录 `local-results/p0-01/`。探针输出权限状态、几何、像素尺寸和断言结果，屏幕图像只在进程内存中检查。
 
 2026-12-10 的[权限授予前记录](assets/p0-01-preflight-result.json)覆盖构建、签名校验、权限不足时拒绝采集，以及 2×2 自造图像素采样。用户授权后复用原包，录屏与辅助功能状态均为 true。在同一台 1920×1080 point 显示器上，2× 和 1× 分别取得 3840×2160 px 和 1920×1080 px 全屏图像，偏移 `sourceRect` 分别取得 2188×1338 px 和 1094×669 px。两次均验证先后创建的探针窗口被排除，切换色块后冻结图保持原样。1× 测试结束后独立确认已恢复原 2× 模式。 [2× 采集结果](assets/p0-01-2x-capture-result.json) · [1× 采集结果和恢复检查](assets/p0-01-1x-capture-result.json)
 
@@ -185,7 +187,7 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 
 主要入口文件为 app 的 Composition/Coordination/Shell，以及 Core、Application/Documents、Imaging/Raster、MacPlatform/Capture。逐文件职责仍以[源码组织](../01-architecture/20261210-source-layout.md)为准，不一次创建全部空文件。
 
-- [x] P1-01：建立 `App/ScreenPin.xcodeproj`、共享 ScreenPin scheme、Base.xcconfig 和本地 `Packages/ScreenPinKit/Package.swift`；检查四个产品和 app/test 的依赖、源文件成员及 Debug/Release 并发设置，执行 SwiftPM 和应用宿主测试。见[工程实测](#p1-01-evidence)。
+- [x] P1-01：建立 `App/Vistel.xcodeproj`、共享 Vistel scheme、Base.xcconfig 和本地 `Packages/VistelKit/Package.swift`；检查四个产品和 app/test 的依赖、源文件成员及 Debug/Release 并发设置，执行 SwiftPM 和应用宿主测试。见[工程实测](#p1-01-evidence)。
 - [x] P1-02：实现最小强类型、错误和预算，完成 `DocumentStore` 的 create/openView/closeView/checkout 及 `ImagePipeline` 的预留、实际 RGBA8 缓冲和租约释放，验证并发取消与 owner 关闭。见[生命周期证据](#p1-02-evidence)。
 - [x] P1-03：接入最小真实 `ScreenCaptureService`，验证采集前置检查与自造图像到文档及窗口的链路。开发应用实际取屏和完整三种截图交后续授权场景与 P2。见[窗口与采集证据](#p1-03-evidence)。
 - [x] P1-04：实现单实例、重打开主面板、常驻状态栏、设置入口和会话窗口清理。验证进程锁、重打开和设置窗口复用、取消关闭临时窗口及保留文档。见[应用生命周期证据](#p1-04-evidence)。
@@ -197,9 +199,9 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 <a id="p1-01-evidence"></a>
 #### 2.3.1 P1-01 工程构建与目标核验
 
-原生 Xcode 应用 `ScreenPinApp` 和宿主测试 `ScreenPinAppTests` 使用显式文件成员，应用链接同仓库 SwiftPM 四个库，无远端依赖。SwiftPM 运行 8 项行为测试，覆盖像素溢出及尺寸、裁剪边界、像素预算行跨度和单屏坐标。Xcode 核对两目标的 Debug/Release 有效设置，完成 `build-for-testing` 并运行 1 项实际 AppKit 宿主测试，验证重复安装只保留一个退出菜单，移除后释放菜单。对应 R01/R08 的基础机制，A01/A11 产品场景待验收。 [构建与测试证据](assets/p1-01-engineering-result.json)
+原生 Xcode 应用 `VistelApp` 和宿主测试 `VistelAppTests` 使用显式文件成员，应用链接同仓库 SwiftPM 四个库，无远端依赖。SwiftPM 运行 8 项行为测试，覆盖像素溢出及尺寸、裁剪边界、像素预算行跨度和单屏坐标。Xcode 核对两目标的 Debug/Release 有效设置，完成 `build-for-testing` 并运行 1 项实际 AppKit 宿主测试，验证重复安装只保留一个退出菜单，移除后释放菜单。对应 R01/R08 的基础机制，A01/A11 产品场景待验收。 [构建与测试证据](assets/p1-01-engineering-result.json)
 
-开发测试产物名为 `Snaprill.app`，固定开发 bundle ID `local.snaprill.screenpin.development`，与 P0 研究探针和未来正式发行身份独立。该次验收覆盖菜单栏项与退出入口。当时的完整 P1 门禁缺少图像与文档、采集服务及窗口清理测试。
+开发测试产物名为 `Vistel.app`，固定开发 bundle ID `local.snaprill.screenpin.development`，与 P0 研究探针和未来正式发行身份独立。该次验收覆盖菜单栏项与退出入口。当时的完整 P1 门禁缺少图像与文档、采集服务及窗口清理测试。
 
 本机首次 Xcode 试构建沿用了当时机器上的自定义绝对构建目录。后续用 `SYMROOT` 和 `OBJROOT` 显式覆盖，复验 app、测试运行文件和结果均落到仓库 `local-results/DerivedData`。门禁使用同一组路径，无需修改 Xcode 全局偏好。 [Apple 对命令行构建设置的说明](https://developer.apple.com/documentation/xcode/configuring-the-build-settings-of-a-target/)
 
@@ -215,42 +217,42 @@ SwiftPM 15 项测试、Xcode 构建与宿主回归、文档及质量检查通过
 <a id="p1-03-evidence"></a>
 #### 2.3.3 P1-03 单帧采集与自造图像窗口
 
-`ScreenCaptureService` 接入 `SCScreenshotManager`，以单屏空间和 epoch 核对目标，使用应用级排除过滤器、只读权限检查和单帧超时。SDK 图像经过 sRGB RGBA8 转换进入 `ImagePipeline`，由文档和窗口各自取得租约。P0 已以研究包验证实际桌面帧。P1-03 的开发应用实测权限拒绝和自造图像，开发构建的实际采集成功路径待实测。R01、R08、A01、A11、A13。 [采集接口](../../Packages/ScreenPinKit/Sources/ScreenPinMacPlatform/Capture/ScreenCaptureService.swift) · [P0-01](#p0-01-evidence)
+`ScreenCaptureService` 接入 `SCScreenshotManager`，以单屏空间和 epoch 核对目标，使用应用级排除过滤器、只读权限检查和单帧超时。SDK 图像经过 sRGB RGBA8 转换进入 `ImagePipeline`，由文档和窗口各自取得租约。P0 已以研究包验证实际桌面帧。P1-03 的开发应用实测权限拒绝和自造图像，开发构建的实际采集成功路径待实测。R01、R08、A01、A11、A13。 [采集接口](../../Packages/VistelKit/Sources/VistelMacPlatform/Capture/ScreenCaptureService.swift) · [P0-01](#p0-01-evidence)
 
 AppKit 宿主测试把 2×2 自造图像转成文档并显示，逐字节对比窗口图像像素，关闭两次后窗口不可见且图像视图已解除引用。采集测试在取像前返回 `permissionDenied`。SwiftPM、Xcode 构建与宿主测试、SDK 编译和质量检查通过。完整 P1 门禁仍缺 P1-05 窗口清理测试。 [测试与检查记录](assets/p1-03-capture-result.json)
 
 <a id="p1-04-evidence"></a>
 #### 2.3.4 P1-04 应用入口、会话和窗口归属
 
-应用以每用户临时文件上的进程锁限制同一 bundle ID 单实例，启动时显示主面板，重打开时优先显示已有文档。状态栏提供打开、截取当前屏幕、设置和退出。设置窗口显示录屏授权状态，权限请求只响应用户按钮。会话失焦或显示器变化时取消任务并清理 session 窗口，文档窗口单独持有像素与文档租约。 [应用入口](../../App/ScreenPin/Composition/AppDelegate.swift) · [会话协调](../../App/ScreenPin/Coordination/SessionCoordinator.swift)
+应用以每用户临时文件上的进程锁限制同一 bundle ID 单实例，启动时显示主面板，重打开时优先显示已有文档。状态栏提供打开、截取当前屏幕、设置和退出。设置窗口显示录屏授权状态，权限请求只响应用户按钮。会话失焦或显示器变化时取消任务并清理 session 窗口，文档窗口单独持有像素与文档租约。 [应用入口](../../App/Vistel/Composition/AppDelegate.swift) · [会话协调](../../App/Vistel/Coordination/SessionCoordinator.swift)
 
 SwiftPM 实测锁占用拒绝另一份打开，释放后可重新取得。宿主测试直接触发 AppKit 重打开和设置菜单动作，核对窗口复用。取消测试确认临时面板移除、延迟返回的图像窗口被释放且已有文档可见。真实双击、多次退出、菜单 tracking、锁屏及换屏仍按 P1-06 验证。R08、A11、A13。 [测试与检查记录](assets/p1-04-lifecycle-result.json)
 
 <a id="p1-05-evidence"></a>
 #### 2.3.5 P1-05 完整生产门禁
 
-`python3 scripts/check_quality.py --require-production` 在本机通过。三个执行命令均返回 0，涵盖四个库的 16 项 SwiftPM 行为测试、共享 scheme 的 Xcode `build-for-testing` 和 7 项 `ScreenPinAppTests` 宿主测试。新增窗口清理测试重复打开和关闭自造文档 12 次，每轮可见窗口均回到基线。关闭两个共享原图的文档窗口后，两个文档和窗口登记均消失，图像仓库可以重新预留全部 512 MiB 预算。该测试只预留预算，未分配 512 MiB 实际内存。R08，A11/A13 的基础回归。开发签名版的真实桌面验证仍在 P1-06。 [门禁命令与结果](assets/p1-05-production-gate-result.json)
+`python3 scripts/check_quality.py --require-production` 在本机通过。三个执行命令均返回 0，涵盖四个库的 16 项 SwiftPM 行为测试、共享 scheme 的 Xcode `build-for-testing` 和 7 项 `VistelAppTests` 宿主测试。新增窗口清理测试重复打开和关闭自造文档 12 次，每轮可见窗口均回到基线。关闭两个共享原图的文档窗口后，两个文档和窗口登记均消失，图像仓库可以重新预留全部 512 MiB 预算。该测试只预留预算，未分配 512 MiB 实际内存。R08，A11/A13 的基础回归。开发签名版的真实桌面验证仍在 P1-06。 [门禁命令与结果](assets/p1-05-production-gate-result.json)
 
 <a id="p1-06-evidence"></a>
 #### 2.3.6 P1-06 签名开发版桌面回归
 
-开发包固定为 `local-results/development/Snaprill.app` 和 `local.snaprill.screenpin.development`，复用 P0 已固定的本机证书，并启用 Hardened Runtime。三轮 LaunchServices 测试均复用原 PID 重开、拒绝强制启动的第二个 PID、正常退出，仅限该开发包 PID 的日志每轮均记录登记窗口为零。显示器 2 从 3840×2160 px 临时切到 1920×1080 px，再恢复原 2× 模式，签名应用在切换和恢复时均收到显示配置变化通知。该次仅使用本机单显示器。 [签名、进程与显示证据](assets/p1-06-desktop-lifecycle-result.json)
+该轮开发包使用 `local-results/development/Vistel.app` 和 `local.snaprill.screenpin.development`，复用 P0 已固定的本机证书，并启用 Hardened Runtime。三轮 LaunchServices 测试均复用原 PID 重开、拒绝强制启动的第二个 PID、正常退出，仅限该开发包 PID 的日志每轮均记录登记窗口为零。显示器 2 从 3840×2160 px 临时切到 1920×1080 px，再恢复原 2× 模式，签名应用在切换和恢复时均收到显示配置变化通知。该次仅使用本机单显示器。 [签名、进程与显示证据](assets/p1-06-desktop-lifecycle-result.json)
 
 AppKit 宿主测试打开应用的原生菜单并取消 tracking，主面板仍可用。独立的会话测试验证晚到窗口与资源清理，通知注入测试验证锁屏信号路由及停止观察后旧 generation 通知被丢弃。最终生产门禁执行 17 项 SwiftPM 行为测试和 8 项宿主测试。真实锁屏和解锁仍需在签名应用运行时实测；原生状态栏点击的 Computer Use 桥接未启动，宿主菜单结果按其实际路径记录。 [测试与缺口](assets/p1-06-desktop-lifecycle-result.json)
 
 用户于 2026-12-10 批准先继续 P2，真实锁屏与解锁留为待测并纳入 P7-01 的 A11 回归。签名开发包的已有结果按实际范围记录，P1-06 保持未勾选。
 
-开发构建可在同一工作区复现。编译输出和中间文件明确放在仓库内，签名使用本机已固定的证书。发布到 `local-results/development/Snaprill.app` 前退出旧测试实例并先核对新包的名称、bundle ID 和签名。 [签名与发布边界](../01-architecture/20261210-system-design.md#distribution)
+开发构建可在同一工作区复现。编译输出和中间文件明确放在仓库内，签名使用本机已固定的证书。从 `local-results/development.noindex/` 安装至 `/Applications/Vistel.app` 前退出旧测试实例并先核对新包的名称、bundle ID 和签名。 [签名与发布边界](../01-architecture/20261210-system-design.md#distribution)
 
 ```sh
-derived="$PWD/local-results/development/DerivedData"
-xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Debug \
+derived="$PWD/local-results/development.noindex/DerivedData"
+xcodebuild -project App/Vistel.xcodeproj -scheme Vistel -configuration Debug \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" \
   SYMROOT="$derived/Build/Products" OBJROOT="$derived/Build/Intermediates.noindex" \
   CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build
 ```
 
-复验时使用签名 `Snaprill.app` 连续启动、重开和退出，并在已打开的开发实例上锁屏后解锁。比对 `local.snaprill.screenpin.development`、`lifecycle` 的统一日志和窗口状态。活动捕获遇到工作区切换、会话失活、显示器睡眠或锁屏信号时沿同一取消路径退出；实际录屏权限与产品采集成功仍需按当前身份验证。 [Apple 工作区会话通知](https://developer.apple.com/documentation/appkit/nsworkspace/sessiondidresignactivenotification) · [Apple 空间变更通知](https://developer.apple.com/documentation/appkit/nsworkspace/activespacedidchangenotification)
+复验时使用签名 `Vistel.app` 连续启动、重开和退出，并在已打开的开发实例上锁屏后解锁。比对 `local.snaprill.screenpin.development`、`lifecycle` 的统一日志和窗口状态。活动捕获遇到工作区切换、会话失活、显示器睡眠或锁屏信号时沿同一取消路径退出；实际录屏权限与产品采集成功仍需按当前身份验证。 [Apple 工作区会话通知](https://developer.apple.com/documentation/appkit/nsworkspace/sessiondidresignactivenotification) · [Apple 空间变更通知](https://developer.apple.com/documentation/appkit/nsworkspace/activespacedidchangenotification)
 
 ### 2.4 P2：完成冻结截图、文档与输出
 
@@ -265,21 +267,21 @@ xcodebuild -project App/ScreenPin.xcodeproj -scheme ScreenPin -configuration Deb
 <a id="p2-01-evidence"></a>
 #### 2.4.1 P2-01 冻结采集与窗口范围
 
-全屏和矩形以同一显示器冻结帧为源。矩形确认按选区像素复制独立原图，释放原背景租约。窗口目录把候选绑定到显示器、epoch、WindowID、PID 和几何，窗口采集只包含该目标屏上的交集，筛选前后复核身份和范围。 [冻结确认入口](../../App/ScreenPin/Composition/CompositionRoot.swift) · [Apple 窗口内容过滤器](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/init%28display%3Aincluding%3A%29)
+全屏和矩形以同一显示器冻结帧为源。矩形确认按选区像素复制独立原图，释放原背景租约。窗口目录把候选绑定到显示器、epoch、WindowID、PID 和几何，窗口采集只包含该目标屏上的交集，筛选前后复核身份和范围。 [冻结确认入口](../../App/Vistel/Composition/CompositionRoot.swift) · [Apple 窗口内容过滤器](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/init%28display%3Aincluding%3A%29)
 
 宿主测试分别确认完整 2×2 帧、从背景裁出的单个绿色像素和窗口的冻结单像素。三个确认均只使用各自已有的帧。几何测试覆盖负坐标及双倍像素网格的跨屏交集。已授权的签名研究构建链接生产采集模块，按 PID 与窗口标识捕获自造滚动窗口，得到 1160×884 px，并核对窗口内容的亮暗像素。该次未保存图像，开发应用的实际三种交互仍在后续阶段验收。R01，A01/A13。 [门禁、研究实测与局限](assets/p2-01-frozen-capture-result.json)
 
 <a id="p2-02-evidence"></a>
 #### 2.4.2 P2-02 框选、窗口预览与会话清理
 
-主面板可指定显示器，菜单栏按鼠标位置选择显示器。矩形蒙层绘制冻结背景，支持反向拖拽、边界限制及按住 Space 移动现有选区。尺寸和放大镜使用同一冻结帧。窗口预览按指针选择最前有效候选，跨屏时提示只截目标屏交集。确认检查候选仍存在且身份/几何匹配，继续使用已展示窗口帧。显示配置变化或退出会话清理蒙层与未交接的图像租约。 [交互控制](../../App/ScreenPin/Features/Capture/CaptureController.swift)
+主面板可指定显示器，菜单栏按鼠标位置选择显示器。矩形蒙层绘制冻结背景，支持反向拖拽、边界限制及按住 Space 移动现有选区。尺寸和放大镜使用同一冻结帧。窗口预览按指针选择最前有效候选，跨屏时提示只截目标屏交集。确认检查候选仍存在且身份/几何匹配，继续使用已展示窗口帧。显示配置变化或退出会话清理蒙层与未交接的图像租约。 [交互控制](../../App/Vistel/Features/Capture/CaptureController.swift)
 
 宿主测试使用自造帧和仅交给本应用视图的 AppKit 事件，核对反向拖拽后只输出指定绿色像素、Space 移动不改变选区大小、跨屏起点拒绝、窗口候选退出和显示 epoch 失效。首次宿主运行通过窗口分发键盘事件时有一项超时，复测在已定位的视图上直接投递事件。最终生产门禁通过 18 项 SwiftPM 测试和 14 项宿主测试。真实物理跨屏与签名开发应用的三种录屏路径留在 P2 场景验收。R01、R08，A01/A11/A13。 [测试证据](assets/p2-02-selection-result.json)
 
 <a id="p2-03-evidence"></a>
 #### 2.4.3 P2-03 文档事务与共享渲染
 
-文档 actor 先验证整笔裁剪事务，再提交新 revision。相同 ActionID 与参数返回原收据，收据重放保持当前内容。过时 revision、冲突 ActionID 或无效裁剪保留原 crop 与历史。撤销和重做生成递增的 revision，撤销后的新编辑清除重做记录。 [文档仓库](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Documents/DocumentStore.swift)
+文档 actor 先验证整笔裁剪事务，再提交新 revision。相同 ActionID 与参数返回原收据，收据重放保持当前内容。过时 revision、冲突 ActionID 或无效裁剪保留原 crop 与历史。撤销和重做生成递增的 revision，撤销后的新编辑清除重做记录。 [文档仓库](../../Packages/VistelKit/Sources/VistelApplication/Documents/DocumentStore.swift)
 
 开发应用预览、全分辨率导出和 OCR 渲染入口从同一 checkout 得到原图和 crop。自造 2×2 图中，三种用途都取得从 `x=1` 开始的同一列绿色像素。预览再缩为 1×1 时仍只有绿色。生产门禁通过 22 项 SwiftPM 和 14 项宿主测试，保留 3 项既有研究警告。实际编码、复制与保存留在后续 P2 增量，文字识别留在 P4。R02、R03，A02/A10。 [门禁与像素证据](assets/p2-03-document-result.json)
 
@@ -293,7 +295,7 @@ ImageIO 在像素解码前验证格式、页数与尺寸。编码通过受预算
 <a id="p2-05-evidence"></a>
 #### 2.4.5 P2-05 输出事务、保存与版本复核
 
-编辑窗口的右键菜单接通真实复制和保存入口。导出固定文档 revision 与源图租约，重复动作共用输出结果。图片写入剪贴板成功后，文档 actor 同步核对 revision 并移除匹配的视图 token。若导出期间产生新 revision，编辑窗口保留并提示已复制较早版本。 [导出服务](../../Packages/ScreenPinKit/Sources/ScreenPinApplication/Export/ExportService.swift) · [保存面板](https://developer.apple.com/documentation/appkit/nssavepanel)
+编辑窗口的右键菜单接通真实复制和保存入口。导出固定文档 revision 与源图租约，重复动作共用输出结果。图片写入剪贴板成功后，文档 actor 同步核对 revision 并移除匹配的视图 token。若导出期间产生新 revision，编辑窗口保留并提示已复制较早版本。 [导出服务](../../Packages/VistelKit/Sources/VistelApplication/Export/ExportService.swift) · [保存面板](https://developer.apple.com/documentation/appkit/nssavepanel)
 
 最终门禁通过 25 项 SwiftPM 和 22 项 AppKit 宿主测试。六个输出用例覆盖右键复制并关闭、保留其他窗口、命名剪贴板与磁盘满故障注入、并发编辑和重复动作、1×2 PNG 逐字节黄金图对照，以及取消原生保存面板。磁盘容量通过文件 port 注入失败。A10 的长截图路径由 P5-08 验证。R07，A10/A13。 [门禁与故障证据](assets/p2-05-export-result.json)
 
@@ -492,7 +494,7 @@ P5-02 候选包使用同一固定证书重新签名，显示名、可执行文�
 
 Chrome 自造长页使用独立配置、随机标题标识、固定头尾、渐变和本地画布视频。常规门禁只验证标题标识、视口和滚动计数解析，未启动 Chrome。72 项 SwiftPM 和 70 项宿主测试通过，SDK 类型探针通过，保留三条既有研究代码警告。新增用例首轮长度警告和空集合检查错误已修正。 [常规门禁证据](assets/p5-07-chrome-harness.json)
 
-实机复验需使用同一固定证书的独立测试宿主，在已解锁的单屏桌面上对 `ScreenPinAppTests/ChromeScrollTests` 单独运行。在测试用的 xctestrun 副本中设置 `SCREENPIN_CHROME_TRIAL=1` 和 `SCREENPIN_CHROME_PATH` 指向本机正式 Chrome 应用包。核对测试宿主权限、隔离进程与窗口标识、暂停 5 秒前后的滚轮计数、位移、最终图高及结束原因。手动模式的按钮动作不覆盖物理滚轮、系统快捷键和真实右键，逐行核对使用解码后的分隔线像素。仅执行常规分支不能作为 A06 验收依据。
+实机复验需使用同一固定证书的独立测试宿主，在已解锁的单屏桌面上对 `VistelAppTests/ChromeScrollTests` 单独运行。在测试用的 xctestrun 副本中设置 `VISTEL_CHROME_TRIAL=1` 和 `VISTEL_CHROME_PATH` 指向本机正式 Chrome 应用包。核对测试宿主权限、隔离进程与窗口标识、暂停 5 秒前后的滚轮计数、位移、最终图高及结束原因。手动模式的按钮动作不覆盖物理滚轮、系统快捷键和真实右键，逐行核对使用解码后的分隔线像素。仅执行常规分支不能作为 A06 验收依据。
 
 <a id="p5-07-live"></a>
 **2026-12-22 Chrome 159.0.8154.108 复验**。单外屏，1920×1080 px，1×。同证书签名的测试宿主共执行 6 组隔离样例。独立开发包已在原路径备份更新，严格验签通过，叶证书、指定要求、应用名称和 Bundle ID 保持一致，更新后三项权限预检仍为允许。正式安装未改动。 [命令、样例指纹与逐轮记录](assets/p5-07-chrome-live.json)
@@ -501,7 +503,7 @@ Chrome 自造长页使用独立配置、随机标题标识、固定头尾、渐�
 | --- | --- |
 | A06 控制与回退 | 非激活面板由 AppKit 动作驱动，显示首帧、暂停 5 秒、恢复并完成，登记窗口归零。前台页面偏移与滚轮计数在暂停时未变。系统报告整屏顶层窗口遮挡选区，自动绑定返回空，回退手动，向客户端发送的滚动为零。未绕过遮挡检查或终止覆盖进程。 |
 | A06 页面位移与拼接 | 由本地测试页响应样例信号自行移动，真实录屏取帧，拼接器不接收页面偏移。选区 464×609 px，在渐变、局部视频和固定头尾下移动 10 步共 1,647 px，各步高度均与视口记录一致，最终 464×2,256 px。页面自滚不计作自动驱动或物理滚轮通过。 |
-| A09 失败保护 | 在测试配置中以 `SCREENPIN_CHROME_BOUNDARY` 分别指定 jump、reverse、repaint、repeated、close。180→1,500、180→0 和全幅重绘均暂停在版本 2，导出前文档 464×789 px。重复列表位移不唯一时保留首帧。目标关闭后报告目标变化并可完成已有 464×609 px 结果。 |
+| A09 失败保护 | 在测试配置中以 `VISTEL_CHROME_BOUNDARY` 分别指定 jump、reverse、repaint、repeated、close。180→1,500、180→0 和全幅重绘均暂停在版本 2，导出前文档 464×789 px。重复列表位移不唯一时保留首帧。目标关闭后报告目标变化并可完成已有 464×609 px 结果。 |
 | A10 输出 | 实际长图转普通文档，调用画布右键菜单动作复制并关闭。独立命名剪贴板只写一次。解码 PNG 后按整列位置核对 41 道分隔线的 82 行像素及首尾各 32 行，位置全部相符。未改写通用剪贴板。 |
 
 首次测试的长窗口标题被 Chrome 从中间截短，改用短随机标识。首次面板等待超时未能单独归因，后续复验通过。曾遇到仅枚举可见应用时遗漏自身进程而中止采集，改为在缺少自身 PID 时补查完整应用清单，仍无法排除自身时停止。关窗曾报告无法对齐，修复后校验目标变化原因。常规门禁通过 73 项 SwiftPM、70 项宿主测试，SDK 类型检查通过。保留 3 条既有研究探针长度警告。
@@ -986,7 +988,7 @@ Swift 包 104 项通过。完整宿主 98 项通过、2 项跳过，签名 OCR �
 <a id="release"></a>
 ## 五、发布、成本与待决项
 
-首次正式安装前确定工作名是否沿用、最终 bundle ID、签名团队及源码/资源分发许可。它们不阻塞纯逻辑开发，但签名身份未冻结则不能反复覆盖正式 app。Developer ID 证书/公证服务是分发前置条件；账号凭据从本机 Keychain 或授权 CI 读取，禁止进库。发布包附版本号、构建号、提交与校验和；安装/更新后实际进程路径和签名必须核对。
+首次正式安装前确定最终 bundle ID、签名团队及源码/资源分发许可。它们不阻塞纯逻辑开发，但签名身份未冻结则不能反复覆盖正式 app。Developer ID 证书/公证服务是分发前置条件；账号凭据从本机 Keychain 或授权 CI 读取，禁止进库。发布包附版本号、构建号、提交与校验和；安装/更新后实际进程路径和签名必须核对。
 
 同一应用的身份稳定不代替系统授权，也不保证跨电脑继承授权。升级先验证恢复 schema，支持相同 schema 的回退；出现新版未知 schema 保持原清单、不用旧版覆盖。旧 SnipasteEnhanced 不改动、不参与安装包，用户导出图片通过 PNG/JPEG 交换即可。
 
@@ -1093,16 +1095,16 @@ env SDKROOT="$(xcrun --sdk macosx --show-sdk-path)" python3 -B scripts/check_qua
 python3 -B scripts/run_sdk_probe.py
 ```
 
-[生产检查](../../scripts/quality/build/production.py)依次执行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。两个构建均设置 `CODE_SIGNING_ALLOWED=NO`。运行前先保留未保存的工作，再从菜单退出同一开发标识的屏笺。仅关闭主面板时进程仍可能持有[单实例锁](../../App/ScreenPin/Composition/ScreenPinApp.swift)。若 Xcode 报告测试进程在连接前以 0 退出，先查同标识进程及其路径，勿直接重置权限或改签名。
+[生产检查](../../scripts/quality/build/production.py)依次执行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。两个构建均设置 `CODE_SIGNING_ALLOWED=NO`。运行前先保留未保存的工作，再从菜单退出同一开发标识的 Vistel。仅关闭主面板时进程仍可能持有[单实例锁](../../App/Vistel/Composition/VistelApp.swift)。若 Xcode 报告测试进程在连接前以 0 退出，先查同标识进程及其路径，勿直接重置权限或改签名。
 
 <a id="p7-release-preview"></a>
 **双配置构建检查**
 
-[共享配置](../../App/Configuration/Base.xcconfig)的 `SNAPRILL_RELEASE_BUNDLE_ID` 默认为 `local.snaprill.screenpin.preview`，仅供本机 Release 验证。Debug 沿用 `local.snaprill.screenpin.development`。两组测试目标分别追加 `.tests`。日志、单实例锁与应用支持目录按实际应用标识区分，验证包不读取开发版的贴图和偏好。请勿将验证包替换到开发版安装位置。
+[共享配置](../../App/Configuration/Base.xcconfig)的 `VISTEL_RELEASE_BUNDLE_ID` 默认为 `local.snaprill.screenpin.preview`，仅供本机 Release 验证。Debug 沿用 `local.snaprill.screenpin.development`。两组测试目标分别追加 `.tests`。日志、单实例锁与应用支持目录按实际应用标识区分，验证包不读取开发版的贴图和偏好。请勿将验证包替换到开发版安装位置。
 
-检查有效标识、Hardened Runtime 和编译条件。仅 Debug 应用定义 `SNAPRILL_DEVELOPMENT`，另在入口校验开发标识。[产物检查](../../scripts/quality/build/release.py)读取生成的 Info.plist 和可执行文件，Debug 同时检查可选的调试动态库。要求 `--check-screen-recording` 与 `--check-scroll-access` 只出现在 Debug，Release 中不得残留开发标识。报告记录版本、构建号及主程序 SHA-256。正式发布前仍须确认发行标识和团队，更新配置与核验期望，并另行验证签名、运行时、公证和安装升级。该检查不会发布应用。
+检查有效标识、Hardened Runtime 和编译条件。仅 Debug 应用定义 `VISTEL_DEVELOPMENT`，另在入口校验开发标识。[产物检查](../../scripts/quality/build/release.py)读取生成的 Info.plist 和可执行文件，Debug 同时检查可选的调试动态库。要求 `--check-screen-recording` 与 `--check-scroll-access` 只出现在 Debug，Release 中不得残留开发标识。报告记录版本、构建号及主程序 SHA-256。正式发布前仍须确认发行标识和团队，更新配置与核验期望，并另行验证签名、运行时、公证和安装升级。该检查不会发布应用。
 
-取得正式发行标识后，在独立构建中覆盖 `SNAPRILL_RELEASE_BUNDLE_ID`。对已签名并装订票据的应用运行 [check_release.py](../../scripts/check_release.py)，例如 `python3 scripts/check_release.py "/path/to/Snaprill.app" --bundle-id "$BUNDLE_ID" --team-id "$TEAM_ID"`。核对应用标识、Developer ID Application 签名及团队、时间戳、Hardened Runtime、公证票据和 Gatekeeper 评估。脚本拒绝本地标识，不签名或提交应用。
+取得正式发行标识后，在独立构建中覆盖 `VISTEL_RELEASE_BUNDLE_ID`。对已签名并装订票据的应用运行 [check_release.py](../../scripts/check_release.py)，例如 `python3 scripts/check_release.py "/path/to/Vistel.app" --bundle-id "$BUNDLE_ID" --team-id "$TEAM_ID"`。核对应用标识、Developer ID Application 签名及团队、时间戳、Hardened Runtime、公证票据和 Gatekeeper 评估。脚本拒绝本地标识，不签名或提交应用。
 
 2026-12-30，基于 `51d08c9` 的工作树，在 macOS 27.2.1、Apple Silicon、Xcode 27.3 上复核。新增检查首次检测到两个测试目标的标识互换，修正后应用和测试的四组配置均通过。测试代码首次编译时捕获可变授权状态导致并发诊断，改为主线程隔离的测试状态后编译通过。工程检查自测 56 项通过，SDK 探针仅编译。版本为 0.1.0（1），未签名的独立 Release 构建通过产物检查，主程序 SHA-256 前 12 位为 `13ee453d98b3`。未启动或安装 Release。
 
@@ -1216,6 +1218,30 @@ python3 -B scripts/run_sdk_probe.py
 
 本机证据见 `local-results/pin-square.8wnwwZAb/` 下的 `targeted.log`、`gate.log` 和 `summary.json`。包测试与 Debug、Release 构建通过，132 项宿主测试全部通过，无跳过。保留 13 条既有规范警告。已备份安装包和开发副本，主程序 SHA-256 前 12 位从 `933b1c96f414` 更新为 `59f4c5c14c95`。新旧包均通过严格验签，已从 `/Applications/Snaprill.app` 启动新版，录屏、辅助功能和定向事件预检通过。见 `versions.log` 和 `permissions.log`。
 
+<a id="p7-vistel"></a>
+**2026-12-30 Vistel 工程与应用更名**
+
+中英文共用 Vistel。应用入口、主面板、菜单、设置、权限说明、编辑和导出窗口及设计稿使用同一名称。Xcode 工程与 scheme 为 `Vistel`，目标为 `VistelApp` 和 `VistelAppTests`。SwiftPM 使用 `Packages/VistelKit`。开发诊断开关、可选测试变量和本地发行验证参数统一使用 `VISTEL_` 前缀。开发和预览标识保持不变，避免切换设置、恢复清单和单实例锁的命名空间。源码仓库已更新为 [lonny0622/vistel](https://github.com/lonny0622/vistel)。
+
+[图标对照稿](../../design/Vistel/Flat/Comparison.png)展示框选、钉图、滚动、揭角、标注、取景六个方向。更名时这六个方案仅供评审，未写入应用图标。当时主面板和关于窗口沿用原图形，系统图标来自相同图形生成的十个 macOS 资源规格。
+
+本机证据在 `local-results/vistel-brand/`。SDK 编译、59 项检查器自测、包测试、Debug 和 Release 构建均通过。两个配置的产物均核对显示名、包名、可执行文件名、图标声明和原有标识，保留 13 条既有规范警告。14 项菜单、窗口及 OCR 专项通过。首个英文识别样例耗时约 62 秒，期间采样显示 Vision 正在等待系统编译模型。中英混排用例通过。检查合成主面板和设置页，确认单行名称与窗口标题。完整宿主 132 项全部通过，无跳过。见 `self.log`、`sdk.log`、`targeted.log`、`gate.log`、`summary.json` 和 `synthetic/`。
+
+原安装包和本地开发副本已分别备份至上述目录的 `installed.previous` 和 `development.previous`。新旧四份应用验签通过，主程序 SHA-256 前 12 位由 `59f4c5c14c95` 更新为 `0c34612d3dca`。从 `/Applications/Vistel.app` 启动新版后，录屏、辅助功能与定向事件预检通过。未重置权限，未使用个人贴图测试跨版本恢复。见 `versions.log` 和 `permissions.log`。
+
+<a id="p7-vistel-icon"></a>
+**2026-12-30 Vistel 浮贴图标及菜单栏**
+
+应用图标采用 [B 浮贴原稿](../../design/Vistel/Glass/B-Float/macOS/Default.png)。工程内 AppIcon.icon 与原稿 Vistel.icon 的三个 SVG 和图层配置一致，主面板与关于页共用原稿 1024 像素默认渲染图。菜单栏使用 [18 点单色模板](../../design/assets/VistelStatus.svg)，以留白区分固定点、窗口和浮贴。截图命令继续使用取景框。
+
+本机证据在 `local-results/vistel-b.dnw7YYAK/`。产物的 AppIcon.icns 和 Assets.car 均存在，资源目录包含浅色、深色和着色图层、菜单栏的 18 与 36 像素模板以及矢量资源。7 项专项通过，已核对主面板和关于页合成截图。状态栏预览用应用包中的模板离线渲染，未切换系统外观。
+
+`gate.log` 和 `summary.json` 记录 SwiftPM、Debug、Release 构建及完整回归结果。133 项宿主测试通过，失败与跳过均为 0，保留 13 条既有规范警告。已将旧安装包与开发副本分别备份为 `installed.previous`、`development.previous`，四份应用均通过严格验签。主程序 SHA-256 前 12 位从 `0c34612d3dca` 更新为 `72f8be2e2a0e`。从 `/Applications/Vistel.app` 启动后，录屏、辅助功能与定向事件预检均通过。
+
+**2026-12-30 清理重复应用入口**
+
+本机在应用目录以外还收录了 61 份 Snaprill 与 9 份 Vistel，均为本项目构建或备份。逐文件核对 70 份 ZIP 后移除对应应用副本。以往记录中的应用备份路径为当时位置，现按原相对路径查询本机 `local-results/.vistel-cleanup.noindex/manifest.json`。清理后 Spotlight 和 LaunchServices 均只查到 `/Applications/Vistel.app`，运行进程未更换，严格验签通过。
+
 2026-12-28 交互改版前在 macOS 27.3、Xcode 27.3、Swift 6.4.4 上复核。开发版运行时，首次宿主检查在连接前退出，未执行用例。确认仅有主面板后正常退出开发版，按原配置重跑通过。100 项 SwiftPM、79 项常规宿主测试通过，宿主跳过 0 项，SDK 编译探针通过。保留研究探针的 3 条既有长度警告。原路径开发版已恢复并验签。未重跑 Chrome 实体输入和 OCR 性能测试，这些结果见 2.9.11 至 2.9.13。
 
 <a id="update-log"></a>
@@ -1223,6 +1249,9 @@ python3 -B scripts/run_sdk_probe.py
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 记录重复应用清理和本地备份索引 | 本机构建 |
+| 2026-12-30 | 记录 B 原稿、菜单栏模板及图标验证 | P7-03 |
+| 2026-12-30 | 记录 Vistel 更名、应用图标资源与兼容范围 | P7-03 |
 | 2026-12-30 | 核对普通贴图与长图转贴图的直角显示 | R02 |
 | 2026-12-30 | 记录贴图悬停显隐与手柄缩放验证 | R02 |
 | 2026-12-30 | 记录贴图不透明度与缩放快捷键的专项验证 | R02 |

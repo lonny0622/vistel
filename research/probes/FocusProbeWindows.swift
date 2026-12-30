@@ -111,15 +111,13 @@ import AppKit
             defer: false
         )
         super.init()
-        window.title = "Snaprill P0-02 · 可滚动测试窗口"
+        window.title = "Vistel P0-02 · 可滚动测试窗口"
         window.delegate = self
         window.isReleasedWhenClosed = false
         let scroll = try FocusProbeScrollView(frame: frame, logURL: logURL)
         let text = NSTextView(frame: CGRect(x: 0, y: 0, width: frame.width, height: 6_000))
         text.isEditable = false
-        text.string = (1...240).map { "自造滚动样例   \($0)     Snaprill P0-02" }.joined(
-            separator: "\n\n"
-        )
+        text.string = (1...240).map { "自造滚动样例   \($0)     Vistel P0-02" }.joined(separator: "\n\n")
         scroll.documentView = text
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = false

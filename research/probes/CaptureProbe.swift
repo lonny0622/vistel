@@ -45,8 +45,8 @@ struct CaptureProbeFailure: LocalizedError {
 }
 
 @main @MainActor struct CaptureProbe {
-    static let probeBundleID = "local.snaprill.research.capture"
-    static let fixtureBundleID = "local.snaprill.research.capture-fixture"
+    static let probeBundleID = "local.vistel.research.capture"
+    static let fixtureBundleID = "local.vistel.research.capture-fixture"
 
     static func main() {
         do { try dispatch(Array(CommandLine.arguments.dropFirst())) } catch let failure

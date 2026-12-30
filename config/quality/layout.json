@@ -2,8 +2,8 @@
   "schema_version": 1,
   "modules": [
     {
-      "name": "ScreenPinApp",
-      "root": "App/ScreenPin",
+      "name": "VistelApp",
+      "root": "App/Vistel",
       "allowed_imports": [
         "Foundation",
         "AppKit",
@@ -12,16 +12,16 @@
         "CoreGraphics",
         "UniformTypeIdentifiers",
         "OSLog",
-        "ScreenPinCore",
-        "ScreenPinApplication",
-        "ScreenPinImaging",
-        "ScreenPinMacPlatform"
+        "VistelCore",
+        "VistelApplication",
+        "VistelImaging",
+        "VistelMacPlatform"
       ],
       "directories": [
         {
           "path": "Composition",
           "files": {
-            "ScreenPinApp.swift": "唯一应用入口",
+            "VistelApp.swift": "唯一应用入口",
             "AppDelegate.swift": "系统应用回调",
             "CompositionRoot.swift": "构造并注入依赖",
             "AppEnvironment.swift": "限定应用级依赖的不可变容器"
@@ -157,14 +157,14 @@
             "InlineHintView.swift": "视图内限时提示",
             "ColorWell.swift": "颜色参数控件",
             "ShortcutRecorder.swift": "局部快捷键录入",
-            "DesignTheme.swift": "屏笺视觉参数、毛玻璃背景和本地图标"
+            "DesignTheme.swift": "Vistel 视觉参数、毛玻璃背景和本地图标"
           }
         }
       ]
     },
     {
-      "name": "ScreenPinCore",
-      "root": "Packages/ScreenPinKit/Sources/ScreenPinCore",
+      "name": "VistelCore",
+      "root": "Packages/VistelKit/Sources/VistelCore",
       "allowed_imports": [
         "Foundation"
       ],
@@ -172,7 +172,7 @@
         {
           "path": ".",
           "files": {
-            "ScreenPinError.swift": "跨模块错误值",
+            "VistelError.swift": "跨模块错误值",
             "Limits.swift": "资源限制值及验证"
           }
         },
@@ -240,11 +240,11 @@
       ]
     },
     {
-      "name": "ScreenPinApplication",
-      "root": "Packages/ScreenPinKit/Sources/ScreenPinApplication",
+      "name": "VistelApplication",
+      "root": "Packages/VistelKit/Sources/VistelApplication",
       "allowed_imports": [
         "Foundation",
-        "ScreenPinCore"
+        "VistelCore"
       ],
       "directories": [
         {
@@ -296,12 +296,12 @@
       ]
     },
     {
-      "name": "ScreenPinImaging",
-      "root": "Packages/ScreenPinKit/Sources/ScreenPinImaging",
+      "name": "VistelImaging",
+      "root": "Packages/VistelKit/Sources/VistelImaging",
       "allowed_imports": [
         "Foundation",
-        "ScreenPinCore",
-        "ScreenPinApplication",
+        "VistelCore",
+        "VistelApplication",
         "Accelerate",
         "CoreGraphics",
         "CoreText",
@@ -353,13 +353,13 @@
       ]
     },
     {
-      "name": "ScreenPinMacPlatform",
-      "root": "Packages/ScreenPinKit/Sources/ScreenPinMacPlatform",
+      "name": "VistelMacPlatform",
+      "root": "Packages/VistelKit/Sources/VistelMacPlatform",
       "allowed_imports": [
         "Foundation",
-        "ScreenPinCore",
-        "ScreenPinApplication",
-        "ScreenPinImaging",
+        "VistelCore",
+        "VistelApplication",
+        "VistelImaging",
         "AppKit",
         "ScreenCaptureKit",
         "VisionKit",
@@ -445,12 +445,12 @@
     }
   ],
   "test_roots": {
-    "App/Tests/ScreenPinAppTests": "ScreenPinApp",
-    "App/Tests/ScreenPinUITests": "ScreenPinApp",
-    "Packages/ScreenPinKit/Tests/ScreenPinCoreTests": "ScreenPinCore",
-    "Packages/ScreenPinKit/Tests/ScreenPinApplicationTests": "ScreenPinApplication",
-    "Packages/ScreenPinKit/Tests/ScreenPinImagingTests": "ScreenPinImaging",
-    "Packages/ScreenPinKit/Tests/ScreenPinMacPlatformTests": "ScreenPinMacPlatform"
+    "App/Tests/VistelAppTests": "VistelApp",
+    "App/Tests/VistelUITests": "VistelApp",
+    "Packages/VistelKit/Tests/VistelCoreTests": "VistelCore",
+    "Packages/VistelKit/Tests/VistelApplicationTests": "VistelApplication",
+    "Packages/VistelKit/Tests/VistelImagingTests": "VistelImaging",
+    "Packages/VistelKit/Tests/VistelMacPlatformTests": "VistelMacPlatform"
   },
   "research_roots": [
     "research/probes/AppleSDKProbe.swift",
@@ -511,7 +511,7 @@
     "build",
     "dist",
     "DerivedData",
-    "Packages/ScreenPinKit/.build",
+    "Packages/VistelKit/.build",
     ".multi-model-dev",
     "private"
   ],

@@ -5,7 +5,7 @@ from .schema import validate_schema
 from ..swift.audit import collect_audits
 
 # Exact repository-root artifact paths, never directory names at arbitrary depth.
-DEFAULT_ARTIFACTS = [".git", "local-results", "build", "dist", "DerivedData", "Packages/ScreenPinKit/.build", ".multi-model-dev", "private"]
+DEFAULT_ARTIFACTS = [".git", "local-results", "build", "dist", "DerivedData", "Packages/VistelKit/.build", ".multi-model-dev", "private"]
 OTHER_LANGUAGES = {".m", ".mm", ".c", ".cc", ".cpp", ".h", ".metal"}
 
 
@@ -42,7 +42,7 @@ def check_membership(root, paths, layout):
         if module and not is_test:
             production += 1
             if rel.relative_to(module["root"]) not in known_paths(module):errors.append(str(rel) + ": unregistered production file")
-        elif not module and rel != Path("Packages/ScreenPinKit/Package.swift"):
+        elif not module and rel != Path("Packages/VistelKit/Package.swift"):
             for folder, files in layout["tool_files"].items():
                 if rel.is_relative_to(folder) and str(rel.relative_to(folder)) not in files:errors.append(str(rel) + ": unregistered tool source")
             if not any(rel.is_relative_to(Path(x)) for x in list(layout["research_roots"]) + list(layout["tool_roots"])):errors.append(str(rel) + ": Swift file outside declared roots")

@@ -1,9 +1,7 @@
 import AppKit
 
 @MainActor final class CaptureFixture: NSObject {
-    static let changePhase = Notification.Name(
-        "local.snaprill.research.capture-fixture.change-phase"
-    )
+    static let changePhase = Notification.Name("local.vistel.research.capture-fixture.change-phase")
 
     private let window: NSPanel
     private let pattern: FixturePatternView

@@ -22,7 +22,7 @@ struct LiveTextEvidenceFixture {
             ),
         ]
         for index in 1...((height - 40) / stride) {
-            let text = String(format: "Record %04d  Snaprill proof", index)
+            let text = String(format: "Record %04d  Vistel proof", index)
             let line = CTLineCreateWithAttributedString(
                 NSAttributedString(string: text, attributes: attributes)
             )

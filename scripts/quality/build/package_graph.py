@@ -17,7 +17,7 @@ def validate_package(root, layout, data):
     errors = []
     if data.get("dependencies") or data.get("swiftLanguageVersions") != ["6"]:
         errors.append("Package must have no external dependencies and use Swift 6")
-    modules = {m["name"]: m for m in layout["modules"] if m["name"] != "ScreenPinApp"}
+    modules = {m["name"]: m for m in layout["modules"] if m["name"] != "VistelApp"}
     products = data.get("products", [])
     expected_products = {name: [name] for name in modules}
     if len(products) != len(modules) or {p.get("name"): p.get("targets") for p in products} != expected_products or any("library" not in p.get("type", {}) for p in products):
@@ -33,7 +33,7 @@ def validate_package(root, layout, data):
             owner = next((m for m in modules if name == m + "Tests"), None)
             if not owner:errors.append("Unregistered package target " + name);continue
             expected = {owner}
-            relative = "Packages/ScreenPinKit/Tests/" + name
+            relative = "Packages/VistelKit/Tests/" + name
         if target.get("type") != ("regular" if module else "test"):
             errors.append("Incorrect package target kind: " + name)
         if target.get("pluginUsages"):
@@ -42,7 +42,7 @@ def validate_package(root, layout, data):
         if module and actual_dependencies != expected:errors.append("Package dependencies differ from catalog: " + name)
         if not module and (not expected <= actual_dependencies or actual_dependencies - expected - (set(modules[owner]["allowed_imports"]) & set(modules))):errors.append("Test dependencies differ from catalog: " + name)
         default = ("Tests/" if target.get("type") == "test" else "Sources/") + name
-        actual = root / "Packages/ScreenPinKit" / target.get("path", default)
+        actual = root / "Packages/VistelKit" / target.get("path", default)
         if actual.resolve() != (root / relative).resolve():errors.append("Package path differs from catalog: " + name)
         if target.get("exclude"):errors.append("Target source exclusions require a reviewed policy change: " + name)
         sources = target.get("sources")
@@ -63,7 +63,7 @@ def validate_package(root, layout, data):
 
 
 def check_package(root, layout):
-    path = root / "Packages/ScreenPinKit/Package.swift"
+    path = root / "Packages/VistelKit/Package.swift"
     if not path.exists():return []
     # The project manifest is code: reviewed local input only. No dependency resolution/build occurs here.
     result = subprocess.run(["xcrun", "swift", "package", "--package-path", str(path.parent), "dump-package"],
