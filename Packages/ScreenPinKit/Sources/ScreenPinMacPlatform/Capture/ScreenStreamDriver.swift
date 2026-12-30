@@ -27,9 +27,7 @@ struct ScreenSample: Sendable {
 @MainActor final class ScreenStreamDriver: StreamDriver {
     private let capture: ScreenCaptureService
     private let queue = DispatchQueue(label: "local.snaprill.stream")
-    private var stream: SCStream?
-    private var output: ScreenStreamOutput?
-    private var stopFailed = false
+    private let lifetime = ScreenStreamLifetime()
     // A stream source belongs to one selection. Retain its original window across pause/resume.
     private var observed: ForegroundTargetValidator.Row?
 
@@ -38,7 +36,7 @@ struct ScreenSample: Sendable {
     func start(_ region: CaptureRegion, sink: AsyncStream<ScreenSample>.Continuation)
         async throws(ScreenPinError)
     {
-        guard stream == nil, !stopFailed else { throw failure() }
+        guard lifetime.canStart else { throw failure() }
         if observed == nil { observed = ForegroundTargetValidator.captureWindow(for: region) }
         let (filter, config) = try await capture.streamPlan(region)
         try validate(region)
@@ -47,12 +45,15 @@ struct ScreenSample: Sendable {
         config.pixelFormat = kCVPixelFormatType_32BGRA
         let output = ScreenStreamOutput(sink: sink)
         let stream = SCStream(filter: filter, configuration: config, delegate: output)
-        self.output = output
-        self.stream = stream
-        do {
-            try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
-            try await stream.startCapture()
-        } catch { throw failure() }
+        let connection = ScreenStreamLifetime.Connection(
+            attach: { [queue] in
+                try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
+            },
+            start: { try await stream.startCapture() },
+            stop: { try await stream.stopCapture() },
+            detach: { try stream.removeStreamOutput(output, type: .screen) }
+        )
+        do { try await lifetime.start(connection) } catch { throw failure() }
     }
 
     func validate(_ region: CaptureRegion) throws(ScreenPinError) {
@@ -70,17 +71,59 @@ struct ScreenSample: Sendable {
     }
 
     func stop() async {
-        guard let stream, let output else { return }
-        do { try await stream.stopCapture() } catch { stopFailed = true }
-        do { try stream.removeStreamOutput(output, type: .screen) } catch { stopFailed = true }
+        await lifetime.stop()
         await withCheckedContinuation { continuation in queue.async { continuation.resume() } }
-        self.stream = nil
-        self.output = nil
     }
 
     private func failure() -> ScreenPinError {
         let code: ErrorCode = CGPreflightScreenCaptureAccess() ? .captureFailed : .permissionDenied
         return ScreenPinError(code, operation: "streamCapture", retryable: true)
+    }
+}
+
+/// StreamEpoch waits for opening to settle before shutdown. Only a successful
+/// start needs a stop, and an uncertain stop must block another live stream.
+@MainActor final class ScreenStreamLifetime {
+    struct Connection {
+        let attach: @MainActor () throws -> Void
+        let start: @MainActor () async throws -> Void
+        let stop: @MainActor () async throws -> Void
+        let detach: @MainActor () throws -> Void
+    }
+
+    private enum State {
+        case idle, opening
+        case running(Connection)
+        case stopping, failed
+    }
+
+    private var state = State.idle
+    var canStart: Bool {
+        if case .idle = state { return true }
+        return false
+    }
+
+    func start(_ connection: Connection) async throws {
+        guard canStart else { throw ScreenPinError(.busy, operation: "streamStart") }
+        try Task.checkCancellation()
+        try connection.attach()
+        state = .opening
+        do {
+            try await connection.start()
+            state = .running(connection)
+        } catch {
+            state = .idle
+            try connection.detach()
+            throw error
+        }
+    }
+
+    func stop() async {
+        guard case .running(let connection) = state else { return }
+        state = .stopping
+        do { try await connection.stop() } catch { state = .failed }
+        do { try connection.detach() } catch { state = .failed }
+        if case .stopping = state { state = .idle }
     }
 }
 

@@ -94,6 +94,7 @@ import XCTest
     private let image: CGImage
     private let images: ImagePipeline
     private var sink: AsyncStream<FrameObservation>.Continuation?
+    var failFirstStart = false
     private(set) var resolutions = 0
     private(set) var epochs: [UInt64] = []
     private(set) var firstAvailable: ContinuousClock.Instant?
@@ -117,6 +118,9 @@ import XCTest
         let pair = AsyncStream<FrameObservation>.makeStream(bufferingPolicy: .bufferingNewest(1))
         sink = pair.continuation
         epochs.append(streamEpoch)
+        if failFirstStart && streamEpoch == 1 {
+            throw ScreenPinError(.captureFailed, operation: "testStart", retryable: true)
+        }
         let stamp = try FrameHeartbeat(
             request: request,
             sequence: streamEpoch,

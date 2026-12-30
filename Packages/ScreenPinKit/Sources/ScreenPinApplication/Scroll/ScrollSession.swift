@@ -59,10 +59,12 @@ public actor ScrollSession {
     private func startTimer() { timer.start { [weak self] in await self?.expire() } }
 
     private func expire() async {
-        guard transition == nil, timer.nanos >= ScrollTerminationPolicy.activeLimit else { return }
+        guard transition == nil, timer.isActive, timer.nanos >= ScrollTerminationPolicy.activeLimit
+        else { return }
         switch state {
-        case .running: await settle(.finish(.durationLimit))
-        case .preparing: await settle(.fail(ScreenPinError(.timeout, operation: "scrollPrepare")))
+        case .running, .paused: await settle(.finish(.durationLimit))
+        case .preparing, .awaitingTarget:
+            await settle(.fail(ScreenPinError(.timeout, operation: "scrollPrepare")))
         default: break
         }
     }
@@ -86,6 +88,7 @@ public actor ScrollSession {
     private func open(_ request: ScrollRequest) async throws(ScreenPinError) {
         guard transition == nil else { throw invalidState() }
         let epoch = try scheduler.beginEpoch()
+        startTimer()
         try await execute { [source, pipeline] () async throws(ScreenPinError) in
             let first = try await source.open(request, epoch: epoch)
             return try await pipeline.ingest(
@@ -130,14 +133,22 @@ public actor ScrollSession {
     private func execute(_ work: @escaping ScrollScheduler.Work) async throws(ScreenPinError) {
         let result = await ScrollScheduler.wait(try scheduler.start(work))
         guard scheduler.accept(result.job) else {
+            await transition?.value
+            if case .failed(let error, _) = state, error.code == .timeout { throw error }
             throw ScreenPinError(.cancelled, operation: "scrollJob")
         }
-        switch result.value {
+        try await apply(result.value)
+    }
+
+    private func apply(_ result: Result<ScrollScheduler.Update, ScreenPinError>)
+        async throws(ScreenPinError)
+    {
+        switch result {
         case .success(.stop(let reason)): await settle(.finish(reason))
         case .success(.ignored):
             guard case .running = state else {
                 let stale = ScreenPinError(.staleRevision, operation: "scrollOpen")
-                await handleFailure(stale)
+                await settle(stale.scrollIntent(in: state))
                 throw stale
             }
         case .success(.prepared):
@@ -145,26 +156,14 @@ public actor ScrollSession {
             publish(.awaitingTarget)
         case .success(.observed(let image, let effective, let reason)):
             mode = effective
-            startTimer()
             if let reason {
                 await settle(.pause(reason))
             } else {
                 publish(.running(progress(image)))
             }
         case .failure(let error):
-            await handleFailure(error)
+            await settle(error.scrollIntent(in: state))
             throw error
-        }
-    }
-
-    private func handleFailure(_ error: ScreenPinError) async {
-        if error.code == .corruptData || error.code == .invalidInput {
-            await settle(.fail(error))
-            return
-        }
-        switch state {
-        case .running, .paused: await settle(.pause(error.pauseReason))
-        default: await settle(error.code == .cancelled ? .cancel : .fail(error))
         }
     }
 
@@ -228,6 +227,8 @@ public actor ScrollSession {
     }
 
     private func complete(_ intent: ScrollScheduler.Intent, token: SessionToken) async {
+        // The previous epoch is closed. Keep the reference and wait for the user's retry.
+        if case .retryOpening = intent { return }
         let image = await pipeline.current
         if case .pause(let reason) = intent, let image {
             publish(.paused(progress: progress(image), reason: reason))
@@ -254,7 +255,7 @@ public actor ScrollSession {
         case .fail(let error):
             if image == nil { await pipeline.end() }
             publish(.failed(error: error, partial: image))
-        case .cancel, .pause:
+        case .cancel, .pause, .retryOpening:
             await pipeline.end()
             publish(.cancelled)
         }
@@ -273,17 +274,5 @@ public actor ScrollSession {
 
     private func invalidState() -> ScreenPinError {
         ScreenPinError(.busy, operation: "scrollState")
-    }
-}
-
-extension ScreenPinError {
-    fileprivate var pauseReason: ScrollPauseReason {
-        switch code {
-        case .permissionDenied: .permissionLost
-        case .targetLost, .displayChanged: .targetChanged
-        case .layoutChanged: .layoutChanged
-        case .noOverlap, .ambiguousAlignment: .ambiguousAlignment
-        default: .streamInterrupted
-        }
     }
 }

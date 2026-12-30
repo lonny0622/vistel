@@ -79,12 +79,6 @@ import Testing
     #expect(policy.distance(for: region) == 0.7)
 }
 
-final class TestMonotonicClock: ScrollClock {
-    private let offset = Progress(totalUnitCount: 1_000_000_000_000)
-    func nowNanos() -> UInt64 { UInt64(offset.completedUnitCount) }
-    func set(_ value: Int64) { offset.completedUnitCount = value }
-}
-
 @Test func scrollTerminationPauseDoesNotConsumeActiveDuration() {
     let clock = TestMonotonicClock()
     var timer = ScrollElapsedTime(clock: clock)
@@ -97,4 +91,34 @@ final class TestMonotonicClock: ScrollClock {
     clock.set(520_000_000_000)
     #expect(timer.nanos == ScrollTerminationPolicy.activeLimit)
     timer.pause()
+}
+
+@Test func scrollStallAfterMotionFallsBackWithoutClaimingBottom() {
+    var policy = ScrollTerminationPolicy()
+    for start: UInt64 in [0, 2_000_000_000] {
+        _ = policy.record(shift: 15, height: 100, delivery: start, status: .belowMaximum)
+        for delta: UInt64 in [1, 700_000_000, 1_500_000_000] {
+            #expect(
+                policy.record(shift: 0, height: 100, delivery: start + delta, status: .belowMaximum)
+                    == .proceed
+            )
+        }
+    }
+    #expect(
+        policy.record(shift: 0, height: 100, delivery: 3_500_000_001, status: .belowMaximum)
+            == .manual
+    )
+}
+
+@Test func scrollStallWithConflictingPositionsStopsAutomaticInput() {
+    var policy = ScrollTerminationPolicy()
+    _ = policy.record(shift: 8, height: 100, delivery: 0, status: .unknown)
+    #expect(policy.record(shift: 0, height: 100, delivery: 1, status: .maximum) == .proceed)
+    #expect(
+        policy.record(shift: 0, height: 100, delivery: 800_000_001, status: .belowMaximum)
+            == .proceed
+    )
+    #expect(
+        policy.record(shift: 0, height: 100, delivery: 1_600_000_001, status: .unknown) == .manual
+    )
 }

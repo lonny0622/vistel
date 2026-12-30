@@ -11,7 +11,7 @@ struct ScrollFixture {
     let session: ScrollSession
     var token: SessionToken { request.token }
 
-    init() throws {
+    init(clock: any ScrollClock = MonotonicScrollClock()) throws {
         let raster = try DocumentTestRaster()
         let space = CaptureSpace(
             displayID: DisplayID(rawValue: 1),
@@ -35,7 +35,8 @@ struct ScrollFixture {
                 raster: raster,
                 documents: documents,
                 makeEngine: { engine }
-            )
+            ),
+            clock: clock
         )
     }
 
@@ -63,7 +64,20 @@ actor ScrollTestInput: ScrollCapturePort {
     init(raster: DocumentTestRaster) { self.raster = raster }
     func deny() { denied = true }
 
-    func prepare(_ request: ScrollRequest) throws(ScreenPinError) {
+    var prepareGate: AsyncStream<Void>?
+    var openGate: AsyncStream<Void>?
+    var openFailure: ScreenPinError?
+    private(set) var preparing = false
+
+    func blockPreparation(on gate: AsyncStream<Void>) { prepareGate = gate }
+    func blockOpening(on gate: AsyncStream<Void>) { openGate = gate }
+    func failNextOpen(_ error: ScreenPinError) { openFailure = error }
+
+    func prepare(_ request: ScrollRequest) async throws(ScreenPinError) {
+        if let prepareGate {
+            preparing = true
+            for await _ in prepareGate { break }
+        }
         if denied { throw ScreenPinError(.permissionDenied, operation: "prepare") }
     }
 
@@ -85,6 +99,14 @@ actor ScrollTestInput: ScrollCapturePort {
         frame: CapturedFrame, mode: ScrollMode
     ) {
         opened.append(epoch)
+        if let openFailure {
+            self.openFailure = nil
+            throw openFailure
+        }
+        if let openGate {
+            for await _ in openGate { break }
+            if Task.isCancelled { throw ScreenPinError(.cancelled, operation: "testOpen") }
+        }
         return (try await frame(request, epoch: epoch), request.mode)
     }
     func stop(_ token: SessionToken, epoch: UInt64) { stopped.append(epoch) }
@@ -98,6 +120,8 @@ actor ScrollTestEngine: StitchPort {
     private var revision: UInt64 = 0
     private var pending: StitchCandidate?
     private(set) var discarded: [CandidateID] = []
+    var measuredShift = 0
+    func reportShift(_ shift: Int) { measuredShift = shift }
     var measurementFailures = 0
     func simulateUnstableFrames(_ count: Int) { measurementFailures = count }
     private var rejectFinal = false

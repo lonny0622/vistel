@@ -9,6 +9,7 @@ struct ScrollTerminationPolicy {
 
     static let activeLimit: UInt64 = 120_000_000_000
     private var zeros = 0
+    private var stalledSince: UInt64?
     private var firstDelivery: UInt64?
     private var moved = false
     private var maximumCount = 0
@@ -28,6 +29,7 @@ struct ScrollTerminationPolicy {
         if shift > 0 {
             moved = true
             zeros = 0
+            stalledSince = nil
             maximumCount = 0
             unknownCount = 0
             firstDelivery = nil
@@ -35,18 +37,24 @@ struct ScrollTerminationPolicy {
             factor = min(0.5, max(0.05, factor * 0.35 / measured))
             return .proceed
         }
+        if zeros == 0 { stalledSince = delivery }
         zeros += 1
         maximumCount = status == .maximum ? maximumCount + 1 : 0
         if status != .unknown || unknownCount == 0 { firstDelivery = delivery }
         unknownCount = status == .unknown ? unknownCount + 1 : 0
         if !moved && zeros >= 2 { return .manual }
         if maximumCount >= 3 { return .finish(.confirmedBottom) }
-        if moved, unknownCount >= 3, let firstDelivery, delivery >= firstDelivery,
-            delivery - firstDelivery >= 1_500_000_000
-        {
+        if moved, unknownCount >= 3, sustained(from: firstDelivery, until: delivery) {
             return .finish(.probableBottom)
         }
+        // Conflicting positions or a stuck AX scrollbar cannot prove bottom.
+        if zeros >= 3, sustained(from: stalledSince, until: delivery) { return .manual }
         return .proceed
+    }
+
+    private func sustained(from start: UInt64?, until now: UInt64) -> Bool {
+        guard let start, now >= start else { return false }
+        return now - start >= 1_500_000_000
     }
 }
 

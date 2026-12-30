@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-29 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-30 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -216,7 +216,7 @@ func end() async
 @MainActor func exitOCR(_ key: OCRSessionKey)
 ```
 
-每个 ScrollSession 独占一套 ScrollResources，含 ScrollCapturePort、RasterPort、DocumentStore 与独立 StitchPort 工厂。ScrollClock.nowNanos() 提供单调时间。ScrollCapturePort.prepare(_:) 只检查请求，open(_:epoch:) 返回首帧及实际模式，交出一份 session 租约。调用者用完释放。stop(_:epoch:) 只停止对应批次，end(_:) 终结该会话输入。引擎持有独立租约，终结时即使 session owner 已释放，仍可交付普通文档或预览失败时的 partial。失败后调用 cancelScroll 仅释放结果，不改变终态。
+每个 ScrollSession 独占一套 ScrollResources，含 ScrollCapturePort、RasterPort、DocumentStore 与独立 StitchPort 工厂。ScrollClock.nowNanos() 提供单调时间，sleep(untilNanos:) 使用同一时基的绝对截止时刻，可取消。ScrollCapturePort.prepare(_:) 只检查请求，open(_:epoch:) 返回首帧及实际模式，交出一份 session 租约。调用者用完释放。stop(_:epoch:) 只停止对应批次，end(_:) 终结该会话输入。首次打开遇到可重试的采集失败只停止当前批次，等待用户重新确认。引擎持有独立租约，终结时即使 session owner 已释放，仍可交付普通文档或预览失败时的 partial。失败后调用 cancelScroll 仅释放结果，不改变终态。
 
 startScroll 只准备并进入 awaitingTarget；用户激活目标后由非激活控制条调用 confirmScrollTarget，验证成功且取得首帧才 running。resumeScroll 仅从 paused 恢复。
 
@@ -334,7 +334,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 | 文档数量 | 同时最多 20 张；受总像素预算更早限制时拒绝新图并保留旧图 |
 | Undo/Redo | 每文档合计最多 100 个已提交命令；总标注最多 2,000 个 |
 | 长截图帧与任务 | 采样目标 8 fps；原始待处理帧最多 1 个，动画缩略帧最多 4 张且每张 ≤ 512 px 长边；同时最多一个滚动会话 |
-| 长截图持续时间 | 累计 preparing/running/finalizing 活跃时间最多 120 s；paused/awaitingTarget 不计，单调时钟；到限完成已有结果 |
+| 长截图持续时间 | 单调时钟累计活跃时间 120 s，包含准备、确认后打开采集流、运行和最终成图。暂停或等候用户操作不计，到限完成已有结果 |
 | Preview | 长边 ≤ 2048 px，更新目标 5 Hz，最新覆盖，不形成无界队列 |
 | OCR | 单次分析输入 ≤ 12 Mpx，整图 VisionKit 另遵守实测平台尺寸限制；长图分块只保留一个在途识别输入，源图服从 raster 预算。底层请求最多一个运行，超时 UI 为 10 s |
 | 恢复区 | ≤ 1 GiB 编码数据；超限不丢弃已打开图，提示停止新增恢复项；保存设置/清单单文件 ≤ 16 MiB |
@@ -345,6 +345,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 明确滚动时钟的绝对截止时间与采集重试条件 | ScrollClock、ScrollSession |
 | 2026-12-29 | 补充 F1 默认值及退出确认偏好 | SettingsV1 |
 | 2026-12-29 | 明确画布底图保留裁剪后的像素尺寸 | ImagePipeline.canvasBackground |
 | 2026-12-26 | 补充手动启用的 Chrome 驱动与锚点语义 | ScrollTarget |

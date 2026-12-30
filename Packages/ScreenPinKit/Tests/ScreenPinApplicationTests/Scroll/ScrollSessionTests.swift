@@ -167,7 +167,7 @@ import Testing
     #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
 }
 
-private func waitForScroll(_ predicate: () async -> Bool) async throws {
+func waitForScroll(_ predicate: () async -> Bool) async throws {
     let end = ContinuousClock.now + .seconds(3)
     while ContinuousClock.now < end {
         if await predicate() { return }

@@ -3,6 +3,7 @@ import ScreenPinCore
 /// Mutated only by ScrollSession. An interrupted job cannot take a later job's slot.
 struct ScrollScheduler {
     enum Intent: Sendable {
+        case retryOpening
         case pause(ScrollPauseReason)
         case finish(StopReason)
         case cancel
@@ -87,6 +88,8 @@ struct ScrollElapsedTime {
 
     init(clock: any ScrollClock) { self.clock = clock }
 
+    var isActive: Bool { started != nil }
+
     var nanos: UInt64 {
         guard let started else { return elapsed }
         return elapsed + (max(clock.nowNanos(), started) - started)
@@ -94,11 +97,13 @@ struct ScrollElapsedTime {
 
     mutating func start(expired: @escaping @Sendable () async -> Void) {
         guard started == nil else { return }
-        started = clock.nowNanos()
+        let start = clock.nowNanos()
+        started = start
         let remaining =
             ScrollTerminationPolicy.activeLimit - min(elapsed, ScrollTerminationPolicy.activeLimit)
-        alarm = Task {
-            do { try await Task.sleep(nanoseconds: remaining) } catch { return }
+        let deadline = min(start, UInt64.max - remaining) + remaining
+        alarm = Task { [clock] in
+            do { try await clock.sleep(untilNanos: deadline) } catch { return }
             if !Task.isCancelled { await expired() }
         }
     }
@@ -141,6 +146,27 @@ struct ScrollProgressFeed {
             sink?.finish()
             sink = nil
             subscription = nil
+        }
+    }
+}
+
+extension ScreenPinError {
+    func scrollIntent(in state: ScrollState) -> ScrollScheduler.Intent {
+        if code == .corruptData || code == .invalidInput { return .fail(self) }
+        switch state {
+        case .awaitingTarget where code == .captureFailed && retryable: return .retryOpening
+        case .running, .paused: return .pause(pauseReason)
+        default: return code == .cancelled ? .cancel : .fail(self)
+        }
+    }
+
+    private var pauseReason: ScrollPauseReason {
+        switch code {
+        case .permissionDenied: .permissionLost
+        case .targetLost, .displayChanged: .targetChanged
+        case .layoutChanged: .layoutChanged
+        case .noOverlap, .ambiguousAlignment: .ambiguousAlignment
+        default: .streamInterrupted
         }
     }
 }

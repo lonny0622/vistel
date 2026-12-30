@@ -9,7 +9,11 @@ extension ScrollTestEngine: ScrollMeasuring {
             measurementFailures -= 1
             throw ScreenPinError(.layoutChanged, operation: "scrollMeasure")
         }
-        return try StitchAlignment(shiftY: 0, overlap: frame.image.size.height, confidence: 1)
+        return try StitchAlignment(
+            shiftY: measuredShift,
+            overlap: frame.image.size.height - measuredShift,
+            confidence: 1
+        )
     }
 }
 
@@ -23,6 +27,7 @@ extension ScrollTestEngine: ScrollMeasuring {
     var released = false
     var stopped = false
     var hasTarget = true
+    var scrollPosition: ScrollPosition = .unknown
 
     init(_ fixture: ScrollFixture) { self.fixture = fixture }
 
@@ -67,7 +72,7 @@ extension ScrollTestEngine: ScrollMeasuring {
         -> ScrollPosition
     {
         guard !loseFocus else { throw ScreenPinError(.targetLost, operation: "fixtureFocus") }
-        return .unknown
+        return scrollPosition
     }
 
     func scrollOnce(target: ScrollTarget, distance: Double, token: SessionToken)
@@ -227,5 +232,34 @@ extension ScrollTestEngine: ScrollMeasuring {
         return
     }
     await session.cancelScroll(fixture.token)
+    #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
+}
+
+@MainActor @Test func scrollLiveStuckScrollbarKeepsImageAndStopsDeliveries() async throws {
+    let fixture = try ScrollFixture()
+    let ports = LivePorts(fixture)
+    ports.scrollPosition = .belowMaximum
+    let session = ports.session()
+    try await session.startScroll(fixture.request)
+    try await session.confirmScrollTarget(fixture.token)
+    let size = try PixelSize(width: 2, height: 3)
+    await fixture.engine.setOutcome(.committed(revision: 2, size: size))
+    await fixture.engine.reportShift(1)
+    try await session.step(fixture.token)
+    await fixture.engine.reportShift(0)
+    await fixture.engine.setOutcome(.duplicate)
+    for _ in 0..<10 where !ports.released { try await session.step(fixture.token) }
+    guard case .running(let progress) = await session.state else {
+        Issue.record("A stuck scrollbar must not finalize the capture")
+        return
+    }
+    #expect(progress.mode == .manual && progress.image.revision == 2)
+    #expect(ports.released && !ports.stopped)
+    let count = ports.deliveries
+    try await session.step(fixture.token)
+    #expect(ports.deliveries == count)
+    let handle = try await session.finishScroll(fixture.token)
+    #expect(try await fixture.documents.snapshot(handle.documentID).crop == PixelRect(size: size))
+    await fixture.documents.closeView(handle.initialView)
     #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
 }

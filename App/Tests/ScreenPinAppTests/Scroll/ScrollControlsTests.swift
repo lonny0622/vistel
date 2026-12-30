@@ -122,6 +122,30 @@ final class ScrollControlsTests: XCTestCase {
         XCTAssertTrue(pin.isVisible)
     }
 
+    @MainActor func testFailedStreamStartKeepsPanelForExplicitRetry() async throws {
+        let trial = try ScrollPanelFixture()
+        trial.ports.failFirstStart = true
+        let task = Task { try await trial.controller.run(reference: trial.reference) }
+        defer { task.cancel() }
+        let panel = try await trial.panel()
+        panel.primary.performClick(nil)
+        try await trial.wait { panel.detail.contains("录屏权限") && trial.ports.stops == [1] }
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertEqual(panel.primary.title, "继续")
+        XCTAssertFalse(panel.finish.isEnabled)
+        XCTAssertEqual(trial.ports.epochs, [1])
+        panel.primary.performClick(nil)
+        try await trial.wait { panel.progressLabel == "已拼 24 px" }
+        panel.finish.performClick(nil)
+        try await trial.wait {
+            trial.registry.windows(ownedBy: .session(trial.request.token.id)).isEmpty
+        }
+        let handle = try await task.value
+        XCTAssertEqual(trial.ports.epochs, [1, 2])
+        XCTAssertEqual(trial.ports.stops, [1, 2])
+        await trial.documents.closeView(handle.initialView)
+    }
+
     @MainActor func testManualFlowPreviewsPausesResumesAndCreatesDocument() async throws {
         let trial = try ScrollPanelFixture()
         let task = Task { try await trial.controller.run(reference: trial.reference) }
