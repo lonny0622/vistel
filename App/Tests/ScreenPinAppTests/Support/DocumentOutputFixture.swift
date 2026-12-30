@@ -127,6 +127,9 @@ actor PausingCheckoutRaster: RasterPort {
         -> ByteReservation
     { try await images.reserveBytes(count, owner: owner) }
 
+    func openDocument(_ id: DocumentID, source: LeaseID) async throws(ScreenPinError) -> RasterLease
+    { try await images.openDocument(id, source: source) }
+
     func retain(_ leaseID: LeaseID, owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease {
         if rejectPreview, case .view = owner {
             rejectPreview = false

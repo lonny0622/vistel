@@ -8,4 +8,7 @@ SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT = NO
 
 SDKROOT = macosx
 ENABLE_HARDENED_RUNTIME = YES
+
+// Local Release validation only. A distribution build needs its approved identifier.
+SNAPRILL_RELEASE_BUNDLE_ID = local.snaprill.screenpin.preview
 ALWAYS_SEARCH_USER_PATHS = NO

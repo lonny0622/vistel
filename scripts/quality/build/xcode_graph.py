@@ -2,6 +2,7 @@
 import json
 import subprocess
 from pathlib import Path
+from .release import check_identity
 
 EXPECTED_SETTINGS = {"SWIFT_VERSION": "6.0", "SWIFT_STRICT_CONCURRENCY": "complete",
                      "SWIFT_TREAT_WARNINGS_AS_ERRORS": "YES", "SWIFT_DEFAULT_ACTOR_ISOLATION": "nonisolated",
@@ -74,6 +75,7 @@ def check_effective_settings(root):
             if result.returncode:errors.append("Cannot inspect effective build settings: " + name);continue
             entries = [t for t in json.loads(result.stdout) if t.get("target") == name]
             if len(entries) != 1:errors.append("Missing effective target settings: " + name);continue
+            errors.extend(check_identity(entries[0]["buildSettings"], configuration, name))
             for key, value in EXPECTED_SETTINGS.items():
                 if entries[0]["buildSettings"].get(key) != value:errors.append(configuration + "/" + name + ": incorrect " + key)
     return errors

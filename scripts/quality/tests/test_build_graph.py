@@ -1,6 +1,7 @@
 """Verify real graph validators and that an implementation gate cannot omit build/tests."""
 import copy
 import json
+import plistlib
 import subprocess
 import tempfile
 import unittest
@@ -8,6 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from quality.build.package_graph import validate_package
+from quality.build.release import check_identity, inspect_product
+from check_release import validate_distribution
 from quality.build.xcode_graph import validate_pbx, check_effective_settings
 from quality.build.production import REQUIRED, run_implementation_gate
 
@@ -96,6 +99,80 @@ class BuildGraphTests(unittest.TestCase):
         build_root = self.root.resolve() / "local-results/DerivedData/Build"
         self.assertIn(f"SYMROOT={build_root / 'Products'}", calls[1])
         self.assertIn(f"OBJROOT={build_root / 'Intermediates.noindex'}", calls[1])
+
+    def test_gate_checks_both_products_before_host_tests(self):
+        self.seed_gate()
+        def runner(command, **kwargs):
+            return subprocess.CompletedProcess(command, 0, "", "")
+        with patch("quality.build.production.check_effective_settings", return_value=[]), patch(
+                "quality.build.production.inspect_product", return_value=([], {})) as inspected:
+            errors, evidence = run_implementation_gate(self.root, self.layout, runner)
+        self.assertEqual(errors, [])
+        self.assertEqual([call.args[1] for call in inspected.call_args_list], ["Debug", "Release"])
+        self.assertEqual([item["command"][-1] for item in evidence[1:]],
+                         ["build-for-testing", "build", "test-without-building"])
+        self.assertIn("Release", evidence[2]["command"])
+
+    def test_release_cannot_use_debug_identity_or_diagnostics(self):
+        settings = {"PRODUCT_BUNDLE_IDENTIFIER": "local.snaprill.screenpin.preview",
+                    "ENABLE_HARDENED_RUNTIME": "YES"}
+        self.assertEqual(check_identity(settings, "Release", "ScreenPinApp"), [])
+        for key, value in [("PRODUCT_BUNDLE_IDENTIFIER", "local.snaprill.screenpin.development"),
+                           ("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "OTHER SNAPRILL_DEVELOPMENT"),
+                           ("ENABLE_HARDENED_RUNTIME", "NO"), ("ENABLE_TESTABILITY", "YES")]:
+            with self.subTest(key=key):
+                self.assertTrue(check_identity({**settings, key: value}, "Release", "ScreenPinApp"))
+
+    def test_product_checks_compiled_flags_and_generated_plist(self):
+        bundle = self.root / "Snaprill.app"
+        folder = bundle / "Contents/MacOS"
+        folder.mkdir(parents=True)
+        binary = folder / "Snaprill"
+        plist = folder.parent / "Info.plist"
+        info = {"CFBundleIdentifier": "local.snaprill.screenpin.preview", "CFBundleExecutable": "Snaprill",
+                "CFBundlePackageType": "APPL", "LSUIElement": True, "LSMinimumSystemVersion": "14.4",
+                "CFBundleVersion": "1", "CFBundleShortVersionString": "0.1.0"}
+        self.assertTrue(inspect_product(bundle, "Release")[0])
+        plist.write_bytes(plistlib.dumps(info))
+        binary.write_bytes(b"clean")
+        self.assertEqual(inspect_product(bundle, "Release")[0], [])
+        for leak in (b"--check-screen-recording", b"--check-scroll-access", b"local.snaprill.screenpin.development"):
+            binary.write_bytes(leak)
+            self.assertTrue(inspect_product(bundle, "Release")[0])
+        binary.write_bytes(b"clean")
+        info["CFBundleIdentifier"] = "local.snaprill.screenpin.development"
+        plist.write_bytes(plistlib.dumps(info))
+        self.assertTrue(inspect_product(bundle, "Release")[0])
+        self.assertTrue(inspect_product(bundle, "Debug")[0])
+        (folder / "Snaprill.debug.dylib").write_bytes(b"--check-screen-recording --check-scroll-access")
+        self.assertEqual(inspect_product(bundle, "Debug")[0], [])
+
+    def test_distribution_rejects_local_identity_missing_ticket_or_wrong_team(self):
+        bundle = self.root / "Snaprill.app"
+        team = "TESTTEAM01"
+        identifier = "org.example.fixture"
+        details = ("Identifier=" + identifier + "\nTeamIdentifier=" + team
+                   + "\nAuthority=Developer ID Application: fixture\nCodeDirectory flags=0x10000(runtime)\nTimestamp=test")
+        calls = []
+        def run(command, **kwargs):
+            calls.append(command)
+            return subprocess.CompletedProcess(command, int("stapler" in command), "", details)
+        with patch("check_release.inspect_product", return_value=([], {})):
+            for local in ("local.snaprill.screenpin.development", "local.snaprill.screenpin.preview"):
+                self.assertTrue(validate_distribution(bundle, local, team, run)[0])
+            self.assertFalse(calls)
+            issues, _ = validate_distribution(bundle, identifier, "BADTEAM000", run)
+            self.assertIn("identity", issues[0])
+            issues, _ = validate_distribution(bundle, identifier, team, run)
+            self.assertIn("ticket", issues[0])
+            self.assertFalse(any("spctl" in call[0] for call in calls))
+            for deny in (True, False):
+                def assess(command, **kwargs):
+                    calls.append(command)
+                    return subprocess.CompletedProcess(command, int(deny and "--assess" in command), "", details)
+                issues, _ = validate_distribution(bundle, identifier, team, assess)
+                self.assertIn("--assess", calls[-1])
+                self.assertEqual(issues, ["Failed distribution check: assessment"] if deny else [])
 
     def test_conditional_build_settings_cannot_hide_release_drift(self):
         data = self.package()

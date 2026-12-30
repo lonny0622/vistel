@@ -1,4 +1,5 @@
 import CoreGraphics
+import Dispatch
 import Foundation
 import ScreenPinCore
 import ScreenPinImaging
@@ -10,8 +11,15 @@ public struct RecognizedLine: Sendable {
     public let carets: [CGFloat]
 }
 
+/// Vision performs synchronous work. Keep it off the cooperative executor while retaining task cancellation.
+@globalActor actor VisionWorker {
+    static let shared = VisionWorker()
+    private let queue = DispatchSerialQueue(label: "local.snaprill.vision", qos: .userInitiated)
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+}
+
 /// Original-pixel coordinates with a top-left origin. Reconcile clipped rows after assigning tile centers.
-enum TiledTextRecognizer {
+@VisionWorker enum TiledTextRecognizer {
     static func recognize(
         _ raster: RasterStorage,
         images: ImagePipeline,
@@ -56,7 +64,7 @@ enum TiledTextRecognizer {
         return await reviewMixed(image, groups: rows, images: images, owner: owner)
     }
 
-    private struct TileReader {
+    @VisionWorker private struct TileReader {
         let raster: RasterStorage
         let images: ImagePipeline
         let owner: LeaseOwner

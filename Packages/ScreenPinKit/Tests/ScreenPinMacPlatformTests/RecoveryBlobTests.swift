@@ -264,3 +264,24 @@ extension RecoveryFixture {
     await store.cancelRecovery(operation)
     await fixture.images.release(image.leaseID)
 }
+
+@Test func displayHintUsesLowercaseAndAcceptsOlderUppercase() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let value = try await fixture.pin()
+    let encoder = JSONEncoder()
+    var json = try #require(
+        JSONSerialization.jsonObject(with: encoder.encode(value)) as? [String: Any]
+    )
+    let id = UUID()
+    json["displayHint"] = id.uuidString
+    let restored = try JSONDecoder().decode(
+        PersistedPinV1.self,
+        from: JSONSerialization.data(withJSONObject: json)
+    )
+    #expect(restored.displayHint == id)
+    let saved = try #require(
+        JSONSerialization.jsonObject(with: encoder.encode(restored)) as? [String: Any]
+    )
+    #expect(saved["displayHint"] as? String == id.uuidString.lowercased())
+}

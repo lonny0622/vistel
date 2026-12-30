@@ -38,7 +38,7 @@ public actor DocumentStore {
 
         let id = DocumentID()
         let owner = LeaseOwner.document(id)
-        let source = try await raster.retain(image.leaseID, owner: owner)
+        let source = try await raster.openDocument(id, source: image.leaseID)
         guard !Task.isCancelled else {
             await raster.releaseAll(owner: owner)
             throw ScreenPinError(.cancelled, operation: "createDocument")
@@ -69,9 +69,9 @@ public actor DocumentStore {
         }
         pendingCreations += 1
         defer { pendingCreations -= 1 }
-        let source = try await raster.retain(image.leaseID, owner: .document(id))
+        let source = try await raster.openDocument(id, source: image.leaseID)
         guard !Task.isCancelled, records[id] == nil else {
-            await raster.release(source.leaseID)
+            await raster.releaseAll(owner: .document(id))
             throw ScreenPinError(.cancelled, operation: "restoreDocument")
         }
         let content = DocumentContent(
@@ -123,6 +123,11 @@ public actor DocumentStore {
         return try edit(.init(id: nil, expectedRevision: expectedRevision, change: change), id: id)
     }
 
+    /// Call only once the caller will no longer replay this action.
+    public func finishAction(_ action: ActionID, on id: DocumentID) {
+        records[id]?.history.finish(action)
+    }
+
     func receiptCount(for id: DocumentID) -> Int { records[id]?.history.receiptCount ?? 0 }
 
     public func apply(_ change: EditTransaction, to id: DocumentID) throws(ScreenPinError)
@@ -163,10 +168,10 @@ public actor DocumentStore {
         let current = try record(id, operation: "checkoutDocument")
         let kept: RasterLease
         do { kept = try await raster.retain(current.source.leaseID, owner: owner) } catch {
-            try checkCheckoutIsCurrent(id)
+            try checkCheckoutIsCurrent(id, source: current.source.leaseID)
             throw error
         }
-        do { try checkCheckoutIsCurrent(id) } catch {
+        do { try checkCheckoutIsCurrent(id, source: current.source.leaseID) } catch {
             await raster.release(kept.leaseID)
             throw error
         }
@@ -200,8 +205,8 @@ public actor DocumentStore {
         return record
     }
 
-    private func checkCheckoutIsCurrent(_ id: DocumentID) throws(ScreenPinError) {
-        guard !Task.isCancelled, records[id] != nil else {
+    private func checkCheckoutIsCurrent(_ id: DocumentID, source: LeaseID) throws(ScreenPinError) {
+        guard !Task.isCancelled, records[id]?.source.leaseID == source else {
             throw ScreenPinError(.cancelled, operation: "checkoutDocument")
         }
     }

@@ -57,6 +57,20 @@ public struct PersistedPinV1: Codable, Sendable, Equatable {
     public let isAlwaysOnTop: Bool
     public let displayHint: UUID?
 
+    private enum CodingKeys: String, CodingKey {
+        case pinID, document, windowFrame, viewport, isAlwaysOnTop, displayHint
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(pinID, forKey: .pinID)
+        try values.encode(document, forKey: .document)
+        try values.encode(windowFrame, forKey: .windowFrame)
+        try values.encode(viewport, forKey: .viewport)
+        try values.encode(isAlwaysOnTop, forKey: .isAlwaysOnTop)
+        try values.encodeIfPresent(displayHint?.uuidString.lowercased(), forKey: .displayHint)
+    }
+
     public init(state: PinState, document: PersistedDocumentV1) throws(ScreenPinError) {
         guard state.documentID == document.documentID else {
             throw ScreenPinError(.invalidInput, operation: "snapshotIdentity")

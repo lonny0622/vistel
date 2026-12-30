@@ -1,6 +1,8 @@
 import AppKit
+import ScreenPinCore
 
 @MainActor class EditorWindow: NSWindow {
+    var pinShortcut: Hotkey?
     var didClose: (() -> Void)?
     override var canBecomeKey: Bool { editorContent?.inline != nil || super.canBecomeKey }
     override var subtitle: String { didSet { editorContent?.inline?.notify(subtitle) } }
@@ -21,6 +23,14 @@ import AppKit
             editorContent?.inline == nil, editorContent?.canvas.router.mode == .ocr
         {
             if !event.isARepeat { commands?.ocr?.escape() }
+            return
+        }
+        if event.type == .keyDown, event.keyCode != 53, let pinShortcut, attachedSheet == nil,
+            !(firstResponder is NSText), editorContent?.toolbar.isEnabled(.pin) == true,
+            ShortcutRecorder.shortcut(code: UInt32(event.keyCode), flags: event.modifierFlags)
+                == pinShortcut
+        {
+            if !event.isARepeat { commands?.perform(.pin) }
             return
         }
         if editorContent?.inline?.handle(event, in: self) == true { return }

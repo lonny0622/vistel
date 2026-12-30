@@ -235,3 +235,43 @@ extension DocumentOutputTests {
         XCTAssertEqual(retained, 0)
     }
 }
+
+extension DocumentOutputTests {
+    @MainActor func testExportLimitRetainsRetriesAndResumesAfterAcknowledgement() async throws {
+        let fixture = try makeFixture()
+        let target = try await fixture.openDocument()
+        let receipt = try await fixture.output.copyImage(target.request)
+        let missing = DocumentID()
+        for _ in 1..<Limits.maxPendingReceipts {
+            let request = ImageExportRequest(
+                actionID: ActionID(),
+                documentID: missing,
+                expectedRevision: 1,
+                format: .png
+            )
+            do {
+                _ = try await fixture.output.copyImage(request)
+                XCTFail("Unexpected export")
+            } catch { XCTAssertEqual(error.code, .notFound) }
+        }
+        let next = ImageExportRequest(
+            actionID: ActionID(),
+            documentID: target.id,
+            expectedRevision: 1,
+            format: .png
+        )
+        do {
+            _ = try await fixture.output.copyImage(next)
+            XCTFail("Expected pending limit")
+        } catch { XCTAssertEqual(error.code, .resourceLimit) }
+        let duplicate = try await fixture.output.copyImage(target.request)
+        XCTAssertEqual(duplicate, receipt)
+        XCTAssertEqual(fixture.clipboard.writes, 1)
+        await fixture.output.finishAction(target.request.actionID)
+        _ = try await fixture.output.copyImage(next)
+        XCTAssertEqual(fixture.clipboard.writes, 2)
+        await fixture.output.cancelAndWait()
+        let count = await fixture.output.actionCount
+        XCTAssertEqual(count, 0)
+    }
+}

@@ -31,6 +31,7 @@ import ScreenPinMacPlatform
         self.output = output
     }
 
+    var preferences: () -> SettingsDraft = { SettingsDraft() }
     var pinsChanged: (() -> Void)?
 
     func restore(_ handle: DocumentHandle, pin: PersistedPinV1) async throws(ScreenPinError) {
@@ -139,6 +140,9 @@ import ScreenPinMacPlatform
             documents: documents,
             output: output
         )
+        let draft = preferences()
+        window.pinShortcut = draft.capture.pinHotkey
+        window.editorContent?.canvas.router.configure(draft.annotation)
         controller.startScroll = startScroll
         window.editorContent?.toolbar.setScrollAvailable(startScroll != nil)
         controller.ocr = OCRCoordinator(documents: documents, images: images)

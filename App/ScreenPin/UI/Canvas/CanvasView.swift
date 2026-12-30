@@ -113,6 +113,17 @@ import ScreenPinCore
     }
 
     override func scrollWheel(with event: NSEvent) {
+        if !event.hasPreciseScrollingDeltas, event.modifierFlags.contains(.option),
+            !event.modifierFlags.contains(.command), let scroll = enclosingScrollView
+        {
+            let clip = scroll.contentView
+            var bounds = clip.bounds
+            bounds.origin.y -= event.scrollingDeltaY * 36
+            bounds.origin.x -= event.scrollingDeltaX * 36
+            clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+            scroll.reflectScrolledClipView(clip)
+            return
+        }
         if event.hasPreciseScrollingDeltas && !event.modifierFlags.contains(.command) {
             super.scrollWheel(with: event)
             return

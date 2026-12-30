@@ -75,7 +75,9 @@ def validate_exceptions(root, data):
 
 def check_safety(root, audits, exceptions):
     errors, used = validate_exceptions(root, exceptions), set()
-    records = exceptions.get("exceptions", [])
+    if errors:
+        return errors
+    records = exceptions["exceptions"]
     for audit in audits:
         path = Path(audit["path"])
         relative = path.relative_to(root).as_posix()
@@ -88,13 +90,12 @@ def check_safety(root, audits, exceptions):
                 match = None
             if rule == "formatSuppression" and not re.fullmatch(r"\s*//\s*swift-format-ignore\s*", text):
                 match = None
-            if rule in {"formatSuppression", "lintSuppression"} and match:
-                previous = lines[line - 2] if line > 1 else ""
-                if match["id"] not in previous:match = None
-            if match and (match["id"] in text or rule in {"formatSuppression", "lintSuppression"}):
-                used.add(match["id"])
-            elif match and rule not in {"lintSuppression", "formatSuppression"}:
-                used.add(match["id"])
+            marker = text
+            if rule in {"formatSuppression", "lintSuppression"}:
+                marker = lines[line - 2] if 1 < line <= len(lines) else ""
+            identifier = match.get("id") if match else None
+            if isinstance(identifier, str) and re.search(r"//.*\b" + re.escape(identifier) + r"\b", marker):
+                used.add(identifier)
             else:
                 errors.append(f"{relative}:{line}: forbidden {rule}; exact registered exception required")
     for item in records:

@@ -68,9 +68,16 @@ struct ScrollFocus {
         guard let control, let bar = element(kAXVerticalScrollBarAttribute, of: control),
             let current = attribute(kAXValueAttribute, of: bar) as? Double,
             let minimum = attribute(kAXMinValueAttribute, of: bar) as? Double,
-            let maximum = attribute(kAXMaxValueAttribute, of: bar) as? Double, minimum.isFinite,
-            maximum.isFinite, maximum > minimum, (minimum...maximum).contains(current)
+            let maximum = attribute(kAXMaxValueAttribute, of: bar) as? Double
         else { return .unknown }
+        return position(current, minimum: minimum, maximum: maximum)
+    }
+
+    static func position(_ current: Double, minimum: Double, maximum: Double) -> ScrollPosition {
+        guard minimum.isFinite, maximum.isFinite, maximum > minimum,
+            (minimum...maximum).contains(current)
+        else { return .unknown }
+        // Preserve a genuine below-maximum position. Never infer the bottom from rounding alone.
         return current == maximum ? .maximum : .belowMaximum
     }
 

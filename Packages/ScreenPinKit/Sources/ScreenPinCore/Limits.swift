@@ -8,6 +8,7 @@ public enum Limits {
     public static let maxManifestBytes = 16 * 1_024 * 1_024
     public static let maxDocuments = 20
     public static let maxHistoryCommands = 100
+    public static let maxPendingReceipts = 512
     public static let maxAnnotations = 2_000
     public static let maxPreviewEdge = 2_048
     public static let maxOCRPixels = 12_000_000

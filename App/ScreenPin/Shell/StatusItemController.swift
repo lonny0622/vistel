@@ -3,7 +3,7 @@ import OSLog
 
 @MainActor final class StatusItemController: NSObject, NSMenuDelegate {
     private let lifecycle = Logger(
-        subsystem: "local.snaprill.screenpin.development",
+        subsystem: Bundle.main.bundleIdentifier ?? "Snaprill",
         category: "lifecycle"
     )
     private(set) var item: NSStatusItem?

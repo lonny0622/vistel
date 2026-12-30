@@ -9,10 +9,12 @@
 
 本主题细化[系统架构](20261210-system-design.md#modules)，规定代码放哪里、依赖谁、一个文件负责什么。采用“编译模块 → 业务能力 → 必要的职责分组”，避免仓库根部堆积 capture-manager、capture-service、capture-view 等平级文件夹，也避免所有模型或服务挤到全局 Models/Services 目录。
 
-精确文件清单、目标允许的 import、目录容量上限由 [layout.json](../../config/quality/layout.json) 维护；本篇第四章由 `python3 scripts/check_quality.py --write-generated` 生成。文件清单是实现时的职责地图，不是本轮已生成代码或要求先造空文件。只在实现某个职责时创建目录与文件；真实需要变化时同步修改清单和本主题，不用相近名字绕过登记。
+精确文件清单、目标允许的 import、目录容量上限由 [layout.json](../../config/quality/layout.json) 维护；本篇第四章由 `python3 scripts/check_quality.py --write-generated` 生成。生成清单中「【规划】」表示已登记职责但尚无对应源码文件。只在实现某个职责时创建目录与文件；真实需要变化时同步修改清单和本主题，不用相近名字绕过登记。
 
 <a id="root-layout"></a>
 ## 二、仓库根目录与命名
+
+[发行包检查](../../scripts/check_release.py)单独核验已签名和装订公证票据的本地应用。与双配置构建的区别见[实施与验证](../06-delivery/20261210-implementation-validation.md#gates)。
 
 ```text
 ScreenPin/
@@ -83,7 +85,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── ScreenPinApp.swift  # 唯一应用入口
 │   ├── AppDelegate.swift  # 系统应用回调
 │   ├── CompositionRoot.swift  # 构造并注入依赖
-│   └── AppEnvironment.swift  # 限定应用级依赖的不可变容器
+│   └── AppEnvironment.swift  # 【规划】限定应用级依赖的不可变容器
 ├── Shell/
 │   ├── StatusItemController.swift  # 菜单栏项生命周期
 │   ├── MainMenuBuilder.swift  # 菜单动作声明
@@ -112,9 +114,9 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   │   ├── EditorContentView.swift  # 工具栏与画布装配
 │   │   └── InlineEditor.swift  # 就地编辑的事件优先级与浮栏定位
 │   ├── Pin/
-│   │   ├── PinController.swift  # 贴图展示与用户动作
+│   │   ├── PinController.swift  # 【规划】贴图展示与用户动作
 │   │   ├── PinWindow.swift  # 置顶拖动及窗口外壳
-│   │   ├── PinContentView.swift  # 复用编辑画布
+│   │   ├── PinContentView.swift  # 【规划】复用编辑画布
 │   │   └── PinContextMenu.swift  # 贴图菜单
 │   ├── Scroll/
 │   │   ├── ScrollController.swift  # 滚动会话 UI 控制
@@ -130,14 +132,14 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── Settings/
 │   │   ├── SettingsController.swift  # 设置读取验证与提交
 │   │   ├── SettingsWindowController.swift  # 设置窗口归属
-│   │   ├── SettingsView.swift  # 设置分组入口
-│   │   ├── CaptureSettingsView.swift  # 截图参数
-│   │   ├── PinSettingsView.swift  # 恢复和贴图设置
-│   │   ├── PermissionsView.swift  # 权限状态和入口
-│   │   └── HotkeySettingsView.swift  # 快捷键设置
+│   │   ├── SettingsView.swift  # 【规划】设置分组入口
+│   │   ├── CaptureSettingsView.swift  # 【规划】截图参数
+│   │   ├── PinSettingsView.swift  # 【规划】恢复和贴图设置
+│   │   ├── PermissionsView.swift  # 【规划】权限状态和入口
+│   │   └── HotkeySettingsView.swift  # 【规划】快捷键设置
 │   └── Home/
 │       ├── MainPanelController.swift  # 主面板展示及入口
-│       └── MainPanelView.swift  # 三种截图和贴图入口
+│       └── MainPanelView.swift  # 【规划】三种截图和贴图入口
 └── UI/
     ├── Canvas/
     │   ├── CanvasView.swift  # 画布视图和绘制调度
@@ -155,13 +157,13 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     │   ├── EditorToolbarView.swift  # 工具栏组合
     │   ├── ToolbarAction.swift  # 有类型的动作集合
     │   ├── ToolbarViewState.swift  # 选中禁用状态
-    │   ├── ToolbarItemFactory.swift  # 按钮样式与动作绑定
+    │   ├── ToolbarItemFactory.swift  # 【规划】按钮样式与动作绑定
     │   ├── ToolOptionsView.swift  # 当前工具参数
     │   └── FloatingToolbarLayout.swift  # 悬浮栏分组与紧凑命令布局
     └── Components/
-        ├── IconButton.swift  # 可访问的图标按钮
-        ├── InlineHintView.swift  # 视图内限时提示
-        ├── ColorWell.swift  # 颜色参数控件
+        ├── IconButton.swift  # 【规划】可访问的图标按钮
+        ├── InlineHintView.swift  # 【规划】视图内限时提示
+        ├── ColorWell.swift  # 【规划】颜色参数控件
         └── ShortcutRecorder.swift  # 局部快捷键录入
 ```
 
@@ -178,7 +180,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 ├── Geometry/
 │   ├── PixelGeometry.swift  # 像素坐标与矩形
 │   ├── ScreenGeometry.swift  # 逻辑屏幕坐标值
-│   └── CoordinateMapping.swift  # 不依赖 SDK 的坐标变换
+│   └── CoordinateMapping.swift  # 【规划】不依赖 SDK 的坐标变换
 ├── Raster/
 │   ├── RasterIdentity.swift  # RasterID 与 LeaseID
 │   ├── RasterLease.swift  # 不可变租约描述及尺寸
@@ -301,7 +303,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── FileImageWriter.swift  # 用户导出文件的原子字节写入，路径与恢复区域隔离
 │   └── Lifecycle/
 │       ├── ApplicationInstanceLock.swift  # 同一用户会话的独立进程锁
-│       ├── DisplayChangeObserver.swift  # 显示器变化取消信号
+│       ├── DisplayChangeObserver.swift  # 【规划】显示器变化取消信号
 │       └── WorkspaceStateObserver.swift  # 锁屏和空间变化信号
 └── Persistence/
     ├── JSONSettingsStore.swift  # 设置编码读取
@@ -338,15 +340,15 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | 目录 | 文件及用途 | 约束 |
 | --- | --- | --- |
 | App/ScreenPin.xcodeproj | project.pbxproj；xcshareddata/xcschemes/ScreenPin.xcscheme | 共享 scheme 可入库；用户状态忽略；target 文件归属需与本清单一致 |
-| App/Configuration | Base.xcconfig、Debug.xcconfig、Release.xcconfig、Info.plist、ScreenPin.entitlements | 公共设置不重复；不存个人 Team/证书私钥；首次工程创建时补齐 |
-| App/ScreenPin/Resources | Assets.xcassets（AppIcon 和确需原创图标）；Localizable.xcstrings | SF Symbols 不复制为逐工具图片；每个自有 imageset 有 Contents.json 与真实资源；不存业务代码 |
+| App/Configuration | Base.xcconfig 保存共享配置与本机 Release 验证标识 | 分配置设置在工程内，Info.plist 由 Xcode 生成。独立分配置文件和 entitlements 尚未采用，不存个人 Team 或证书私钥 |
+| App/ScreenPin/Resources | 规划中的 Assets.xcassets（AppIcon 和原创图标）与 Localizable.xcstrings | SF Symbols 不复制为逐工具图片；每个自有 imageset 有 Contents.json 与真实资源；不存业务代码 |
 | Packages/ScreenPinKit | Package.swift；Package.resolved 仅有实际解析依赖时出现 | 声明四 target 及本章 DAG；不为每个 feature 再造 package |
 | config/quality | layout.json（路径/import/SDK 白名单）；policy.json（工具版本/门槛）；exceptions.json（窄例外） | 不用于应用运行配置；修改后生成并核验派生配置/文档 |
 | scripts | check_docs.py；check_quality.py；bootstrap_quality.py；run_sdk_probe.py | 保持少量命令入口，参数解析不承载业务算法 |
 | scripts/quality | configuration.py、evidence.py、repository.py、runner.py | 规则派生、输入指纹、Git/评审可见性与流程编排，入口不承载检查算法 |
 | scripts/quality/structure | schema.py、layout.py | 清单类型/容量/命名、真实文件归属和依赖规则 |
 | scripts/quality/swift | audit.py、tools.py | SwiftSyntax helper 构建、窄例外、固定版格式/lint |
-| scripts/quality/build | package_graph.py、xcode_graph.py、production.py | 真实 target 图、文件成员、有效设置和构建测试门禁 |
+| scripts/quality/build | package_graph.py、xcode_graph.py、production.py、release.py | target 图、文件成员、有效配置、构建测试和开发诊断参数隔离检查 |
 | scripts/quality/tests | test_layout.py、test_catalog.py、test_safety.py、test_build_graph.py、test_evidence.py、test_repository.py、test_swift_rules.py | 语法/结构/构建负例与证据版本回归，均不模拟应用验收 |
 | tools/SourceAudit | AuditModels.swift、SourceAuditor.swift、SourceAuditCommand.swift | 使用当前 Xcode 的 SwiftParser/SwiftSyntax，解析全部条件分支，不引入 app 运行时依赖 |
 | research/probes | `AppleSDKProbe.swift` 核对 SDK 签名。`CaptureProbe.swift` 管理 P0-01 入口、显示器与权限状态；`CaptureFixture.swift` 在独立进程绘制测试色块；`CaptureProbeRun.swift` 执行采集对照；`CaptureProbePixels.swift` 核对采集尺寸和采样点 | 仅用于研究，不加入生产 target。转生产前按真实责任拆分并重验 |
@@ -370,13 +372,15 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 实际存在 Package.swift 时，用 dump-package 核对四 target 的依赖、源路径、显式 sources/exclude 与隔离设置；Xcode 使用显式 PBXGroup/FileReference 的 source membership，暂不采用自动同步组，工具会拒绝不支持的配置而不静默跳过。local package 必须指向本仓库 ScreenPinKit，不允许额外远端依赖。构建检查还核对 Debug/Release 的有效设置。
 
-设计模式不要求所有计划文件存在；P1 起 --require-production 要求最小应用/四模块/测试/scheme，并实际运行 swift test、Xcode build-for-testing 和 AppTests 的 test-without-building。单个占位 Swift 文件不能通过，UI 功能验收仍由实施矩阵完成。
+设计模式不要求所有计划文件存在；P1 起 --require-production 要求最小应用/四模块/测试/scheme，并实际运行 swift test、Debug build-for-testing、Release build、双配置产物检查和 Debug AppTests 的 test-without-building。单个占位 Swift 文件不能通过，UI 功能验收仍由实施矩阵完成。
 
 <a id="update-log"></a>
 ## 八、更新记录
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 区分规划与现有文件，说明发行包检查入口 | 工程检查 |
+| 2026-12-30 | 区分现有配置和规划资源，补双配置构建检查 | App、scripts/quality/build |
 | 2026-12-30 | 登记跨列文字合并与 Vision 缓冲职责 | ScreenPinMacPlatform/TextRecognition |
 | 2026-12-30 | 登记租约所有者关闭记录的维护职责 | ScreenPinImaging/Raster |
 | 2026-12-30 | 登记小图混排逐行复核职责 | ScreenPinMacPlatform/TextRecognition |

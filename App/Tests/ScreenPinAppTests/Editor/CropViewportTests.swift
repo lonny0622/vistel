@@ -138,3 +138,73 @@ final class CropViewportTests: XCTestCase {
         return try XCTUnwrap(context?.makeImage())
     }
 }
+
+extension CropViewportTests {
+    @MainActor func testOptionWheelPansWithoutZoomAndPlainWheelStillZooms() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument(image: blank())
+        target.window.setContentSize(NSSize(width: 400, height: 320))
+        target.window.contentView?.layoutSubtreeIfNeeded()
+        let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
+        let clip = try XCTUnwrap(canvas.enclosingScrollView?.contentView)
+        canvas.setZoom(2)
+        let start = clip.bounds.minY
+        let wheel = try XCTUnwrap(
+            CGEvent(
+                scrollWheelEvent2Source: nil,
+                units: .line,
+                wheelCount: 1,
+                wheel1: -1,
+                wheel2: 0,
+                wheel3: 0
+            )
+        )
+        wheel.flags = .maskAlternate
+        canvas.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: wheel)))
+        XCTAssertGreaterThan(clip.bounds.minY, start)
+        XCTAssertEqual(canvas.zoom, 2)
+        wheel.flags = []
+        canvas.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: wheel)))
+        XCTAssertNotEqual(canvas.zoom, 2)
+    }
+
+    @MainActor func testPersistedStylesAndHotkeysReachNewWindows() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let settings = SettingsController(
+            root: fixture.directory,
+            windows: fixture.windows,
+            documents: fixture.documents,
+            images: fixture.images
+        )
+        var draft = SettingsDraft()
+        draft.capture.pinHotkey = Hotkey(keyCode: 35, modifiers: 256)
+        draft.capture.scrollPauseHotkey = Hotkey(keyCode: 120, modifiers: 0)
+        draft.annotation.defaultStroke.width = 5
+        draft.annotation.defaultText.size = 42
+        draft.annotation.mosaicBlockSize = 16
+        _ = try await settings.store.saveSettings(SettingsV1(validating: draft, generation: 1))
+        settings.start()
+        await settings.transition?.value
+        let target = try await fixture.openDocument()
+        let router = try XCTUnwrap(target.window.editorContent?.canvas.router)
+        XCTAssertEqual(router.style.width, 5)
+        XCTAssertEqual(router.textStyle.size, 42)
+        XCTAssertEqual(router.blockSize, 16)
+        XCTAssertEqual(target.window.pinShortcut, draft.capture.pinHotkey)
+        XCTAssertEqual(settings.pauseKey, draft.capture.scrollPauseHotkey)
+        let image = try CommittedImage(revision: 1, size: PixelSize(width: 200, height: 400))
+        let progress = RunningProgress(mode: .automatic, image: image, activeDurationNanos: 1)
+        let model = ScrollViewState(
+            state: .running(progress),
+            pauseLabel: ShortcutRecorder.label(settings.pauseKey)
+        )
+        XCTAssertTrue(model.hint.contains("F2"))
+        let paused = ScrollViewState(
+            state: .paused(progress: progress, reason: .previewUnavailable)
+        )
+        XCTAssertTrue(paused.hint.contains("预览不可用"))
+        await settings.finish()
+    }
+}

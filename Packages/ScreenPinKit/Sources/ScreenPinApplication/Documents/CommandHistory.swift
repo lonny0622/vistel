@@ -32,6 +32,8 @@ struct CommandHistory {
     private var receipts: [ActionID: Receipt] = [:]
     var receiptCount: Int { receipts.count }
 
+    mutating func finish(_ action: ActionID) { receipts[action] = nil }
+
     mutating func execute(_ command: Command, on current: DocumentSnapshot) throws(ScreenPinError)
         -> DocumentSnapshot
     {
@@ -48,6 +50,10 @@ struct CommandHistory {
             throw ScreenPinError(.resourceLimit, operation: "documentRevision")
         }
 
+        // Never evict an unacknowledged action. Its caller may still retry it.
+        if command.id != nil, receipts.count >= Limits.maxPendingReceipts {
+            throw ScreenPinError(.resourceLimit, operation: "pendingEdits", retryable: true)
+        }
         let state = try nextContent(for: command.change, in: current)
         let content = DocumentContent(
             source: current.source,

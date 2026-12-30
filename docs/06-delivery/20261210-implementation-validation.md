@@ -159,7 +159,7 @@ Chrome 结论适用于此版本和样例。初始两次无位移按驱动受限�
 
 ```sh
 python3 research/probes/build_capture_probe.py
-python3 research/probes/run_chrome_evidence.py --chrome-app "/Volumes/work/mac_app/Google Chrome.app"
+python3 research/probes/run_chrome_evidence.py --chrome-app "/Applications/Google Chrome.app"
 ```
 
 同一签名构建复跑 P0-03 和 P0-04 均通过。文档、质量检查和 SDK type-check 通过，质量检查仍为 P0-02 说明的三条既有研究代码长度警告。 [回归日志索引](assets/p0-05-chrome-evidence-result.json)
@@ -199,7 +199,7 @@ P0 的可核对记录覆盖 14:15:40 的首个预检至 17:13:48 的 Chrome 证�
 
 开发测试产物名为 `Snaprill.app`，固定开发 bundle ID `local.snaprill.screenpin.development`，与 P0 研究探针和未来正式发行身份独立。该次验收覆盖菜单栏项与退出入口。当时的完整 P1 门禁缺少图像与文档、采集服务及窗口清理测试。
 
-本机首次 Xcode 试构建沿用现有绝对构建目录 `/Volumes/work/build`。后续用 `SYMROOT` 和 `OBJROOT` 显式覆盖，复验 app、测试运行文件和结果均落到仓库 `local-results/DerivedData`。门禁使用同一组路径，无需修改 Xcode 全局偏好。 [Apple 对命令行构建设置的说明](https://developer.apple.com/documentation/xcode/configuring-the-build-settings-of-a-target/)
+本机首次 Xcode 试构建沿用了当时机器上的自定义绝对构建目录。后续用 `SYMROOT` 和 `OBJROOT` 显式覆盖，复验 app、测试运行文件和结果均落到仓库 `local-results/DerivedData`。门禁使用同一组路径，无需修改 Xcode 全局偏好。 [Apple 对命令行构建设置的说明](https://developer.apple.com/documentation/xcode/configuring-the-build-settings-of-a-target/)
 
 <a id="p1-02-evidence"></a>
 #### 2.3.2 P1-02 图像与文档生命周期
@@ -664,7 +664,7 @@ SDK 编译、签名和安装副本指纹校验通过，启动后录屏、辅助�
 
 按进程抽样，基线复测与最终复测的测试进程 RSS 采样峰值分别为 86.59、86.52 MiB。192 MiB 是单次编码输出的预留上限，虚拟地址空间包含进程其他映射，不能据此推算实际驻留或归因于单个缓冲区。保留现有预留上限。
 
-常规包测试 129 项通过，上述可选计时用例单独执行。4 项新增回归另连续 5 轮通过，覆盖 15,000 次临时所有者关闭且保留迟到令牌拒绝、2,000 个标注及 100 步撤销、挂起编码期间预览与关闭、工作区观察器 100 次启停及省略 stop 的析构清理。已关闭文档 UUID、可重试编辑回执分别按管线和文档生命周期保留。SDK 探针仅编译。日志位于本机 `local-results/perf.M4mKtywT/` 的 `baseline.log`、`memory0.log`、`after.log`、`final.log`、对应的 `-ps.log`、`package.log` 及 `repeat-1.log` 至 `repeat-5.log`。
+常规包测试 129 项通过，上述可选计时用例单独执行。4 项新增回归另连续 5 轮通过，覆盖 15,000 次临时所有者关闭且保留迟到令牌拒绝、2,000 个标注及 100 步撤销、挂起编码期间预览与关闭、工作区观察器 100 次启停及省略 stop 的析构清理。该次构建按管线和文档生命周期分别保留已关闭文档 UUID、可重试编辑回执。后续改为只登记活跃文档并限定未确认回执数量。SDK 探针仅编译。日志位于本机 `local-results/perf.M4mKtywT/` 的 `baseline.log`、`memory0.log`、`after.log`、`final.log`、对应的 `-ps.log`、`package.log` 及 `repeat-1.log` 至 `repeat-5.log`。
 
 性能优化开发包已构建并按原身份验签，主程序 SHA-256 前 12 位为 `280780b45fb2`。导出专项共 3 项，连续 3 轮全部通过。每轮使用独立测试剪贴板，50 次连续复制及一次写入失败后均只保留仍可重试的导出回执。并发重复请求仅写入一次，复制后关闭窗口仍能重放原请求的结果。见同目录 `target.log`。
 
@@ -693,7 +693,7 @@ macOS 14.4 实机、不同 DPI 设备、在途工作缓冲峰值、SDK 内存归
 
 本机按 13fbe4e 建立独立干净 Git 副本，构建前后均无工作树改动。文档、SDK 编译和 96 项 SwiftPM 测试通过。Debug 重建包用已固定的开发证书签名，与原路径运行的屏笺逐项比对。两者均为 Snaprill.app、屏笺、`local.snaprill.screenpin.development`、0.1.0（1），团队、叶证书和指定要求相同，严格验签及 Hardened Runtime 核对通过。副本未启动，未替换运行中的应用。常规宿主测试见 P7-02，未在副本重复执行。 [开发包核对与依赖记录](assets/p7-03-development-inventory.json)
 
-生产源码共 133 个 Swift 文件。工程引用本地 ScreenPinKit，SwiftPM 未声明外部包，开发包 41 条动态链接均指向系统路径。菜单栏和工具栏调用系统符号。当前仓库未见独立应用图标或分发许可文件。工程 Debug 与 Release 均使用开发标识。保留现有开发身份，正式名称、发行标识、团队及源码和图标许可仍需发行前确定。P7-03 未勾选。按用户要求暂缓正式发行证书，未进行公证、安装、升级或回退，开发副本重建不能作为发行产物验收。
+生产源码共 133 个 Swift 文件。工程引用本地 ScreenPinKit，SwiftPM 未声明外部包，开发包 41 条动态链接均指向系统路径。菜单栏和工具栏调用系统符号。当前仓库未见独立应用图标或分发许可文件。该次检查时 Debug 与 Release 均使用开发标识，后续配置见[双配置构建检查](#p7-release-preview)。保留现有开发身份，正式名称、发行标识、团队及源码和图标许可仍需发行前确定。P7-03 未勾选。按用户要求暂缓正式发行证书，未进行公证、安装、升级或回退，开发副本重建不能作为发行产物验收。
 
 <a id="p7-chrome-2x"></a>
 #### 2.9.5 P7-01 远程结束后的长图回归
@@ -958,7 +958,7 @@ Swift 包 104 项通过。完整宿主 98 项通过、2 项跳过，签名 OCR �
 | A10 / R07 | 长图右键复制并关闭；模拟剪贴板失败和导出期间再次编辑 | 成功关闭当前版本；失败或版本已变保留界面；不影响其他图和已有文件 | 通过。[长图输出及竞态](#p5-08-evidence) · [原生右键及命名剪贴板](#p7-native-menu)。 |
 | A11 / R08 | 截图/贴图/菜单提示反复 100 次，移开鼠标、Esc、失焦、Space 切换、锁屏、拔屏 | 无尺寸标签/tooltip/放大镜孤窗；回调不重建窗口；日志与窗口清单无遗留 | 部分通过。[宿主 100 次](#p7-01-evidence)通过，[真实锁屏、拔插副屏](#p7-dual)后可再次截图。未成功切换独立 Space，拔除当前采集屏待测。 |
 | A12 / R09 | 默认关闭重启；开启后标注/裁剪/缩放重启；主动关闭、设置缺失/损坏/未知 schema、current 丢失/损坏回退、轮换各步中断及 GC 并发 | 默认不恢复且不删除既有数据；开启还原当前状态但无 Undo 历史；清理必须匹配用户请求/generation；previous 回退、在途 blob 保护及未知 schema 不覆盖 | 通过。[签名开发版和故障注入](assets/p6-05-result.json)覆盖已提交状态恢复。 |
-| A13 / 全部 | 拒绝/撤回录屏与辅助功能，热键冲突，磁盘满、内存/像素上限 | 不灰屏伪成功、不重启循环；已有图像保留、错误和恢复入口正确 | 部分通过。已测注入异常及预算上限，未更改系统授权。[系统暂停热键](#p7-chrome-input)已测合成按键投递、重复注册被拒和释放后重新注册。真实撤权待测。 |
+| A13 / 全部 | 拒绝/撤回录屏与辅助功能，热键冲突，磁盘满、内存/像素上限 | 不灰屏伪成功、不重启循环；已有图像保留、错误和恢复入口正确 | 部分通过。已测注入异常及预算上限，[权限入口与拒绝后引导](#p7-release-preview)用模拟状态验证，未更改系统授权。[系统暂停热键](#p7-chrome-input)已测合成按键投递、重复注册被拒和释放后重新注册。真实撤权待测。 |
 | A14 / 全部 | Developer ID 版在新账户/另一台支持机器安装、授权、升级、回退 | 独立运行无需 Snipaste，签名版本可辨；授权和恢复兼容行为记录 | 待测。未发现可用 Developer ID Application 身份。无发行包、新账户或第二台机器验证证据。 |
 
 纯逻辑测试重点为几何变换、历史原子性、拼接不修改拒绝帧、owner 独立租约/视图 token 配对、帧丢弃/取消回收、idle 与真超时分离、schema/删除授权校验；平台集成测试覆盖输出与窗口清理。黄金图比对允许明确的小范围字体抗锯齿差异，不放宽文字错位和接缝断行。性能与稳定性必须分开报告，功能通过不等于所有设备通过。
@@ -1091,7 +1091,33 @@ env SDKROOT="$(xcrun --sdk macosx --show-sdk-path)" python3 -B scripts/check_qua
 python3 -B scripts/run_sdk_probe.py
 ```
 
-[生产检查](../../scripts/quality/build/production.py)会运行 SwiftPM、构建测试宿主并执行 ScreenPinAppTests。运行前先保留未保存的工作，再从菜单退出同一开发标识的屏笺。仅关闭主面板时进程仍可能持有[单实例锁](../../App/ScreenPin/Composition/ScreenPinApp.swift)。若 Xcode 报告测试进程在连接前以 0 退出，先查同标识进程及其路径，勿直接重置权限或改签名。
+[生产检查](../../scripts/quality/build/production.py)依次执行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。两个构建均设置 `CODE_SIGNING_ALLOWED=NO`。运行前先保留未保存的工作，再从菜单退出同一开发标识的屏笺。仅关闭主面板时进程仍可能持有[单实例锁](../../App/ScreenPin/Composition/ScreenPinApp.swift)。若 Xcode 报告测试进程在连接前以 0 退出，先查同标识进程及其路径，勿直接重置权限或改签名。
+
+<a id="p7-release-preview"></a>
+**双配置构建检查**
+
+[共享配置](../../App/Configuration/Base.xcconfig)的 `SNAPRILL_RELEASE_BUNDLE_ID` 默认为 `local.snaprill.screenpin.preview`，仅供本机 Release 验证。Debug 沿用 `local.snaprill.screenpin.development`。两组测试目标分别追加 `.tests`。日志、单实例锁与应用支持目录按实际应用标识区分，验证包不读取开发版的贴图和偏好。请勿将验证包替换到开发版安装位置。
+
+检查有效标识、Hardened Runtime 和编译条件。仅 Debug 应用定义 `SNAPRILL_DEVELOPMENT`，另在入口校验开发标识。[产物检查](../../scripts/quality/build/release.py)读取生成的 Info.plist 和可执行文件，Debug 同时检查可选的调试动态库。要求 `--check-screen-recording` 与 `--check-scroll-access` 只出现在 Debug，Release 中不得残留开发标识。报告记录版本、构建号及主程序 SHA-256。正式发布前仍须确认发行标识和团队，更新配置与核验期望，并另行验证签名、运行时、公证和安装升级。该检查不会发布应用。
+
+取得正式发行标识后，在独立构建中覆盖 `SNAPRILL_RELEASE_BUNDLE_ID`。对已签名并装订票据的应用运行 [check_release.py](../../scripts/check_release.py)，例如 `python3 scripts/check_release.py "/path/to/Snaprill.app" --bundle-id "$BUNDLE_ID" --team-id "$TEAM_ID"`。核对应用标识、Developer ID Application 签名及团队、时间戳、Hardened Runtime、公证票据和 Gatekeeper 评估。脚本拒绝本地标识，不签名或提交应用。
+
+2026-12-30，基于 `51d08c9` 的工作树，在 macOS 27.2.1、Apple Silicon、Xcode 27.3 上复核。新增检查首次检测到两个测试目标的标识互换，修正后应用和测试的四组配置均通过。测试代码首次编译时捕获可变授权状态导致并发诊断，改为主线程隔离的测试状态后编译通过。工程检查自测 56 项通过，SDK 探针仅编译。版本为 0.1.0（1），未签名的独立 Release 构建通过产物检查，主程序 SHA-256 前 12 位为 `13ee453d98b3`。未启动或安装 Release。
+
+权限引导与设置窗口复用两项宿主用例各跑 3 轮，共 6 次通过。使用模拟状态确认打开面板不请求权限，显式点击才发起一次请求，拒绝后仍提供两个独立入口。核对跳转地址、跳转失败时的手动路径、返回刷新后禁用录屏请求，以及辅助功能可用但事件投递受限的提示。未实际打开系统设置、重置权限或模拟真实撤权。日志见本机 `local-results/release.eqGozsGP/` 的 `release.log`、`self.log`、`sdk.log` 和 `target.log`。
+
+完整生产检查通过，SwiftPM 测试通过，Debug 和 Release 均构建并通过产物核对，Debug 宿主 114 项通过，失败和跳过均为 0，保留既有 7 条规范警告。见同目录 `gate.log` 和 `summary.json`。该次 Release 主程序 SHA-256 前 12 位为 `0ef16b747a38`，含 arm64、x86_64 架构，未在 Intel 设备上运行。独立构建的 Debug 包沿用原开发签名，已核对 Hardened Runtime。旧安装包和开发副本备份至同目录 `installed.previous` 和 `development.previous`，主程序指纹由 `8bfb98ec738a` 变为 `01464ab6b608`。新旧包严格验签通过，新开发版从 `/Applications/Snaprill.app` 启动，录屏、辅助功能和定向事件预检均通过。P7-03 至 P7-06 保持未完成。
+
+**2026-12-30 评审剩余项复验**
+
+在 `51d08c9` 加本地修改上使用 macOS 27.2.1、arm64、Xcode 27.3。证据在本机 `local-results/review-final.uDXK9rDx/`，与上一轮安装包分开记录。
+
+- 用同步点暂停读取，关闭文档并以相同 UUID 恢复，再让旧任务返回。首次误收旧结果且保留租约（`reopen.log`），改为比较源图 LeaseID 后能取消旧读取并释放租约。常规包测试通过 146 项（`final-package.log`）。另选 9 项连续 5 轮通过，覆盖 10,000 份文档开关、编辑回执满额重试、同编号恢复、编码缓冲区增长、写入取消、清单轮换与在途读取、显示器 UUID 兼容、延迟绑定和滚动条边界（`concurrent-1.log` 至 `concurrent-5.log`）。
+- 单独启用上文的 PNG 编码计时测试，7 次预览请求中位数 0.27 ms，最大值 3.02 ms（`final-latency.log`）。该结果仅覆盖请求到取得栅格的时间。
+- 用本轮 Debug 库在后台执行合成图识别。五行中英混排识别与选区校验 10 次通过（`mixed.log`）。5000 px 宽图在就地和常规路径各测 5 次，每次均取得跨越 3584 px 分界的 6 行，检查中英行、重复词数量和选字位置数，未见跨块重复或截断。连续字母样例中的 `III` 在 10 次中均被识别为 `I|I`（中间为 ASCII 竖线），部分空格合并，仍有字符识别误差（`wide-1.log` 至 `wide-5.log`）。
+- 工程自测初次发现空仓库样例沿用真实文件目录。改为先按样例生成清单，保留缺少实现时必须拦截的断言，59 项全部通过。SDK 探针仅编译。静态工程检查保留 7 条既有警告。Debug 测试构建、Release 本机预览构建及两组标识与诊断参数检查通过（`self.log`、`sdk.log`、`final-quality.log`、`build.log`、`release.log`、`identity.json`）。发行检查实际拒绝本机预览标识，团队不符、票据缺失和 Gatekeeper 结果用替身测试。未对正式签名包执行检查。
+- 6 项窗口专项用例各执行 3 轮，18 次通过。覆盖设置写入期间勾选「不再提示」、贴图防抖与退出保存、Option 加滚轮平移、样式及热键读取、导出回执满额重试、模拟权限拒绝后的引导（`target.log`）。完整生产检查通过，包测试、Debug 与 Release 构建、宿主回归的退出码均为 0。Xcode 汇总 118 项通过，失败和跳过均为 0（`gate.log`、`summary.json`）。专项与全套有重叠。
+- 开发包 0.1.0（1）沿用原签名身份，启用 Hardened Runtime。旧安装包和旧开发副本分别备份为 `installed.previous`、`development.previous`，主程序 SHA-256 前 12 位均为 `01464ab6b608`。新包安装至 `/Applications/Snaprill.app` 并启动，与开发副本指纹一致（`572e9756947c`）。新旧四份包均通过严格验签。录屏、辅助功能和定向事件预检均为允许，未修改系统权限。未安装 Release。本轮未覆盖真实撤权、独立 Space、客户端切窗、不同倍率和第二台设备。
 
 2026-12-28 交互改版前在 macOS 27.3、Xcode 27.3、Swift 6.4.4 上复核。开发版运行时，首次宿主检查在连接前退出，未执行用例。确认仅有主面板后正常退出开发版，按原配置重跑通过。100 项 SwiftPM、79 项常规宿主测试通过，宿主跳过 0 项，SDK 编译探针通过。保留研究探针的 3 条既有长度警告。原路径开发版已恢复并验签。未重跑 Chrome 实体输入和 OCR 性能测试，这些结果见 2.9.11 至 2.9.13。
 
@@ -1100,6 +1126,8 @@ python3 -B scripts/run_sdk_probe.py
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 补充评审剩余项回归范围和独立发行包检查入口 | P7-01、P7-02、P7-03 |
+| 2026-12-30 | 记录双配置检查、开发诊断隔离和权限入口验证范围 | P7-03、A13 |
 | 2026-12-30 | 记录超宽图跨列选字与裁剪边缘标注回归 | P7-01、A02、A04 |
 | 2026-12-30 | 记录跨文档预览延迟及资源回收专项 | P7-02 |
 | 2026-12-30 | 补充失焦及贴图恢复回归范围和配额测试 | P7-01、A11、A12 |

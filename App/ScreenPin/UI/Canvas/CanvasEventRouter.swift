@@ -38,6 +38,13 @@ import ScreenPinCore
         return objects.map { $0.id == draft.id ? draft : $0 }
     }
 
+    func configure(_ defaults: AnnotationPreferences) {
+        style = defaults.defaultStroke
+        textStyle = defaults.defaultText
+        blockSize = defaults.mosaicBlockSize
+        refresh()
+    }
+
     func load(_ annotations: [Annotation]) {
         objects = annotations
         if selection == nil { selected = nil }

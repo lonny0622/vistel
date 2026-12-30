@@ -1,4 +1,5 @@
 import AppKit
+import ScreenPinMacPlatform
 import XCTest
 
 @testable import ScreenPinApp
@@ -22,6 +23,80 @@ final class StatusItemControllerTests: XCTestCase {
         controller.remove()
         XCTAssertNil(controller.item)
         XCTAssertNil(installed.menu)
+    }
+
+    @MainActor private final class AccessState {
+        var requests = 0
+        var links: [String] = []
+        var granted = false
+    }
+
+    @MainActor private func verifyDeniedAccess(
+        _ panel: SettingsWindowController,
+        state: AccessState
+    ) {
+        XCTAssertTrue(panel.request.isEnabled)
+        XCTAssertTrue(panel.status.stringValue.contains("未允许"))
+        XCTAssertEqual(state.requests, 0)
+        XCTAssertTrue(state.links.isEmpty)
+        panel.request.performClick(nil)
+        XCTAssertEqual(state.requests, 1)
+        XCTAssertTrue(state.links.isEmpty)
+        panel.recordingSettings.performClick(nil)
+        XCTAssertTrue(panel.guidance.stringValue.contains("无法直接打开"))
+        XCTAssertTrue(panel.guidance.stringValue.contains("隐私与安全性 → 屏幕录制"))
+        panel.scrollSettings.performClick(nil)
+        XCTAssertEqual(
+            state.links,
+            [
+                "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+                "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+            ]
+        )
+        XCTAssertTrue(panel.scrollStatus.stringValue.contains("未允许"))
+    }
+
+    @MainActor func testPermissionLinksRequireClickAndRecoverAfterDenial() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let settings = SettingsController(
+            root: fixture.directory,
+            windows: fixture.windows,
+            documents: fixture.documents,
+            images: fixture.images
+        )
+        let state = AccessState()
+        let access = SettingsWindowController.Access(
+            recording: { state.granted },
+            accessibility: { state.granted },
+            events: { false },
+            request: { state.requests += 1 },
+            open: { pane in
+                state.links.append(pane.url?.absoluteString ?? "")
+                return pane == .accessibility
+            }
+        )
+        let panel = SettingsWindowController(
+            registry: fixture.registry,
+            settings: settings,
+            access: access
+        )
+        panel.show()
+        defer { panel.request.window?.close() }
+        verifyDeniedAccess(panel, state: state)
+        state.granted = true
+        panel.refresh()
+        XCTAssertFalse(panel.request.isEnabled)
+        XCTAssertTrue(panel.status.stringValue.contains("已允许"))
+        XCTAssertTrue(panel.scrollStatus.stringValue.contains("事件投递受限"))
+        XCTAssertEqual(state.requests, 1)
+        XCTAssertEqual(state.links.count, 2)
+        let content = try XCTUnwrap(panel.request.window?.contentView)
+        content.layoutSubtreeIfNeeded()
+        for button in [panel.request, panel.recordingSettings, panel.scrollSettings] {
+            XCTAssertTrue(content.bounds.contains(button.convert(button.bounds, to: content)))
+            XCTAssertGreaterThanOrEqual(button.frame.width, button.intrinsicContentSize.width)
+        }
     }
 
     @MainActor func testReopenAndSettingsReuseTheirWindows() throws {

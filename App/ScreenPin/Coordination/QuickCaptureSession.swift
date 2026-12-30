@@ -205,6 +205,7 @@ import ScreenPinMacPlatform
                 mutations: annotations.map(EditMutation.add)
             )
             _ = try await root.documents.apply(edit, to: handle.documentID)
+            await root.documents.finishAction(edit.actionID, on: handle.documentID)
         } catch {
             await root.documents.closeView(handle.initialView)
             throw error

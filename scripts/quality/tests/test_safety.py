@@ -57,13 +57,18 @@ class SafetyTests(unittest.TestCase):
             "evidence": ["Evidence.txt"], "expires_on": "2070-01-01", "cleanup_trigger": "Remove when the SDK fixture changes"}]}
 
     def test_exact_registered_safety_exception_is_accepted(self):
-        audits = self.inspect("func load() { _ = try? missing() }\n")
+        audits = self.inspect("func load() { _ = try? missing() } // SP-EXC-0001\n")
         self.assertEqual(check_safety(self.root, audits, self.exception("optionalTry")), [])
 
+    def test_safety_exception_requires_exact_inline_id(self):
+        for suffix in ("", " // SP-EXC-00010", " // SP-EXC-0002"):
+            audits = self.inspect("func load() { _ = try? missing() }" + suffix + "\n")
+            self.assertTrue(check_safety(self.root, audits, self.exception("optionalTry")))
+
     def test_edit_invalidates_existing_exception(self):
-        self.inspect("func load() { _ = try? missing() }\n")
+        self.inspect("func load() { _ = try? missing() } // SP-EXC-0001\n")
         exception = self.exception("optionalTry")
-        audits = self.inspect("func load() { _ = try? missing() }\nlet changed = true\n")
+        audits = self.inspect("func load() { _ = try? missing() } // SP-EXC-0001\nlet changed = true\n")
         self.assertTrue(check_safety(self.root, audits, exception))
 
     def test_blanket_suppression_cannot_be_waived(self):

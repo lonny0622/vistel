@@ -3,6 +3,7 @@ import ScreenPinCore
 
 struct ScrollViewState {
     let state: ScrollState
+    var pauseLabel = "⌃⌥P"
 
     var running: Bool {
         if case .running = state { return true }
@@ -48,7 +49,7 @@ struct ScrollViewState {
         case .failed(let error, _):
             error.code == .permissionDenied ? "请在屏笺设置中允许录屏。" : "无法生成文档。请检查可用资源。"
         case .running(let progress):
-            progress.mode == .automatic ? "任意键暂停，滚动接管，Esc 退出 · ⌃⌥P 暂停" : "向下滚动可继续拼接"
+            progress.mode == .automatic ? "任意键暂停，滚动接管，Esc 退出 · \(pauseLabel) 暂停" : "向下滚动可继续拼接"
         default: ""
         }
     }
@@ -60,6 +61,7 @@ struct ScrollViewState {
         case .ambiguousAlignment: "往回滚一点"
         case .permissionLost: "录屏权限已失效。可完成已有部分。"
         case .layoutChanged: "页面布局已变化。请返回原位置。"
+        case .previewUnavailable: "预览不可用，已停止滚动。可重试或完成已有部分。"
         case .streamInterrupted: "采集已中断。可重试或完成已有部分。"
         }
     }

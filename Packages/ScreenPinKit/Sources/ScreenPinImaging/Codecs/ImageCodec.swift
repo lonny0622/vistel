@@ -122,27 +122,38 @@ actor ImageCodec: RasterEncoder {
 }
 
 /// ImageIO calls the consumer during synchronous encoding. The buffer cannot grow past the reserved bytes.
-private final class EncodedByteBuffer {
+final class EncodedByteBuffer {
+    private(set) var allocated = 0
     private let capacity: Int
     private var storage: UnsafeMutableRawPointer?
     private var written = 0
     private(set) var exceededCapacity = false
 
     init(capacity: Int) throws(ScreenPinError) {
-        guard let buffer = malloc(capacity) else {
+        guard capacity > 0 else {
             throw ScreenPinError(.resourceLimit, operation: "encodeImageBytes")
         }
         self.capacity = capacity
-        storage = buffer
+
     }
 
     deinit { free(storage) }
 
     func append(_ source: UnsafeRawPointer, count: Int) -> Int {
-        guard let storage, count <= capacity - written else {
+        guard count >= 0, count <= capacity - written else {
             exceededCapacity = true
             return 0
         }
+        if written + count > allocated {
+            let next = min(capacity, max(65536, allocated * 2, written + count))
+            guard let grown = realloc(storage, next) else {
+                exceededCapacity = true
+                return 0
+            }
+            storage = grown
+            allocated = next
+        }
+        guard let storage else { return 0 }
         storage.advanced(by: written).copyMemory(from: source, byteCount: count)
         written += count
         return count

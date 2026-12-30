@@ -465,6 +465,7 @@
 				INFOPLIST_KEY_LSUIElement = YES;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SNAPRILL_DEVELOPMENT";
 				PRODUCT_MODULE_NAME = ScreenPinApp;
 				PRODUCT_NAME = Snaprill;
 			};
@@ -478,7 +479,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "屏笺";
 				INFOPLIST_KEY_LSUIElement = YES;
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNAPRILL_RELEASE_BUNDLE_ID)";
 				PRODUCT_MODULE_NAME = ScreenPinApp;
 				PRODUCT_NAME = Snaprill;
 			};
@@ -501,7 +502,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = local.snaprill.screenpin.development.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SNAPRILL_RELEASE_BUNDLE_ID).tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Snaprill.app/Contents/MacOS/Snaprill";
 			};

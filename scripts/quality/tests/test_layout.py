@@ -73,6 +73,10 @@ class LayoutTests(unittest.TestCase):
         policy = json.loads((PROJECT / "config/quality/policy.json").read_text())
         lint, _, errors = resolve_tools(PROJECT, policy)
         self.assertEqual(errors, [])
+        # Rebuild the catalog for this source-free fixture before testing the production gate.
+        from quality.configuration import check_generated
+        check_generated(self.root, policy, self.layout, write=True)
+        self.assertEqual(check_generated(self.root, policy, self.layout), [])
         environment = dict(os.environ, SWIFTLINT_BIN=lint)
         result = subprocess.run([sys.executable, str(self.root / "scripts/check_quality.py"),
                                  "--require-production"], capture_output=True, text=True, env=environment)

@@ -15,7 +15,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     private var rasters: [RasterID: Entry] = [:]
     private var leases: [LeaseID: RasterLease] = [:]
     private var encoded: [LeaseID: EncodedImageLease] = [:]
-    private var closedOwners = ClosedLeaseOwners()
+    var closedOwners = ClosedLeaseOwners()
     private let encoder: any RasterEncoder
     private var encoding = false
     private var waiting: [CheckedContinuation<Void, Never>] = []

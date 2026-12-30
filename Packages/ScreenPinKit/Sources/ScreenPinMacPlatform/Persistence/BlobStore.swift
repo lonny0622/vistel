@@ -163,6 +163,10 @@ extension PinRecoveryStore {
 
     public func readBlob(_ ref: BlobRef, owner: LeaseOwner) async throws(ScreenPinError)
         -> RasterLease
+    { try await readBlob(ref, owner: owner, onRead: {}) }
+
+    func readBlob(_ ref: BlobRef, owner: LeaseOwner, onRead: @Sendable () async -> Void)
+        async throws(ScreenPinError) -> RasterLease
     {
         guard case .ready(let settings) = try loadSettings(), settings.restorePinsOnLaunch else {
             throw ScreenPinError(.staleRevision, operation: "readBlob")
@@ -172,6 +176,7 @@ extension PinRecoveryStore {
             reading[ref.name, default: 1] -= 1
             if reading[ref.name] == 0 { reading[ref.name] = nil }
         }
+        await onRead()
         let charge = try await images.reserveBytes(ref.byteLength, owner: owner)
         let decoded: RasterLease
         do throws(ScreenPinError) {

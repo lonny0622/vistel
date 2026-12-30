@@ -107,3 +107,48 @@ func previewLatencyDuringPNGEncoding() async throws {
     await images.release(fresh.leaseID)
     #expect(await images.chargedBytes == 0)
 }
+
+@Test func documentOwnersTrackOnlyOpenDocumentsUnderLoad() async throws {
+    let images = ImagePipeline()
+    let owner = LeaseOwner.operation(OperationID())
+    let budget = try await images.reserveBytes(16, owner: owner)
+    let source = try await images.adoptRGBA8(
+        Data(count: 16),
+        size: PixelSize(width: 2, height: 2),
+        bytesPerRow: 8,
+        reservation: budget
+    )
+    let store = DocumentStore(raster: images)
+    for _ in 0..<10000 {
+        let document = try await store.create(image: source, origin: .screenshot)
+        await store.closeView(document.initialView)
+    }
+    #expect(await images.closedOwnerCount == 0)
+    #expect(await images.activeLeaseCount == 1)
+    let id = DocumentID()
+    await #expect(throws: ScreenPinError.self) {
+        try await images.openDocument(id, source: LeaseID())
+    }
+    #expect(await images.closedOwnerCount == 0)
+    await images.release(source.leaseID)
+    #expect(await images.chargedBytes == 0)
+}
+
+@Test func encoderGrowsOnlyAsOutputArrivesWithinLimit() throws {
+    let bytes = try EncodedByteBuffer(capacity: Limits.maxEncodedBytes)
+    #expect(bytes.allocated == 0)
+    let chunk = Data(repeating: 19, count: 40_000)
+    for _ in 0..<3 {
+        let written = try chunk.withUnsafeBytes { input in
+            bytes.append(try #require(input.baseAddress), count: input.count)
+        }
+        #expect(written == chunk.count)
+    }
+    #expect(bytes.allocated < 200_000)
+    #expect(try bytes.finish() == chunk + chunk + chunk)
+    let small = try EncodedByteBuffer(capacity: 100)
+    let rejected = try chunk.withUnsafeBytes { input in
+        small.append(try #require(input.baseAddress), count: input.count)
+    }
+    #expect(rejected == 0 && small.exceededCapacity)
+}

@@ -27,9 +27,9 @@ import ScreenPinCore
     @objc private func viewportChanged() { onChange?() }
 
     func toggleTop() {
-        onChange?()
         level = level == .floating ? .normal : .floating
         updateTopState()
+        onChange?()
     }
 
     private func updateTopState() {

@@ -14,6 +14,7 @@ public struct ScrollRequest: Equatable, Sendable {
 
 public enum ScrollPauseReason: Equatable, Sendable {
     case user, targetChanged, ambiguousAlignment, layoutChanged, streamInterrupted, permissionLost
+    case previewUnavailable
 }
 
 public enum StopReason: Equatable, Sendable {

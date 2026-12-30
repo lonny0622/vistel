@@ -1,9 +1,11 @@
 """Exercise malformed catalog inputs before any source or build tools run."""
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from quality.structure.schema import validate_schema
+from quality.configuration import layout_section
 
 PROJECT = Path(__file__).resolve().parents[3]
 
@@ -25,6 +27,19 @@ class CatalogTests(unittest.TestCase):
                 candidate = copy.deepcopy(self.layout)
                 candidate[field] = None
                 self.assertTrue(validate_schema(candidate))
+
+    def test_layout_marks_only_missing_sources_as_planned(self):
+        module = self.layout["modules"][0]
+        directory = module["directories"][0]
+        directory["files"] = {"Existing.swift": "已实现", "Planned.swift": "待实现"}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / module["root"] / directory["path"]
+            source.mkdir(parents=True)
+            (source / "Existing.swift").touch()
+            catalog = layout_section(root, self.layout)
+            self.assertIn("Existing.swift  # 已实现", catalog)
+            self.assertIn("Planned.swift  # 【规划】待实现", catalog)
 
     def test_bad_filename_is_rejected(self):
         self.layout["modules"][0]["directories"][0]["files"]["bad-file.swift"] = "bad fixture"

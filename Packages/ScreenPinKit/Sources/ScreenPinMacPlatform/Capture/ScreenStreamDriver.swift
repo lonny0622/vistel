@@ -24,12 +24,24 @@ struct ScreenSample: Sendable {
     func stop() async
 }
 
+/// A manual session can become observable only after focus leaves the controls.
+struct StreamWindowBinding {
+    private var original: ForegroundTargetValidator.Row?
+
+    mutating func observe(_ current: ForegroundTargetValidator.Row?) throws(ScreenPinError) {
+        if let original, original != current {
+            throw ScreenPinError(.targetLost, operation: "streamWindow")
+        }
+        if original == nil { original = current }
+    }
+}
+
 @MainActor final class ScreenStreamDriver: StreamDriver {
     private let capture: ScreenCaptureService
     private let queue = DispatchQueue(label: "local.snaprill.stream")
     private let lifetime = ScreenStreamLifetime()
     // A stream source belongs to one selection. Retain its original window across pause/resume.
-    private var observed: ForegroundTargetValidator.Row?
+    private var binding = StreamWindowBinding()
 
     init(capture: ScreenCaptureService) { self.capture = capture }
 
@@ -37,7 +49,7 @@ struct ScreenSample: Sendable {
         async throws(ScreenPinError)
     {
         guard lifetime.canStart else { throw failure() }
-        if observed == nil { observed = ForegroundTargetValidator.captureWindow(for: region) }
+        try binding.observe(ForegroundTargetValidator.captureWindow(for: region))
         let (filter, config) = try await capture.streamPlan(region)
         try validate(region)
         config.minimumFrameInterval = CMTime(value: 1, timescale: 8)
@@ -58,16 +70,17 @@ struct ScreenSample: Sendable {
 
     func validate(_ region: CaptureRegion) throws(ScreenPinError) {
         guard CGPreflightScreenCaptureAccess() else { throw failure() }
-        if let observed, ForegroundTargetValidator.captureWindow(for: region) != observed {
-            throw ScreenPinError(.targetLost, operation: "streamWindow")
-        }
+        try binding.observe(ForegroundTargetValidator.captureWindow(for: region))
         guard try capture.captureSpace(for: region.space.displayID) == region.space else {
             throw ScreenPinError(.displayChanged, operation: "streamDisplay")
         }
     }
 
     func verify(_ region: CaptureRegion) async throws(ScreenPinError) -> CGImage {
-        try await capture.verifyRegion(region)
+        try validate(region)
+        let frame = try await capture.verifyRegion(region)
+        try validate(region)
+        return frame
     }
 
     func stop() async {

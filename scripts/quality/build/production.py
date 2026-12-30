@@ -2,6 +2,7 @@
 import subprocess
 import xml.etree.ElementTree as ET
 from .package_graph import check_package
+from .release import inspect_product
 from .xcode_graph import check_xcode, check_effective_settings
 
 REQUIRED = ["App/ScreenPin.xcodeproj/project.pbxproj", "App/ScreenPin.xcodeproj/xcshareddata/xcschemes/ScreenPin.xcscheme",
@@ -38,9 +39,12 @@ def run_implementation_gate(root, layout, runner=subprocess.run):
         # Xcode's custom Locations preferences can override the DerivedData products and intermediates.
         f"SYMROOT={derived_data / 'Build/Products'}", f"OBJROOT={derived_data / 'Build/Intermediates.noindex'}",
     ]
+    release = [*xcode]
+    release[release.index("-configuration") + 1] = "Release"
     commands = [
         ["xcrun", "swift", "test", "--package-path", "Packages/ScreenPinKit", "--scratch-path", "local-results/SwiftPM"],
         [*xcode, "build-for-testing"],
+        [*release, "build"],
         [*xcode, "-only-testing:ScreenPinAppTests", "test-without-building"],
     ]
     evidence = []
@@ -49,4 +53,12 @@ def run_implementation_gate(root, layout, runner=subprocess.run):
         evidence.append({"command": command, "exit_code": result.returncode, "output": (result.stdout + result.stderr)[-8000:]})
         if result.returncode:
             errors.append("Implementation build/test failed: " + command[0]);break
+        if command[-1] in ("build-for-testing", "build"):
+            configuration = command[command.index("-configuration") + 1]
+            bundle = derived_data / "Build/Products" / configuration / "Snaprill.app"
+            issues, metadata = inspect_product(bundle, configuration)
+            evidence[-1]["product"] = metadata
+            errors.extend(issues)
+            if errors:
+                break
     return errors, evidence

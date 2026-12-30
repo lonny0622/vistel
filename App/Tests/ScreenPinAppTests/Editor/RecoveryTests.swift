@@ -84,7 +84,7 @@ final class RecoveryTests: XCTestCase {
         await settings.transition?.value
         pin.toggleTop()
         pin.editorContent?.canvas.setZoom(2)
-        try await Task.sleep(for: .milliseconds(800))
+        await settings.saving?.value
         guard case .loaded(let saved, .current) = try await settings.store.loadRecovery() else {
             return XCTFail("应保存视口")
         }
@@ -249,5 +249,36 @@ extension RecoveryTests {
             return XCTFail("Missing edited snapshot")
         }
         XCTAssertEqual(result.pins.first?.document.crop, crop)
+    }
+}
+
+extension RecoveryTests {
+    @MainActor func testSuppressionSurvivesTransitionWithoutReencodingUnchangedPins() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let settings = await controller(fixture, root: fixture.directory)
+        let target = try await fixture.openDocument()
+        let pin = try await fixture.windows.transferToPin(target.window)
+        settings.setEnabled(true)
+        settings.suppressExitConfirmation()
+        await settings.transition?.value
+        await settings.transition?.value
+        XCTAssertFalse(settings.confirmExit)
+        let manifest = fixture.directory.appending(path: "Recovery/manifest.json")
+        let before = try Data(contentsOf: manifest)
+        settings.saveCapture(confirm: true)
+        await settings.transition?.value
+        await settings.saving?.value
+        XCTAssertEqual(try Data(contentsOf: manifest), before)
+        settings.saveCapture(confirm: true)
+        pin.toggleTop()
+        settings.suppressExitConfirmation()
+        await settings.finish()
+        guard case .ready(let saved) = try await settings.store.loadSettings(),
+            case .loaded(let final, .current) = try await settings.store.loadRecovery()
+        else { return XCTFail("Missing committed settings") }
+        XCTAssertFalse(saved.draft.capture.confirmCaptureExit)
+        XCTAssertEqual(final.pins.first?.isAlwaysOnTop, false)
+        XCTAssertEqual(final.generation, 2)
     }
 }

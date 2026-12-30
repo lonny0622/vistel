@@ -8,7 +8,7 @@ import ScreenPinMacPlatform
     private let composition = CompositionRoot()
     private let workspace = WorkspaceStateObserver()
     private let lifecycle = Logger(
-        subsystem: "local.snaprill.screenpin.development",
+        subsystem: Bundle.main.bundleIdentifier ?? "Snaprill",
         category: "lifecycle"
     )
     private lazy var mainPanel = MainPanelController(
@@ -199,7 +199,7 @@ import ScreenPinMacPlatform
 
     private func showCaptureError(_ error: ScreenPinError) {
         switch error.code {
-        case .permissionDenied: mainPanel.showMessage("在设置中允许屏幕录制后重试")
+        case .permissionDenied: mainPanel.showMessage("请点「设置…」打开录屏设置，允许屏笺后重试。")
         case .busy: mainPanel.showMessage("已有截图进行中")
         case .displayChanged: mainPanel.showMessage("显示器已变化，请重新截图。")
         case .targetLost: mainPanel.showMessage("窗口已关闭或移动，请重新选择。")

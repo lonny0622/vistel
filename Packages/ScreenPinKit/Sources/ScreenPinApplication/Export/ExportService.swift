@@ -88,6 +88,9 @@ public actor ExportService {
             case .finished(let result): return try result.get()
             }
         }
+        guard actions.count < Limits.maxPendingReceipts else {
+            throw ScreenPinError(.resourceLimit, operation: "pendingExports", retryable: true)
+        }
         let task = Task { await perform(intent) }
         actions[id] = Action(intent: intent, state: .running(task))
         let result = await task.value

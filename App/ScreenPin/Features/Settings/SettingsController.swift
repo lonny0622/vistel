@@ -10,12 +10,17 @@ import ScreenPinMacPlatform
     private let windows: WindowCoordinator
     private var settings: SettingsV1?
     private var suspended = true
+    private var updatingCapture = false
+    private var pendingSuppression = false
+    var pauseKey: Hotkey {
+        settings?.draft.capture.scrollPauseHotkey ?? CapturePreferences().scrollPauseHotkey
+    }
     private var finishing = false
     private var dirty = false
     private var firstSave = false
     private var changedDuringSave = false
     private var blocked = false
-    private var saving: Task<Void, Never>?
+    private(set) var saving: Task<Void, Never>?
     private(set) var transition: Task<Void, Never>?
     private(set) var message = "正在读取设置"
     let hotkeys = HotkeyRouter()
@@ -31,16 +36,14 @@ import ScreenPinMacPlatform
         store = PinRecoveryStore(root: root, images: images)
         recovery = RecoveryService(documents: documents, images: images, store: store)
         self.windows = windows
+        windows.preferences = { [weak self] in self?.settings?.draft ?? SettingsDraft() }
         windows.pinsChanged = { [weak self] in self?.schedule() }
     }
 
     func start() {
         guard transition == nil, !finishing else { return }
         transition = Task {
-            defer {
-                suspended = false
-                changed?()
-            }
+            defer { endTransition() }
             do {
                 try await reload()
                 if settings != nil, hotkeys.capture != nil, !hotkeys.install(captureKey) {
@@ -101,10 +104,7 @@ import ScreenPinMacPlatform
         changed?()
         transition = Task {
             await previousSave?.value
-            defer {
-                suspended = false
-                changed?()
-            }
+            defer { endTransition() }
             do {
                 self.settings = try await store.setRestoreEnabled(
                     value,
@@ -129,10 +129,9 @@ import ScreenPinMacPlatform
         firstSave = true
         await save()
         firstSave = false
-        suspended = false
         if changedDuringSave {
             changedDuringSave = false
-            schedule()
+            dirty = true
         }
     }
 
@@ -155,6 +154,7 @@ import ScreenPinMacPlatform
             return
         }
         shortcutMessage = ""
+        updatingCapture = true
         suspended = true
         let previousSave = cancelSave()
         changed?()
@@ -165,30 +165,22 @@ import ScreenPinMacPlatform
                 shortcutMessage = "设置未保存，请重试。"
                 report?(shortcutMessage)
             }
-            suspended = false
-            changed?()
-            if enabled, !blocked { schedule() }
+            endTransition()
         }
     }
 
-    func requestExit(from window: NSWindow, exit: @escaping () -> Void) {
-        guard window.attachedSheet == nil else { return }
-        guard confirmExit else {
-            exit()
-            return
+    private func endTransition() {
+        suspended = false
+        updatingCapture = false
+        if pendingSuppression, !finishing {
+            pendingSuppression = false
+            if settings != nil, confirmExit {
+                saveCapture(confirm: false)
+                return
+            }
         }
-        let alert = NSAlert()
-        alert.messageText = "退出本次截图？"
-        alert.informativeText = "未保存的截图和标注将丢失。"
-        alert.addButton(withTitle: "退出截图")
-        alert.addButton(withTitle: "继续编辑").keyEquivalent = "\u{1b}"
-        alert.showsSuppressionButton = true
-        alert.suppressionButton?.title = "不再提示"
-        alert.beginSheetModal(for: window) { [weak self, weak window] result in
-            guard result == .alertFirstButtonReturn, window?.isVisible == true else { return }
-            if alert.suppressionButton?.state == .on { self?.saveCapture(confirm: false) }
-            exit()
-        }
+        changed?()
+        if dirty, enabled, !blocked, !finishing { schedule() }
     }
 
     private func notice(_ text: String) {
@@ -207,9 +199,9 @@ import ScreenPinMacPlatform
             changedDuringSave = true
             return
         }
-        guard !suspended, enabled, !blocked else { return }
+        guard enabled, !blocked, !suspended || updatingCapture else { return }
         dirty = true
-        guard !finishing else { return }
+        guard !suspended, !finishing else { return }
         let previousSave = cancelSave()
         saving = Task {
             // Cancellation alone does not drain a checkout or a filesystem transaction.
@@ -246,6 +238,14 @@ import ScreenPinMacPlatform
         let final = Task {
             await previousSave?.value
             await transition?.value
+            if pendingSuppression, let settings, confirmExit, !Task.isCancelled {
+                var draft = settings.draft
+                draft.capture.confirmCaptureExit = false
+                do {
+                    let value = try SettingsV1(validating: draft, generation: settings.generation)
+                    self.settings = try await store.saveSettings(value)
+                } catch { notice("退出确认设置未能保存。") }
+            }
             guard enabled, !blocked, !Task.isCancelled else { return }
             await windows.finishPinEdits()
             if dirty, !Task.isCancelled { await save() }
@@ -264,5 +264,32 @@ import ScreenPinMacPlatform
         }
         for await _ in completion.stream { break }
         timeout.cancel()
+    }
+}
+
+extension SettingsController {
+    func suppressExitConfirmation() {
+        guard !finishing else { return }
+        if suspended { pendingSuppression = true } else { saveCapture(confirm: false) }
+    }
+
+    func requestExit(from window: NSWindow, exit: @escaping () -> Void) {
+        guard window.attachedSheet == nil else { return }
+        guard confirmExit else {
+            exit()
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "退出本次截图？"
+        alert.informativeText = "未保存的截图和标注将丢失。"
+        alert.addButton(withTitle: "退出截图")
+        alert.addButton(withTitle: "继续编辑").keyEquivalent = "\u{1b}"
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "不再提示"
+        alert.beginSheetModal(for: window) { [weak self, weak window] result in
+            guard result == .alertFirstButtonReturn, window?.isVisible == true else { return }
+            if alert.suppressionButton?.state == .on { self?.suppressExitConfirmation() }
+            exit()
+        }
     }
 }

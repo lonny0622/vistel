@@ -115,3 +115,58 @@ import Testing
     await store.closeView(handle.initialView)
     #expect(await store.receiptCount(for: id) == 0)
 }
+
+@Test func pendingEditsRequireAcknowledgementAndNeverEvictAnActiveRetry() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let handle = try await store.create(image: raster.source, origin: .clipboard)
+    let id = handle.documentID
+    func change(_ revision: Int) -> EditTransaction {
+        EditTransaction(
+            actionID: ActionID(),
+            expectedRevision: UInt64(revision),
+            mutations: [.setCrop(PixelRect(size: raster.source.size))]
+        )
+    }
+    let first = change(1)
+    let receipt = try await store.apply(first, to: id)
+    for revision in 2...Limits.maxPendingReceipts {
+        _ = try await store.apply(change(revision), to: id)
+    }
+    let next = change(Limits.maxPendingReceipts + 1)
+    let full = await #expect(throws: ScreenPinError.self) { try await store.apply(next, to: id) }
+    #expect(full?.code == .resourceLimit)
+    #expect(try await store.apply(first, to: id) == receipt)
+    await store.finishAction(first.actionID, on: id)
+    _ = try await store.apply(next, to: id)
+    #expect(await store.receiptCount(for: id) == Limits.maxPendingReceipts)
+    await store.closeView(handle.initialView)
+    #expect(await store.receiptCount(for: id) == 0)
+}
+
+@Test func reopenedDocumentCannotReviveAnEarlierCheckout() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let handle = try await store.create(image: raster.source, origin: .clipboard)
+    let blob = try BlobRef(
+        sha256: String(repeating: "a", count: 64),
+        size: raster.source.size,
+        byteLength: 16
+    )
+    let document = try await PersistedDocumentV1(
+        snapshot: store.snapshot(handle.documentID),
+        blob: blob
+    )
+    await raster.pauseNextRetain()
+    let pending = Task {
+        try await store.checkout(handle.documentID, owner: .operation(OperationID()))
+    }
+    await raster.waitForPausedRetain()
+    await store.closeView(handle.initialView)
+    let replacement = try await store.restore(document, image: raster.source)
+    await raster.resumeRetain()
+    let failure = await #expect(throws: ScreenPinError.self) { try await pending.value }
+    #expect(failure?.code == .cancelled)
+    await store.closeView(replacement.initialView)
+    #expect(await raster.activeLeaseIDs == [raster.source.leaseID])
+}

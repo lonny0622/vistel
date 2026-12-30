@@ -267,3 +267,33 @@ import Testing
     #expect(passive([row(101, 9, box), full]) != original)
     #expect(passive([row(102, 9, box), full]) == nil)
 }
+
+@MainActor @Test func manualStreamBindsWhenWindowFirstBecomesObservable() throws {
+    var binding = StreamWindowBinding()
+    try binding.observe(nil)
+    let frame = CGRect(x: 10, y: 20, width: 300, height: 400)
+    let original = ForegroundTargetValidator.Row(
+        id: SystemWindowID(rawValue: 7),
+        pid: 15,
+        bounds: frame
+    )
+    try binding.observe(original)
+    try binding.observe(original)
+    let moved = ForegroundTargetValidator.Row(
+        id: original.id,
+        pid: 15,
+        bounds: frame.offsetBy(dx: 1, dy: 0)
+    )
+    #expect(throws: ScreenPinError.self) { try binding.observe(moved) }
+    #expect(throws: ScreenPinError.self) { try binding.observe(nil) }
+    try binding.observe(original)
+}
+
+@MainActor @Test func scrollbarClassificationAndInvalidTargetAreConservative() {
+    #expect(AXScrollDriver.position(nil) == .unknown)
+    #expect(AXScrollDriver.position(1.0.nextDown, minimum: 0, maximum: 1) == .belowMaximum)
+    #expect(AXScrollDriver.position(0.99, minimum: 0, maximum: 1) == .belowMaximum)
+    #expect(AXScrollDriver.position(1, minimum: 0, maximum: 1) == .maximum)
+    #expect(AXScrollDriver.position(.nan, minimum: 0, maximum: 1) == .unknown)
+    #expect(AXScrollDriver.position(0, minimum: 0, maximum: 0) == .unknown)
+}

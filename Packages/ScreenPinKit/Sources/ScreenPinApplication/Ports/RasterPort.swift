@@ -6,6 +6,9 @@ public protocol RasterPort: Sendable {
     func reserveBytes(_ count: UInt64, owner: LeaseOwner) async throws(ScreenPinError)
         -> ByteReservation
 
+    /// Only the document store opens a document owner, together with its source lease.
+    func openDocument(_ id: DocumentID, source: LeaseID) async throws(ScreenPinError) -> RasterLease
+
     /// Returns an independent lease for the caller to release.
     func retain(_ leaseID: LeaseID, owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease
 

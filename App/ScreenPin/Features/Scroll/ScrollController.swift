@@ -13,6 +13,7 @@ import ScreenPinMacPlatform
     private let controls: ScrollControlsPanel
     private let edges: [NSPanel]
     private let hotkey = HotkeyService()
+    var pauseKey = CapturePreferences().scrollPauseHotkey
     private let owner = LeaseOwner.view(ViewTokenID())
     private var viewLease: RasterLease?
     private var shownRevision: UInt64?
@@ -117,7 +118,7 @@ import ScreenPinMacPlatform
 
     private func update(_ next: ScrollState) async {
         state = next
-        let model = ScrollViewState(state: next)
+        let model = ScrollViewState(state: next, pauseLabel: ShortcutRecorder.label(pauseKey))
         if !model.running {
             hotkey.remove()
             registered = false
@@ -126,7 +127,7 @@ import ScreenPinMacPlatform
             runner = nil
         }
         if model.running && runner == nil {
-            registered = hotkey.registerPause { [weak self] in self?.pause() }
+            registered = hotkey.register(pauseKey) { [weak self] in self?.pause() }
             runner = Task { [weak self] in await self?.drive() }
         }
         controls.update(model, shortcut: registered)
@@ -147,8 +148,7 @@ import ScreenPinMacPlatform
             if ContinuousClock.now >= refresh {
                 await show(progress.image)
                 guard shownRevision == progress.image.revision else {
-                    await session.pauseScroll(request.token)
-                    controls.detail = "预览不可用，已停止滚动。"
+                    await session.pauseScroll(request.token, reason: .previewUnavailable)
                     return
                 }
                 refresh = .now + .milliseconds(200)

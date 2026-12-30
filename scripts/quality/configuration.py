@@ -40,7 +40,7 @@ def render_tree(node, prefix=""):
     return lines
 
 
-def layout_section(layout):
+def layout_section(root, layout):
     sections = []
     for index, module in enumerate(layout["modules"], 1):
         tree = {}
@@ -49,7 +49,9 @@ def layout_section(layout):
             for part in folder["path"].split("/"):
                 if part != ".":
                     node = node.setdefault(part, {})
-            node.update(folder["files"])
+            for name, purpose in folder["files"].items():
+                exists = (root / module["root"] / folder["path"] / name).is_file()
+                node[name] = purpose if exists else "【规划】" + purpose
         sections.append("### 4.%d %s\n\n`%s/`\n\n```text\n%s\n```" % (
             index, module["name"], module["root"], "\n".join(render_tree(tree))))
     for folder, files in layout["tool_files"].items():
@@ -86,7 +88,7 @@ def generated_files(root, policy, layout):
     return {
         root / ".swift-format": json.dumps(policy["swift_format_configuration"], indent=2) + "\n",
         root / ".swiftlint.yml": swiftlint_configuration(policy),
-        layout_doc: replace_section(layout_doc.read_text(), "layout", layout_section(layout)),
+        layout_doc: replace_section(layout_doc.read_text(), "layout", layout_section(root, layout)),
         coding_doc: replace_section(coding_doc.read_text(), "metrics", metrics_section(policy)),
     }
 

@@ -24,6 +24,9 @@ actor DocumentTestRaster: RasterPort {
     func reserveBytes(_ count: UInt64, owner: LeaseOwner) throws(ScreenPinError) -> ByteReservation
     { throw ScreenPinError(.unsupported, operation: "testReservation") }
 
+    func openDocument(_ id: DocumentID, source: LeaseID) async throws(ScreenPinError) -> RasterLease
+    { try await retain(source, owner: .document(id)) }
+
     func retain(_ leaseID: LeaseID, owner: LeaseOwner) async throws(ScreenPinError) -> RasterLease {
         guard let lease = leases[leaseID] else {
             throw ScreenPinError(.notFound, operation: "testRetain")

@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 当前工程采用，工具版本由 policy.json 固定 | app、四个 package targets、测试与 Swift 探针 | 2026-12-10 | 2026-12-28 |
+| 当前工程采用，工具版本由 policy.json 固定 | app、四个 package targets、测试与 Swift 探针 | 2026-12-10 | 2026-12-30 |
 
 <a id="scope"></a>
 ## 一、适用原则与规则来源
@@ -117,7 +117,7 @@ python3 scripts/run_sdk_probe.py
 
 check_quality 默认只读，核验派生配置、清单 schema、文件归属/容量、全部条件分支 import 与危险语法、固定格式器/lint、实际 target 依赖和文件成员；不联网、不安装、不扫描旧项目。`--fix-format` 只格式化登记范围中的 Swift。修改清单或门槛后用 `--write-generated` 同步派生文档和配置，随后再次检查。首次准备执行 `python3 scripts/bootstrap_quality.py`，仅下载固定版本并核对 policy.json 记录的 SHA256，保存到已忽略的 local-results/tools。日常检查不联网。SwiftLint 依次从 `SWIFTLINT_BIN`、项目本地缓存或 PATH 获取，版本必须与 policy 一致，缺失/错版直接失败，不静默跳过。
 
-P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它要求最小应用、四个模块测试与共享 scheme，达到必要文件条件后实际运行 SwiftPM、Xcode 构建与宿主测试。阶段增量可以先单独验证当前目标，再记录整包门禁待补项。门禁通过命令行将 Xcode 的产物与中间文件落到仓库的 `local-results/DerivedData`。测试宿主与开发版共用单实例锁，执行前见[生产检查前提](../06-delivery/20261210-implementation-validation.md#prepush-check)。SDK 探针只做 type-check。 [门禁命令](../../scripts/quality/build/production.py) · [阶段证据](../06-delivery/20261210-implementation-validation.md#p1-01-evidence)
+P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它要求最小应用、四个模块测试与共享 scheme，达到必要文件条件后实际运行 SwiftPM、Debug 测试构建、Release 构建和 Debug 宿主测试。检查两个配置的标识、Hardened Runtime 设置，以及生成的 Info.plist 和二进制中的开发诊断参数。两次构建均不签名，分发验签另行执行。阶段增量可以先单独验证当前目标，再记录整包门禁待补项。门禁通过命令行将 Xcode 的产物与中间文件落到仓库的 `local-results/DerivedData`。测试宿主与开发版共用单实例锁，执行前见[生产检查前提](../06-delivery/20261210-implementation-validation.md#prepush-check)。SDK 探针只做 type-check。 [门禁命令](../../scripts/quality/build/production.py) · [阶段证据](../06-delivery/20261210-implementation-validation.md#p1-01-evidence)
 
 .gitignore 的产物目录按根路径限定，不能用通用 build/ 把 scripts/quality/build 一并忽略。质量命令逐项核对维护输入在 Git tracked + untracked 非忽略集合内，漏入共享副本/提交即失败；.gitignore 本身也进入指纹。
 
@@ -130,7 +130,7 @@ P1 起同时执行 `python3 scripts/check_quality.py --require-production`。它
 
 窄例外的机器权威为 config/quality/exceptions.json，默认空。每条含 id、path、rule、line、line_sha256、file_sha256、reason、evidence（真实项目文件）、expires_on、cleanup_trigger；未知/过期/重复/未使用项均失败。代码文件变化会使原豁免失效，不能仅凭不变的注释沿用旧豁免。
 
-SwiftLint 只允许单规则 disable:next，上一行注明 SP-EXC-0001 形式的登记 ID，directive 行不能追加 // 或 -- 说明（固定版会把它当无效 rule）；禁止全文件/范围关闭。swift-format 只允许精确的 swift-format-ignore，上一行注明登记 ID；禁止 ignore-file。危险语法豁免同样需精确位置与文件指纹。已有 SDK 边界可申请窄例外，但不自动提高权限或跳过检查。语法扫描覆盖直接的 @unchecked Sendable、nonisolated(unsafe)、@preconcurrency、assumeIsolated、Task.detached、try?、空 catch、fatalError 和过长 init；不宣称能代替类型检查发现经别名/生成代码隐藏的所有语义路径，这些由真实编译及评审补充。
+SwiftLint 只允许单规则 disable:next，上一行注明 SP-EXC-0001 形式的登记 ID，directive 行不能追加 // 或 -- 说明（固定版会把它当无效 rule）；禁止全文件/范围关闭。swift-format 只允许精确的 swift-format-ignore，上一行注明登记 ID；禁止 ignore-file。其他危险语法的例外必须在触发行用行尾注释标出完整登记 ID，例如 `// SP-EXC-0001`，同时匹配规则、位置和文件指纹。已有 SDK 边界可申请窄例外，但不自动提高权限或跳过检查。语法扫描覆盖直接的 @unchecked Sendable、nonisolated(unsafe)、@preconcurrency、assumeIsolated、Task.detached、try?、空 catch、fatalError 和过长 init；不宣称能代替类型检查发现经别名/生成代码隐藏的所有语义路径，这些由真实编译及评审补充。
 
 纯格式变更与业务变化尽量分开，避免看不清实际差异。新增 port、target、目录、公共 API 或超限对象的评审，需要检查调用点、生命周期、依赖方向和异常结果，不能仅根据 lint 是否绿色。机器检查不覆盖设计意图、真实线程使用与所有隐式 SDK 引用，仍需人工核对。维护流程遵循[文档制度](20261210-documentation-policy.md#updates)，同轮同步单一权威与派生结果。
 
@@ -139,5 +139,7 @@ SwiftLint 只允许单规则 disable:next，上一行注明 SP-EXC-0001 形式�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 规定危险语法例外在触发行标注完整登记 ID | 静态检查 |
+| 2026-12-30 | 说明生产检查中的 Release 编译与产物验证范围 | P7-03 |
 | 2026-12-28 | 关联真实构建测试与开发版单实例检查 | 工程核验 |
 | 2026-12-10 | 按用户要求建立规范并修正条件导入、屏蔽登记、init 检查、真实构建及证据绑定 | 目录规范；policy.json；现有 Swift SDK 探针 |

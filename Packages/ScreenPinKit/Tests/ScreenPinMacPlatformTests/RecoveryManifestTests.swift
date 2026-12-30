@@ -152,20 +152,14 @@ extension PinRecoveryStore {
     let pin = try await fixture.pin()
     let ref = pin.document.blob
     try await store.commit([pin])
-    var overlapped = false
-    for _ in 0..<5 {
-        let tasks = (0..<16).map { _ in Task { try await store.readBlob(ref, owner: fixture.owner) }
-        }
-        await Task.yield()
-        overlapped = try await store.rotateDuringRead(ref.name)
-        for task in tasks {
-            let result = try await task.value
-            #expect(result.size == ref.size)
-            await fixture.images.release(result.leaseID)
-        }
-        if overlapped { break }
+    let result = try await store.readBlob(ref, owner: fixture.owner) {
+        do {
+            let kept = try await store.rotateDuringRead(ref.name)
+            #expect(kept)
+        } catch { Issue.record(error) }
     }
-    #expect(overlapped)
+    #expect(result.size == ref.size)
+    await fixture.images.release(result.leaseID)
     try await store.commit([])
     let url = fixture.root.appending(path: "Recovery/blobs").appending(path: ref.name)
     #expect(!FileManager.default.fileExists(atPath: url.path))
@@ -219,4 +213,29 @@ extension PinRecoveryStore {
     await #expect(throws: ScreenPinError.self) { try await store.commit([]) }
     #expect(try Data(contentsOf: current) == bytes)
     #expect(try Data(contentsOf: previous) == backup)
+}
+
+@Test func atomicWritePreservesCancellationAfterCreatingOrWriting() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { do { try FileManager.default.removeItem(at: directory) } catch { Issue.record(error) } }
+    let file = directory.appending(path: "settings.json")
+    try Data([42]).write(to: file)
+    for trigger in [WriteStep.create, .write, .flush] {
+        let result = await Task {
+            let writer = AtomicFileWriter { _, step in
+                if step == trigger { withUnsafeCurrentTask { $0?.cancel() } }
+                return false
+            }
+            do throws(ScreenPinError) {
+                try writer.replace(Data([1]), at: file)
+                return false
+            } catch { return error.code == .cancelled }
+        }.value
+        #expect(result)
+        #expect(try Data(contentsOf: file) == Data([42]))
+        #expect(
+            try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["settings.json"]
+        )
+    }
 }

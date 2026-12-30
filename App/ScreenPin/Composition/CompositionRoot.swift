@@ -28,7 +28,7 @@ import ScreenPinMacPlatform
         capture = makeCapture(images)
         self.registry = registry
         let support = URL.applicationSupportDirectory.appendingPathComponent(
-            Bundle.main.bundleIdentifier ?? "local.snaprill.screenpin.development",
+            Bundle.main.bundleIdentifier ?? "Snaprill",
             isDirectory: true
         )
         output = ExportService(
@@ -174,6 +174,7 @@ import ScreenPinMacPlatform
             request: request,
             registry: registry
         )
+        controller.pauseKey = settings.pauseKey
         controller.interaction.bind = { resolver.expectedWindow = $0 }
         controller.interaction.takeOver = { live.takeOverManually() }
         controller.configureChromeWheel = { resolver.chromeWheelEnabled = $0 }

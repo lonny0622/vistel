@@ -115,7 +115,10 @@ final class WindowCleanupTests: XCTestCase {
                 print("pin_cycle", index, "rss_bytes", rss, "registered", fixture.registry.count)
             }
         }
-        try await Task.sleep(for: .seconds(2))
+        let deadline = ContinuousClock.now + .seconds(3)
+        while !objects.allObjects.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         XCTAssertTrue(
             objects.allObjects.isEmpty,
             "Closed windows, views and menus must be released"

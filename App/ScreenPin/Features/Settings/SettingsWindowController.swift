@@ -4,9 +4,21 @@ import ScreenPinMacPlatform
 
 @MainActor final class SettingsWindowController: NSObject {
     private let window: NSWindow
-    private let permissions = PermissionService()
-    private let status = NSTextField(labelWithString: "")
-    private let request = NSButton(title: "请求录屏权限", target: nil, action: nil)
+    struct Access {
+        var recording = { @MainActor in PermissionService().screenRecordingAllowed }
+        var accessibility = { @MainActor in PermissionService().accessibilityAllowed }
+        var events = { @MainActor in PermissionService().directedEventsAllowed }
+        var request = { @MainActor in _ = PermissionService().requestScreenRecordingPermission() }
+        var open: @MainActor (SystemSettingsOpener) -> Bool = { $0.open() }
+    }
+
+    private let access: Access
+    let status = NSTextField(labelWithString: "")
+    let scrollStatus = NSTextField(labelWithString: "")
+    let request = NSButton(title: "请求录屏权限", target: nil, action: nil)
+    let recordingSettings = NSButton(title: "打开录屏设置", target: nil, action: nil)
+    let scrollSettings = NSButton(title: "打开辅助功能设置", target: nil, action: nil)
+    let guidance = NSTextField(wrappingLabelWithString: "")
 
     let recorder = ShortcutRecorder()
     let confirm = NSButton(checkboxWithTitle: "点击关闭按钮时确认", target: nil, action: nil)
@@ -16,10 +28,11 @@ import ScreenPinMacPlatform
     let restore = NSButton(checkboxWithTitle: "启动时恢复贴图", target: nil, action: nil)
     private let recoveryMessage = NSTextField(wrappingLabelWithString: "")
 
-    init(registry: WindowRegistry, settings: SettingsController) {
+    init(registry: WindowRegistry, settings: SettingsController, access: Access = Access()) {
+        self.access = access
         self.settings = settings
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 410, height: 365),
+            contentRect: NSRect(x: 0, y: 0, width: 464, height: 456),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -27,8 +40,7 @@ import ScreenPinMacPlatform
         super.init()
         window.title = "屏笺设置"
         window.isReleasedWhenClosed = false
-        request.target = self
-        request.action = #selector(requestPermission(_:))
+        configureAccess()
         restore.target = self
         restore.action = #selector(toggleRestore)
         let explanation = NSTextField(
@@ -39,8 +51,9 @@ import ScreenPinMacPlatform
         recoveryMessage.preferredMaxLayoutWidth = 350
         settings.changed = { [weak self] in self?.refreshRecovery() }
         let stack = NSStackView(views: [
-            shortcutRow(), hint, confirm, NSStackView(views: [status, request]), restore,
-            explanation, recoveryMessage,
+            shortcutRow(), hint, confirm, NSStackView(views: [status, request, recordingSettings]),
+            NSStackView(views: [scrollStatus, scrollSettings]), guidance, restore, explanation,
+            recoveryMessage,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -89,8 +102,28 @@ import ScreenPinMacPlatform
     }
 
     @objc private func requestPermission(_ sender: Any?) {
-        _ = permissions.requestScreenRecordingPermission()
+        access.request()
         refresh()
+    }
+
+    private func configureAccess() {
+        request.target = self
+        request.action = #selector(requestPermission(_:))
+        for button in [recordingSettings, scrollSettings] {
+            button.target = self
+            button.action = #selector(openPrivacy(_:))
+        }
+        guidance.preferredMaxLayoutWidth = 405
+        guidance.font = .systemFont(ofSize: 12)
+        guidance.textColor = .secondaryLabelColor
+    }
+
+    @objc private func openPrivacy(_ sender: NSButton) {
+        let recording = sender === recordingSettings
+        let opened = access.open(recording ? .screenRecording : .accessibility)
+        let pane = recording ? "屏幕录制" : "辅助功能"
+        let prefix = opened ? "" : "无法直接打开。"
+        guidance.stringValue = prefix + "请在「系统设置 → 隐私与安全性 → " + pane + "」中允许屏笺。"
     }
 
     @objc private func toggleRestore() {
@@ -113,8 +146,14 @@ import ScreenPinMacPlatform
 
     func refresh() {
         refreshRecovery()
-        let allowed = permissions.screenRecordingAllowed
+        let allowed = access.recording()
         status.stringValue = allowed ? "屏幕录制已允许" : "屏幕录制未允许"
         request.isEnabled = !allowed
+        let trusted = access.accessibility()
+        let events = access.events()
+        scrollStatus.stringValue = trusted ? (events ? "辅助功能已允许" : "辅助功能已允许，事件投递受限") : "辅助功能未允许"
+        guidance.stringValue =
+            allowed
+            ? "辅助功能仅用于自动滚动，未开启时可手动滚动长截图。" : "截图需要录屏权限。若请求后没有提示，请打开录屏设置，在「隐私与安全性」中允许屏笺。辅助功能仅用于自动滚动。"
     }
 }
