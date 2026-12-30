@@ -115,9 +115,10 @@ final class ToolbarAccessTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(button.frame.height, 28)
             let name = action == .pin && window is PinWindow ? "置顶" : action.label
             XCTAssertEqual(button.accessibilityLabel(), name)
-            let help = try XCTUnwrap(button.toolTip)
+            XCTAssertNil(button.toolTip)
+            let help = try XCTUnwrap(button.accessibilityHelp())
             XCTAssertTrue(help.contains(name))
-            XCTAssertEqual(button.accessibilityHelp(), help)
+            XCTAssertEqual(toolbar.shortcut(for: button)?.isEmpty, false)
             if [.scrollCapture, .undo, .redo].contains(action) {
                 XCTAssertFalse(button.isEnabled)
                 XCTAssertTrue(help.contains("·"))

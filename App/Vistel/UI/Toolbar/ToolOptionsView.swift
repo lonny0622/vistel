@@ -35,6 +35,8 @@ import VistelCore
         done.contentTintColor = .white
         done.hover = DesignTheme.color(0x0055bf)
         for button in [done, discard] {
+            button.toolTip = nil
+            button.setAccessibilityHelp(button === done ? "完成输入 (↵)" : "取消输入 (Esc)")
             button.isHidden = true
             button.refusesFirstResponder = true
             button.target = self
@@ -53,10 +55,14 @@ import VistelCore
             button.layer?.borderColor = NSColor.separatorColor.cgColor
             button.layer?.borderWidth = 1
             button.setAccessibilityLabel(entry.0)
-            button.toolTip = entry.0
             swatches.append(button)
             addSubview(button)
         }
+    }
+
+    func shortcut(for target: NSView) -> String {
+        if target === done { return "↵" }
+        return target === discard ? "Esc" : ""
     }
 
     var preferredWidth: CGFloat {
@@ -257,8 +263,10 @@ extension ToolOptionsView {
             )
             button.base = active == index ? DesignTheme.color(0x0d78ef, 0.14) : nil
             button.setAccessibilitySelected(active == index)
-            button.toolTip = ["小", "中", "大"][index] + " · " + String(Int(sizes[index])) + " px"
-            button.setAccessibilityLabel(button.toolTip)
+            let heading = numbered ? "序号大小" : width.accessibilityLabel() ?? "线宽"
+            let grades = tool == .stroke && !numbered ? ["细", "中", "粗"] : ["小", "中", "大"]
+            button.setAccessibilityLabel(heading + " · " + grades[index])
+            button.setAccessibilityHelp(String(Int(sizes[index])) + " px")
         }
         done.isHidden = input == nil
         discard.isHidden = done.isHidden

@@ -14,11 +14,38 @@ import VistelCore
     }
 
     override func resignKey() {
+        editorContent?.hints.cancel()
         editorContent?.canvas.ocr?.stopDrag()
         super.resignKey()
     }
 
+    override func orderOut(_ sender: Any?) {
+        editorContent?.hints.cancel()
+        super.orderOut(sender)
+    }
+
+    @discardableResult override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let previous = firstResponder
+        let accepted = super.makeFirstResponder(responder)
+        if accepted, previous !== firstResponder, let view = editorContent {
+            view.hints.focus(firstResponder, in: view)
+        }
+        return accepted
+    }
+
+    private func trackHints(_ event: NSEvent) {
+        guard let view = editorContent else { return }
+        switch event.type {
+        case .mouseMoved: view.hints.pointer(event.locationInWindow, in: view)
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .leftMouseDragged,
+            .rightMouseDragged, .otherMouseDragged, .scrollWheel:
+            view.hints.cancel()
+        default: break
+        }
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        trackHints(event)
         if event.type == .keyDown, event.keyCode == 53, attachedSheet == nil,
             editorContent?.inline == nil, editorContent?.canvas.router.mode == .ocr
         {
@@ -74,6 +101,7 @@ import VistelCore
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        editorContent?.hints.cancel()
         if handleTextCommand(event) { return true }
         guard let commands, attachedSheet == nil, let command = ToolbarViewState.shortcut(event)
         else { return super.performKeyEquivalent(with: event) }

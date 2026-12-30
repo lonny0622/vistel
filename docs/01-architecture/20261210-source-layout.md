@@ -158,6 +158,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     │       └── SelectionInteraction.swift  # 对象移动缩放
     ├── Toolbar/
     │   ├── EditorToolbarView.swift  # 工具栏组合
+    │   ├── ToolbarHints.swift  # 工具栏与参数提示的命中、时序和定位
     │   ├── ToolbarAction.swift  # 有类型的动作集合
     │   ├── ToolbarViewState.swift  # 选中禁用状态
     │   ├── ToolbarItemFactory.swift  # 【规划】按钮样式与动作绑定
@@ -165,7 +166,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     │   └── FloatingToolbarLayout.swift  # 悬浮栏分组与紧凑命令布局
     └── Components/
         ├── IconButton.swift  # 可访问的图标按钮
-        ├── InlineHintView.swift  # 【规划】视图内限时提示
+        ├── InlineHintView.swift  # 窗口内提示气泡、指向箭头与快捷键绘制
         ├── ColorWell.swift  # 【规划】颜色参数控件
         ├── ShortcutRecorder.swift  # 局部快捷键录入
         └── DesignTheme.swift  # Vistel 视觉参数、毛玻璃背景和本地图标
@@ -387,6 +388,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | --- | --- | --- |
 | 2026-12-30 | 登记就地长图、贴图共用的 ImageViewport | App/Vistel/UI/Canvas |
 | 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/Vistel/Features/Scroll |
+| 2026-12-30 | 登记工具栏提示的定位和气泡绘制职责 | App/Vistel/UI |
 | 2026-12-30 | 登记 B 原稿与状态栏模板的资源位置 | App/Resources |
 | 2026-12-30 | 登记面板、贴图悬浮操作、设计组件与图标资源 | App/Vistel、App/Resources |
 | 2026-12-30 | 区分规划与现有文件，说明发行包检查入口 | 工程检查 |

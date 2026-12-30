@@ -1242,6 +1242,15 @@ python3 -B scripts/run_sdk_probe.py
 
 本机在应用目录以外还收录了 61 份 Snaprill 与 9 份 Vistel，均为本项目构建或备份。逐文件核对 70 份 ZIP 后移除对应应用副本。以往记录中的应用备份路径为当时位置，现按原相对路径查询本机 `local-results/.vistel-cleanup.noindex/manifest.json`。清理后 Spotlight 和 LaunchServices 均只查到 `/Applications/Vistel.app`，运行进程未更换，严格验签通过。
 
+<a id="p7-toolbar-hover"></a>
+**2026-12-30 工具栏悬停提示**
+
+[工具栏交互](../02-domains/20261210-capture-edit-pin.md#capture)改为在编辑视图内绘制气泡。主工具栏和参数栏共用延时与取消逻辑，保留菜单和辅助功能帮助。测试从窗口发送合成事件，检查实际气泡所在视图、名称、快捷键、避让方向和命中穿透，核对文字输入焦点不变。初测发现拖动手柄内的图标视图被当成独立控件，限定参数控件类型后，工具栏专项 9 项通过，无跳过。
+
+本机证据目录为 `local-results/development.noindex/hover.smL3PHL4/`。首轮见 `targeted.log`，复测见 `retry.json`。已核对 `HintText.png`、`HintPalette.png`、`HintEdge.png` 和 `HintGrip.png` 四张宿主窗口渲染图。未采集桌面，未使用全局鼠标输入。实体多屏和系统中断场景仍按 A11 单独验收。
+
+工程自测 59 项、SwiftPM、Debug 和 Release 构建均通过。完整宿主测试 137 项通过，失败和跳过均为 0。工程检查保留 13 条规范警告。见同目录的 `self.json`、`gate.log` 和 `summary.json`。旧安装包压缩为 `Vistel-1fb946f.zip`，解压后严格验签并逐文件比对通过。新版主程序 SHA-256 前 12 位为 `b69de92f52d0`。安装并启动后，录屏、辅助功能及定向事件预检通过。Spotlight 与应用注册查询仅返回 `/Applications/Vistel.app`。
+
 2026-12-28 交互改版前在 macOS 27.3、Xcode 27.3、Swift 6.4.4 上复核。开发版运行时，首次宿主检查在连接前退出，未执行用例。确认仅有主面板后正常退出开发版，按原配置重跑通过。100 项 SwiftPM、79 项常规宿主测试通过，宿主跳过 0 项，SDK 编译探针通过。保留研究探针的 3 条既有长度警告。原路径开发版已恢复并验签。未重跑 Chrome 实体输入和 OCR 性能测试，这些结果见 2.9.11 至 2.9.13。
 
 <a id="update-log"></a>
@@ -1249,6 +1258,7 @@ python3 -B scripts/run_sdk_probe.py
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 登记工具栏悬停气泡、焦点和参数栏验证 | A02、A11 |
 | 2026-12-30 | 记录重复应用清理和本地备份索引 | 本机构建 |
 | 2026-12-30 | 记录 B 原稿、菜单栏模板及图标验证 | P7-03 |
 | 2026-12-30 | 记录 Vistel 更名、应用图标资源与兼容范围 | P7-03 |

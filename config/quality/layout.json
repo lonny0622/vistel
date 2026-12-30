@@ -143,6 +143,7 @@
           "path": "UI/Toolbar",
           "files": {
             "EditorToolbarView.swift": "工具栏组合",
+            "ToolbarHints.swift": "工具栏与参数提示的命中、时序和定位",
             "ToolbarAction.swift": "有类型的动作集合",
             "ToolbarViewState.swift": "选中禁用状态",
             "ToolbarItemFactory.swift": "按钮样式与动作绑定",
@@ -154,7 +155,7 @@
           "path": "UI/Components",
           "files": {
             "IconButton.swift": "可访问的图标按钮",
-            "InlineHintView.swift": "视图内限时提示",
+            "InlineHintView.swift": "窗口内提示气泡、指向箭头与快捷键绘制",
             "ColorWell.swift": "颜色参数控件",
             "ShortcutRecorder.swift": "局部快捷键录入",
             "DesignTheme.swift": "Vistel 视觉参数、毛玻璃背景和本地图标"

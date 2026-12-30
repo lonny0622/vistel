@@ -80,7 +80,6 @@ import AppKit
         button.isBordered = false
         button.setButtonType(.momentaryPushIn)
         button.setAccessibilityLabel(title)
-        button.toolTip = title
         button.setAccessibilityHelp(title)
         button.image = Lucide.icon(symbol)
         button.imagePosition = .imageOnly
@@ -116,9 +115,8 @@ import AppKit
         for (action, button) in buttons {
             let active = state.isSelected(action)
             button.isEnabled = isEnabled(action)
-            button.toolTip = state.help(action)
             button.setAccessibilityLabel(state.title(action))
-            button.setAccessibilityHelp(button.toolTip)
+            button.setAccessibilityHelp(state.help(action))
             button.setAccessibilitySelected(active)
             button.state = active ? .on : .off
             let copy = floating && action == .copyImage
@@ -176,6 +174,13 @@ import AppKit
         CGRect(x: x, y: (bounds.height - 30) / 2, width: 32, height: 30)
     }
 
+    func shortcut(for target: NSView) -> String? {
+        guard let action = buttons.first(where: { $0.value === target })?.key else { return nil }
+        if action == .zoomIn { return "+" }
+        if action == .zoomOut { return "−" }
+        return ToolbarViewState.keys[action]?.uppercased().map(String.init).joined(separator: " ")
+    }
+
     func overflowMenu() -> NSMenu {
         let menu = NSMenu(title: "更多操作")
         menu.autoenablesItems = false
@@ -196,6 +201,7 @@ import AppKit
     }
 
     @objc private func showMore(_ sender: NSButton) {
+        (superview as? EditorContentView)?.hints.cancel()
         overflowMenu().popUp(positioning: nil, at: NSPoint(x: sender.frame.minX, y: 0), in: self)
     }
 

@@ -4,6 +4,8 @@ import VistelCore
 @MainActor final class EditorContentView: NSView {
     private(set) var toolbar = EditorToolbarView(frame: .zero)
     private(set) var options = ToolOptionsView(frame: .zero)
+    let hints = ToolbarHints()
+    private var boundary: NSTrackingArea?
     let canvas: CanvasView
     let scroll = NSScrollView()
     var inline: InlineEditor? { didSet { needsLayout = true } }
@@ -23,6 +25,7 @@ import VistelCore
         addSubview(options)
         canvas.router.modeChanged = { [weak self] in
             guard let self else { return }
+            hints.cancel()
             options.update(canvas.router)
             canvas.textInput?.updateStyle(canvas.router.textStyle, map: canvas.transform)
             needsLayout = true
@@ -32,6 +35,32 @@ import VistelCore
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        hints.cancel()
+        window?.acceptsMouseMovedEvents = true
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let boundary { removeTrackingArea(boundary) }
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        boundary = area
+        addTrackingArea(area)
+    }
+
+    override func mouseExited(with event: NSEvent) { hints.cancel() }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        if newSize != frame.size { hints.cancel() }
+        super.setFrameSize(newSize)
+    }
 
     func placeLongImage(at selection: CGRect) {
         guard let window else { return }
@@ -52,6 +81,7 @@ import VistelCore
     }
 
     func restoreDocumentTools(scrollAvailable: Bool) {
+        hints.cancel()
         inline = nil
         scroll.isHidden = false
         let regular = EditorToolbarView(frame: .zero)
@@ -82,6 +112,7 @@ import VistelCore
             toolbar.frame = CGRect(x: 0, y: bounds.maxY - 44, width: bounds.width, height: 44)
             toolbar.isHidden = pin.compact
             if pin.compact {
+                hints.cancel()
                 options.isHidden = true
                 scroll.frame = bounds
                 canvas.updateLayout()
