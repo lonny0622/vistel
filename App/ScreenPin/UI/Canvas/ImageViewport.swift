@@ -4,7 +4,7 @@ import ScreenPinCore
 /// A floating image has two coordinate systems. Its frame is in screen points
 /// (overlay points for inline results), and its clipped document is flipped.
 @MainActor final class ImageViewport {
-    private let initial: CGRect
+    private var initial: CGRect
     private let inline: Bool
     private(set) var frame: CGRect
     private var drag: (point: CGPoint, rect: CGRect, offset: CGPoint)?
@@ -87,6 +87,11 @@ import ScreenPinCore
         let x = (point.x - old.minX) / max(0.001, old.width)
         let y = (old.maxY - point.y) / max(0.001, old.height)
         return CGPoint(x: anchor.x - size.width * x, y: anchor.y - size.height * y)
+    }
+
+    func fitPin(in rect: CGRect) {
+        initial = rect
+        frame = rect
     }
 
     func syncFrame(in window: EditorWindow) {

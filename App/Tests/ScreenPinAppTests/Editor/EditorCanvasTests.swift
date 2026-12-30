@@ -65,6 +65,9 @@ final class EditorCanvasTests: XCTestCase {
         let pin = try await fixture.windows.transferToPin(target.window)
         let pinned = try XCTUnwrap(pin.editorContent)
         XCTAssertEqual(pinned.canvas.zoom, zoom)
+        let transferredSize = pinned.scroll.contentView.bounds.size
+        pinned.canvas.viewDidChangeBackingProperties()
+        XCTAssertEqual(pinned.scroll.contentView.bounds.size, transferredSize)
         XCTAssertEqual(pinned.scroll.contentView.bounds.minY, position.y, accuracy: 1)
         XCTAssertFalse(pinned.scroll.drawsBackground)
         XCTAssertEqual(pinned.canvas.transform.crop.height, 3240)

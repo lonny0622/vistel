@@ -134,6 +134,60 @@ final class PinWindowTests: XCTestCase {
         XCTAssertTrue(other.isVisible)
     }
 
+    @MainActor func testModifiedWheelSeparatesContinuousZoomFromOpacity() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 340, rows: [(20, "Wheel")])
+        let target = try await fixture.openDocument(image: image)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let canvas = try XCTUnwrap(pin.editorContent?.canvas)
+        let levels = try XCTUnwrap(canvas.menu?.item(withTitle: "不透明度")?.submenu)
+        let frame = pin.frame
+        try wheel(on: pin, flags: .maskCommand, delta: -1)
+        let opacity = pin.alphaValue
+        XCTAssertGreaterThan(opacity, 0.9)
+        XCTAssertLessThan(opacity, 1)
+        XCTAssertEqual(pin.frame, frame)
+        XCTAssertNil(canvas.zoom)
+        XCTAssertFalse(levels.items.contains { $0.state == .on })
+        try wheel(on: pin, flags: .maskCommand, delta: -3, precise: true)
+        XCTAssertLessThan(pin.alphaValue, opacity)
+        XCTAssertGreaterThan(pin.alphaValue, opacity - 0.01)
+        try wheel(on: pin, flags: .maskCommand, delta: 3, precise: true)
+        XCTAssertEqual(pin.alphaValue, opacity, accuracy: 0.0001)
+        try wheel(on: pin, flags: .maskControl, delta: -1)
+        XCTAssertLessThan(pin.frame.width, frame.width)
+        let zoom = try XCTUnwrap(canvas.zoom)
+        try wheel(on: pin, flags: .maskControl, delta: 3, precise: true)
+        let adjusted = try XCTUnwrap(canvas.zoom)
+        XCTAssertGreaterThan(adjusted, zoom)
+        XCTAssertLessThan(adjusted, zoom * 1.05)
+        XCTAssertEqual(pin.alphaValue, opacity, accuracy: 0.0001)
+        XCTAssertEqual(fixture.clipboard.writes, 0)
+    }
+
+    @MainActor private func wheel(
+        on pin: PinWindow,
+        flags: CGEventFlags,
+        delta: Int32,
+        precise: Bool = false
+    ) throws {
+        let wheel = try XCTUnwrap(
+            CGEvent(
+                scrollWheelEvent2Source: nil,
+                units: precise ? .pixel : .line,
+                wheelCount: 1,
+                wheel1: delta,
+                wheel2: 0,
+                wheel3: 0
+            )
+        )
+        wheel.flags = flags
+        let event = try XCTUnwrap(NSEvent(cgEvent: wheel))
+        XCTAssertEqual(event.hasPreciseScrollingDeltas, precise)
+        pin.sendEvent(event)
+    }
+
     @MainActor func testOpacityIsPerWindowAndNotExported() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }
@@ -146,13 +200,22 @@ final class PinWindowTests: XCTestCase {
         levels.performActionForItem(at: levels.index(of: item))
         XCTAssertEqual(pin.alphaValue, 0.4, accuracy: 0.01)
         XCTAssertEqual(item.state, .on)
+        try wheel(on: pin, flags: .maskCommand, delta: -1)
+        XCTAssertLessThan(pin.alphaValue, 0.4)
+        XCTAssertEqual(item.state, .off)
+        try wheel(on: pin, flags: .maskCommand, delta: -100)
+        XCTAssertEqual(pin.alphaValue, 0.2, accuracy: 0.001)
+        XCTAssertEqual(levels.item(withTitle: "20%")?.state, .on)
         XCTAssertEqual(second.alphaValue, 1)
         _ = try await fixture.output.copyImage(source.request)
         let data = try XCTUnwrap(fixture.board.data(forType: .png))
         let bitmap = try XCTUnwrap(NSBitmapImageRep(data: data))
         XCTAssertEqual(bitmap.colorAt(x: 0, y: 0)?.alphaComponent, 1)
-        levels.performActionForItem(at: 0)
+        try wheel(on: pin, flags: .maskCommand, delta: 100)
         XCTAssertEqual(pin.alphaValue, 1)
+        XCTAssertEqual(levels.item(withTitle: "100%")?.state, .on)
+        levels.performActionForItem(at: levels.index(of: item))
+        XCTAssertEqual(pin.alphaValue, 0.4, accuracy: 0.001)
     }
 
     @MainActor private func drag(_ canvas: CanvasView, in pin: PinWindow) throws {
@@ -177,5 +240,45 @@ final class PinWindowTests: XCTestCase {
             default: canvas.mouseUp(with: event)
             }
         }
+    }
+}
+
+extension PinWindowTests {
+    @MainActor func testPinControlsOnlyAppearWhileHovering() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 340, rows: [(20, "Hover")])
+        let target = try await fixture.openDocument(image: image)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let view = try XCTUnwrap(pin.editorContent)
+        let actions = try XCTUnwrap(pin.actions)
+        let event = try XCTUnwrap(
+            NSEvent.enterExitEvent(
+                with: .mouseEntered,
+                location: CGPoint(x: 20, y: 20),
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: pin.windowNumber,
+                context: nil,
+                eventNumber: 1,
+                trackingNumber: 0,
+                userData: nil
+            )
+        )
+        actions.mouseExited(with: event)
+        view.layoutSubtreeIfNeeded()
+        XCTAssertTrue(actions.isHidden)
+        XCTAssertTrue(actions.resize.isHidden)
+        actions.mouseEntered(with: event)
+        XCTAssertFalse(actions.isHidden)
+        XCTAssertFalse(actions.resize.isHidden)
+        pin.toggleTop()
+        actions.mouseExited(with: event)
+        view.needsLayout = true
+        view.layoutSubtreeIfNeeded()
+        XCTAssertTrue(actions.isHidden)
+        XCTAssertTrue(actions.resize.isHidden)
+        let corner = CGPoint(x: actions.resize.frame.midX, y: actions.resize.frame.midY)
+        XCTAssertFalse(view.hitTest(corner) === actions.resize)
     }
 }

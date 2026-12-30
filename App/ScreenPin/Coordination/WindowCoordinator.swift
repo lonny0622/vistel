@@ -57,9 +57,15 @@ import ScreenPinMacPlatform
         }
         let crop = view.canvas.transform.crop
         let ratio = crop.width / crop.height
-        let dx = abs(proposed.width - pin.frame.width)
-        let dy = abs(proposed.height - pin.frame.height)
-        let width = dx > dy ? proposed.width : proposed.height * ratio
+        let width: CGFloat
+        if proposed.height == pin.frame.height {
+            width = proposed.width
+        } else if proposed.width == pin.frame.width {
+            width = proposed.height * ratio
+        } else {
+            let size = CGSize(width: crop.width, height: crop.height)
+            width = crop.width * ResizeGrip.scale(for: proposed, relativeTo: size)
+        }
         return NSSize(width: max(1, width), height: max(1, width / ratio))
     }
 

@@ -208,3 +208,93 @@ extension CropViewportTests {
         await settings.finish()
     }
 }
+
+extension CropViewportTests {
+    @MainActor func testGripResizesContinuouslyAcrossDiagonalWithoutReplacingViewport() async throws
+    {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 340, rows: [(20, "Drag")])
+        let target = try await fixture.openDocument(image: image)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let view = try XCTUnwrap(pin.editorContent)
+        let actions = try XCTUnwrap(pin.actions)
+        let grip = actions.resize
+        let viewport = try XCTUnwrap(view.canvas.imageViewport)
+        let frame = pin.frame
+        let down = CGPoint(x: frame.maxX - 12, y: frame.minY + 12)
+        let start = try gripEvent(.leftMouseDown, in: pin, at: down)
+        actions.mouseEntered(with: start)
+        grip.mouseDown(with: start)
+        var last = frame
+        for step in 1...50 {
+            if step == 20 { actions.mouseExited(with: start) }
+            let x = CGFloat(step)
+            let y = x + (step.isMultiple(of: 2) ? 0.5 : -0.5)
+            let point = CGPoint(x: down.x + x, y: down.y - y)
+            grip.mouseDragged(with: try gripEvent(.leftMouseDragged, in: pin, at: point))
+            XCTAssertEqual(pin.frame.minX, frame.minX, accuracy: 0.5)
+            XCTAssertEqual(pin.frame.maxY, frame.maxY, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(pin.frame.width, last.width)
+            XCTAssertLessThanOrEqual(pin.frame.width - last.width, 3)
+            XCTAssertEqual(pin.frame.width, pin.frame.height * 2, accuracy: 1)
+            XCTAssertTrue(view.canvas.imageViewport === viewport)
+            XCTAssertFalse(grip.isHidden)
+            last = pin.frame
+        }
+        XCTAssertGreaterThan(pin.frame.width, frame.width)
+        grip.mouseDragged(with: try gripEvent(.leftMouseDragged, in: pin, at: down))
+        grip.mouseUp(with: try gripEvent(.leftMouseUp, in: pin, at: down))
+        XCTAssertEqual(pin.frame, frame)
+        XCTAssertEqual(view.canvas.preview.frame.size, frame.size)
+        XCTAssertEqual(fixture.clipboard.writes, 0)
+    }
+
+    @MainActor func testGripPreservesClippedImageAndHidesOnOutsideRelease() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 2040, rows: [(420, "Clipped")])
+        let target = try await fixture.openDocument(image: image)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let view = try XCTUnwrap(pin.editorContent)
+        let actions = try XCTUnwrap(pin.actions)
+        let zoom = pin.backingScaleFactor / 2
+        pin.placeImage(
+            at: CGRect(origin: pin.frame.origin, size: CGSize(width: 340, height: 400)),
+            zoom: zoom
+        )
+        let clip = view.scroll.contentView
+        clip.scroll(to: CGPoint(x: 0, y: 320))
+        let down = CGPoint(x: pin.frame.maxX - 10, y: pin.frame.minY + 10)
+        let event = try gripEvent(.leftMouseDown, in: pin, at: down)
+        actions.mouseEntered(with: event)
+        actions.resize.mouseDown(with: event)
+        let next = CGPoint(x: down.x - 85, y: down.y + 100)
+        actions.resize.mouseDragged(with: try gripEvent(.leftMouseDragged, in: pin, at: next))
+        XCTAssertEqual(try XCTUnwrap(view.canvas.zoom), zoom * 0.75, accuracy: 0.001)
+        XCTAssertEqual(clip.bounds.minY, 240, accuracy: 1)
+        actions.resize.mouseUp(with: try gripEvent(.leftMouseUp, in: pin, at: down))
+        XCTAssertTrue(actions.isHidden)
+        XCTAssertTrue(actions.resize.isHidden)
+    }
+
+    @MainActor private func gripEvent(
+        _ type: NSEvent.EventType,
+        in pin: PinWindow,
+        at point: CGPoint
+    ) throws -> NSEvent {
+        try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: type,
+                location: pin.convertPoint(fromScreen: point),
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: pin.windowNumber,
+                context: nil,
+                eventNumber: 1,
+                clickCount: 1,
+                pressure: 1
+            )
+        )
+    }
+}

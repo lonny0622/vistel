@@ -78,8 +78,7 @@ import ScreenPinCore
         if let pin = window as? PinWindow, let actions = pin.actions {
             actions.frame.origin = CGPoint(x: bounds.maxX - 152, y: bounds.maxY - 50)
             actions.resize.frame = CGRect(x: bounds.maxX - 21, y: 2, width: 19, height: 19)
-            actions.isHidden = !pin.compact || bounds.width < 152 || bounds.height < 52
-            actions.resize.isHidden = !pin.compact || min(bounds.width, bounds.height) < 40
+            actions.updateVisibility()
             toolbar.frame = CGRect(x: 0, y: bounds.maxY - 44, width: bounds.width, height: 44)
             toolbar.isHidden = pin.compact
             if pin.compact {

@@ -1,6 +1,14 @@
 import AppKit
 import ScreenPinCore
 
+extension NSEvent {
+    /// A trackpad reports points, a conventional wheel reports lines. Keep fractional motion.
+    var adjustmentSteps: CGFloat {
+        let steps = hasPreciseScrollingDeltas ? scrollingDeltaY / 32 : scrollingDeltaY
+        return steps.isFinite ? min(40, max(-40, steps)) : 0
+    }
+}
+
 @MainActor final class CanvasView: NSView {
     var textInput: TextInteraction? { subviews.compactMap { $0 as? TextInteraction }.first }
     private(set) weak var ocr: OCRViewState?
@@ -101,9 +109,9 @@ import ScreenPinCore
         window?.invalidateCursorRects(for: self)
     }
 
-    func fitResizedPin(in frame: CGRect) {
-        imageViewport = ImageViewport(at: frame)
-        zoom = nil
+    func fitResizedPin(in frame: CGRect, zoom: CGFloat? = nil) {
+        imageViewport?.fitPin(in: frame)
+        self.zoom = zoom.map { min(8, max(0.1, $0)) }
         superview?.needsLayout = true
     }
 
@@ -156,7 +164,17 @@ import ScreenPinCore
         enclosingScrollView?.reflectScrolledClipView(clip)
     }
 
+    func zoomWithControlWheel(_ event: NSEvent) {
+        guard event.momentumPhase.isEmpty, event.adjustmentSteps != 0 else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        zoomBy(pow(1.08, event.adjustmentSteps), at: visibleRect.contains(point) ? point : nil)
+    }
+
     override func scrollWheel(with event: NSEvent) {
+        if event.modifierFlags.intersection([.control, .command, .option, .shift]) == .control {
+            zoomWithControlWheel(event)
+            return
+        }
         if !event.hasPreciseScrollingDeltas, event.modifierFlags.contains(.option),
             !event.modifierFlags.contains(.command), let scroll = enclosingScrollView
         {
@@ -185,9 +203,14 @@ import ScreenPinCore
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        if floating != nil && zoom == nil {
-            updateLayout()
-            return
+        if floating != nil {
+            guard let zoom, let window else {
+                updateLayout()
+                return
+            }
+            // AppKit may report a new backing store on first display without a scale change.
+            // Reapplying a zoom there would expand a transferred clip to the whole screen.
+            guard transform.scale != zoom / window.backingScaleFactor else { return }
         }
         remap(zoom: zoom, at: nil)
     }

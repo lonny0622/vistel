@@ -15,6 +15,7 @@ import AppKit
             item.tag = percent
             item.state = percent == 100 ? .on : .off
         }
+        opacity.toolTip = "按住 ⌘ 滚动，连续调节不透明度"
         opacity.image = Lucide.icon("blend", size: 16)
         opacity.submenu = levels
         menu.addItem(opacity)
@@ -55,10 +56,15 @@ extension PinWindow {
         editorContent?.needsLayout = true
     }
 
-    @objc func adjustOpacity(_ item: NSMenuItem) {
-        let percent = min(100, max(20, item.tag))
-        alphaValue = CGFloat(percent) / 100
-        for entry in item.menu?.items ?? [] { entry.state = entry.tag == percent ? .on : .off }
+    @objc func adjustOpacity(_ item: NSMenuItem) { setOpacity(CGFloat(item.tag) / 100) }
+
+    func setOpacity(_ fraction: CGFloat) {
+        alphaValue = min(1, max(0.2, fraction))
+        let levels = editorContent?.canvas.menu?.item(withTitle: "不透明度")?.submenu
+        for entry in levels?.items ?? [] {
+            entry.state = abs(CGFloat(entry.tag) - alphaValue * 100) < 0.0001 ? .on : .off
+        }
+        actions?.showAdjustment(.opacity, fraction: alphaValue)
     }
 
     @objc func performMenuAction(_ item: NSMenuItem) {

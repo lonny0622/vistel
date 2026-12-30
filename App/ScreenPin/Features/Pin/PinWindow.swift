@@ -48,6 +48,27 @@ import ScreenPinCore
         canvas.setZoom(zoom, within: rect.size)
     }
 
+    func resizeFromGrip(to rect: CGRect, zoom: CGFloat?, offset: CGPoint) {
+        guard let view = editorContent, compact else { return }
+        disableScreenUpdatesUntilFlush()
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0
+            context.allowsImplicitAnimation = false
+            view.canvas.fitResizedPin(in: rect, zoom: zoom)
+            setFrame(rect, display: false, animate: false)
+            view.needsLayout = true
+            view.layoutSubtreeIfNeeded()
+            view.canvas.imageViewport?.syncFrame(in: self)
+            if zoom != nil {
+                let clip = view.scroll.contentView
+                let bounds = CGRect(origin: offset, size: clip.bounds.size)
+                clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+                view.scroll.reflectScrolledClipView(clip)
+            }
+            displayIfNeeded()
+        }
+    }
+
     @objc private func viewportChanged() { onChange?() }
 
     func toggleTop() {
@@ -63,7 +84,26 @@ import ScreenPinCore
         editorContent?.toolbar.setPinned(active)
     }
 
+    // Route before hit testing so the overlay and OCR view do not change wheel shortcuts.
+    private func handleWheel(_ event: NSEvent) -> Bool {
+        guard event.type == .scrollWheel, attachedSheet == nil, !(firstResponder is NSText),
+            let canvas = editorContent?.canvas
+        else { return false }
+        let flags = event.modifierFlags.intersection([.control, .command, .option, .shift])
+        guard flags == .control || flags == .command else { return false }
+        guard event.momentumPhase.isEmpty, event.scrollingDeltaY != 0 else { return true }
+        if flags == .command {
+            setOpacity(alphaValue + event.adjustmentSteps * 0.025)
+        } else {
+            canvas.zoomWithControlWheel(event)
+            let zoom = canvas.zoom ?? canvas.transform.scale * backingScaleFactor
+            actions?.showAdjustment(.zoom, fraction: zoom)
+        }
+        return true
+    }
+
     override func sendEvent(_ event: NSEvent) {
+        if handleWheel(event) { return }
         if event.type == .keyDown, event.keyCode == 53, attachedSheet == nil,
             !(firstResponder is NSText), editorContent?.canvas.router.mode == .select
         {
