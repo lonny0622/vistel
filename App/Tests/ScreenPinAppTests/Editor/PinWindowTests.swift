@@ -14,6 +14,7 @@ final class PinWindowTests: XCTestCase {
         let view = try XCTUnwrap(pin.editorContent)
         let canvas = view.canvas
         view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(try XCTUnwrap(view.layer).cornerRadius, 0)
         XCTAssertFalse(view.scroll.drawsBackground)
         XCTAssertFalse(view.scroll.hasHorizontalScroller)
         XCTAssertEqual(pin.frame.width / pin.frame.height, 2, accuracy: 0.01)
@@ -22,6 +23,7 @@ final class PinWindowTests: XCTestCase {
         let screen = pin.convertPoint(toScreen: canvas.convert(anchor, to: nil))
         let old = pin.frame
         canvas.zoomBy(0.65, at: anchor)
+        XCTAssertEqual(try XCTUnwrap(view.layer).cornerRadius, 0)
         let newAnchor = canvas.transform.viewPoint(for: point)
         let after = pin.convertPoint(toScreen: canvas.convert(newAnchor, to: nil))
         XCTAssertEqual(after.x, screen.x, accuracy: 1.5)

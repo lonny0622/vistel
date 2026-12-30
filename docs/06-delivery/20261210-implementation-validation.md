@@ -1209,6 +1209,13 @@ python3 -B scripts/run_sdk_probe.py
 
 生产检查无错误，保留 13 条非阻断规范警告。包测试、Debug 和 Release 构建通过，132 项宿主测试全部通过，无跳过，见 `gate.log`、`summary.json`。旧安装包和开发副本已分别备份至上述目录的 `installed.previous` 和 `development.previous`。两处主程序 SHA-256 前 12 位均从 `af69ca3bb8d6` 更新为 `933b1c96f414`，新旧包均通过严格验签。已从 `/Applications/Snaprill.app` 启动，录屏、辅助功能和定向事件预检通过，见 `versions.log`、`permissions.log`。
 
+<a id="p7-pin-square"></a>
+**2026-12-30 贴图直角显示**
+
+移除贴图内容层的 8 point 圆角和裁切，保留悬浮按钮样式。16 项贴图及视口专项通过。合成图在新建贴图、缩放至 65% 和长图转贴图后，内容层圆角半径均为 0。检查使用宿主窗口的图层属性，未对桌面截图做逐像素比对。
+
+本机证据见 `local-results/pin-square.8wnwwZAb/` 下的 `targeted.log`、`gate.log` 和 `summary.json`。包测试与 Debug、Release 构建通过，132 项宿主测试全部通过，无跳过。保留 13 条既有规范警告。已备份安装包和开发副本，主程序 SHA-256 前 12 位从 `933b1c96f414` 更新为 `59f4c5c14c95`。新旧包均通过严格验签，已从 `/Applications/Snaprill.app` 启动新版，录屏、辅助功能和定向事件预检通过。见 `versions.log` 和 `permissions.log`。
+
 2026-12-28 交互改版前在 macOS 27.3、Xcode 27.3、Swift 6.4.4 上复核。开发版运行时，首次宿主检查在连接前退出，未执行用例。确认仅有主面板后正常退出开发版，按原配置重跑通过。100 项 SwiftPM、79 项常规宿主测试通过，宿主跳过 0 项，SDK 编译探针通过。保留研究探针的 3 条既有长度警告。原路径开发版已恢复并验签。未重跑 Chrome 实体输入和 OCR 性能测试，这些结果见 2.9.11 至 2.9.13。
 
 <a id="update-log"></a>
@@ -1216,6 +1223,7 @@ python3 -B scripts/run_sdk_probe.py
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 核对普通贴图与长图转贴图的直角显示 | R02 |
 | 2026-12-30 | 记录贴图悬停显隐与手柄缩放验证 | R02 |
 | 2026-12-30 | 记录贴图不透明度与缩放快捷键的专项验证 | R02 |
 | 2026-12-30 | 记录长图、贴图查看改版的转移位置修正、宿主验证和开发包更新 | R02、R06 |

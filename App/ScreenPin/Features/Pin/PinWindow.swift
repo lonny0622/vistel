@@ -31,8 +31,6 @@ import ScreenPinCore
             backgroundColor = .clear
             contentMinSize = .zero
             view.wantsLayer = true
-            view.layer?.cornerRadius = 8
-            view.layer?.masksToBounds = true
             actions = PinActionsView(pin: self)
             actions?.attach(to: view)
             placeImage(at: frame, zoom: nil)
