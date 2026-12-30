@@ -185,3 +185,82 @@ struct RecoveryFixture {
     await fixture.images.release(png.leaseID)
     #expect(await fixture.images.activeLeaseCount == 1)
 }
+
+extension RecoveryFixture {
+    func stagedPNG(width: Double, operation: OperationID) async throws -> EncodedImageLease {
+        let owner = LeaseOwner.operation(operation)
+        let crop = try PixelRect(x: 0, y: 0, width: width, height: 8)
+        let image = try await images.crop(source, to: crop, owner: owner)
+        let png = try await images.encode(image, format: .png, owner: owner)
+        await images.release(image.leaseID)
+        return png
+    }
+
+    func fillQuota(leaving free: UInt64) throws {
+        let directory = root.appending(path: "Recovery/blobs")
+        let padding = directory.appending(path: "padding")
+        try Data().write(to: padding)
+        let file = try FileHandle(forWritingTo: padding)
+        try file.truncate(atOffset: Limits.maxRecoveryBytes - free)
+        try file.close()
+    }
+}
+
+@Test func recoveryQuotaReclaimsOnlyAbandonedSnapshotAndRetriesWrite() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let pin = try await fixture.pin()
+    try await store.commit([pin])
+    try await store.commit([])
+    let stale = OperationID()
+    try await store.beginRecovery(stale, generation: 1)
+    let png = try await fixture.stagedPNG(width: 7, operation: stale)
+    let orphan = try await store.writeBlob(png, generation: 1)
+    await store.cancelRecovery(stale)
+    await fixture.images.release(png.leaseID)
+    let active = OperationID()
+    try await store.beginRecovery(active, generation: 1)
+    let first = try await fixture.stagedPNG(width: 6, operation: active)
+    let staged = try await store.writeBlob(first, generation: 1)
+    let second = try await fixture.stagedPNG(width: 5, operation: active)
+    let needed = pin.document.blob.byteLength + staged.byteLength + UInt64(second.bytes.count)
+    try fixture.fillQuota(leaving: needed)
+    let result = try await store.writeBlob(second, generation: 1)
+    let directory = fixture.root.appending(path: "Recovery/blobs")
+    let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+    #expect(!names.contains(orphan.name))
+    #expect(Set(names) == [pin.document.blob.name, staged.name, result.name, "padding"])
+    await store.cancelRecovery(active)
+    await fixture.images.releaseAll(owner: .operation(active))
+}
+
+@Test func recoveryQuotaDoesNotCollectWithCorruptOrPartialManifest() async throws {
+    let fixture = try await RecoveryFixture()
+    defer { fixture.remove() }
+    let store = fixture.store
+    let pin = try await fixture.pin()
+    try await store.commit([pin])
+    try await store.commit([])
+    let directory = fixture.root.appending(path: "Recovery")
+    let previous = directory.appending(path: "manifest.previous.json")
+    let original = String(decoding: try Data(contentsOf: previous), as: UTF8.self)
+    let partial = original.replacingOccurrences(of: #""pins":["#, with: #""pins":[{},"#)
+    #expect(original != partial)
+    let operation = OperationID()
+    try await store.beginRecovery(operation, generation: 1)
+    let image = try await fixture.stagedPNG(width: 4, operation: operation)
+    let other = directory.appending(path: "blobs/" + String(repeating: "a", count: 64) + ".png")
+    try Data([42]).write(to: other)
+    try fixture.fillQuota(leaving: pin.document.blob.byteLength + UInt64(image.bytes.count))
+    for bytes in [Data([0]), Data(partial.utf8)] {
+        try bytes.write(to: previous)
+        await #expect(throws: ScreenPinError.self) {
+            try await store.writeBlob(image, generation: 1)
+        }
+        #expect(try Data(contentsOf: other) == Data([42]))
+        #expect(try Data(contentsOf: previous) == bytes)
+    }
+    await store.cancelRecovery(operation)
+    await fixture.images.release(image.leaseID)
+}

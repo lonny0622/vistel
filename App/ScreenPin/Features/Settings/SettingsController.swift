@@ -96,10 +96,11 @@ import ScreenPinMacPlatform
     func setEnabled(_ value: Bool) {
         guard canChange, value != enabled, let settings else { return }
         suspended = true
-        saving?.cancel()
+        let previousSave = cancelSave()
         message = value ? "正在保存恢复状态" : "正在关闭贴图恢复"
         changed?()
         transition = Task {
+            await previousSave?.value
             defer {
                 suspended = false
                 changed?()
@@ -112,19 +113,7 @@ import ScreenPinMacPlatform
                 )
                 blocked = false
                 dirty = value
-                if value {
-                    firstSave = true
-                    await save()
-                    firstSave = false
-                    suspended = false
-                    if changedDuringSave {
-                        changedDuringSave = false
-                        dirty = true
-                        schedule()
-                    }
-                } else {
-                    message = "已关闭贴图恢复"
-                }
+                if value { await saveAfterEnabling() } else { message = "已关闭贴图恢复" }
             } catch {
                 do { try await reload() } catch { self.settings = nil }
                 if self.settings?.restorePinsOnLaunch == false, !value {
@@ -133,6 +122,17 @@ import ScreenPinMacPlatform
                     notice("设置未能保存，请检查磁盘后重试。")
                 }
             }
+        }
+    }
+
+    private func saveAfterEnabling() async {
+        firstSave = true
+        await save()
+        firstSave = false
+        suspended = false
+        if changedDuringSave {
+            changedDuringSave = false
+            schedule()
         }
     }
 
@@ -156,9 +156,10 @@ import ScreenPinMacPlatform
         }
         shortcutMessage = ""
         suspended = true
-        saving?.cancel()
+        let previousSave = cancelSave()
         changed?()
         transition = Task {
+            await previousSave?.value
             do { self.settings = try await store.saveSettings(candidate) } catch {
                 if key != nil { _ = hotkeys.install(previous) }
                 shortcutMessage = "设置未保存，请重试。"
@@ -196,15 +197,23 @@ import ScreenPinMacPlatform
         if !finishing { report?(text) }
     }
 
+    private func cancelSave() -> Task<Void, Never>? {
+        saving?.cancel()
+        return saving
+    }
+
     private func schedule() {
         if firstSave {
             changedDuringSave = true
             return
         }
-        guard !finishing, !suspended, enabled, !blocked else { return }
+        guard !suspended, enabled, !blocked else { return }
         dirty = true
-        saving?.cancel()
+        guard !finishing else { return }
+        let previousSave = cancelSave()
         saving = Task {
+            // Cancellation alone does not drain a checkout or a filesystem transaction.
+            await previousSave?.value
             do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
             await save()
         }
@@ -233,9 +242,12 @@ import ScreenPinMacPlatform
     func finish() async {
         guard !finishing else { return }
         finishing = true
-        saving?.cancel()
+        let previousSave = cancelSave()
         let final = Task {
+            await previousSave?.value
             await transition?.value
+            guard enabled, !blocked, !Task.isCancelled else { return }
+            await windows.finishPinEdits()
             if dirty, !Task.isCancelled { await save() }
         }
         let deadline = ContinuousClock.now + .seconds(2)

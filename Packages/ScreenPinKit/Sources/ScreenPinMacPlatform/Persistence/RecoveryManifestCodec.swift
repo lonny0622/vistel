@@ -14,6 +14,14 @@ struct RecoveryManifestCodec {
         case corrupt
         case valid(Record)
 
+        var safeForCollection: Bool {
+            switch self {
+            case .missing: return true
+            case .corrupt: return false
+            case .valid(let record): return record.rejected == 0
+            }
+        }
+
         var record: Record? {
             if case .valid(let result) = self { return result }
             return nil

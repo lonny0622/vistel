@@ -62,7 +62,7 @@ import ScreenPinMacPlatform
     func applicationDidBecomeActive(_ notification: Notification) { settingsPanel?.refresh() }
 
     func applicationDidResignActive(_ notification: Notification) {
-        if composition.scrolling == nil { sessions.cancelActive() }
+        if composition.scrolling == nil { sessions.resignActive() }
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {

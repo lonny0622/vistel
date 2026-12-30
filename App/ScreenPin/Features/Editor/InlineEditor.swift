@@ -56,6 +56,35 @@ import ScreenPinCore
         window.makeFirstResponder(view.canvas)
     }
 
+    /// Keep the existing canvas and view token, including queued edits and undo history.
+    func detachIfEdited(in window: EditorWindow, startScroll: (() -> Void)?) {
+        guard let view = window.editorContent, view.inline === self, onEscape != nil,
+            isLong || window.commands?.pending != nil || view.canvas.textInput != nil
+                || view.toolbar.isEnabled(.undo) || view.toolbar.isEnabled(.redo)
+        else { return }
+        let visible = window.screen?.visibleFrame ?? background.desktop.frame
+        var frame = pinFrame(in: window)
+        frame.size.width = min(900, max(360, frame.width))
+        frame.size.height = min(650, max(250, frame.height))
+        window.orderOut(nil)
+        dismissal?.cancel()
+        background.removeFromSuperview()
+        message.removeFromSuperview()
+        window.didClose = nil
+        window.commands?.startScroll = startScroll
+        view.restoreDocumentTools(scrollAvailable: startScroll != nil)
+        window.level = .normal
+        window.collectionBehavior = []
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.title = "屏笺"
+        window.hasShadow = true
+        window.isOpaque = true
+        window.backgroundColor = .windowBackgroundColor
+        window.contentMinSize = NSSize(width: 160, height: 120)
+        window.setFrame(PinWindow.visibleFrame(frame, in: visible), display: false)
+        window.orderBack(nil)
+    }
+
     func pinFrame(in window: EditorWindow) -> CGRect {
         var frame = window.convertToScreen(initialArea)
         frame.size.height += 80

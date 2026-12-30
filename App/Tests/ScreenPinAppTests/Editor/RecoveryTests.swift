@@ -196,3 +196,58 @@ extension RecoveryTests {
         try JSONSerialization.data(withJSONObject: json).write(to: url)
     }
 }
+
+extension RecoveryTests {
+    @MainActor func testFinishDrainsCancelledSaveBeforeFinalSnapshot() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let settings = await controller(fixture, root: fixture.directory)
+        settings.setEnabled(true)
+        await settings.transition?.value
+        await fixture.gate.pauseNextCheckout()
+        pin.toggleTop()
+        let deadline = ContinuousClock.now + .seconds(3)
+        while await !fixture.gate.checkoutPaused {
+            guard ContinuousClock.now < deadline else { return XCTFail("Save did not start") }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        pin.editorContent?.canvas.setZoom(2)
+        pin.editorContent?.canvas.setZoom(3)
+        var finished = false
+        let finish = Task {
+            await settings.finish()
+            finished = true
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertFalse(finished)
+        let paused = await fixture.gate.checkoutPaused
+        XCTAssertTrue(paused)
+        await fixture.gate.resumeCheckout()
+        await finish.value
+        guard case .loaded(let result, .current) = try await settings.store.loadRecovery() else {
+            return XCTFail("Missing final snapshot")
+        }
+        XCTAssertEqual(result.generation, 2)
+        XCTAssertEqual(result.pins.first?.viewport.zoom, 3)
+        XCTAssertEqual(result.pins.first?.isAlwaysOnTop, false)
+    }
+
+    @MainActor func testFinishWaitsForPendingPinEdits() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument()
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let settings = await controller(fixture, root: fixture.directory)
+        settings.setEnabled(true)
+        await settings.transition?.value
+        let crop = try PixelRect(x: 0, y: 0, width: 1, height: 2)
+        pin.commands?.enqueue(.edit(.setCrop(crop)))
+        await settings.finish()
+        guard case .loaded(let result, .current) = try await settings.store.loadRecovery() else {
+            return XCTFail("Missing edited snapshot")
+        }
+        XCTAssertEqual(result.pins.first?.document.crop, crop)
+    }
+}

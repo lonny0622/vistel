@@ -3,6 +3,7 @@ import ScreenPinCore
 import XCTest
 
 @testable import ScreenPinApp
+@testable import ScreenPinImaging
 
 final class SelectionInteractionTests: XCTestCase {
     func testReverseDragClampsToScreenAndSpaceRepositionsWithoutResizing() {
@@ -241,5 +242,49 @@ final class SelectionInteractionTests: XCTestCase {
                 keyCode: code
             )
         )
+    }
+}
+
+extension SelectionInteractionTests {
+    @MainActor func testResignKeepsEditedDocumentAndDropsUntouchedSelection() async throws {
+        for edited in [false, true] {
+            let (root, _, space, _) = try FrozenCaptureTests.makeFixture()
+            let sessions = SessionCoordinator(
+                prepareWindow: root.prepareCapture(in:mode:token:),
+                windows: root.windows,
+                registry: root.registry
+            )
+            sessions.quickCapture = root.quickCapture(_:token:)
+            let token = try sessions.start(in: space, mode: .rectangle) { XCTFail($0.operation) }
+            defer { sessions.cancelActive() }
+            let overlay = try await findOverlay(in: root.registry, token: token)
+            let input = try XCTUnwrap(overlay.contentView as? QuickSelectionView)
+            try dragAndMovePointer(in: overlay, input: input)
+            try await waitFor { root.registry.foremostDocument != nil }
+            let window = try XCTUnwrap(overlay as? EditorWindow)
+            let rect = try PixelRect(x: 0, y: 0, width: 1, height: 1)
+            let mark = Annotation(kind: .rectangle(rect: rect, stroke: StrokeStyle()))
+            if edited { window.commands?.enqueue(.edit(.add(mark))) }
+            sessions.resignActive()
+            await sessions.cancelAndWait()
+            XCTAssertTrue(sessions.isIdle)
+            XCTAssertEqual(root.registry.count, edited ? 1 : 0)
+            if edited {
+                await window.commands?.pending?.value
+                let content = try XCTUnwrap(window.editorContent)
+                XCTAssertNil(content.inline)
+                XCTAssertTrue(window.isVisible && window.styleMask.contains(.titled))
+                XCTAssertEqual(window.level, .normal)
+                XCTAssertFalse(content.toolbar.floating)
+                XCTAssertEqual(content.canvas.router.visibleObjects, [mark])
+                XCTAssertTrue(content.toolbar.isEnabled(.undo))
+                window.commands?.perform(.undo)
+                await window.commands?.pending?.value
+                XCTAssertTrue(content.canvas.router.visibleObjects.isEmpty)
+                await root.windows.close(window)
+            }
+            let leases = await root.images.activeLeaseCount
+            XCTAssertEqual(leases, 0)
+        }
     }
 }

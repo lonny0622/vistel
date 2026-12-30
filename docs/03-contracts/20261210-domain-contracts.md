@@ -278,7 +278,9 @@ writeBlob 重新检查设置代次与开关，仅接受活跃 PNG 编码 lease�
 
 设置代次与清单代次独立。beginRecovery 以当前设置代次登记操作，在途原图按编码租约的操作 ID 保留到提交或取消。仅最新操作可提交，Store 在串行区内分配清单代次和 UTC 时间。清单读写上限 16 MiB，设置读取上限 64 KiB，超过上限禁止自动覆盖。
 
-恢复写入先保证全部 blob 已原子落盘，再将新清单写临时文件并 flush。若 current 存在且有效，复制其内容到 previous.tmp、flush 后原子替换 previous；current 始终保留。最后以原子 rename 覆盖 current。各步骤失败保留原 current，孤立临时文件延后回收。current 缺失或校验失败时尝试已验证的 previous；未知 schema 则整体保护而非自动回退/重写。启动返回恢复来源及诊断，不能静默覆盖新格式。current、previous 与在途提交引用的 blob 都不得被 GC 删除。
+恢复写入先保证全部 blob 已原子落盘，再将新清单写临时文件并 flush。若 current 存在且有效，复制其内容到 previous.tmp、flush 后原子替换 previous；current 始终保留。最后以原子 rename 覆盖 current。各步骤失败保留原 current，孤立临时文件延后回收。current 缺失或校验失败时尝试已验证的 previous；未知 schema 则整体保护而非自动回退/重写。启动返回恢复来源及诊断，不能静默覆盖新格式。current、previous、在途提交和正在读取的 blob 都不得被 GC 删除。
+
+最新登记的恢复操作新增 PNG 触及 1 GiB 配额时，若两份清单各自缺失或完整可解析，按上述引用集回收恢复目录内未引用的规范命名 PNG，再尝试写入一次。仍超额则报告容量错误。清单损坏、存在被拒条目或版本未知时禁止这次回收。未登记的独立写入不能触发回收。
 
 clearRecovery 和删除授权仅在 PinRecoveryStore 内可见。retryCleanup 从磁盘重新核对请求，不接受调用者传入删除凭据。loadRecovery 在恢复关闭时返回 disabled，不隐含删除。只有用户主动关闭恢复产生、且仍匹配已持久化 generation 的 requested 授权，才可 clearRecovery；崩溃后重试仍须 ready 设置与该请求匹配。missing/corrupt/incompatible 统一 preserve；将来重设默认设置也不得凭默认 false 构造清理请求。删除成功再原子清除 requested。手动导出的文件不在清理范围。未知恢复 schema 保护所有 blob，用户明确清除前不迁移或 GC。
 
@@ -345,6 +347,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 限定恢复区配额回收和重试条件 | PinRecoveryStore、BlobStore |
 | 2026-12-30 | 明确滚动时钟的绝对截止时间与采集重试条件 | ScrollClock、ScrollSession |
 | 2026-12-29 | 补充 F1 默认值及退出确认偏好 | SettingsV1 |
 | 2026-12-29 | 明确画布底图保留裁剪后的像素尺寸 | ImagePipeline.canvasBackground |

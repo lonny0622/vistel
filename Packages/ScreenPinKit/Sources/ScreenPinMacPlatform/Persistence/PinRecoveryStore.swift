@@ -128,7 +128,7 @@ extension PinRecoveryStore {
             try requireEnabled(generation)
         }
         let retained = rotate ? old : prior
-        if retained?.rejected == 0 || (retained == nil && first.record == nil && prior == nil) {
+        if first.safeForCollection, backup.safeForCollection, rotate || old == nil {
             try collect(keeping: pins + (retained?.manifest.pins ?? []))
         }
     }

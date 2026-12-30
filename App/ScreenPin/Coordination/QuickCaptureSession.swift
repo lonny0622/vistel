@@ -117,10 +117,19 @@ import ScreenPinMacPlatform
     private func interact(_ window: EditorWindow, region: CaptureRegion) async -> Action {
         guard let inline = window.editorContent?.inline else { return .close }
         let actions = AsyncStream<Action>.makeStream()
-        inline.onEscape = { actions.continuation.yield(.close) }
+        inline.onEscape = { [weak inline] in
+            inline?.onEscape = nil
+            actions.continuation.yield(.close)
+        }
         inline.onExit = { [weak window, weak root] in
             guard let window else { return }
-            root?.settings.requestExit(from: window) { actions.continuation.yield(.close) }
+            root?.settings.requestExit(from: window) { [weak window] in
+                if let inline = window?.editorContent?.inline {
+                    inline.onEscape?()
+                } else {
+                    window?.close()
+                }
+            }
         }
         inline.background.accept = { area in
             if area != region { actions.continuation.yield(.change(area)) }
@@ -203,8 +212,9 @@ import ScreenPinMacPlatform
     }
 
     private func closeEditors() async {
-        if let long { await root.windows.close(long) }
-        if let short { await root.windows.close(short) }
+        // A detached document belongs solely to the window coordinator.
+        if let long, long.editorContent?.inline != nil { await root.windows.close(long) }
+        if let short, short.editorContent?.inline != nil { await root.windows.close(short) }
         long = nil
         short = nil
     }

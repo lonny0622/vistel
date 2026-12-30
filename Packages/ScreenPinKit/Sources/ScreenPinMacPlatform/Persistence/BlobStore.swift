@@ -142,8 +142,21 @@ extension PinRecoveryStore {
             throw ScreenPinError(.invalidInput, operation: "blobLease")
         }
         try requireEnabled(generation)
-        _ = try manifests()
-        let ref = try BlobStore(paths: paths, writer: writer).write(image)
+        let (current, previous) = try manifests()
+        let blobs = BlobStore(paths: paths, writer: writer)
+        let ref: BlobRef
+        do throws(ScreenPinError) { ref = try blobs.write(image) } catch {
+            // An interrupted snapshot can fill the quota before the next successful commit.
+            guard error.code == .resourceLimit, error.operation == "recoveryCapacity",
+                case .operation(let operation) = image.owner, latest == operation,
+                current.safeForCollection, previous.safeForCollection
+            else { throw error }
+            try requireEnabled(generation)
+            let pins = current.record?.manifest.pins ?? []
+            let backup = previous.record?.manifest.pins ?? []
+            try collect(keeping: pins + backup)
+            ref = try blobs.write(image)
+        }
         if case .operation(let operation) = image.owner { staged[operation]?.insert(ref.name) }
         return ref
     }

@@ -2,8 +2,8 @@ import AppKit
 import ScreenPinCore
 
 @MainActor final class EditorContentView: NSView {
-    let toolbar = EditorToolbarView(frame: .zero)
-    let options = ToolOptionsView(frame: .zero)
+    private(set) var toolbar = EditorToolbarView(frame: .zero)
+    private(set) var options = ToolOptionsView(frame: .zero)
     let canvas: CanvasView
     let scroll = NSScrollView()
     var inline: InlineEditor? { didSet { needsLayout = true } }
@@ -32,6 +32,23 @@ import ScreenPinCore
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
+
+    func restoreDocumentTools(scrollAvailable: Bool) {
+        inline = nil
+        scroll.isHidden = false
+        let regular = EditorToolbarView(frame: .zero)
+        regular.invoke = toolbar.invoke
+        regular.updateHistory(canUndo: toolbar.isEnabled(.undo), canRedo: toolbar.isEnabled(.redo))
+        regular.setScrollAvailable(scrollAvailable)
+        regular.updateSelection(canvas.router.mode)
+        replaceSubview(toolbar, with: regular)
+        toolbar = regular
+        let palette = ToolOptionsView(frame: .zero)
+        palette.update(canvas.router)
+        replaceSubview(options, with: palette)
+        options = palette
+        needsLayout = true
+    }
 
     override func layout() {
         super.layout()

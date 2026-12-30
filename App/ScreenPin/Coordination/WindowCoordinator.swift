@@ -51,6 +51,19 @@ import ScreenPinMacPlatform
         if notification.object is PinWindow { pinsChanged?() }
     }
 
+    func preserveInlineDocument() {
+        for record in windows.values {
+            let window = record.window
+            guard window.isVisible, let inline = window.editorContent?.inline else { continue }
+            inline.detachIfEdited(in: window, startScroll: startScroll)
+        }
+    }
+
+    func finishPinEdits() async {
+        let edits = windows.values.compactMap { ($0.window as? PinWindow)?.commands?.pending }
+        for edit in edits { await edit.value }
+    }
+
     func recoveryPins() throws(ScreenPinError) -> [PinState] {
         var pins = [PinState]()
         for record in windows.values {

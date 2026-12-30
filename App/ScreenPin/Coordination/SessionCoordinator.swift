@@ -60,6 +60,12 @@ import ScreenPinCore
         return token
     }
 
+    func resignActive() {
+        guard case .running = state else { return }
+        windows.preserveInlineDocument()
+        cancelActive()
+    }
+
     func cancelActive() {
         guard case .running(var current) = state else { return }
         state = .draining(current.token, current.task)

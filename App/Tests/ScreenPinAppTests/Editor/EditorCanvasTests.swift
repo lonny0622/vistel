@@ -148,3 +148,35 @@ final class EditorCanvasTests: XCTestCase {
     override func paste(_ sender: Any?) { pastes += 1 }
     override func cut(_ sender: Any?) { cuts += 1 }
 }
+
+extension EditorCanvasTests {
+    @MainActor func testCompletedLongCaptureSurvivesResignWithoutEdits() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 960, rows: [(24, "Long image")])
+        let target = try await fixture.openDocument(image: image)
+        try DocumentImageFixture.installInline(in: target.window, isLong: true)
+        let view = try XCTUnwrap(target.window.editorContent)
+        let hasBackground = { [weak background = view.inline?.background] in background != nil }
+        XCTAssertTrue(hasBackground())
+        view.inline?.onEscape = { XCTFail("Unexpected exit") }
+        fixture.windows.preserveInlineDocument()
+        XCTAssertNil(view.inline)
+        XCTAssertFalse(view.subviews.contains { $0 is QuickSelectionView })
+        // AppKit may retain removed views until the current event's autorelease pool drains.
+        let deadline = ContinuousClock.now + .seconds(1)
+        while hasBackground(), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertFalse(hasBackground())
+        XCTAssertTrue(target.window.isVisible)
+        XCTAssertEqual(target.window.level, .normal)
+        XCTAssertTrue(target.window.styleMask.contains(.closable))
+        XCTAssertEqual(view.canvas.transform.crop.height, 960)
+        XCTAssertEqual(view.canvas.zoom, 1)
+        XCTAssertFalse(view.toolbar.isEnabled(.scrollCapture))
+        XCTAssertEqual(fixture.clipboard.writes, 0)
+        target.window.closeEditor()
+        XCTAssertEqual(fixture.registry.count, 0)
+    }
+}
