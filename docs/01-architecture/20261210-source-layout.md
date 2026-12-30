@@ -286,6 +286,8 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   └── ForegroundTargetValidator.swift  # 投递前检查目标
 ├── TextRecognition/
 │   ├── TiledTextRecognizer.swift  # Vision 分块识别及行和字符定位
+│   ├── VisionBuffer.swift  # Vision 分块与放大复核的 BGRA 缓冲预留和填充
+│   ├── HorizontalTextJoin.swift  # 横向相邻识别块的跨界行匹配与字符位置合并
 │   ├── MixedTextReview.swift  # 小图中英混排行的空间匹配与单字复核
 │   ├── ImageAnalysisQueue.swift  # 共享分析器队列
 │   ├── LiveTextController.swift  # SDK overlay 绑定选择和清理
@@ -375,6 +377,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 登记跨列文字合并与 Vision 缓冲职责 | ScreenPinMacPlatform/TextRecognition |
 | 2026-12-30 | 登记租约所有者关闭记录的维护职责 | ScreenPinImaging/Raster |
 | 2026-12-30 | 登记小图混排逐行复核职责 | ScreenPinMacPlatform/TextRecognition |
 | 2026-12-29 | 登记目标交接、手动接管和预览控件职责 | Features/Scroll |

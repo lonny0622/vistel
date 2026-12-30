@@ -128,10 +128,13 @@ import ScreenPinCore
             )
             return
         }
-        guard map.imageFrame.contains(location) || (mode == .select && selection != nil) else {
-            return
+        if mode == .select, selection != nil {
+            // Resize handles can extend beyond the image.
+            beginSelection(point, scale: map.scale)
+        } else {
+            guard let start = map.annotationStart(for: location) else { return }
+            beginDrawing(start, on: canvas)
         }
-        beginDrawing(point, on: canvas)
         refresh()
     }
 
@@ -190,14 +193,17 @@ import ScreenPinCore
                 bounds: map.crop.cgRect
             )
         case .pen(let pen): draft = pen.append(map.crop.cgRect.clamp(point).pixelPoint)
-        case .mosaic(let start): draft = mosaic(from: start, to: map.crop.cgRect.clamp(point))
+        case .mosaic(let start): draft = mosaic(from: start, to: point, in: map.crop.cgRect)
         case .move(let move): draft = move.moved(to: point, in: map.crop.cgRect)
         }
         redraw?()
     }
 
-    private func mosaic(from start: CGPoint, to end: CGPoint) -> Annotation? {
-        guard let box = ShapeInteraction.rect(start, end)?.cgRect.integral,
+    private func mosaic(from start: CGPoint, to end: CGPoint, in bounds: CGRect) -> Annotation? {
+        guard
+            let box = ShapeInteraction.rect(start, bounds.clamp(end))?.cgRect.integral.intersection(
+                bounds
+            ), !box.isEmpty,
             let rect = ShapeInteraction.rect(box.origin, CGPoint(x: box.maxX, y: box.maxY))
         else { return nil }
         return Annotation(kind: .mosaic(rect: rect, blockSize: blockSize))

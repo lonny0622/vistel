@@ -399,6 +399,8 @@
           "path": "TextRecognition",
           "files": {
             "TiledTextRecognizer.swift": "Vision 分块识别及行和字符定位",
+            "VisionBuffer.swift": "Vision 分块与放大复核的 BGRA 缓冲预留和填充",
+            "HorizontalTextJoin.swift": "横向相邻识别块的跨界行匹配与字符位置合并",
             "MixedTextReview.swift": "小图中英混排行的空间匹配与单字复核",
             "ImageAnalysisQueue.swift": "共享分析器队列",
             "LiveTextController.swift": "SDK overlay 绑定选择和清理",

@@ -122,3 +122,58 @@ import XCTest
         XCTAssertEqual(ImageAnalysisQueue.shared.isBusy, busy)
     }
 }
+
+extension OCRRegressionTests {
+    func testWideTextSelectionCrossesColumnBoundaryOnce() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.widePage()
+        for inline in [true, false] {
+            let target = try await fixture.openDocument(image: image)
+            if inline { try DocumentImageFixture.installInline(in: target.window) }
+            let coordinator = try XCTUnwrap(target.editor.ocr)
+            coordinator.writeText = ClipboardWriter(pasteboard: fixture.board).writeText
+            target.window.contentView?.layoutSubtreeIfNeeded()
+            target.editor.perform(.ocr)
+            await coordinator.presentation?.value
+            let view = try XCTUnwrap(coordinator.view)
+            XCTAssertNil(view.native)
+            view.selectAllText()
+            let rows = view.selectedText.components(separatedBy: "\n")
+            guard rows.count == 6, view.lines.count == 6 else {
+                return XCTFail("Expected six continuous rows, got \(rows.count)")
+            }
+            XCTAssertTrue(rows[0].hasPrefix("Northern") && rows[0].hasSuffix("12345"))
+            XCTAssertEqual(
+                rows[1].filter { !$0.isWhitespace },
+                "中文English2026文字识别测试Sampleline34567"
+            )
+            XCTAssertEqual(rows[4].filter { !$0.isWhitespace }, String(repeating: "重复文字", count: 6))
+            for line in view.lines {
+                XCTAssertEqual(line.carets.count, line.text.count + 1)
+                XCTAssertEqual(line.carets, line.carets.sorted())
+                XCTAssertTrue(line.rect.minX < 3584 && line.rect.maxX > 3584)
+            }
+            try copyMixedRowBackwards(view, coordinator: coordinator, board: fixture.board)
+            coordinator.stop()
+            await fixture.windows.close(target.window)
+        }
+    }
+
+    private func copyMixedRowBackwards(
+        _ view: OCRViewState,
+        coordinator: OCRCoordinator,
+        board: NSPasteboard
+    ) throws {
+        let line = view.lines[1]
+        let rect = view.map.analysisFrame(line.rect, size: view.size)
+        let right = view.convert(CGPoint(x: rect.maxX, y: rect.midY), to: nil)
+        let left = view.convert(CGPoint(x: rect.minX, y: rect.midY), to: nil)
+        view.mouseDown(with: try OCRImageFixture.mouse(.leftMouseDown, right, view))
+        view.mouseDragged(with: try OCRImageFixture.mouse(.leftMouseDragged, left, view))
+        view.mouseUp(with: try OCRImageFixture.mouse(.leftMouseUp, left, view))
+        XCTAssertEqual(view.selectedText, line.text)
+        XCTAssertTrue(try coordinator.copySelectedText(for: view.key))
+        XCTAssertEqual(board.string(forType: .string), line.text)
+    }
+}

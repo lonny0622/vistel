@@ -188,3 +188,39 @@ final class AnnotationContentTests: XCTestCase {
         return try XCTUnwrap(context.makeImage())
     }
 }
+
+extension AnnotationContentTests {
+    @MainActor func testFractionalTextPlacementAtLastPixelCommitsAndUndoes() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 640, rows: [])
+        let target = try await fixture.openDocument(image: image)
+        let crop = try PixelRect(x: 37, y: 37, width: 600, height: 600)
+        target.editor.enqueue(.edit(.setCrop(crop)))
+        await target.editor.pending?.value
+        let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
+        target.window.contentView?.layoutSubtreeIfNeeded()
+        canvas.setZoom(0.7)
+        target.editor.perform(.text)
+        let corner = canvas.transform.viewPoint(for: CGPoint(x: 636.5, y: 636.5))
+        let event = try OCRImageFixture.mouse(
+            .leftMouseDown,
+            canvas.convert(corner, to: nil),
+            canvas
+        )
+        canvas.mouseDown(with: event)
+        let input = try XCTUnwrap(canvas.textInput)
+        input.string = "中文 Edge"
+        XCTAssertTrue(input.finish())
+        await target.editor.pending?.value
+        let snapshot = try await fixture.documents.snapshot(target.id)
+        guard case .text(let origin, let value, _) = snapshot.annotations.first?.kind else {
+            return XCTFail("Missing edge text")
+        }
+        XCTAssertTrue(crop.cgRect.contains(CGPoint(x: origin.x, y: origin.y)))
+        XCTAssertEqual(value, "中文 Edge")
+        target.editor.perform(.undo)
+        await target.editor.pending?.value
+        XCTAssertTrue(canvas.router.visibleObjects.isEmpty)
+    }
+}

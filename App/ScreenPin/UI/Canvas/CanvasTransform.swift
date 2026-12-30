@@ -32,6 +32,16 @@ struct CanvasTransform {
         )
     }
 
+    /// The inverse scale can round the final in-frame point up to the exclusive crop edge.
+    func annotationStart(for location: CGPoint) -> CGPoint? {
+        guard imageFrame.contains(location) else { return nil }
+        let point = sourcePoint(for: location)
+        return CGPoint(
+            x: min((crop.x + crop.width).nextDown, max(crop.x, point.x)),
+            y: min((crop.y + crop.height).nextDown, max(crop.y, point.y))
+        )
+    }
+
     func sourcePoint(for point: CGPoint) -> CGPoint {
         CGPoint(
             x: crop.x + (point.x - imageFrame.minX) / scale,

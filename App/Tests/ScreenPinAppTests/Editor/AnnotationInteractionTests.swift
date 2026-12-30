@@ -178,3 +178,54 @@ final class AnnotationInteractionTests: XCTestCase {
         }
     }
 }
+
+extension AnnotationInteractionTests {
+    func testFractionalScaleKeepsAnnotationStartsInsideExclusiveCropEdges() throws {
+        for offset in [0.0, 37.0] {
+            let crop = try PixelRect(x: offset, y: offset, width: 600, height: 600)
+            for backing in [1.0, 2.0] {
+                let map = CanvasTransform(
+                    crop: crop,
+                    viewport: CGSize(width: 210, height: 210),
+                    backingScale: backing,
+                    zoom: 0.35 * backing
+                )
+                let edge = map.imageFrame.maxX
+                let inside = CGPoint(x: edge.nextDown, y: edge.nextDown)
+                XCTAssertEqual(map.sourcePoint(for: inside).x, crop.cgRect.maxX)
+                let start = try XCTUnwrap(map.annotationStart(for: inside))
+                XCTAssertTrue(crop.cgRect.contains(start))
+                XCTAssertEqual(map.annotationStart(for: .zero), crop.cgRect.origin)
+                XCTAssertNil(map.annotationStart(for: CGPoint(x: edge, y: 10)))
+                XCTAssertNil(map.annotationStart(for: CGPoint(x: 10, y: edge)))
+                XCTAssertNil(map.annotationStart(for: CGPoint(x: -1, y: 1)))
+            }
+        }
+    }
+
+    @MainActor func testPenAndMosaicStayWithinOffsetCropAtFractionalZoom() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument(image: blank())
+        let crop = try PixelRect(x: 7, y: 9, width: 81, height: 73)
+        target.editor.enqueue(.edit(.setCrop(crop)))
+        await target.editor.pending?.value
+        let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
+        target.window.contentView?.layoutSubtreeIfNeeded()
+        canvas.setZoom(0.73)
+        let corner = CGPoint(x: 87.8, y: 81.8)
+        target.editor.perform(.pen)
+        try gesture(canvas, from: corner, to: CGPoint(x: 120, y: 120))
+        await target.editor.pending?.value
+        target.editor.perform(.mosaic)
+        try gesture(canvas, from: corner, to: CGPoint(x: -20, y: -20))
+        await target.editor.pending?.value
+        let snapshot = try await fixture.documents.snapshot(target.id)
+        guard case .pen(let points, _) = snapshot.annotations.first?.kind,
+            case .mosaic(let box, _) = snapshot.annotations.last?.kind
+        else { return XCTFail("Missing edge annotation") }
+        XCTAssertEqual(points.last, PixelPoint(x: 88, y: 82))
+        XCTAssertEqual(box, crop)
+        XCTAssertEqual(snapshot.contentRevision, 4)
+    }
+}

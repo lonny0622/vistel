@@ -1,5 +1,4 @@
 import CoreGraphics
-import CoreVideo
 import Foundation
 import ScreenPinCore
 import ScreenPinImaging
@@ -11,7 +10,7 @@ public struct RecognizedLine: Sendable {
     public let carets: [CGFloat]
 }
 
-/// Original-pixel coordinates with a top-left origin. The core owns centers, overlap only supplies context.
+/// Original-pixel coordinates with a top-left origin. Reconcile clipped rows after assigning tile centers.
 enum TiledTextRecognizer {
     static func recognize(
         _ raster: RasterStorage,
@@ -26,26 +25,28 @@ enum TiledTextRecognizer {
         let small =
             image.height <= 1024 && image.width <= 1792 && image.width * image.height <= 1_000_000
         let buffered = inlineSelection && !small
+        let reader = TileReader(raster: raster, images: images, owner: owner, buffered: buffered)
         for row in stride(from: 0, to: image.height, by: 1024) {
+            var band: [RecognizedLine] = []
             for column in stride(from: 0, to: image.width, by: 3584) {
                 if Task.isCancelled { throw ScreenPinError(.cancelled, operation: "visionTile") }
                 let core = CGRect(x: column, y: row, width: 3584, height: 1024).intersection(bounds)
                 let tile = core.insetBy(dx: -128, dy: -120).intersection(bounds)
-                let pixels = Int(tile.width) * Int(tile.height)
-                guard pixels <= Limits.maxOCRPixels else {
-                    throw ScreenPinError(.resourceLimit, operation: "visionTile")
+                let result = try await reader.lines(
+                    core,
+                    tile,
+                    review: inlineSelection && core == bounds
+                )
+                guard !band.isEmpty else {
+                    band = result
+                    continue
                 }
-                let buffer =
-                    buffered ? VisionBuffer(width: Int(tile.width), height: Int(tile.height)) : nil
-                let bytes = buffer?.reservation ?? UInt64(pixels * 4)
-                let charge = try await images.reserveBytes(bytes, owner: owner)
-                let review = inlineSelection && core == bounds
-                let result = autoreleasepool {
-                    read(raster, area: (core, tile), buffer: buffer, reviewEnglish: review)
-                }
-                await images.release(charge.leaseID)
-                lines.append(contentsOf: try result.get())
+                let join = HorizontalTextJoin(band, result, seam: core.minX)
+                let strip = CGRect(x: 0, y: tile.minY, width: bounds.width, height: tile.height)
+                let review = try await reader.review(join.reviewArea(in: strip))
+                band = join.merged(review: review)
             }
+            lines.append(contentsOf: band)
         }
         let rows = groupLines(lines)
         let sorted = rows.flatMap { $0 }
@@ -53,6 +54,42 @@ enum TiledTextRecognizer {
             sorted.contains(where: MixedTextReview.isEligible)
         else { return sorted }
         return await reviewMixed(image, groups: rows, images: images, owner: owner)
+    }
+
+    private struct TileReader {
+        let raster: RasterStorage
+        let images: ImagePipeline
+        let owner: LeaseOwner
+        let buffered: Bool
+
+        func lines(_ core: CGRect, _ tile: CGRect, review: Bool = false)
+            async throws(ScreenPinError) -> [RecognizedLine]
+        {
+            let pixels = Int(tile.width) * Int(tile.height)
+            guard pixels <= Limits.maxOCRPixels else {
+                throw ScreenPinError(.resourceLimit, operation: "visionTile")
+            }
+            let buffer =
+                buffered ? VisionBuffer(width: Int(tile.width), height: Int(tile.height)) : nil
+            let bytes = buffer?.reservation ?? UInt64(pixels * 4)
+            let charge = try await images.reserveBytes(bytes, owner: owner)
+            let result = autoreleasepool {
+                read(raster, area: (core, tile), buffer: buffer, reviewEnglish: review)
+            }
+            await images.release(charge.leaseID)
+            guard !Task.isCancelled else {
+                throw ScreenPinError(.cancelled, operation: "visionTile")
+            }
+            return try result.get()
+        }
+
+        func review(_ area: CGRect?) async throws(ScreenPinError) -> [RecognizedLine] {
+            guard let area else { return [] }
+            do throws(ScreenPinError) { return try await lines(area, area) } catch {
+                if error.code == .cancelled { throw error }
+                return []
+            }
+        }
     }
 
     // The English-only pass must never replace a line containing Chinese characters.
@@ -205,65 +242,5 @@ enum TiledTextRecognizer {
             }
         }
         return groups.map { $0.sorted { $0.rect.minX < $1.rect.minX } }
-    }
-}
-
-/// Supply Vision with one bounded BGRA surface instead of asking it to convert each CGImage.
-private struct VisionBuffer {
-    let width: Int
-    let height: Int
-
-    // Allow padding for row and allocation alignment. Reject a larger layout before drawing.
-    var reservation: UInt64 {
-        let stride = (width * 4 + 255) & ~255
-        return UInt64((stride * height + 16383) & ~16383)
-    }
-
-    func handler(for raster: RasterStorage, tile: CGRect) -> VNImageRequestHandler? {
-        makeHandler { data, stride in raster.copyBGRA(tile: tile, into: data, bytesPerRow: stride) }
-    }
-
-    private func makeHandler(fill: (UnsafeMutableRawBufferPointer, Int) -> Bool)
-        -> VNImageRequestHandler?
-    {
-        var pixels: CVPixelBuffer?
-        let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary
-        let format = kCVPixelFormatType_32BGRA
-        let status = CVPixelBufferCreate(nil, width, height, format, attributes, &pixels)
-        guard status == kCVReturnSuccess, let pixels else { return nil }
-        let stride = CVPixelBufferGetBytesPerRow(pixels)
-        let length = CVPixelBufferGetDataSize(pixels)
-        guard length <= reservation, stride >= width * 4, length / stride >= height,
-            CVPixelBufferLockBaseAddress(pixels, []) == kCVReturnSuccess
-        else { return nil }
-        let ready =
-            CVPixelBufferGetBaseAddress(pixels).map { address in
-                fill(UnsafeMutableRawBufferPointer(start: address, count: length), stride)
-            } ?? false
-        guard CVPixelBufferUnlockBaseAddress(pixels, []) == kCVReturnSuccess, ready else {
-            return nil
-        }
-        return VNImageRequestHandler(cvPixelBuffer: pixels, orientation: .up)
-    }
-
-    func handler(for image: CGImage) -> VNImageRequestHandler? {
-        makeHandler { storage, stride in
-            guard let data = storage.baseAddress, let space = CGColorSpace(name: CGColorSpace.sRGB),
-                let context = CGContext(
-                    data: data,
-                    width: width,
-                    height: height,
-                    bitsPerComponent: 8,
-                    bytesPerRow: stride,
-                    space: space,
-                    bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue
-                        | CGImageAlphaInfo.premultipliedFirst.rawValue
-                )
-            else { return false }
-            context.interpolationQuality = .high
-            context.setBlendMode(.copy)
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
     }
 }

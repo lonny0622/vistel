@@ -163,3 +163,40 @@ import XCTest
         )
     }
 }
+
+extension OCRImageFixture {
+    static func widePage() throws -> CGImage {
+        let samples = [
+            "Northern lights and southern rivers across the mountains 12345",
+            "中文 English 2026 文字识别 测试 Sample line 34567",
+            "LEFT alpha bravo charlie delta echo foxtrot golf hotel RIGHT",
+            "AAA BBB CCC DDD EEE FFF GGG HHH III JJJ KKK LLL MMM", "重复文字 重复文字 重复文字 重复文字 重复文字 重复文字",
+            "Quick brown fox jumps over the lazy dog",
+        ]
+        let context = try XCTUnwrap(
+            CGContext(
+                data: nil,
+                width: 5000,
+                height: 650,
+                bitsPerComponent: 8,
+                bytesPerRow: 20000,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        )
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 5000, height: 650))
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 36), .foregroundColor: NSColor.black,
+        ]
+        for (index, line) in samples.enumerated() {
+            let width = (line as NSString).size(withAttributes: attributes).width
+            let point = CGPoint(x: 3584 - width / 2, y: CGFloat(550 - index * 96))
+            (line as NSString).draw(at: point, withAttributes: attributes)
+        }
+        return try XCTUnwrap(context.makeImage())
+    }
+}
