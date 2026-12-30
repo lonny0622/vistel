@@ -22,8 +22,9 @@ import ScreenPinMacPlatform
     private(set) var completionText = ""
     private var state: ScrollState = .preparing
     private var finished = false
-    var manualTarget: pid_t?
-    var selectionPointer: () -> CGPoint = { NSEvent.mouseLocation }
+    var onEscape: (() -> Void)?
+    let interaction: ScrollInteraction
+    func prepareTarget(in windows: [WindowDescriptor]) { interaction.prepare(windows) }
     private var foreground: pid_t?
     private let discardSignal = AsyncStream<Void>.makeStream()
     var configureChromeWheel: ((Bool) -> Void)?
@@ -40,12 +41,13 @@ import ScreenPinMacPlatform
         self.request = request
         self.registry = registry
         let area = ScrollControlsPanel.frame(for: request.region)
+        interaction = ScrollInteraction(area: area)
         let display = ScreenCoordinateMapper.appKitRect(request.region.space.appKitFrame)
         guard let screen = NSScreen.screens.first(where: { $0.frame == display }),
             let panel = ScrollControlsPanel.make(
                 avoiding: area,
                 visible: screen.visibleFrame,
-                inline: request.mode == .manual
+                inline: true
             )
         else { throw ScreenPinError(.invalidInput, operation: "scrollControlsSpace") }
         controls = panel
@@ -86,7 +88,6 @@ import ScreenPinMacPlatform
             guard event.token == request.token, !Task.isCancelled else { break }
             await update(event.state)
             if event.state.isTerminal { break }
-            // A visible Start button must already accept the first click.
             if !presented {
                 present(reference)
                 presented = true
@@ -106,8 +107,12 @@ import ScreenPinMacPlatform
             name: NSWorkspace.didActivateApplicationNotification,
             object: nil
         )
-        // The inline editor may already have relinquished focus before observation began.
-        if manualTarget != nil { focusChanged() }
+        interaction.observe(
+            key: { [weak self] in self?.keyPressed(escape: $0) },
+            wheel: { [weak self] in self?.manualInput() }
+        )
+        interaction.activateTarget()
+        focusChanged()
     }
 
     private func update(_ next: ScrollState) async {
@@ -126,7 +131,7 @@ import ScreenPinMacPlatform
         }
         controls.update(model, shortcut: registered)
         if let image = model.image, shownRevision != image.revision {
-            controls.height.stringValue = "正在更新预览"
+            controls.progressLabel = "正在更新预览"
             if shownRevision == nil { controls.preview.show(nil) }
         }
         if case .paused(let progress, _) = next { await show(progress.image) }
@@ -143,7 +148,7 @@ import ScreenPinMacPlatform
                 await show(progress.image)
                 guard shownRevision == progress.image.revision else {
                     await session.pauseScroll(request.token)
-                    controls.detail.stringValue = "预览不可用，已停止滚动。"
+                    controls.detail = "预览不可用，已停止滚动。"
                     return
                 }
                 refresh = .now + .milliseconds(200)
@@ -170,7 +175,7 @@ import ScreenPinMacPlatform
             viewLease = lease
             shownRevision = image.revision
             controls.preview.show(picture)
-            controls.height.stringValue = current.selectionLabel
+            controls.progressLabel = current.selectionLabel
             if let previous { await images.release(previous.leaseID) }
         } catch { await images.release(lease.leaseID) }
     }
@@ -196,71 +201,45 @@ import ScreenPinMacPlatform
                 } else {
                     try await begin(action == .manual ? .manual : .automatic)
                 }
-            } catch {
-                if error.code != .cancelled { controls.detail.stringValue = "请检查目标窗口与录屏权限。" }
-            }
+            } catch { if error.code != .cancelled { controls.detail = "请检查目标窗口与录屏权限。" } }
         }
     }
 
     private func begin(_ mode: ScrollMode) async throws(ScreenPinError) {
-        guard let pid = frontmost(), pid != ProcessInfo.processInfo.processIdentifier else {
-            controls.detail.stringValue = "先点一下要滚动的窗口"
+        guard let pid = frontmost(), pid != ProcessInfo.processInfo.processIdentifier,
+            interaction.matches(pid)
+        else {
+            controls.detail = "先点一下要滚动的窗口"
             return
         }
+        interaction.waitingFor = nil
         let compatibility = mode == .automatic && controls.chromeWheel.state == .on
-        if compatibility { guard await waitForPointer(pid: pid) else { return } }
+        if compatibility {
+            guard
+                await interaction.waitForPointer(pid: pid, controls: controls, frontmost: frontmost)
+            else { return }
+        }
         configureChromeWheel?(compatibility)
         controls.setTarget(pid, mode: mode)
         foreground = pid
+        interaction.updateEscape(active: true)
         if state == .awaitingTarget {
             try await session.confirmScrollTarget(request.token, mode: mode)
-        } else if case .paused = state {
+        } else {
+            if case .running(let progress) = state, progress.mode == .manual {
+                await session.pauseScroll(request.token)
+            }
+            guard !finished, !Task.isCancelled, frontmost() == pid, interaction.matches(pid) else {
+                return
+            }
             try await session.resumeScroll(request.token, mode: mode)
         }
-    }
-
-    private func waitForPointer(pid: pid_t) async -> Bool {
-        guard NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.google.Chrome"
-        else {
-            controls.detail.stringValue = "兼容模式仅限 Chrome，请先激活网页。"
-            return false
-        }
-        let area = ScrollControlsPanel.frame(for: request.region).insetBy(dx: 2, dy: 2)
-        controls.detail.stringValue = "6 秒内将鼠标停在选区里"
-        var previous: CGPoint?
-        for _ in 0..<30 {
-            do { try await Task.sleep(for: .milliseconds(200)) } catch { return false }
-            guard !Task.isCancelled, !finished, controls.chromeWheel.state == .on,
-                frontmost() == pid
-            else { return false }
-            let point = NSEvent.mouseLocation
-            if area.contains(point), previous == point { return true }
-            previous = point
-        }
-        controls.detail.stringValue = "鼠标没停稳，再试一次"
-        return false
-    }
-
-    @objc private func focusChanged() {
-        if let manualTarget, state == .awaitingTarget, frontmost() == manualTarget,
-            ScrollControlsPanel.frame(for: request.region).contains(selectionPointer()),
-            controls.chromeWheel.state == .off
-        {
-            self.manualTarget = nil
-            handle(.manual)
-            return
-        }
-        if foreground != frontmost() { pause(reason: .targetChanged) }
-    }
-
-    func pause(reason: ScrollPauseReason = .user) {
-        guard !finished else { return }
-        Task { await session.pauseScroll(request.token, reason: reason) }
     }
 
     private func cleanUp() async {
         guard !finished else { return }
         finished = true
+        interaction.stop()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         hotkey.remove()
         runner?.cancel()
@@ -271,4 +250,50 @@ import ScreenPinMacPlatform
         registry.close(ownedBy: .session(request.token.id))
         await images.releaseAll(owner: owner)
     }
+}
+
+extension ScrollController {
+    func keyPressed(escape: Bool) {
+        guard !finished else { return }
+        if escape {
+            onEscape?()
+            handle(.discard)
+        } else if case .running = state {
+            pause()
+        }
+    }
+
+    @objc private func focusChanged() {
+        let current = frontmost()
+        interaction.updateEscape(
+            active: current == foreground || current == interaction.waitingFor
+                || current == ProcessInfo.processInfo.processIdentifier
+        )
+        if let pid = interaction.waitingFor, state == .awaitingTarget, frontmost() == pid,
+            interaction.matches(pid), controls.chromeWheel.state == .off
+        {
+            interaction.waitingFor = nil
+            handle(.automatic)
+        } else if let foreground, foreground != frontmost() {
+            pause(reason: .targetChanged)
+        }
+    }
+
+    func manualInput() {
+        guard !finished, let foreground, foreground == frontmost(), interaction.matches(foreground)
+        else { return }
+        switch state {
+        case .running(let progress) where progress.mode == .automatic: interaction.takeOver?()
+        case .awaitingTarget: interaction.takeOver?()
+        case .paused(_, .user), .paused(_, .layoutChanged), .paused(_, .ambiguousAlignment):
+            handle(.manual)
+        default: break
+        }
+    }
+
+    func pause(reason: ScrollPauseReason = .user) {
+        guard !finished else { return }
+        Task { await session.pauseScroll(request.token, reason: reason) }
+    }
+
 }

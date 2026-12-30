@@ -245,12 +245,12 @@ P6-01/02 的设置、贴图和原图引用定义已交由 [设置类型](../../P
 
 | 文件/记录 | 全部字段与默认 |
 | --- | --- |
-| SettingsV1 | schemaVersion: Int=1、generation: UInt64=1、recoveryCleanup: RecoveryCleanup=preserve、restorePinsOnLaunch: Bool=false、captureHotkey: Hotkey?=nil、pinHotkey: Hotkey?=nil、scrollPauseHotkey: Hotkey=Ctrl+Option+P（keyCode 35 / modifiers 6144）、defaultStroke: StrokeStyle、defaultText: TextStyle、mosaicBlockSize: Int=12 |
+| SettingsV1 | schemaVersion: Int=1、generation: UInt64=1、recoveryCleanup: RecoveryCleanup=preserve、restorePinsOnLaunch: Bool=false、captureHotkey: Hotkey?=F1（122 / 0）、confirmCaptureExit: Bool=true、pinHotkey: Hotkey?=nil、scrollPauseHotkey: Hotkey=Ctrl+Option+P（keyCode 35 / modifiers 6144）、defaultStroke: StrokeStyle、defaultText: TextStyle、mosaicBlockSize: Int=12 |
 | RecoverySource | enum current、previous |
 | RecoveryLoad | enum disabled、empty、loaded(RecoveryManifestV1, source: RecoverySource)、protected(ScreenPinError)；异常/未知格式保留磁盘数据 |
 | RecoveryCleanup | enum preserve、requested(actionID: ActionID, settingsGeneration: UInt64)；仅用户主动关闭恢复时持久化 requested，默认 preserve |
 | RecoveryDeletionAuthorization | actionID: ActionID、settingsGeneration: UInt64；由 PinRecoveryStore 在对应 ready/关闭设置及 requested 匹配时生成，不可由默认值伪造 |
-| Hotkey | keyCode: UInt32、modifiers: UInt32（仅 Carbon 注册支持的 command/option/control/shift 掩码，且至少一个 modifier）；nil 表示未设置，不默认占用 F1/F3 |
+| Hotkey | keyCode: UInt32、modifiers: UInt32（仅 Carbon 注册支持的 command/option/control/shift 掩码，仅 F1–F12 可无修饰键）。旧版截图键缺失或 null 时使用 F1，缺少退出确认字段时默认开启。保留贴图热键未设置的语义 |
 | RecoveryManifestV1 | schemaVersion: Int=1、generation: UInt64、writtenAt: String（UTC ISO8601）、pins: [PersistedPinV1]；同代完整快照，正常为空数组 |
 | PersistedPinV1 | pinID: PinID、document: PersistedDocumentV1、windowFrame: ScreenRect、viewport: Viewport、isAlwaysOnTop: Bool、displayHint: String?；hint 为系统显示器 UUID，仅提示位置 |
 | PersistedDocumentV1 | documentID: DocumentID、blob: BlobRef、crop: PixelRect、annotations: [Annotation]、contentRevision: Revision；sourceSize 由 blob 校验，不保存 RasterID；origin 恢复为 restored，不持久化 Undo/Redo |
@@ -345,6 +345,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-29 | 补充 F1 默认值及退出确认偏好 | SettingsV1 |
 | 2026-12-29 | 明确画布底图保留裁剪后的像素尺寸 | ImagePipeline.canvasBackground |
 | 2026-12-26 | 补充手动启用的 Chrome 驱动与锚点语义 | ScrollTarget |
 | 2026-12-22 | 统一清单上限为 16 MiB，按恢复区 1 GiB 预算核对写入 | P7-02 |

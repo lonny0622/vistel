@@ -102,21 +102,21 @@ final class ChromeScrollTests: XCTestCase {
                 $0 as? ScrollControlsPanel
             }.first
         )
-        try await wait { panel.heading.stringValue == "长截图" }
+        try await wait { panel.heading == "长截图" }
         _ = try await fixture.read()
-        panel.manual.performClick(nil)
+        panel.invoke?(.manual)
         let height = "已拼 \(Int(request.region.pixels.height)) px"
-        try await wait { panel.height.stringValue == height && panel.primary.title == "暂停" }
+        try await wait { panel.progressLabel == height && panel.primary.title == "暂停" }
         XCTAssertFalse(panel.isKeyWindow)
         let view = try XCTUnwrap(panel.preview.subviews.compactMap { $0 as? NSImageView }.first)
         XCTAssertNotNil(view.image)
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "已暂停" }
+        try await wait { panel.heading == "已暂停" }
         let paused = try await fixture.read()
         try await Task.sleep(for: .seconds(5))
         let current = try await fixture.read()
         XCTAssertEqual(paused, current)
-        panel.manual.performClick(nil)
+        panel.invoke?(.manual)
         try await wait { panel.primary.title == "暂停" }
         _ = try await fixture.read()
         panel.finish.performClick(nil)

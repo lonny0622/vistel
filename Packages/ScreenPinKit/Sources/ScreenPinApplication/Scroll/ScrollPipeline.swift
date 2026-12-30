@@ -27,6 +27,8 @@ actor ScrollPipeline {
     private var sequence: UInt64 = 0
     private(set) var current: CommittedImage?
     private var ended = false
+    private var rejection:
+        (epoch: UInt64, since: ContinuousClock.Instant, reason: ScrollPauseReason)?
 
     init(engine: any StitchPort, raster: any RasterPort, documents: DocumentStore) {
         self.engine = engine
@@ -43,14 +45,30 @@ actor ScrollPipeline {
         do throws(ScreenPinError) {
             switch try await input.step(epoch: epoch, mode: mode, measuring: measuring) {
             case .frame(let frame):
-                return try await ingest(frame, request: request, epoch: epoch, mode: mode)
-            case .waiting: return .ignored
+                let result = try await ingest(frame, request: request, epoch: epoch, mode: mode)
+                guard mode == .manual, case .observed(_, _, let reason?) = result,
+                    reason == .layoutChanged || reason == .ambiguousAlignment
+                else {
+                    rejection = nil
+                    return result
+                }
+                if rejection?.epoch != epoch { rejection = (epoch, .now, reason) }
+                return pendingRejection(epoch: epoch, image: current)
+            case .waiting: return pendingRejection(epoch: epoch, image: current)
             case .manual: return .observed(current, .manual, nil)
             case .finish(let reason): return .stop(reason)
             }
         } catch  where error.code == .resourceLimit {
             return .stop(error.operation == "pixelSize" ? .pixelLimit : .memoryLimit)
         }
+    }
+
+    private func pendingRejection(epoch: UInt64, image: CommittedImage) -> ScrollScheduler.Update {
+        guard let rejection, rejection.epoch == epoch,
+            ContinuousClock.now - rejection.since >= .milliseconds(350)
+        else { return .ignored }
+        self.rejection = nil
+        return .observed(image, .manual, rejection.reason)
     }
 
     func ingest(_ frame: CapturedFrame, request: ScrollRequest, epoch: UInt64, mode: ScrollMode)

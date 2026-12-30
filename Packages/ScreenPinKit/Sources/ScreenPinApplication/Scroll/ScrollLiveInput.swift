@@ -13,6 +13,11 @@ import ScreenPinCore
     private var consumer: Task<Void, Never>?
     private var request: ScrollRequest?
     private var active: UInt64?
+    private(set) var manualRequested = false
+
+    /// Stop posting wheels without tearing down the stream or losing the first user scroll.
+    public func takeOverManually() { if active != nil { manualRequested = true } }
+
     private var policy = ScrollTerminationPolicy()
 
     public init(
@@ -38,6 +43,7 @@ import ScreenPinCore
         guard active == nil, self.request?.token == request.token,
             self.request?.region == request.region
         else { throw cancelled() }
+        manualRequested = false
         active = epoch
         failure = nil
         policy = ScrollTerminationPolicy()
@@ -157,8 +163,10 @@ import ScreenPinCore
             try check(epoch)
             return .waiting
         }
+        if manualRequested { return await relinquish(target) }
         if let prior = take().0 { await raster.release(prior.image.leaseID) }
         try check(epoch)
+        if manualRequested { return await relinquish(target) }
         let delivered = try await scroll.attemptScroll(
             target: target,
             distance: policy.distance(for: request.region),
@@ -168,14 +176,35 @@ import ScreenPinCore
             self.target = nil
             return .manual
         }
+        return try await verifyStep(request, epoch: epoch, target: target, measuring: measuring)
+    }
+
+    private func verifyStep(
+        _ request: ScrollRequest,
+        epoch: UInt64,
+        target: ScrollTarget,
+        measuring: any ScrollMeasuring
+    ) async throws(ScreenPinError) -> ScrollStep {
         let verification = ScrollVerification(
             input: self,
             request: request,
             target: target,
             epoch: epoch
         )
-        let result = try await verification.observe(measuring)
+        guard let result = try await verification.observe(measuring) else {
+            return await relinquish(target)
+        }
+        if manualRequested {
+            await raster.release(result.frame.image.leaseID)
+            return await relinquish(target)
+        }
         return await decide(result, target: target)
+    }
+
+    private func relinquish(_ target: ScrollTarget) async -> ScrollStep {
+        self.target = nil
+        await scroll.releaseTarget(target.id)
+        return .manual
     }
 
     private func decide(_ result: ScrollVerification.ResultFrame, target: ScrollTarget) async

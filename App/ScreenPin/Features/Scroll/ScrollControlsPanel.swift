@@ -7,19 +7,19 @@ import ScreenPinMacPlatform
     var invoke: ((Action) -> Void)?
     let preview = ScrollPreviewView(frame: CGRect(x: 14, y: 49, width: 108, height: 134))
     let primary = NSButton()
-    let manual = NSButton()
-    let chromeWheel = NSButton(checkboxWithTitle: "Chrome 兼容模式", target: nil, action: nil)
+    let chromeWheel = NSMenuItem(title: "Chrome 兼容模式（系统滚轮可能误投）", action: nil, keyEquivalent: "")
     let finish = NSButton()
     let discard = NSButton()
-    let heading = NSTextField(labelWithString: "")
-    let detail = NSTextField(wrappingLabelWithString: "")
-    let height = NSTextField(labelWithString: "选区参考")
+    private(set) var heading = "" { didSet { preview.setAccessibilityLabel(heading) } }
+    var detail = "" { didSet { primary.toolTip = detail } }
+    var progressLabel = "选区参考" { didSet { preview.setAccessibilityValue(progressLabel) } }
     private var running = false
+    private var pauses = false
     private var switching = false
     private var requestedMode: ScrollMode?
     private var isChrome = false
-    private let wheelHint = "点自动后，鼠标停在网页内。切窗可能误投滚轮。"
-    private static let size = CGSize(width: 344, height: 198)
+    private let wheelHint = "点继续后，鼠标停在网页内。切窗可能误投滚轮。"
+    private static let size = CGSize(width: 284, height: 414)
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
@@ -47,40 +47,37 @@ import ScreenPinMacPlatform
         hasShadow = true
         contentView = view
         view.addSubview(preview)
-        heading.font = .systemFont(ofSize: 15, weight: .semibold)
-        heading.frame = CGRect(x: 138, y: 156, width: 195, height: 23)
-        detail.font = .systemFont(ofSize: 12)
-        detail.textColor = .secondaryLabelColor
-        detail.frame = CGRect(x: 138, y: 101, width: 186, height: 48)
-        height.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-        height.frame = CGRect(x: 16, y: 17, width: 116, height: 21)
-        for field in [heading, detail, height] { view.addSubview(field) }
-        installChromeOption(in: view)
-        install(primary, title: "自动开始", at: CGPoint(x: 134, y: 65))
-        install(manual, title: "手动开始", at: CGPoint(x: 234, y: 65))
-        install(finish, title: "完成", at: CGPoint(x: 134, y: 12))
-        install(discard, title: "放弃", at: CGPoint(x: 234, y: 12))
-    }
-
-    private func installChromeOption(in view: NSView) {
-        chromeWheel.frame = CGRect(x: 139, y: 45, width: 187, height: 19)
-        chromeWheel.font = .systemFont(ofSize: 12)
-        chromeWheel.state = .off
-        chromeWheel.refusesFirstResponder = true
-        chromeWheel.toolTip = "仅本次。使用系统滚轮，切窗时可能误投。请将鼠标停在网页选区内。"
+        let menu = NSMenu()
         chromeWheel.target = self
-        chromeWheel.action = #selector(changedOption)
-        view.addSubview(chromeWheel)
+        chromeWheel.action = #selector(toggleCompatibility)
+        chromeWheel.toolTip = "仅本次。点继续后，鼠标停在网页选区内，切窗前先暂停。"
+        menu.addItem(chromeWheel)
+        preview.menu = menu
+        install(primary, title: "暂停")
+        install(finish, title: "完成")
+        install(discard, title: "取消")
+        layoutControls(size: Self.size)
     }
 
-    @objc private func changedOption() {
+    private func layoutControls(size: CGSize) {
+        let inset: CGFloat = 10
+        let width = size.width - 2 * inset
+        preview.frame = CGRect(x: inset, y: 48, width: width, height: size.height - 48 - inset)
+        let step = width / 3
+        for (index, button) in [primary, finish, discard].enumerated() {
+            button.frame = CGRect(x: inset + CGFloat(index) * step, y: 8, width: step, height: 32)
+        }
+    }
+
+    @objc func toggleCompatibility() {
+        guard !chromeWheel.isHidden else { return }
+        chromeWheel.state = chromeWheel.state == .on ? .off : .on
         switching = running && chromeWheel.state == .on
         if switching { invoke?(.pause) }
-        detail.stringValue = chromeWheel.state == .on ? wheelHint : "先点一下要滚动的窗口"
+        detail = chromeWheel.state == .on ? wheelHint : "先点一下要滚动的窗口"
     }
 
-    private func install(_ button: NSButton, title: String, at origin: CGPoint) {
-        button.frame = CGRect(origin: origin, size: CGSize(width: 98, height: 32))
+    private func install(_ button: NSButton, title: String) {
         button.bezelStyle = .rounded
         button.title = title
         button.target = self
@@ -91,8 +88,7 @@ import ScreenPinMacPlatform
 
     @objc private func clicked(_ sender: NSButton) {
         guard sender.isEnabled, !sender.isHidden else { return }
-        if sender === primary { invoke?(running ? .pause : .automatic) }
-        if sender === manual { invoke?(.manual) }
+        if sender === primary { invoke?(pauses ? .pause : .automatic) }
         if sender === finish { invoke?(.finish) }
         if sender === discard { invoke?(.discard) }
     }
@@ -108,14 +104,14 @@ import ScreenPinMacPlatform
 
     func update(_ state: ScrollViewState, shortcut: Bool) {
         running = state.running
-        heading.stringValue = state.title
-        detail.stringValue = running && !shortcut ? "快捷键不可用，请点击暂停按钮。" : state.hint
-        height.stringValue = state.selectionLabel
-        primary.isHidden = state.primary == nil
-        primary.title = state.primary ?? ""
-        manual.title = state.state == .awaitingTarget ? "手动开始" : "手动继续"
-        manual.isHidden = running || state.primary == nil
-        chromeWheel.isHidden = manual.isHidden
+        pauses = running
+        heading = state.title
+        detail = running && !shortcut ? "快捷键不可用，请点击暂停按钮。" : state.hint
+        progressLabel = state.selectionLabel
+        primary.isEnabled = state.primary != nil
+        primary.title = state.primary ?? "继续"
+        chromeWheel.isHidden =
+            running || state.primary == nil || (requestedMode != nil && !isChrome)
         updateWheel(state)
         finish.isEnabled = state.image != nil && state.primary != nil
         discard.isEnabled = state.state != .cancelled && !isFinalizing(state.state)
@@ -125,15 +121,19 @@ import ScreenPinMacPlatform
         if case .running(let progress) = model.state, progress.mode == .manual {
             chromeWheel.isHidden = !isChrome
             if requestedMode == .automatic {
-                heading.stringValue = "已切换到手动"
+                pauses = false
+                heading = "已切换到手动"
+                detail = "自动滚动已暂停，可手动滚动或点继续。"
+                primary.title = "继续"
             } else if requestedMode == .manual {
-                detail.stringValue += "\n暂停后可选「自动继续」"
+                detail = "向下滚动拼接，暂停后可选自动继续"
+                primary.title = "暂停"
             }
             if !switching { chromeWheel.state = .off }
             return
         }
         if case .paused(_, .user) = model.state, switching {
-            detail.stringValue = wheelHint
+            detail = wheelHint
         } else {
             chromeWheel.state = .off
         }
@@ -146,23 +146,18 @@ import ScreenPinMacPlatform
     }
 
     static func make(avoiding area: CGRect, visible: CGRect, inline: Bool) -> ScrollControlsPanel? {
-        let compact = CGSize(width: 540, height: 116)
-        if inline, let point = origin(avoiding: area, visible: visible, size: compact) {
-            let panel = ScrollControlsPanel(origin: point)
-            panel.setFrame(CGRect(origin: point, size: compact), display: false)
-            panel.preview.frame = CGRect(x: 10, y: 8, width: 105, height: 100)
-            panel.heading.frame = CGRect(x: 130, y: 82, width: 160, height: 24)
-            panel.height.frame = CGRect(x: 295, y: 84, width: 190, height: 20)
-            panel.detail.frame = CGRect(x: 130, y: 42, width: 218, height: 38)
-            panel.chromeWheel.frame = CGRect(x: 352, y: 52, width: 180, height: 22)
-            let buttons = [panel.primary, panel.manual, panel.finish, panel.discard]
-            for (index, button) in buttons.enumerated() {
-                button.frame = CGRect(x: 128 + index * 100, y: 8, width: 98, height: 32)
+        var sizes = [size, CGSize(width: 268, height: 288)]
+        if inline { sizes.append(CGSize(width: 268, height: 126)) }
+        for candidate in sizes {
+            guard let point = origin(avoiding: area, visible: visible, size: candidate) else {
+                continue
             }
+            let panel = ScrollControlsPanel(origin: point)
+            panel.setFrame(CGRect(origin: point, size: candidate), display: false)
+            panel.layoutControls(size: candidate)
             return panel
         }
-        guard let point = origin(avoiding: area, visible: visible) else { return nil }
-        return ScrollControlsPanel(origin: point)
+        return nil
     }
 
     static func origin(

@@ -18,6 +18,10 @@ import ScreenPinMacPlatform
     private var saving: Task<Void, Never>?
     private(set) var transition: Task<Void, Never>?
     private(set) var message = "正在读取设置"
+    let hotkeys = HotkeyRouter()
+    var captureKey: Hotkey { settings?.draft.capture.captureHotkey ?? .defaultCapture }
+    var confirmExit: Bool { settings?.draft.capture.confirmCaptureExit ?? true }
+    private(set) var shortcutMessage = ""
     var changed: (() -> Void)?
     var report: ((String) -> Void)?
     var enabled: Bool { settings?.restorePinsOnLaunch == true }
@@ -39,6 +43,10 @@ import ScreenPinMacPlatform
             }
             do {
                 try await reload()
+                if settings != nil, hotkeys.capture != nil, !hotkeys.install(captureKey) {
+                    shortcutMessage = "快捷键已被占用，请更换。"
+                    report?("截图快捷键不可用，请在设置中更换。")
+                }
                 if enabled {
                     try await restore()
                 } else if try await store.retryCleanup() != nil {
@@ -125,6 +133,60 @@ import ScreenPinMacPlatform
                     notice("设置未能保存，请检查磁盘后重试。")
                 }
             }
+        }
+    }
+
+    func saveCapture(key: Hotkey? = nil, confirm: Bool? = nil) {
+        guard canChange, let settings else { return }
+        let previous = captureKey
+        var draft = settings.draft
+        draft.capture.captureHotkey = key ?? previous
+        draft.capture.confirmCaptureExit = confirm ?? confirmExit
+        let candidate: SettingsV1
+        do { candidate = try SettingsV1(validating: draft, generation: settings.generation) } catch
+        {
+            shortcutMessage = "与其他快捷键冲突，请换一个组合。"
+            changed?()
+            return
+        }
+        if let key, !hotkeys.install(key) {
+            shortcutMessage = "快捷键已被占用，请换一个组合。"
+            changed?()
+            return
+        }
+        shortcutMessage = ""
+        suspended = true
+        saving?.cancel()
+        changed?()
+        transition = Task {
+            do { self.settings = try await store.saveSettings(candidate) } catch {
+                if key != nil { _ = hotkeys.install(previous) }
+                shortcutMessage = "设置未保存，请重试。"
+                report?(shortcutMessage)
+            }
+            suspended = false
+            changed?()
+            if enabled, !blocked { schedule() }
+        }
+    }
+
+    func requestExit(from window: NSWindow, exit: @escaping () -> Void) {
+        guard window.attachedSheet == nil else { return }
+        guard confirmExit else {
+            exit()
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "退出本次截图？"
+        alert.informativeText = "未保存的截图和标注将丢失。"
+        alert.addButton(withTitle: "退出截图")
+        alert.addButton(withTitle: "继续编辑").keyEquivalent = "\u{1b}"
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "不再提示"
+        alert.beginSheetModal(for: window) { [weak self, weak window] result in
+            guard result == .alertFirstButtonReturn, window?.isVisible == true else { return }
+            if alert.suppressionButton?.state == .on { self?.saveCapture(confirm: false) }
+            exit()
         }
     }
 

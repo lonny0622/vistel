@@ -111,6 +111,7 @@ import ScreenPinMacPlatform
             images: images,
             registry: registry
         )
+        selection.confirmOnRelease = mode == .scroll
         do throws(ScreenPinError) {
             let result = try await selection.select()
             if mode == .scroll { return try await prepareScroll(result) }
@@ -129,6 +130,7 @@ import ScreenPinMacPlatform
         else { throw ScreenPinError(.invalidInput, operation: "scrollSelection") }
         let request = ScrollRequest(token: choice.frame.token, region: region, mode: .automatic)
         let controller = try makeScrollController(capture: capture, request: request)
+        controller.prepareTarget(in: try await capture.captureWindows(in: region.space))
         scrolling = controller
         defer { scrolling = nil }
         let owner = LeaseOwner.operation(OperationID())
@@ -172,6 +174,8 @@ import ScreenPinMacPlatform
             request: request,
             registry: registry
         )
+        controller.interaction.bind = { resolver.expectedWindow = $0 }
+        controller.interaction.takeOver = { live.takeOverManually() }
         controller.configureChromeWheel = { resolver.chromeWheelEnabled = $0 }
         return controller
     }

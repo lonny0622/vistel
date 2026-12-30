@@ -21,12 +21,21 @@ public struct Hotkey: Codable, Sendable, Hashable {
         self.modifiers = modifiers
     }
 
+    public static let defaultCapture = Hotkey(keyCode: 122, modifiers: 0)
+    public static let functionKeys: [UInt32] = [
+        122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111,
+    ]
+
     // Carbon command, shift, option and control.
-    var isValid: Bool { keyCode <= 127 && modifiers != 0 && modifiers & ~0x1B00 == 0 }
+    var isValid: Bool {
+        keyCode <= 127 && (modifiers != 0 || Self.functionKeys.contains(keyCode))
+            && modifiers & ~0x1B00 == 0
+    }
 }
 
 public struct CapturePreferences: Sendable, Equatable {
-    public var captureHotkey: Hotkey?
+    public var captureHotkey: Hotkey? = .defaultCapture
+    public var confirmCaptureExit = true
     public var pinHotkey: Hotkey?
     public var scrollPauseHotkey = Hotkey(keyCode: 35, modifiers: 6144)
     public init() {}
@@ -79,8 +88,8 @@ public struct SettingsV1: Sendable, Equatable, Codable {
 
     private enum Field: String, CodingKey {
         case schemaVersion, generation, restorePinsOnLaunch, recoveryCleanup
-        case captureHotkey, pinHotkey, scrollPauseHotkey, defaultStroke, defaultText,
-            mosaicBlockSize
+        case captureHotkey, confirmCaptureExit, pinHotkey, scrollPauseHotkey, defaultStroke,
+            defaultText, mosaicBlockSize
     }
 
     public init(from decoder: Decoder) throws {
@@ -95,10 +104,10 @@ public struct SettingsV1: Sendable, Equatable, Codable {
             RecoveryCleanup.self,
             forKey: .recoveryCleanup
         )
-        draft.capture.captureHotkey = try fields.decodeIfPresent(
-            Hotkey.self,
-            forKey: .captureHotkey
-        )
+        draft.capture.captureHotkey =
+            try fields.decodeIfPresent(Hotkey.self, forKey: .captureHotkey) ?? .defaultCapture
+        draft.capture.confirmCaptureExit =
+            try fields.decodeIfPresent(Bool.self, forKey: .confirmCaptureExit) ?? true
         draft.capture.pinHotkey = try fields.decodeIfPresent(Hotkey.self, forKey: .pinHotkey)
         if fields.contains(.scrollPauseHotkey) {
             draft.capture.scrollPauseHotkey = try fields.decode(
@@ -128,6 +137,7 @@ public struct SettingsV1: Sendable, Equatable, Codable {
         try fields.encode(restorePinsOnLaunch, forKey: .restorePinsOnLaunch)
         try fields.encode(recoveryCleanup, forKey: .recoveryCleanup)
         try fields.encode(draft.capture.captureHotkey, forKey: .captureHotkey)
+        try fields.encode(draft.capture.confirmCaptureExit, forKey: .confirmCaptureExit)
         try fields.encode(draft.capture.pinHotkey, forKey: .pinHotkey)
         try fields.encode(draft.capture.scrollPauseHotkey, forKey: .scrollPauseHotkey)
         try fields.encode(draft.annotation.defaultStroke, forKey: .defaultStroke)

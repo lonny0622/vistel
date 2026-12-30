@@ -23,6 +23,10 @@ import ScreenPinCore
     private let windows: WindowCoordinator
     private let registry: WindowRegistry
     private var state = State.idle
+    var isIdle: Bool {
+        if case .idle = state { return true }
+        return false
+    }
     private var generation: UInt64 = 0
 
     init(

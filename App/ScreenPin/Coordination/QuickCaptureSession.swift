@@ -8,13 +8,14 @@ import ScreenPinMacPlatform
 @MainActor final class QuickCaptureSession {
     private enum Action: Sendable {
         case change(CaptureRegion)
-        case back, scroll, close
+        case scroll, close
     }
     private let root: CompositionRoot
     private let frozen: FrozenCapture
     private let desktop: QuickSelectionView.Desktop
     private var selection: SelectionOverlayWindow?
     private var short: EditorWindow?
+    private var exitRequested = false
     private var long: EditorWindow?
 
     init(root: CompositionRoot, frame: FrozenCapture, desktop: QuickSelectionView.Desktop) {
@@ -31,12 +32,10 @@ import ScreenPinMacPlatform
                 let handle = try await cropped(region)
                 let window = try await prepare(handle, region: region, isLong: false)
                 short = window
-                selection?.orderOut(nil)
                 let result = await edit(window, region: region)
                 await closeEditors()
                 switch result {
                 case .change(let value): next = value
-                case .back: next = await choose()
                 default: next = nil
                 }
             }
@@ -53,10 +52,6 @@ import ScreenPinMacPlatform
     }
 
     private func choose() async -> CaptureRegion? {
-        if let selection {
-            root.registry.remove(selection)
-            selection.close()
-        }
         let input = QuickSelectionView(desktop: desktop)
         let window = SelectionOverlayWindow(space: frozen.space, content: input)
         selection = window
@@ -92,13 +87,15 @@ import ScreenPinMacPlatform
     private func prepare(_ handle: DocumentHandle, region: CaptureRegion, isLong: Bool)
         async throws(ScreenPinError) -> EditorWindow
     {
-        let prepared = try await root.windows.prepare(handle)
+        let inline = InlineEditor(desktop: desktop, region: region, isLong: isLong)
+        let reuse = selection.map { ($0, inline) }
+        let prepared = try await root.windows.prepare(handle, selection: reuse)
+        selection = nil
         guard let window = prepared as? EditorWindow, !Task.isCancelled else {
             await root.windows.close(prepared)
             throw ScreenPinError(.cancelled, operation: "quickEditor")
         }
-        let inline = InlineEditor(desktop: desktop, region: region, isLong: isLong)
-        inline.install(in: window)
+        if reuse == nil { inline.install(in: window) }
         window.editorContent?.toolbar.setScrollAvailable(!isLong)
         return window
     }
@@ -108,10 +105,9 @@ import ScreenPinMacPlatform
             let active = long ?? window
             let result = await interact(active, region: region)
             switch result {
-            case .scroll: await scroll(window, region: region)
-            case .back where long != nil:
-                if let long { await root.windows.close(long) }
-                long = nil
+            case .scroll:
+                await scroll(window, region: region)
+                if exitRequested { return .close }
             default: return result
             }
         }
@@ -121,17 +117,32 @@ import ScreenPinMacPlatform
     private func interact(_ window: EditorWindow, region: CaptureRegion) async -> Action {
         guard let inline = window.editorContent?.inline else { return .close }
         let actions = AsyncStream<Action>.makeStream()
-        inline.onBack = { actions.continuation.yield(.back) }
+        inline.onEscape = { actions.continuation.yield(.close) }
+        inline.onExit = { [weak window, weak root] in
+            guard let window else { return }
+            root?.settings.requestExit(from: window) { actions.continuation.yield(.close) }
+        }
         inline.background.accept = { area in
             if area != region { actions.continuation.yield(.change(area)) }
         }
         window.commands?.startScroll = { actions.continuation.yield(.scroll) }
         window.didClose = { actions.continuation.finish() }
         NSApplication.shared.activate()
+        window.displayIfNeeded()
         window.makeKeyAndOrderFront(nil)
+        window.displayIfNeeded()
         var iterator = actions.stream.makeAsyncIterator()
         defer { actions.continuation.finish() }
-        return await iterator.next() ?? .close
+        let action = await iterator.next() ?? .close
+        if case .change(let next) = action {
+            let cover = QuickSelectionView(desktop: desktop, region: next)
+            let overlay = SelectionOverlayWindow(space: frozen.space, content: cover)
+            selection = overlay
+            root.registry.register(overlay, owner: .session(frozen.token.id))
+            overlay.orderFront(nil)
+            overlay.displayIfNeeded()
+        }
+        return action
     }
 
     private func scroll(_ window: EditorWindow, region: CaptureRegion) async {
@@ -157,14 +168,11 @@ import ScreenPinMacPlatform
                 )
             else { throw ScreenPinError(.invalidInput, operation: "scrollPreview") }
             let token = try SessionToken(id: SessionID(), generation: frozen.token.generation)
-            let request = ScrollRequest(token: token, region: region, mode: .manual)
+            let request = ScrollRequest(token: token, region: region, mode: .automatic)
             let controller = try root.inlineScroll(request)
-            let area = ScrollControlsPanel.frame(for: region)
-            controller.manualTarget =
-                desktop.windows.first { $0.bounds.contains(x: area.midX, y: area.midY) }?.pid
+            controller.prepareTarget(in: desktop.windows)
+            controller.onEscape = { [weak self] in self?.exitRequested = true }
             window.orderOut(nil)
-            // Return focus to the desktop without activating a window from a stale snapshot.
-            if NSApp.isActive, controller.manualTarget != nil { NSApp.deactivate() }
             let handle = try await root.runInlineScroll(controller, reference: picture)
             try await carry(canvas.router.visibleObjects, to: handle)
             long = try await prepare(handle, region: region, isLong: true)

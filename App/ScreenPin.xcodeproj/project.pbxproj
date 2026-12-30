@@ -25,6 +25,9 @@
 		A00000000000000000000081 /* MainPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F; };
 		A00000000000000000000082 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000024; };
 		F827DD58422749FC993AED82 /* SettingsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8805B7A94CC84AF6A544A784; };
+		7A46CFFBED8E44BAA81DF528 /* ScrollInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015F093EC22C403EB7DE5088; };
+		784956FDF085475CB26B0ACE /* HotkeyRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7D3E17D806414F90AF507E; };
+		F12D155D96DF427AB6D25B0D /* ShortcutRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA4A766C35442ECBAB13397; };
 		A00000000000000000000083 /* WindowCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000025; };
 		A00000000000000000000084 /* DocumentImageFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000026; };
 		A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000027; };
@@ -114,6 +117,9 @@
 		A0000000000000000000001F /* MainPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Home/MainPanelController.swift; sourceTree = "<group>"; };
 		A00000000000000000000024 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsWindowController.swift; sourceTree = "<group>"; };
 		8805B7A94CC84AF6A544A784 /* SettingsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsController.swift; sourceTree = "<group>"; };
+		015F093EC22C403EB7DE5088 /* ScrollInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollInteraction.swift; sourceTree = "<group>"; };
+		9F7D3E17D806414F90AF507E /* HotkeyRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/HotkeyRouter.swift; sourceTree = "<group>"; };
+		FAA4A766C35442ECBAB13397 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Components/ShortcutRecorder.swift; sourceTree = "<group>"; };
 		A00000000000000000000025 /* WindowCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lifecycle/WindowCleanupTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000026 /* DocumentImageFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support/DocumentImageFixture.swift; sourceTree = "<group>"; };
 		A00000000000000000000027 /* FrozenCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Documents/FrozenCaptureTests.swift; sourceTree = "<group>"; };
@@ -206,6 +212,9 @@
 				A00000000000000000000018 /* WindowCoordinator.swift */,
 				A00000000000000000000024 /* SettingsWindowController.swift */,
 				8805B7A94CC84AF6A544A784 /* SettingsController.swift */,
+				015F093EC22C403EB7DE5088 /* ScrollInteraction.swift */,
+				9F7D3E17D806414F90AF507E /* HotkeyRouter.swift */,
+				FAA4A766C35442ECBAB13397 /* ShortcutRecorder.swift */,
 				A000000000000000000000A5 /* MagnifierView.swift */,
 				A000000000000000000000A6 /* EditorController.swift */,
 				A000000000000000000000A7 /* EditorWindow.swift */,
@@ -336,6 +345,9 @@
 				A0000000000000000000000C /* CompositionRoot.swift in Sources */,
 				A00000000000000000000082 /* SettingsWindowController.swift in Sources */,
 				F827DD58422749FC993AED82 /* SettingsController.swift in Sources */,
+				7A46CFFBED8E44BAA81DF528 /* ScrollInteraction.swift in Sources */,
+				784956FDF085475CB26B0ACE /* HotkeyRouter.swift in Sources */,
+				F12D155D96DF427AB6D25B0D /* ShortcutRecorder.swift in Sources */,
 				A00000000000000000000095 /* MagnifierView.swift in Sources */,
 				A00000000000000000000096 /* EditorController.swift in Sources */,
 				A00000000000000000000097 /* EditorWindow.swift in Sources */,

@@ -50,6 +50,7 @@ typealias ScrollDelivery = @MainActor () -> Bool
         let observation: ScrollObservation
     }
     private var bindings: [SessionToken: Binding] = [:]
+    public var expectedWindow: WindowDescriptor?
     private let desktop: any ScrollDesktop
 
     public var chromeWheelEnabled: Bool {
@@ -69,6 +70,7 @@ typealias ScrollDelivery = @MainActor () -> Bool
         try requireActive()
         bindings[token] = nil
         guard desktop.trusted, let observation = try desktop.observe(region),
+            expectedWindow?.matchesTarget(observation.window) != false,
             desktop.isCurrent(observation)
         else { return nil }
         let rect = ScreenCoordinateMapper.sourceRect(for: region)

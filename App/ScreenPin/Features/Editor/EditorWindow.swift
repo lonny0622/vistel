@@ -7,7 +7,9 @@ import AppKit
     var commands: EditorController?
     var editorContent: EditorContentView? { contentView as? EditorContentView }
 
-    func closeEditor() { if editorContent?.inline != nil { close() } else { performClose(nil) } }
+    func closeEditor() {
+        if let inline = editorContent?.inline { inline.onExit?() } else { performClose(nil) }
+    }
 
     override func resignKey() {
         editorContent?.canvas.ocr?.stopDrag()
@@ -16,7 +18,7 @@ import AppKit
 
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown, event.keyCode == 53, attachedSheet == nil,
-            editorContent?.canvas.router.mode == .ocr
+            editorContent?.inline == nil, editorContent?.canvas.router.mode == .ocr
         {
             if !event.isARepeat { commands?.ocr?.escape() }
             return

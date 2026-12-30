@@ -110,19 +110,19 @@ import XCTest
         try await wait { registry.count == 5 }
         let windows = registry.windows(ownedBy: .session(trial.request.token.id))
         let panel = try XCTUnwrap(windows.compactMap { $0 as? ScrollControlsPanel }.first)
-        try await wait { panel.heading.stringValue == "长截图" }
+        try await wait { panel.heading == "长截图" }
         _ = try await trial.fixture.read()
-        panel.manual.performClick(nil)
-        try await wait { panel.height.stringValue.hasPrefix("已拼") }
+        panel.invoke?(.manual)
+        try await wait { panel.progressLabel.hasPrefix("已拼") }
         guard case .running(let before) = await trial.session.state else {
             throw ScreenPinError(.captureFailed, operation: "chromeBeforeChange")
         }
         if scenario == .move {
             try await trial.fixture.moveWindow()
-            try await wait { panel.heading.stringValue == "已暂停" }
+            try await wait { panel.heading == "已暂停" }
         } else {
             try trial.fixture.terminateTarget()
-            try await wait { trial.fixture.targetExited && panel.heading.stringValue == "已暂停" }
+            try await wait { trial.fixture.targetExited && panel.heading == "已暂停" }
         }
         guard case .paused(let after, let reason) = await trial.session.state else {
             throw ScreenPinError(.captureFailed, operation: "chromeAfterChange")
@@ -230,10 +230,10 @@ extension ChromeTrial {
             return
         }
         if mode == "recover" { try await verifyDefaultFallback(panel) }
-        panel.chromeWheel.performClick(nil)
+        panel.toggleCompatibility()
         if mode == "recover" { try await verifyExplicitOptIn(panel) }
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "自动滚动中" }
+        try await wait { panel.heading == "自动滚动中" }
         XCTAssertFalse(panel.isKeyWindow)
         XCTAssertTrue(resolver.chromeWheelEnabled)
         let testKey = mode == "hotkey" || mode == "inflight"

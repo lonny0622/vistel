@@ -78,7 +78,7 @@ enum VerticalAlignment {
         let height = pair.first.height - edges.top - edges.bottom
         guard best.shift > 0, best.shift * 2 <= height else { return .reject(.ambiguousAlignment) }
         if let confirmed = pair.fixed.confirmed,
-            edges.top < confirmed.top || edges.bottom < confirmed.bottom
+            !pair.fixed.isConsistent(edges, with: confirmed, reference: pair.first)
         {
             return .reject(.layoutChanged)
         }

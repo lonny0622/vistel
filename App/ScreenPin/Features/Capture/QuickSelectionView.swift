@@ -56,6 +56,7 @@ import ScreenPinMacPlatform
     }
 
     func hover(_ point: CGPoint) {
+        guard !locked, gesture == nil else { return }
         let frame = desktop.frame
         let hit = desktop.windows.first {
             $0.bounds.contains(x: frame.minX + point.x, y: frame.minY + point.y)
@@ -103,12 +104,20 @@ import ScreenPinMacPlatform
         confirm()
     }
 
-    private func confirm() { do { accept?(try region()) } catch { NSSound.beep() } }
+    private func confirm() {
+        do {
+            let choice = try region()
+            // Lock before yielding to the session. A queued mouseMoved must not re-snap the drag.
+            locked = true
+            needsDisplay = true
+            accept?(choice)
+        } catch { NSSound.beep() }
+    }
 
     override func keyDown(with event: NSEvent) {
         switch event.keyCode {
         case 36, 76: confirm()
-        case 53: cancel?()
+        case 53: if !event.isARepeat { cancel?() }
         case 0 where event.modifierFlags.contains(.command): fullScreenSelection()
         default: super.keyDown(with: event)
         }

@@ -3,6 +3,7 @@ import ScreenPinCore
 
 @MainActor final class SelectionContentView: NSView {
     var onWindowHover: ((CGPoint?) -> Void)?
+    var confirmOnRelease = false
     var onConfirm: (() -> Void)?
     var onCancel: (() -> Void)?
     private let space: CaptureSpace
@@ -90,7 +91,10 @@ import ScreenPinCore
         needsDisplay = true
     }
 
-    override func mouseUp(with event: NSEvent) { state.end() }
+    override func mouseUp(with event: NSEvent) {
+        state.end()
+        if confirmOnRelease, state.rectangle != nil { onConfirm?() }
+    }
 
     override func keyDown(with event: NSEvent) {
         switch event.keyCode {

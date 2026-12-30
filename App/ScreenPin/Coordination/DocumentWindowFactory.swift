@@ -2,7 +2,24 @@ import AppKit
 import ScreenPinCore
 
 @MainActor enum DocumentWindowFactory {
-    static func makeWindow(image: CGImage, crop: PixelRect, pinned: Bool = false) -> EditorWindow {
+    static func makeWindow(
+        image: CGImage,
+        crop: PixelRect,
+        pinned: Bool = false,
+        selection: (SelectionOverlayWindow, InlineEditor)? = nil
+    ) -> EditorWindow {
+        if let (overlay, inline) = selection {
+            // No suspension between replacing the frozen selection and installing its canvas.
+            overlay.disableScreenUpdatesUntilFlush()
+            overlay.initialFirstResponder = nil
+            overlay.contentView = EditorContentView(
+                frame: CGRect(origin: .zero, size: overlay.frame.size),
+                image: image,
+                crop: crop
+            )
+            inline.install(in: overlay)
+            return overlay
+        }
         let size = NSSize(width: image.width, height: image.height)
         let frame = CGRect(
             x: 0,

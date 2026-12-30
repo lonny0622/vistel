@@ -141,7 +141,7 @@
             while windows.count < 5 { try await tick(deadline) }
             let panels = windows.windows(ownedBy: .session(token.id))
             let panel = try XCTUnwrap(panels.compactMap { $0 as? ScrollControlsPanel }.first)
-            XCTAssertEqual(panel.heading.stringValue, ScrollViewState(state: .awaitingTarget).title)
+            XCTAssertEqual(panel.heading, ScrollViewState(state: .awaitingTarget).title)
             return panel
         }
 
@@ -158,7 +158,7 @@
 
         func wait(_ panel: ScrollControlsPanel, height: Int) async throws {
             let deadline = ContinuousClock.now + .seconds(3)
-            while panel.height.stringValue != "已拼 \(height) px" { try await tick(deadline) }
+            while panel.progressLabel != "已拼 \(height) px" { try await tick(deadline) }
             panel.displayIfNeeded()
             let view = try XCTUnwrap(panel.preview.subviews.compactMap { $0 as? NSImageView }.first)
             XCTAssertNotNil(view.image)

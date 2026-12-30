@@ -119,7 +119,8 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── Scroll/
 │   │   ├── ScrollController.swift  # 滚动会话 UI 控制
 │   │   ├── ScrollViewState.swift  # 预览进度与错误显示
-│   │   ├── ScrollControlsPanel.swift  # 开始暂停完成放弃控件
+│   │   ├── ScrollControlsPanel.swift  # 长图预览布局与暂停继续、完成、取消控件
+│   │   ├── ScrollInteraction.swift  # 目标窗口交接与手动滚动识别
 │   │   └── ScrollPreviewView.swift  # 缩略预览与高度
 │   ├── OCR/
 │   │   ├── OCRCoordinator.swift  # 文档模式及识别版本核验
@@ -372,6 +373,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-29 | 登记目标交接、手动接管和预览控件职责 | Features/Scroll |
 | 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | ScreenPinImaging/Raster |
 | 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | ScreenPinMacPlatform/Scroll |
 | 2026-12-21 | 在 MacPlatform 登记 Vision 分块识别与字符定位 | P4-01 |

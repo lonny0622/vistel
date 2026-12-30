@@ -21,16 +21,41 @@ final class ScrollControlsTests: XCTestCase {
         XCTAssertNil(ScrollControlsPanel.make(avoiding: screen, visible: screen, inline: true))
     }
 
+    @MainActor func testAnyKeyPausesAndEscapeExitsPausedPreview() async throws {
+        let trial = try ScrollPanelFixture()
+        var exitRequested = false
+        trial.controller.onEscape = { exitRequested = true }
+        let task = Task { try await trial.controller.run(reference: trial.reference) }
+        defer { task.cancel() }
+        let panel = try await trial.panel()
+        panel.primary.performClick(nil)
+        try await trial.wait { panel.progressLabel == "已拼 24 px" }
+        let view = try XCTUnwrap(panel.contentView)
+        let controls = view.subviews.compactMap { $0 as? NSButton }
+        XCTAssertEqual(controls.map(\.title), ["继续", "完成", "取消"])
+        XCTAssertTrue(controls.allSatisfy { $0.frame.maxY < panel.preview.frame.minY })
+        XCTAssertTrue(view.subviews.allSatisfy { $0 is NSButton || $0 === panel.preview })
+        XCTAssertTrue(panel.preview.subviews.allSatisfy { $0 is NSImageView })
+        trial.controller.keyPressed(escape: false)
+        try await trial.wait { panel.heading == "已暂停" }
+        XCTAssertFalse(exitRequested)
+        trial.controller.keyPressed(escape: true)
+        _ = await task.result
+        XCTAssertTrue(exitRequested)
+        XCTAssertFalse(panel.isVisible)
+        XCTAssertEqual(trial.registry.count, 0)
+    }
+
     @MainActor func testChromeCompatibilityRequiresOptIn() {
         let panel = ScrollControlsPanel(origin: .zero)
         defer { panel.close() }
         panel.update(ScrollViewState(state: .awaitingTarget), shortcut: false)
         XCTAssertEqual(panel.chromeWheel.state, .off)
         XCTAssertFalse(panel.chromeWheel.isHidden)
-        panel.chromeWheel.performClick(nil)
+        panel.toggleCompatibility()
         XCTAssertEqual(panel.chromeWheel.state, .on)
-        XCTAssertTrue(panel.detail.stringValue.contains("误投"))
-        panel.chromeWheel.performClick(nil)
+        XCTAssertTrue(panel.detail.contains("误投"))
+        panel.toggleCompatibility()
         XCTAssertEqual(panel.chromeWheel.state, .off)
     }
 
@@ -64,8 +89,8 @@ final class ScrollControlsTests: XCTestCase {
         panel.update(ScrollViewState(state: .running(running)), shortcut: false)
         XCTAssertEqual(panel.primary.title, "暂停")
         XCTAssertTrue(panel.primary.isEnabled)
-        XCTAssertTrue(panel.detail.stringValue.contains("快捷键不可用"))
-        XCTAssertEqual(panel.height.stringValue, "已拼 1120 px")
+        XCTAssertTrue(panel.detail.contains("快捷键不可用"))
+        XCTAssertEqual(panel.progressLabel, "已拼 1120 px")
         var action: ScrollControlsPanel.Action?
         panel.invoke = { action = $0 }
         panel.primary.performClick(nil)
@@ -75,8 +100,8 @@ final class ScrollControlsTests: XCTestCase {
             shortcut: false
         )
         XCTAssertTrue(panel.finish.isEnabled)
-        XCTAssertEqual(panel.manual.title, "手动继续")
-        XCTAssertTrue(panel.detail.stringValue.contains("原窗口"))
+        XCTAssertEqual(panel.primary.title, "继续")
+        XCTAssertTrue(panel.detail.contains("原窗口"))
     }
 
     @MainActor func testToolbarStartsNewSelectionWithoutReplacingDocument() async throws {
@@ -102,17 +127,15 @@ final class ScrollControlsTests: XCTestCase {
         let task = Task { try await trial.controller.run(reference: trial.reference) }
         defer { task.cancel() }
         let panel = try await trial.panel()
-        XCTAssertEqual(panel.heading.stringValue, ScrollViewState(state: .awaitingTarget).title)
-        XCTAssertEqual(panel.height.stringValue, "选区参考")
-        panel.manual.performClick(nil)
-        try await trial.wait {
-            panel.height.stringValue == "已拼 24 px" && panel.primary.title == "暂停"
-        }
+        XCTAssertEqual(panel.heading, ScrollViewState(state: .awaitingTarget).title)
+        XCTAssertEqual(panel.progressLabel, "选区参考")
+        panel.invoke?(.manual)
+        try await trial.wait { panel.progressLabel == "已拼 24 px" && panel.primary.title == "暂停" }
         let view = try XCTUnwrap(panel.preview.subviews.compactMap { $0 as? NSImageView }.first)
         XCTAssertNotNil(view.image)
         panel.primary.performClick(nil)
-        try await trial.wait { panel.manual.title == "手动继续" && !panel.manual.isHidden }
-        panel.manual.performClick(nil)
+        try await trial.wait { panel.heading == "已暂停" }
+        panel.invoke?(.manual)
         try await trial.wait { panel.primary.title == "暂停" }
         panel.finish.performClick(nil)
         try await trial.wait {
@@ -132,12 +155,12 @@ final class ScrollControlsTests: XCTestCase {
         let task = Task { try await trial.controller.run(reference: trial.reference) }
         defer { task.cancel() }
         let panel = try await trial.panel()
-        panel.manual.performClick(nil)
-        try await trial.wait { panel.height.stringValue == "已拼 24 px" }
+        panel.invoke?(.manual)
+        try await trial.wait { panel.progressLabel == "已拼 24 px" }
         trial.controller.frontmost = { 42_425 }
-        try await trial.wait { panel.heading.stringValue == "已暂停" }
+        try await trial.wait { panel.heading == "已暂停" }
         XCTAssertEqual(trial.ports.stops, [1])
-        XCTAssertTrue(panel.detail.stringValue.contains("目标已变化"))
+        XCTAssertTrue(panel.detail.contains("目标已变化"))
         XCTAssertTrue(panel.finish.isEnabled)
         task.cancel()
         try await trial.wait {
@@ -178,14 +201,14 @@ extension ChromeTrial {
 
     func verifyPauseKey(_ panel: ScrollControlsPanel) async throws {
         try await wait {
-            panel.height.stringValue != "已拼 \(Int(request.region.pixels.height)) px"
-                && panel.height.stringValue.hasPrefix("已拼 ")
+            panel.progressLabel != "已拼 \(Int(request.region.pixels.height)) px"
+                && panel.progressLabel.hasPrefix("已拼 ")
         }
         let before = try await fixture.read()
         let conflict = HotkeyService()
         defer { conflict.remove() }
-        guard before.wheels > 0, before.offset < before.end,
-            panel.detail.stringValue.contains("⌃⌥P"), !conflict.registerPause({})
+        guard before.wheels > 0, before.offset < before.end, panel.detail.contains("⌃⌥P"),
+            !conflict.registerPause({})
         else { throw ScreenPinError(.invalidInput, operation: "hotkeyNotRegistered") }
         let keys = try [true, false].map { down in
             let event = try XCTUnwrap(
@@ -201,10 +224,10 @@ extension ChromeTrial {
         try await wait { NSEvent.modifierFlags.intersection([.control, .option]).isEmpty }
         print("trial_modifiers_clear")
         try await checkStill(panel, sent: sent, before: before)
-        panel.chromeWheel.performClick(nil)
+        panel.toggleCompatibility()
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "自动滚动中" }
-        XCTAssertTrue(panel.detail.stringValue.contains("⌃⌥P"))
+        try await wait { panel.heading == "自动滚动中" }
+        XCTAssertTrue(panel.detail.contains("⌃⌥P"))
         XCTAssertFalse(conflict.registerPause({}))
     }
 
@@ -223,7 +246,7 @@ extension ChromeTrial {
         sent: Int,
         before: ChromeScrollFixture.Reading
     ) async throws {
-        try await wait { panel.heading.stringValue == "已暂停" }
+        try await wait { panel.heading == "已暂停" }
         guard case .paused(let progress, .user) = await session.state else {
             throw ScreenPinError(.targetLost, operation: "notHotkeyPause")
         }
@@ -275,8 +298,8 @@ extension ChromeTrial {
 extension ChromeTrial {
     /// Independent 2× page motion with an odd backing-pixel displacement. No wheel is posted.
     func verifyFractionalScroll(_ panel: ScrollControlsPanel) async throws {
-        panel.manual.performClick(nil)
-        try await wait { panel.heading.stringValue == "向下滚动" }
+        panel.invoke?(.manual)
+        try await wait { panel.heading == "向下滚动" }
         let start = try await fixture.read()
         XCTAssertEqual(start.offset, 0)
         try fixture.signal(step: 1)

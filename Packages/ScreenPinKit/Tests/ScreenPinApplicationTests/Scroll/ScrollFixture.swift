@@ -98,6 +98,8 @@ actor ScrollTestEngine: StitchPort {
     private var revision: UInt64 = 0
     private var pending: StitchCandidate?
     private(set) var discarded: [CandidateID] = []
+    var measurementFailures = 0
+    func simulateUnstableFrames(_ count: Int) { measurementFailures = count }
     private var rejectFinal = false
     private var nextOutcome: StitchOutcome = .duplicate
     private(set) var ended = false

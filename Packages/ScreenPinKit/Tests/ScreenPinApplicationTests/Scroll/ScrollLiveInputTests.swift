@@ -5,13 +5,18 @@ import Testing
 
 extension ScrollTestEngine: ScrollMeasuring {
     func measure(_ frame: CapturedFrame) throws(ScreenPinError) -> StitchAlignment {
-        try StitchAlignment(shiftY: 0, overlap: frame.image.size.height, confidence: 1)
+        if measurementFailures > 0 {
+            measurementFailures -= 1
+            throw ScreenPinError(.layoutChanged, operation: "scrollMeasure")
+        }
+        return try StitchAlignment(shiftY: 0, overlap: frame.image.size.height, confidence: 1)
     }
 }
 
 @MainActor private final class LivePorts: ScrollPort, FrameStreamPort {
     let fixture: ScrollFixture
     var sink: AsyncStream<FrameObservation>.Continuation?
+    weak var live: ScrollLiveInput?
     var deliveries = 0
     var verifications = 0
     var loseFocus = false
@@ -23,6 +28,7 @@ extension ScrollTestEngine: ScrollMeasuring {
 
     func session(clock: any ScrollClock = MonotonicScrollClock()) -> ScrollSession {
         let source = ScrollLiveInput(frames: self, scroll: self, raster: fixture.raster)
+        live = source
         let engine = fixture.engine
         return ScrollSession(
             resources: ScrollResources(
@@ -180,5 +186,46 @@ extension ScrollTestEngine: ScrollMeasuring {
     #expect(await session.state == .finished(documentID: handle.documentID, reason: .durationLimit))
     #expect(ports.deliveries == 0 && ports.stopped && ports.released)
     await fixture.documents.closeView(handle.initialView)
+    #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
+}
+
+@MainActor @Test func manualTakeoverStopsAutomaticInputWithoutReopeningStream() async throws {
+    let fixture = try ScrollFixture()
+    let ports = LivePorts(fixture)
+    let session = ports.session()
+    try await session.startScroll(fixture.request)
+    try await session.confirmScrollTarget(fixture.token)
+    let step = Task { try await session.step(fixture.token) }
+    while ports.deliveries == 0 && !ports.stopped { await Task.yield() }
+    ports.live?.takeOverManually()
+    try await step.value
+    try await session.step(fixture.token)
+    guard case .running(let progress) = await session.state else {
+        Issue.record("Expected an active manual stream")
+        return
+    }
+    #expect(progress.mode == .manual && progress.image.revision == 1)
+    #expect(ports.deliveries == 1 && ports.released && !ports.stopped)
+    await session.cancelScroll(fixture.token)
+    #expect(ports.stopped)
+}
+
+@MainActor @Test func transientLayoutChangeRechecksWithoutAnotherWheel() async throws {
+    let fixture = try ScrollFixture()
+    let ports = LivePorts(fixture)
+    let session = ports.session()
+    try await session.startScroll(fixture.request)
+    try await session.confirmScrollTarget(fixture.token)
+    await fixture.engine.simulateUnstableFrames(1)
+    try await session.step(fixture.token)
+    #expect(ports.deliveries == 1 && ports.verifications == 2)
+    await fixture.engine.simulateUnstableFrames(3)
+    await #expect(throws: ScreenPinError.self) { try await session.step(fixture.token) }
+    #expect(ports.deliveries == 2 && ports.verifications == 5)
+    guard case .paused(_, .layoutChanged) = await session.state else {
+        Issue.record("A persistent layout change must preserve the last good frame")
+        return
+    }
+    await session.cancelScroll(fixture.token)
     #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
 }

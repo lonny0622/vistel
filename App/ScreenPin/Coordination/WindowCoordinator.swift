@@ -64,9 +64,11 @@ import ScreenPinMacPlatform
     var hasSavePanel: Bool { windows.values.contains { $0.window.commands?.savePanel != nil } }
 
     /// Takes ownership of the initial view once the window is installed, or closes it on failure.
-    func prepare(_ document: DocumentHandle, pinned: Bool = false) async throws(ScreenPinError)
-        -> NSWindow
-    {
+    func prepare(
+        _ document: DocumentHandle,
+        pinned: Bool = false,
+        selection: (SelectionOverlayWindow, InlineEditor)? = nil
+    ) async throws(ScreenPinError) -> NSWindow {
         let token = document.initialView
         guard !windows.values.contains(where: { $0.token == token }), closing[token.id] == nil,
             presenting.insert(token.id).inserted
@@ -79,13 +81,15 @@ import ScreenPinMacPlatform
             let preview = try await images.canvasBackground(read, owner: owner)
             await images.release(read.source.leaseID)
             let image = try await images.presentationCGImage(preview)
+            let history = try await documents.historyState(token.documentID)
             guard !Task.isCancelled else {
                 throw ScreenPinError(.cancelled, operation: "presentDocument")
             }
             let window = DocumentWindowFactory.makeWindow(
                 image: image,
                 crop: read.snapshot.crop,
-                pinned: pinned
+                pinned: pinned,
+                selection: selection
             )
             bindCommands(to: window, token: token)
             window.commands?.viewState = EditorViewState(
@@ -93,7 +97,6 @@ import ScreenPinMacPlatform
                 preview: preview,
                 snapshot: read.snapshot
             )
-            let history = try await documents.historyState(token.documentID)
             window.commands?.display(read.snapshot, history: history)
             register(window, token: token)
             return window

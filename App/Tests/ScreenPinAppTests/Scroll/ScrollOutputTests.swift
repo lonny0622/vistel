@@ -64,24 +64,24 @@ final class ScrollOutputTests: XCTestCase {
         panel.setTarget(nil, mode: .manual)
         panel.update(manual, shortcut: true)
         XCTAssertTrue(panel.chromeWheel.isHidden)
-        XCTAssertTrue(panel.detail.stringValue.contains("自动继续"))
+        XCTAssertTrue(panel.detail.contains("自动继续"))
         panel.setTarget("com.electron.lark", mode: .automatic)
         panel.update(manual, shortcut: true)
-        XCTAssertEqual(panel.heading.stringValue, "已切换到手动")
+        XCTAssertEqual(panel.heading, "已切换到手动")
         XCTAssertTrue(panel.chromeWheel.isHidden)
         panel.setTarget("com.google.Chrome", mode: .automatic)
         panel.update(manual, shortcut: true)
-        XCTAssertEqual(panel.heading.stringValue, "已切换到手动")
+        XCTAssertEqual(panel.heading, "已切换到手动")
         XCTAssertFalse(panel.chromeWheel.isHidden)
         XCTAssertEqual(panel.chromeWheel.state, .off)
         var actions: [ScrollControlsPanel.Action] = []
         panel.invoke = { actions.append($0) }
-        panel.chromeWheel.performClick(nil)
+        panel.toggleCompatibility()
         panel.update(manual, shortcut: true)
         panel.update(.init(state: .paused(progress: progress, reason: .user)), shortcut: true)
         XCTAssertEqual(actions, [.pause])
         XCTAssertEqual(panel.chromeWheel.state, .on)
-        XCTAssertTrue(panel.detail.stringValue.contains("误投"))
+        XCTAssertTrue(panel.detail.contains("误投"))
         panel.primary.performClick(nil)
         XCTAssertEqual(actions, [.pause, .automatic])
         panel.update(
@@ -93,14 +93,15 @@ final class ScrollOutputTests: XCTestCase {
 
     @MainActor func testInlineTargetAlreadyFocusedWhenControlsAppear() async throws {
         let trial = try ScrollPanelFixture()
-        let area = ScrollControlsPanel.frame(for: trial.request.region)
-        trial.controller.manualTarget = 42_424
-        trial.controller.selectionPointer = { CGPoint(x: area.midX, y: area.midY) }
+        trial.controller.interaction.waitingFor = 42_424
         let task = Task { try await trial.controller.run(reference: trial.reference) }
         defer { task.cancel() }
         let panel = try await trial.panel()
-        try await trial.wait { panel.height.stringValue == "已拼 24 px" }
-        XCTAssertEqual(panel.heading.stringValue, "向下滚动")
+        try await trial.wait { panel.progressLabel == "已拼 24 px" }
+        XCTAssertEqual(panel.heading, "已切换到手动")
+        XCTAssertEqual(trial.ports.resolutions, 1)
+        XCTAssertEqual(panel.primary.title, "继续")
+        XCTAssertEqual(panel.contentView?.subviews.compactMap { $0 as? NSButton }.count, 3)
         XCTAssertEqual(panel.chromeWheel.state, .off)
         panel.discard.performClick(nil)
         _ = await task.result
@@ -278,7 +279,7 @@ final class ScrollOutputTests: XCTestCase {
 extension ChromeTrial {
     func verifyDefaultFallback(_ panel: ScrollControlsPanel) async throws {
         panel.primary.performClick(nil)
-        try await wait { panel.heading.stringValue == "已切换到手动" }
+        try await wait { panel.heading == "已切换到手动" }
         let page = try await fixture.read()
         guard case .running(let manual) = await session.state, manual.mode == .manual,
             page.wheels == 0, page.offset == 0, manual.image.revision == 1,
@@ -289,12 +290,12 @@ extension ChromeTrial {
     }
 
     func verifyExplicitOptIn(_ panel: ScrollControlsPanel) async throws {
-        try await wait { panel.heading.stringValue == "已暂停" }
+        try await wait { panel.heading == "已暂停" }
         try await Task.sleep(for: .milliseconds(550))
         let page = try await fixture.read()
         guard page.wheels == 0, page.offset == 0, !resolver.chromeWheelEnabled,
-            panel.chromeWheel.state == .on, panel.detail.stringValue.contains("误投")
+            panel.chromeWheel.state == .on, panel.detail.contains("误投")
         else { throw ScreenPinError(.targetLost, operation: "noPrematureWheel") }
-        print("trial_explicit_confirmation", page, panel.detail.stringValue)
+        print("trial_explicit_confirmation", page, panel.detail)
     }
 }

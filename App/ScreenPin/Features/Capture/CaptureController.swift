@@ -18,6 +18,10 @@ import ScreenPinMacPlatform
     private let images: ImagePipeline
     private let registry: WindowRegistry
     private let view: SelectionContentView
+    var confirmOnRelease: Bool {
+        get { view.confirmOnRelease }
+        set { view.confirmOnRelease = newValue }
+    }
     private var overlay: SelectionOverlayWindow?
     private var candidates: [WindowDescriptor] = []
     private var desiredWindow: WindowDescriptor?

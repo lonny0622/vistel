@@ -94,6 +94,7 @@ import XCTest
     private let image: CGImage
     private let images: ImagePipeline
     private var sink: AsyncStream<FrameObservation>.Continuation?
+    private(set) var resolutions = 0
     private(set) var epochs: [UInt64] = []
     private(set) var firstAvailable: ContinuousClock.Instant?
     private(set) var stops: [UInt64] = []
@@ -161,7 +162,10 @@ import XCTest
 
     func resolveScrollTarget(for region: CaptureRegion, token: SessionToken) throws(ScreenPinError)
         -> ScrollTarget?
-    { throw ScreenPinError(.unsupported, operation: "unexpectedTargetResolution") }
+    {
+        resolutions += 1
+        return nil
+    }
 
     func releaseTarget(_ id: ScrollTargetToken) { XCTFail("No target was requested") }
 
@@ -210,8 +214,8 @@ extension ChromeTrial {
 
     func manualWheel(_ panel: ScrollControlsPanel, external: Bool) async throws {
         if fixture.fractionalProbe { return try await verifyFractionalScroll(panel) }
-        panel.manual.performClick(nil)
-        try await wait { panel.heading.stringValue == "向下滚动" }
+        panel.invoke?(.manual)
+        try await wait { panel.heading == "向下滚动" }
         print("trial_manual_ready", panel.primary.title)
         let start = try await fixture.read()
         XCTAssertEqual(start.wheels, 0)

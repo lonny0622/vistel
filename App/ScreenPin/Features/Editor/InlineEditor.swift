@@ -10,7 +10,8 @@ import ScreenPinCore
     private let isLong: Bool
     private let initialArea: CGRect
     private var dragging = false
-    var onBack: (() -> Void)?
+    var onEscape: (() -> Void)?
+    var onExit: (() -> Void)?
 
     init(desktop: QuickSelectionView.Desktop, region: CaptureRegion, isLong: Bool) {
         background = QuickSelectionView(desktop: desktop, region: region)
@@ -20,12 +21,15 @@ import ScreenPinCore
 
     func install(in window: EditorWindow) {
         guard let view = window.editorContent else { return }
-        window.styleMask = [.borderless]
-        window.hasShadow = false
-        window.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        window.contentMinSize = .zero
-        window.setFrame(background.desktop.frame, display: false)
+        window.animationBehavior = .none
+        if !(window is SelectionOverlayWindow) {
+            window.styleMask = [.borderless]
+            window.hasShadow = false
+            window.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+            window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+            window.contentMinSize = .zero
+            window.setFrame(background.desktop.frame, display: false)
+        }
         view.inline = self
         view.addSubview(background, positioned: .below, relativeTo: view.scroll)
         view.toolbar.floating = true
@@ -119,7 +123,7 @@ import ScreenPinCore
 
     func handle(_ event: NSEvent, in window: EditorWindow) -> Bool {
         guard window.attachedSheet == nil, let view = window.editorContent else { return false }
-        if view.toolbar.handleGrip(event) { return true }
+        if view.toolbar.handleGrip(event) || shouldExit(event, view: view) { return true }
         guard view.canvas.textInput == nil, view.canvas.router.mode != .ocr else { return false }
         switch event.type {
         case .keyDown: return key(event, window: window, view: view)
@@ -139,6 +143,14 @@ import ScreenPinCore
         }
     }
 
+    private func shouldExit(_ event: NSEvent, view: EditorContentView) -> Bool {
+        guard event.type == .keyDown, event.keyCode == 53, view.canvas.textInput == nil else {
+            return false
+        }
+        if !event.isARepeat { onEscape?() }
+        return true
+    }
+
     private func press(_ event: NSEvent, window: EditorWindow, view: EditorContentView) -> Bool {
         let location = event.locationInWindow
         guard !view.toolbar.frame.contains(location),
@@ -156,14 +168,6 @@ import ScreenPinCore
     }
 
     private func key(_ event: NSEvent, window: EditorWindow, view: EditorContentView) -> Bool {
-        if event.keyCode == 53 {
-            if view.canvas.router.mode != .select || view.canvas.router.selected != nil {
-                view.canvas.router.select(.select)
-            } else if !event.isARepeat {
-                onBack?()
-            }
-            return true
-        }
         guard [36, 76].contains(event.keyCode), view.canvas.router.mode != .crop else {
             return false
         }

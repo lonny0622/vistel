@@ -40,6 +40,15 @@ import ScreenPinMacPlatform
             NSClassFromString("XCTestCase") == nil
         {
             composition.settings.report = { [weak self] text in self?.mainPanel.showMessage(text) }
+            composition.settings.hotkeys.capture = { [weak self] in
+                guard let self else { return }
+                if let scrolling = composition.scrolling {
+                    scrolling.keyPressed(escape: false)
+                    return
+                }
+                guard sessions.isIdle else { return }
+                captureDisplay(CaptureMode.rectangle)
+            }
             composition.settings.start()
         }
         lifecycle.notice("Application launched")
@@ -69,6 +78,7 @@ import ScreenPinMacPlatform
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard shutdown == nil else { return .terminateLater }
         shutdown = Task { @MainActor in
+            composition.settings.hotkeys.stop()
             workspace.stop()
             await sessions.cancelAndWait()
             importing?.cancel()

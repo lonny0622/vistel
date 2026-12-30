@@ -43,18 +43,19 @@ struct ScrollViewState {
 
     var hint: String {
         switch state {
-        case .awaitingTarget: "先点一下要滚动的窗口"
+        case .awaitingTarget: "请点选目标窗口，确认后继续"
         case .paused(_, let reason): Self.reason(reason)
         case .failed(let error, _):
             error.code == .permissionDenied ? "请在屏笺设置中允许录屏。" : "无法生成文档。请检查可用资源。"
-        case .running: "⌃⌥P 暂停"
+        case .running(let progress):
+            progress.mode == .automatic ? "任意键暂停，滚动接管，Esc 退出 · ⌃⌥P 暂停" : "向下滚动可继续拼接"
         default: ""
         }
     }
 
     private static func reason(_ reason: ScrollPauseReason) -> String {
         switch reason {
-        case .user: "激活原窗口后可继续，或完成已有部分。"
+        case .user: "点继续自动滚动，或直接手动滚动"
         case .targetChanged: "目标已变化，回到原窗口再继续"
         case .ambiguousAlignment: "往回滚一点"
         case .permissionLost: "录屏权限已失效。可完成已有部分。"
@@ -70,9 +71,9 @@ struct ScrollViewState {
 
     var primary: String? {
         switch state {
-        case .awaitingTarget: "自动开始"
-        case .running: "暂停"
-        case .paused: "自动继续"
+        case .awaitingTarget: "继续"
+        case .running(let progress): progress.mode == .automatic ? "暂停" : "继续"
+        case .paused: "继续"
         default: nil
         }
     }

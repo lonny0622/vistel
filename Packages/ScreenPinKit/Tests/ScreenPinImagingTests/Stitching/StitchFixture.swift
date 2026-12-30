@@ -27,11 +27,12 @@ struct StitchFixture {
     }
 
     enum Content {
-        case texture, repeated, sparse, local, fixed, allChanged, blank
+        case texture, repeated, sparse, local, fixed, jitter, allChanged, blank
         case list(edgeDelta: UInt8, numbered: Bool)
         func index(row: Int, column: Int, height: Int, offset: Int) -> Int {
             switch self {
-            case .fixed: fixedIndex(row, height: height, offset: offset)
+            case .jitter where row == 9: row + offset
+            case .fixed, .jitter: fixedIndex(row, height: height, offset: offset)
             case .local where row < 18 && column < 20: row + 900
             case .allChanged: 1900 + row * 5
             case .repeated: (row + offset) % 10

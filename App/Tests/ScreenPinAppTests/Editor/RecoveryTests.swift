@@ -19,6 +19,31 @@ final class RecoveryTests: XCTestCase {
         return settings
     }
 
+    @MainActor func testCaptureSettingsRememberExitAndValidateShortcut() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let settings = await controller(fixture, root: fixture.directory)
+        let panel = SettingsWindowController(registry: fixture.registry, settings: settings)
+        panel.refresh()
+        XCTAssertEqual(panel.recorder.title, "F1")
+        XCTAssertNil(ShortcutRecorder.shortcut(code: 1, flags: .shift))
+        XCTAssertEqual(ShortcutRecorder.shortcut(code: 122, flags: .function), .defaultCapture)
+        let custom = try XCTUnwrap(ShortcutRecorder.shortcut(code: 1, flags: [.command, .shift]))
+        XCTAssertEqual(ShortcutRecorder.label(custom), "⇧⌘S")
+        settings.saveCapture(key: Hotkey(keyCode: 35, modifiers: 6144))
+        XCTAssertEqual(settings.captureKey, .defaultCapture)
+        XCTAssertFalse(settings.shortcutMessage.isEmpty)
+        panel.confirm.performClick(nil)
+        await settings.transition?.value
+        XCTAssertFalse(settings.confirmExit)
+        let restored = await controller(fixture, root: fixture.directory)
+        var exited = false
+        let target = try await fixture.openDocument()
+        restored.requestExit(from: target.window) { exited = true }
+        XCTAssertTrue(exited)
+        XCTAssertNil(target.window.attachedSheet)
+    }
+
     @MainActor func testRecoveryToggleAndCleanupPreserveWindows() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

@@ -116,7 +116,7 @@ final class SelectionInteractionTests: XCTestCase {
         )
     }
 
-    @MainActor func testQuickCaptureFreezesOnceAndCleansUpAfterReselect() async throws {
+    @MainActor func testDragStaysInSameWindowAndEscapeExitsWithoutConfirmation() async throws {
         let (root, fixture, space, _) = try FrozenCaptureTests.makeFixture()
         let sessions = SessionCoordinator(
             prepareWindow: root.prepareCapture(in:mode:token:),
@@ -132,16 +132,44 @@ final class SelectionInteractionTests: XCTestCase {
         let input = try XCTUnwrap(overlay.contentView as? QuickSelectionView)
         input.hover(CGPoint(x: 145, y: 120))
         XCTAssertEqual(input.area, CGRect(x: 100, y: 80, width: 100, height: 80))
-        input.fullScreenSelection()
+        try dragAndMovePointer(in: overlay, input: input)
         try await waitFor { root.registry.foremostDocument != nil }
         let window = try XCTUnwrap(root.registry.foremostDocument as? EditorWindow)
         XCTAssertTrue(window.styleMask.isEmpty)
         XCTAssertTrue(window.editorContent?.toolbar.floating == true)
-        window.editorContent?.inline?.onBack?()
-        try await waitFor { root.registry.windows(ownedBy: .session(live.id)).first !== overlay }
+        XCTAssertTrue(window === overlay)
+        XCTAssertTrue(overlay.isVisible)
+        XCTAssertEqual(window.editorContent?.inline?.background.area, input.area)
+        let escape = try key(in: window, code: 53, characters: "\u{1b}")
+        window.sendEvent(escape)
+        XCTAssertNil(window.attachedSheet)
+        try await waitFor { sessions.isIdle }
         XCTAssertEqual(fixture.frameRequests, 1)
         await sessions.cancelAndWait()
         XCTAssertEqual(root.registry.count, 0)
+    }
+
+    @MainActor private func dragAndMovePointer(in overlay: NSWindow, input: QuickSelectionView)
+        throws
+    {
+        let start = CGPoint.zero
+        input.gesture = SelectionGesture(start: start, proposed: input.area, locked: false)
+        let release = try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: .leftMouseUp,
+                location: CGPoint(x: 100, y: 80),
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: overlay.windowNumber,
+                context: nil,
+                eventNumber: 1,
+                clickCount: 1,
+                pressure: 0
+            )
+        )
+        input.mouseUp(with: release)
+        input.hover(.zero)
+        XCTAssertEqual(input.area, CGRect(x: 0, y: 0, width: 100, height: 80))
     }
 
     @MainActor private func findOverlay(in registry: WindowRegistry, token: SessionToken)
@@ -193,7 +221,13 @@ final class SelectionInteractionTests: XCTestCase {
 
     @MainActor private func sendReturn(to window: NSWindow) throws {
         let view = try XCTUnwrap(window.contentView as? SelectionContentView)
-        let event = try XCTUnwrap(
+        view.keyDown(with: try key(in: window, code: 36, characters: "\r"))
+    }
+
+    @MainActor private func key(in window: NSWindow, code: UInt16, characters: String) throws
+        -> NSEvent
+    {
+        try XCTUnwrap(
             NSEvent.keyEvent(
                 with: .keyDown,
                 location: .zero,
@@ -201,12 +235,11 @@ final class SelectionInteractionTests: XCTestCase {
                 timestamp: 0,
                 windowNumber: window.windowNumber,
                 context: nil,
-                characters: "\r",
-                charactersIgnoringModifiers: "\r",
+                characters: characters,
+                charactersIgnoringModifiers: characters,
                 isARepeat: false,
-                keyCode: 36
+                keyCode: code
             )
         )
-        view.keyDown(with: event)
     }
 }

@@ -22,6 +22,35 @@ import Testing
     #expect(throws: ScreenPinError.self) { try SettingsV1(validating: draft, generation: 2) }
 }
 
+@Test func capturePreferencesUpgradeAndPersist() throws {
+    let original = try SettingsV1(validating: SettingsDraft(), generation: 1)
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    var legacy = try #require(
+        JSONSerialization.jsonObject(with: encoder.encode(original)) as? [String: Any]
+    )
+    legacy.removeValue(forKey: "confirmCaptureExit")
+    legacy["captureHotkey"] = NSNull()
+    let loaded = try decoder.decode(
+        SettingsV1.self,
+        from: JSONSerialization.data(withJSONObject: legacy)
+    )
+    var draft = loaded.draft
+    #expect(draft.capture.captureHotkey == Hotkey(keyCode: 122, modifiers: 0))
+    #expect(draft.capture.confirmCaptureExit)
+    draft.capture.confirmCaptureExit = false
+    draft.capture.captureHotkey = Hotkey(keyCode: 1, modifiers: 768)
+    let custom = try SettingsV1(validating: draft, generation: 2)
+    #expect(try decoder.decode(SettingsV1.self, from: encoder.encode(custom)) == custom)
+    for key in [
+        Hotkey(keyCode: 0, modifiers: 0), Hotkey(keyCode: 53, modifiers: 0),
+        draft.capture.scrollPauseHotkey,
+    ] {
+        draft.capture.captureHotkey = key
+        #expect(throws: ScreenPinError.self) { try SettingsV1(validating: draft, generation: 2) }
+    }
+}
+
 @Test func settingsProtectMissingDamagedAndNewFiles() async throws {
     let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     defer { do { try FileManager.default.removeItem(at: root) } catch { Issue.record(error) } }

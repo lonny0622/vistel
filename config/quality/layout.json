@@ -83,7 +83,8 @@
           "files": {
             "ScrollController.swift": "滚动会话 UI 控制",
             "ScrollViewState.swift": "预览进度与错误显示",
-            "ScrollControlsPanel.swift": "开始暂停完成放弃控件",
+            "ScrollControlsPanel.swift": "长图预览布局与暂停继续、完成、取消控件",
+            "ScrollInteraction.swift": "目标窗口交接与手动滚动识别",
             "ScrollPreviewView.swift": "缩略预览与高度"
           }
         },

@@ -12,28 +12,49 @@ import ScreenPinCore
     let target: ScrollTarget
     let epoch: UInt64
 
-    func observe(_ measuring: any ScrollMeasuring) async throws(ScreenPinError) -> ResultFrame {
+    func observe(_ measuring: any ScrollMeasuring) async throws(ScreenPinError) -> ResultFrame? {
+        var retries = 0
         var round = ScrollRound(start: input.clock.nowNanos())
         while true {
             try input.check(epoch)
+            if input.manualRequested { return nil }
             _ = try round.remaining(at: input.clock.nowNanos())
-            let (frame, heartbeat) = input.take()
-            if let frame {
-                let estimate = try await sample(frame, measuring: measuring)
-                round.observe(estimate.shiftY, at: input.clock.nowNanos())
-            }
-            if heartbeat != nil { round.observe(nil, at: input.clock.nowNanos()) }
-            if round.shouldVerify(at: input.clock.nowNanos()),
-                let result = try await check(&round, measuring: measuring)
-            {
-                return result
+            try await collect(&round, measuring: measuring)
+            if round.shouldVerify(at: input.clock.nowNanos()) {
+                do throws(ScreenPinError) {
+                    if let result = try await check(&round, measuring: measuring) { return result }
+                } catch  where transient(error) && retries < 2 {
+                    // Recheck the same displacement, without posting another wheel.
+                    retries += 1
+                    for _ in 0..<6 {
+                        if input.manualRequested { return nil }
+                        try await input.waitTick()
+                    }
+                }
             }
             try await input.waitTick()
         }
     }
 
+    private func collect(_ round: inout ScrollRound, measuring: any ScrollMeasuring)
+        async throws(ScreenPinError)
+    {
+        let (frame, heartbeat) = input.take()
+        if let frame {
+            if let estimate = try await sample(frame, measuring: measuring) {
+                round.observe(estimate.shiftY, at: input.clock.nowNanos())
+            }
+        }
+        if heartbeat != nil { round.observe(nil, at: input.clock.nowNanos()) }
+    }
+
+    private func transient(_ error: ScreenPinError) -> Bool {
+        error.operation == "scrollMeasure"
+            && (error.code == .layoutChanged || error.code == .ambiguousAlignment)
+    }
+
     private func sample(_ frame: CapturedFrame, measuring: any ScrollMeasuring)
-        async throws(ScreenPinError) -> StitchAlignment
+        async throws(ScreenPinError) -> StitchAlignment?
     {
         do throws(ScreenPinError) {
             let alignment = try await measuring.measure(frame)
@@ -41,6 +62,7 @@ import ScreenPinCore
             return alignment
         } catch {
             await input.raster.release(frame.image.leaseID)
+            if transient(error) { return nil }
             throw error
         }
     }

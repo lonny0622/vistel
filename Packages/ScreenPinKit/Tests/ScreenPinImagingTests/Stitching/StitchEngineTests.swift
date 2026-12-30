@@ -244,3 +244,22 @@ import Testing
         }
     }
 }
+
+@Test func stitchToleratesSingleRowChangeAtFixedHeaderBoundary() async throws {
+    let fixture = try StitchFixture()
+    try await fixture.start(content: .fixed)
+    for index in 1...4 {
+        let frame = try await fixture.propose(
+            25 * index,
+            sequence: UInt64(index + 1),
+            content: index == 4 ? .jitter : .fixed
+        )
+        let result = try await fixture.engine.commit(frame.id, expectedRevision: UInt64(index))
+        guard case .committed(_, let size) = result else {
+            Issue.record("A single changing header row paused the session")
+            break
+        }
+        #expect(size.height == fixture.size.height + 25 * index)
+    }
+    await fixture.end()
+}
