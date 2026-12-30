@@ -52,6 +52,8 @@ import Foundation
         )
     }
 
+    isolated deinit { stop() }
+
     public func stop() {
         generation = nil
         for (center, subscription) in subscriptions { center.removeObserver(subscription) }

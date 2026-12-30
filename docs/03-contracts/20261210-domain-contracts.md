@@ -96,6 +96,10 @@ func crop(_ image: RasterLease, rect: PixelRect, owner: LeaseOwner) async throws
 
 retain 只接受仍存活的 raster lease，生成独立 LeaseID；release 幂等。releaseAll 关闭 owner，释放它已提交的图像租约，其他 owner 的独立租约保持有效。关闭的 owner 拒绝新分配和 retain，晚到导入返回 cancelled。在途预留持续计费，生产者须在缓冲解除引用后释放预留。预留成功转成图像时以新 LeaseID 交付，只计一次预算。所有成功返回的租约都由调用者负责释放；取消时仍需接收并释放晚到资源。 [ImagePipeline](../../Packages/ScreenPinKit/Sources/ScreenPinImaging/Raster/ImagePipeline.swift)
 
+会话、操作和视图的 ID 只能在进程内新建，值拷贝共享同一生命周期。像素仓库按批清理已无任何持有者的关闭记录。仍持有旧 ID 的迟到任务继续被拒绝，同一会话不同代次独立判断。DocumentID 可以从清单重新解码，因此已关闭文档的 UUID 在管线存活期间保留。
+
+编码按进入像素仓库的顺序串行取得名额，排队时不提前预留输出。仓库先独立持有输入租约并预留输出，随后等待 ImageCodec 编码，期间允许其他窗口访问像素。返回时重新检查取消、输出所有者及预留。失败释放预留，成功按实际长度计费，两条路径都释放独立输入租约。
+
 startFrames 为每个 (token, streamEpoch) 创建新 OperationID，所有流帧先归该 epoch operation owner。bufferingNewest(1) 覆盖/丢弃/终止时处理 yield 的 dropped/terminated 并 release；取消消费者时已经入 buffer 的元素不能只依靠 yield 回收。消费者收到帧后必须调用 accept，核对完整帧与未领取记录，仅允许一次。先 retain 到 session owner，再 release 原 epoch lease；retain 若与 stop 竞争失败即丢弃，不借用失效像素。stopFrames 先停止生产者并 join 回调队列，再 releaseAll(epoch owner)，包括缓冲中从未被消费者确认的 lease；不会影响已 retain 的 session lease。恢复创建全新 epoch owner，不能累积上轮缓冲。独立 verifyFrame 直接返回 session owner 租约，由调用者释放，同样受取消与预算限制。该像素流与仅传纯值的 ScrollProgress 不同，不能套用其无资源清理语义。
 
 采集流先归 epoch operation owner；接收者与拼接内部独立持有 session 租约；预览由 view owner 拉取并独立持有；识别/输出用 operation owner；原图由 document owner 独立持有。UI 先停止绘制、清除引用，再释放 view 租约；跨独立 Task 或超过借用调用的存活期先 retain，不能由父任务 releaseAll 释放消费者还在使用的同一份租约。开始新任务必须用新 OperationID。正常清理以具体 lease 为粒度；releaseAll 是 owner 终止时的兜底，不能当成另一持有者的 release。
@@ -159,7 +163,9 @@ func saveImage(_ request: ImageExportRequest, to url: URL) async throws -> Expor
 
 renderTile 与全图渲染使用同一 source 坐标和内容版本，马赛克网格锚定原图，不在每个 tile 重新布局文字；输出最长边不超过 2048，CPU 可见区域绘制，不要求上传完整长图纹理。
 
-导出请求先取得独立 checkout，并核对 `expectedRevision`。相同 ActionID 和参数的并发请求等待同一份输出，完成后重放原结果。输出成功后，文档 actor 在同一次操作中比较 revision 并移除对应 ViewToken。只有移除成功且窗口仍绑定该 token 时，编辑器才关闭窗口。
+本地编辑器的单次手势通过 DocumentStore.perform 提交，检查预期版本并保留正常的撤销和重做历史。单次手势不分配可重试的 ActionID，不保留历史快照回执。携带 ActionID 的事务仍按文档生命周期重放。
+
+导出请求先取得独立 checkout，并核对 `expectedRevision`。相同 ActionID 和参数的并发请求等待同一份输出，完成后重放原结果。编辑器仅在私有导出请求的最后一个调用方已消费成功或失败结果后调用 finishAction 释放回执，此后不得复用该 ID。独立调用方仍需重试时应保留回执。输出成功后，文档 actor 在同一次操作中比较 revision 并移除对应 ViewToken。只有移除成功且窗口仍绑定该 token 时，编辑器才关闭窗口。
 
 首个 contentRevision 为 1；apply/undo/redo 均产生新 revision，不回退版本号。ActionID 在同一 DocumentID 的存活期间去重，重复相同内容返回原 receipt；重复 ID 不同参数 `.invalidInput`。expectedRevision 不匹配返回 `.staleRevision`，不强行重试覆盖。create 的返回包含第一份 ViewToken，创建失败不发布文档或视图并回收内部 retain。openView 在原视图仍存活时递增；closeView 只删除匹配 token，重复关闭不下溢；最后视图关闭使 document owner 关闭，已 checkout 的 operation/view 独立租约仍有效。编辑器转贴图先 open 新 token，装配成功才 close 旧 token；失败只 close 新 token。checkout 在返回前再次核对文档未关闭，否则释放自己取得的租约并返回 cancelled；普通 snapshot 仅供 UI 元数据，不能作为后台像素持有凭证。文档被关闭后新操作返回 `.notFound`。copyAndClose 按领域文档的 revision 复核关闭，剪贴板不能回滚；即使后续关闭失败也不能反向清空用户剪贴板。
 
@@ -347,6 +353,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 补充编码预留、关闭记录、单次编辑和导出回执的生命周期 | R02、R08、P7-02 |
 | 2026-12-30 | 限定恢复区配额回收和重试条件 | PinRecoveryStore、BlobStore |
 | 2026-12-30 | 明确滚动时钟的绝对截止时间与采集重试条件 | ScrollClock、ScrollSession |
 | 2026-12-29 | 补充 F1 默认值及退出确认偏好 | SettingsV1 |

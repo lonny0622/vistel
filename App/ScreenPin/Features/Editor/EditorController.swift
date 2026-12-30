@@ -8,10 +8,6 @@ import UniformTypeIdentifiers
     private let token: ViewToken
     private let documents: DocumentStore
     private let output: ExportService
-    enum Change {
-        case edit(EditMutation)
-        case undo, redo
-    }
     var startScroll: (() -> Void)?
     var transfer: (() async throws(ScreenPinError) -> Void)?
     private(set) var transferring = false
@@ -19,7 +15,7 @@ import UniformTypeIdentifiers
     var viewState: EditorViewState?
     private var revision: UInt64 = 0
     private(set) var pending: Task<Void, Never>?
-    private var action: Task<Void, Never>?
+    private(set) var action: Task<Void, Never>?
     private(set) var savePanel: NSSavePanel?
 
     init(window: EditorWindow, token: ViewToken, documents: DocumentStore, output: ExportService) {
@@ -127,7 +123,7 @@ import UniformTypeIdentifiers
         content?.toolbar.updateHistory(canUndo: history.canUndo, canRedo: history.canRedo)
     }
 
-    func enqueue(_ change: Change) {
+    func enqueue(_ change: EditorChange) {
         guard !transferring else { return }
         ocr?.stop()
         let previous = pending
@@ -135,7 +131,11 @@ import UniformTypeIdentifiers
             await previous?.value
             guard let self, window != nil, !Task.isCancelled else { return }
             do throws(ScreenPinError) {
-                let snapshot = try await apply(change)
+                let snapshot = try await documents.perform(
+                    change,
+                    on: token.documentID,
+                    expectedRevision: revision
+                )
                 let history = try await documents.historyState(token.documentID)
                 display(snapshot, history: history)
                 window?.subtitle = ""
@@ -153,23 +153,6 @@ import UniformTypeIdentifiers
                     }
                 }
             } catch { window?.subtitle = "编辑未完成，请检查当前图像后重试。" }
-        }
-    }
-
-    private func apply(_ change: Change) async throws(ScreenPinError) -> DocumentSnapshot {
-        let id = token.documentID
-        switch change {
-        case .edit(let mutation):
-            let transaction = EditTransaction(
-                actionID: ActionID(),
-                expectedRevision: revision,
-                mutations: [mutation]
-            )
-            return try await documents.apply(transaction, to: id)
-        case .undo:
-            return try await documents.undo(id, actionID: ActionID(), expectedRevision: revision)
-        case .redo:
-            return try await documents.redo(id, actionID: ActionID(), expectedRevision: revision)
         }
     }
 
@@ -242,16 +225,18 @@ import UniformTypeIdentifiers
             defer { action = nil }
             await pending?.value
             guard window != nil, !Task.isCancelled else { return }
+            let id = ActionID()
             do throws(ScreenPinError) {
                 let snapshot = try await documents.snapshot(token.documentID)
                 let request = ImageExportRequest(
-                    actionID: ActionID(),
+                    actionID: id,
                     documentID: token.documentID,
                     expectedRevision: snapshot.contentRevision,
                     format: format
                 )
                 try await operation(request)
             } catch { report(error) }
+            await output.finishAction(id)
         }
     }
 

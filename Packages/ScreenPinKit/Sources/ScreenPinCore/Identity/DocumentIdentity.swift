@@ -14,9 +14,10 @@ public struct DocumentID: Codable, Hashable, Sendable {
 }
 
 public struct ViewTokenID: Hashable, Sendable {
-    public let rawValue: UUID
+    package let identity = TransientIdentity()
+    public var rawValue: UUID { identity.rawValue }
 
-    public init() { rawValue = UUID() }
+    public init() {}
 }
 
 public struct ActionID: Codable, Hashable, Sendable {

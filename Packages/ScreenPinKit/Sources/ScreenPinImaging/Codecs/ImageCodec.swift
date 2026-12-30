@@ -4,8 +4,13 @@ import ImageIO
 import ScreenPinCore
 import UniformTypeIdentifiers
 
+protocol RasterEncoder: Actor {
+    func encode(_ image: CGImage, format: ImageFormat, capacity: Int) async throws(ScreenPinError)
+        -> Data
+}
+
 /// Owns the ImageIO boundary. ImagePipeline reserves budget before calling the pixel and byte producers.
-enum ImageCodec {
+actor ImageCodec: RasterEncoder {
     struct Source {
         let imageSource: CGImageSource
         let size: PixelSize
@@ -63,10 +68,9 @@ enum ImageCodec {
         )
     }
 
-    static func encode(_ image: CGImage, format: ImageFormat, capacity: Int) throws(ScreenPinError)
-        -> Data
+    func encode(_ image: CGImage, format: ImageFormat, capacity: Int) throws(ScreenPinError) -> Data
     {
-        let (type, properties) = try destinationOptions(for: format)
+        let (type, properties) = try Self.destinationOptions(for: format)
         let bytes = try EncodedByteBuffer(capacity: capacity)
         var callbacks = CGDataConsumerCallbacks(
             putBytes: { info, source, count in

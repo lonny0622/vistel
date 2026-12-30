@@ -15,12 +15,18 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     private var rasters: [RasterID: Entry] = [:]
     private var leases: [LeaseID: RasterLease] = [:]
     private var encoded: [LeaseID: EncodedImageLease] = [:]
-    private var closedOwners: Set<LeaseOwner> = []
+    private var closedOwners = ClosedLeaseOwners()
+    private let encoder: any RasterEncoder
+    private var encoding = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
     private(set) var chargedBytes: UInt64 = 0
 
-    public init() { byteLimit = Limits.rasterBudgetBytes }
+    public init() { self.init(byteLimit: Limits.rasterBudgetBytes) }
 
-    init(byteLimit: UInt64) { self.byteLimit = byteLimit }
+    init(byteLimit: UInt64, encoder: any RasterEncoder = ImageCodec()) {
+        self.byteLimit = byteLimit
+        self.encoder = encoder
+    }
 
     /// Copies the input into a distinct, budgeted raster with canonical RGBA8 rows.
     public func importImage(_ image: CGImage, owner: LeaseOwner) throws(ScreenPinError)
@@ -103,7 +109,9 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
             content: includeAnnotations ? document.snapshot.content : nil
         )
     }
+}
 
+extension ImagePipeline {
     public func decode(_ input: EncodedInput, owner: LeaseOwner) throws(ScreenPinError)
         -> RasterLease
     {
@@ -131,18 +139,28 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         return try importImage(image, owner: owner)
     }
 
+    /// Suspend while ImageIO encodes. The independent source lease and output reservation
+    /// stay charged even if the original owner closes while the encoder is running.
     public func encode(_ image: RasterLease, format: ImageFormat, owner: LeaseOwner)
-        throws(ScreenPinError) -> EncodedImageLease
+        async throws(ScreenPinError) -> EncodedImageLease
     {
+        // Queue before reserving output. Only the active encoder may charge its maximum.
+        if encoding { await withCheckedContinuation { waiting.append($0) } }
+        encoding = true
+        defer { if waiting.isEmpty { encoding = false } else { waiting.removeFirst().resume() } }
         let pixels = try presentationCGImage(image)
+        let held = try retain(image.leaseID, owner: .operation(OperationID()))
+        defer { release(held.leaseID) }
         let capacity = min(UInt64(Limits.maxEncodedBytes), byteLimit - chargedBytes)
         guard capacity > 0 else { throw ScreenPinError(.resourceLimit, operation: "encodeImage") }
         let output = try reserveBytes(capacity, owner: owner)
         do throws(ScreenPinError) {
-            let bytes = try ImageCodec.encode(pixels, format: format, capacity: Int(capacity))
+            let bytes = try await encoder.encode(pixels, format: format, capacity: Int(capacity))
             try requireOpen(owner, operation: "encodeImage")
             let used = UInt64(bytes.count)
-            reserves.removeValue(forKey: output.leaseID)
+            guard used <= capacity, reserves.removeValue(forKey: output.leaseID) == output else {
+                throw ScreenPinError(.resourceLimit, operation: "encodeImageBytes")
+            }
             chargedBytes -= capacity - used
             let result = EncodedImageLease(
                 leaseID: output.leaseID,
@@ -164,7 +182,9 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
         return value.format == lease.format && value.size == lease.size
             && value.owner == lease.owner && value.bytes == lease.bytes
     }
+}
 
+extension ImagePipeline {
     /// Holds budget before the producer creates a buffer.
     public func reserveBytes(_ count: UInt64, owner: LeaseOwner) throws(ScreenPinError)
         -> ByteReservation
@@ -227,9 +247,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     }
 
     public func release(_ leaseID: LeaseID) {
-        if let reserved = reserves.removeValue(forKey: leaseID)
-
-        {
+        if let reserved = reserves.removeValue(forKey: leaseID) {
             chargedBytes -= reserved.byteCount
             return
         }
@@ -249,7 +267,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
     }
 
     public func releaseAll(owner: LeaseOwner) {
-        guard closedOwners.insert(owner).inserted else { return }
+        guard closedOwners.insert(owner) else { return }
         let ownedLeases = leases.values.filter { $0.owner == owner }
         for lease in ownedLeases { release(lease.leaseID) }
         let ownedEncoded = encoded.values.filter { $0.owner == owner }
@@ -276,9 +294,7 @@ public actor ImagePipeline: RasterPort, DocumentRenderPort, ImageCodecPort {
             throw ScreenPinError(.cancelled, operation: operation)
         }
     }
-}
 
-extension ImagePipeline {
     var activeLeaseCount: Int { leases.count + reserves.count + encoded.count }
     var closedOwnerCount: Int { closedOwners.count }
 }

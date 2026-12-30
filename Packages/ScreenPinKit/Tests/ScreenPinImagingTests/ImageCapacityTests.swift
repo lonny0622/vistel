@@ -1,4 +1,5 @@
 import Foundation
+import ScreenPinApplication
 import ScreenPinCore
 import Testing
 
@@ -35,4 +36,74 @@ import Testing
     for charge in [source, first, second, remainder] { await images.release(charge.leaseID) }
     #expect(await images.chargedBytes == 0)
     #expect(await images.activeLeaseCount == 0)
+}
+
+/// Run separately with SNAPRILL_ENCODING_TRIAL=1 to avoid measuring concurrent test suites.
+@Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPRILL_ENCODING_TRIAL"] == "1"))
+func previewLatencyDuringPNGEncoding() async throws {
+    let images = ImagePipeline()
+    let owner = LeaseOwner.operation(OperationID())
+    let size = try PixelSize(width: 4000, height: 3000)
+    let charge = try await images.reserveBytes(UInt64(size.pixelCount * 4), owner: owner)
+    let input = try await images.adoptRGBA8(
+        Data(repeating: 255, count: size.pixelCount * 4),
+        size: size,
+        bytesPerRow: size.width * 4,
+        reservation: charge
+    )
+    let documents = DocumentStore(raster: images)
+    let crop = try PixelRect(x: 0, y: 0, width: 640, height: 480)
+    let small = try await images.crop(input, to: crop, owner: owner)
+    let handle = try await documents.create(image: small, origin: .screenshot)
+    let read = try await documents.checkout(handle.documentID, owner: owner)
+    for _ in 0..<7 {
+        let start = ContinuousClock.now
+        let encoding = Task { try await images.encode(input, format: .png, owner: owner) }
+        try await Task.sleep(for: .milliseconds(20))
+        let before = ContinuousClock.now
+        let preview = try await images.render(
+            read,
+            purpose: .preview(maxLongEdge: 320),
+            owner: owner
+        )
+        let latency = before.duration(to: .now)
+        let png = try await encoding.value
+        print("encodingTrial", latency, start.duration(to: .now), png.bytes.count)
+        #expect(preview.size.width == 320)
+        await images.release(preview.leaseID)
+        await images.release(png.leaseID)
+    }
+    await documents.closeView(handle.initialView)
+    await images.releaseAll(owner: owner)
+    #expect(await images.chargedBytes == 0)
+}
+
+@Test func closedOwnersCollectExpiredIdentitiesWithoutRevivingLateTokens() async throws {
+    let images = ImagePipeline()
+    let operation = LeaseOwner.operation(OperationID())
+    let view = LeaseOwner.view(ViewTokenID())
+    let session = SessionID()
+    let first = try SessionToken(id: session, generation: 1)
+    let document = DocumentID()
+    for owner in [operation, view, .session(first), .document(document)] {
+        await images.releaseAll(owner: owner)
+    }
+    for _ in 0..<5000 {
+        await images.releaseAll(owner: .operation(OperationID()))
+        await images.releaseAll(owner: .view(ViewTokenID()))
+        let token = try SessionToken(id: SessionID(), generation: 1)
+        await images.releaseAll(owner: .session(token))
+    }
+    #expect(await images.closedOwnerCount <= 65)
+    let restored = DocumentID(rawValue: document.rawValue)
+    for owner in [operation, view, .session(first), .document(restored)] {
+        let late = await #expect(throws: ScreenPinError.self) {
+            try await images.reserveBytes(1, owner: owner)
+        }
+        #expect(late?.code == .cancelled)
+    }
+    let second = try SessionToken(id: session, generation: 2)
+    let fresh = try await images.reserveBytes(1, owner: .session(second))
+    await images.release(fresh.leaseID)
+    #expect(await images.chargedBytes == 0)
 }

@@ -243,6 +243,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 ```text
 ├── Raster/
 │   ├── ImagePipeline.swift  # 像素仓库 actor 和任务入口
+│   ├── ClosedLeaseOwners.swift  # 已关闭租约所有者的失效检查和回收
 │   ├── RasterStorage.swift  # 不可变缓冲及租约引用
 │   └── RasterBudget.swift  # 分配预留和总预算
 ├── Rendering/
@@ -374,6 +375,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 登记租约所有者关闭记录的维护职责 | ScreenPinImaging/Raster |
 | 2026-12-30 | 登记小图混排逐行复核职责 | ScreenPinMacPlatform/TextRecognition |
 | 2026-12-29 | 登记目标交接、手动接管和预览控件职责 | Features/Scroll |
 | 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | ScreenPinImaging/Raster |

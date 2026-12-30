@@ -1,5 +1,4 @@
 import AppKit
-import ScreenPinApplication
 import ScreenPinCore
 import ScreenPinImaging
 import ScreenPinMacPlatform
@@ -7,6 +6,7 @@ import UniformTypeIdentifiers
 import XCTest
 
 @testable import ScreenPinApp
+@testable import ScreenPinApplication
 
 final class DocumentOutputTests: XCTestCase {
     @MainActor func testDocumentContextMenuCopiesAndCloses() async throws {
@@ -207,5 +207,31 @@ final class DocumentOutputTests: XCTestCase {
         let fixture = try DocumentOutputFixture(diskFull: diskFull)
         addTeardownBlock { try await fixture.cleanUp() }
         return fixture
+    }
+}
+
+extension DocumentOutputTests {
+    @MainActor func testPrivateEditorExportsReleaseFinishedReceipts() async throws {
+        let fixture = try makeFixture()
+        let target = try await fixture.openDocument()
+        let replayable = try await fixture.output.copyImage(target.request)
+        for count in 2...51 {
+            target.editor.copyImage(nil)
+            await target.editor.action?.value
+            XCTAssertEqual(fixture.clipboard.writes, count)
+            let retained = await fixture.output.actionCount
+            XCTAssertEqual(retained, 1)
+        }
+        let replay = try await fixture.output.copyImage(target.request)
+        XCTAssertEqual(replayable, replay)
+        XCTAssertEqual(fixture.clipboard.writes, 51)
+        fixture.clipboard.rejectsWrites = true
+        target.editor.copyImage(nil)
+        await target.editor.action?.value
+        let afterFailure = await fixture.output.actionCount
+        XCTAssertEqual(afterFailure, 1)
+        await fixture.output.finishAction(target.request.actionID)
+        let retained = await fixture.output.actionCount
+        XCTAssertEqual(retained, 0)
     }
 }

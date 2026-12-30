@@ -1,15 +1,28 @@
 import Foundation
 
-public struct SessionID: Hashable, Sendable {
-    public let rawValue: UUID
+/// Non-persisted IDs cannot be reconstructed from UUIDs. Copies share this lifetime.
+package final class TransientIdentity: Hashable, Sendable {
+    package let rawValue = UUID()
 
-    public init() { rawValue = UUID() }
+    package static func == (lhs: TransientIdentity, rhs: TransientIdentity) -> Bool {
+        lhs.rawValue == rhs.rawValue
+    }
+
+    package func hash(into hasher: inout Hasher) { hasher.combine(rawValue) }
+}
+
+public struct SessionID: Hashable, Sendable {
+    package let identity = TransientIdentity()
+    public var rawValue: UUID { identity.rawValue }
+
+    public init() {}
 }
 
 public struct OperationID: Hashable, Sendable {
-    public let rawValue: UUID
+    package let identity = TransientIdentity()
+    public var rawValue: UUID { identity.rawValue }
 
-    public init() { rawValue = UUID() }
+    public init() {}
 }
 
 public struct SessionToken: Hashable, Sendable {

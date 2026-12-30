@@ -1,6 +1,7 @@
-import ScreenPinApplication
 import ScreenPinCore
 import Testing
+
+@testable import ScreenPinApplication
 
 @Test func documentSlotsStopAtTwentyAndReopenAfterClose() async throws {
     let raster = try DocumentTestRaster()
@@ -78,4 +79,39 @@ import Testing
     let final = try await store.historyState(id)
     #expect(final.canUndo && !final.canRedo)
     await store.closeView(document.initialView)
+}
+
+@Test func localEditsKeepBoundedHistoryAndPreserveRetryableTransactions() async throws {
+    let raster = try DocumentTestRaster()
+    let store = DocumentStore(raster: raster)
+    let handle = try await store.create(image: raster.source, origin: .screenshot)
+    let id = handle.documentID
+    let rect = PixelRect(size: raster.source.size)
+    let mark = Annotation(kind: .ellipse(rect: rect, stroke: StrokeStyle()))
+    let first = EditTransaction(actionID: ActionID(), expectedRevision: 1, mutations: [.add(mark)])
+    let original = try await store.apply(first, to: id)
+    for revision in 2...2000 {
+        let annotation = Annotation(kind: .rectangle(rect: rect, stroke: StrokeStyle()))
+        _ = try await store.perform(
+            .edit(.add(annotation)),
+            on: id,
+            expectedRevision: UInt64(revision)
+        )
+    }
+    #expect(await store.receiptCount(for: id) == 1)
+    #expect(try await store.apply(first, to: id) == original)
+    #expect(try await store.snapshot(id).annotations.count == 2000)
+    let stale = await #expect(throws: ScreenPinError.self) {
+        try await store.perform(.undo, on: id, expectedRevision: 2)
+    }
+    #expect(stale?.code == .staleRevision)
+    for revision in 2001...2100 {
+        _ = try await store.perform(.undo, on: id, expectedRevision: UInt64(revision))
+    }
+    let state = try await store.historyState(id)
+    #expect(!state.canUndo && state.canRedo)
+    _ = try await store.perform(.redo, on: id, expectedRevision: 2101)
+    #expect(await store.receiptCount(for: id) == 1)
+    await store.closeView(handle.initialView)
+    #expect(await store.receiptCount(for: id) == 0)
 }

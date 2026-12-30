@@ -309,6 +309,7 @@
           "path": "Raster",
           "files": {
             "ImagePipeline.swift": "像素仓库 actor 和任务入口",
+            "ClosedLeaseOwners.swift": "已关闭租约所有者的失效检查和回收",
             "RasterStorage.swift": "不可变缓冲及租约引用",
             "RasterBudget.swift": "分配预留和总预算"
           }

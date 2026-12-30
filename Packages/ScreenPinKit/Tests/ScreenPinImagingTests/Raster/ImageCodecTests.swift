@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import ScreenPinCore
 import Testing
@@ -76,4 +77,57 @@ import Testing
     #expect(await pipeline.chargedBytes == 16)
     await pipeline.releaseAll(owner: owner)
     #expect(await pipeline.chargedBytes == 0)
+}
+
+private actor SuspendedEncoder: RasterEncoder {
+    let started = AsyncStream<Void>.makeStream()
+    let resume = AsyncStream<Void>.makeStream()
+
+    func encode(_ image: CGImage, format: ImageFormat, capacity: Int) async throws(ScreenPinError)
+        -> Data
+    {
+        started.continuation.yield(())
+        for await _ in resume.stream { break }
+        return Data([42])
+    }
+}
+
+@Test(.timeLimit(.minutes(1)))
+func suspendedEncodingRetainsSourceAndRejectsClosedOwnerWithoutBlockingPreview() async throws {
+    let encoder = SuspendedEncoder()
+    let images = ImagePipeline(byteLimit: 512, encoder: encoder)
+    let owner = LeaseOwner.operation(OperationID())
+    let sibling = LeaseOwner.view(ViewTokenID())
+    let size = try PixelSize(width: 2, height: 2)
+    let first = try await images.reserveBytes(16, owner: owner)
+    let second = try await images.reserveBytes(16, owner: sibling)
+    let source = try await images.adoptRGBA8(
+        Data(count: 16),
+        size: size,
+        bytesPerRow: 8,
+        reservation: first
+    )
+    let preview = try await images.adoptRGBA8(
+        Data(count: 16),
+        size: size,
+        bytesPerRow: 8,
+        reservation: second
+    )
+    let task = Task { try await images.encode(source, format: .png, owner: owner) }
+    var starts = encoder.started.stream.makeAsyncIterator()
+    _ = await starts.next()
+    await images.releaseAll(owner: owner)
+    #expect(await images.chargedBytes == 512)
+    #expect(try await images.presentationCGImage(preview).width == 2)
+    let next = Task { try await images.encode(preview, format: .png, owner: sibling) }
+    encoder.resume.continuation.yield(())
+    let cancelled = await #expect(throws: ScreenPinError.self) { try await task.value }
+    #expect(cancelled?.code == .cancelled)
+    _ = await starts.next()
+    encoder.resume.continuation.yield(())
+    let encoded = try await next.value
+    #expect(await images.isActive(encoded))
+    #expect(await images.chargedBytes == 17)
+    await images.releaseAll(owner: sibling)
+    #expect(await images.chargedBytes == 0)
 }

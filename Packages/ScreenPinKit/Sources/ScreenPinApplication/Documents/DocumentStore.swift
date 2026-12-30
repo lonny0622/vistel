@@ -109,6 +109,22 @@ public actor DocumentStore {
         return (history.canUndo, history.canRedo)
     }
 
+    /// Commit a single local gesture without retaining a replay receipt. A repeated
+    /// submission with the same revision fails the usual stale-revision check.
+    public func perform(_ gesture: EditorChange, on id: DocumentID, expectedRevision: UInt64)
+        throws(ScreenPinError) -> DocumentSnapshot
+    {
+        let change: CommandHistory.Change
+        switch gesture {
+        case .edit(let mutation): change = .apply([mutation])
+        case .undo: change = .undo
+        case .redo: change = .redo
+        }
+        return try edit(.init(id: nil, expectedRevision: expectedRevision, change: change), id: id)
+    }
+
+    func receiptCount(for id: DocumentID) -> Int { records[id]?.history.receiptCount ?? 0 }
+
     public func apply(_ change: EditTransaction, to id: DocumentID) throws(ScreenPinError)
         -> DocumentSnapshot
     {

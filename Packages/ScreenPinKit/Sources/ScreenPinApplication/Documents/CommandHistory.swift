@@ -1,5 +1,11 @@
 import ScreenPinCore
 
+/// A local editor gesture is submitted once. Retryable transactions use ActionID instead.
+public enum EditorChange: Sendable {
+    case edit(EditMutation)
+    case undo, redo
+}
+
 /// Stores editable geometry and idempotency receipts. Pixel ownership stays with the document.
 struct CommandHistory {
     enum Change: Equatable {
@@ -9,7 +15,7 @@ struct CommandHistory {
     }
 
     struct Command: Equatable {
-        let id: ActionID
+        let id: ActionID?
         let expectedRevision: UInt64
         let change: Change
     }
@@ -24,11 +30,12 @@ struct CommandHistory {
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
     private var receipts: [ActionID: Receipt] = [:]
+    var receiptCount: Int { receipts.count }
 
     mutating func execute(_ command: Command, on current: DocumentSnapshot) throws(ScreenPinError)
         -> DocumentSnapshot
     {
-        if let previous = receipts[command.id] {
+        if let id = command.id, let previous = receipts[id] {
             guard previous.command == command else {
                 throw ScreenPinError(.invalidInput, operation: "duplicateDocumentAction")
             }
@@ -49,7 +56,7 @@ struct CommandHistory {
             annotations: state.annotations
         )
         let result = DocumentSnapshot(metadata: current.metadata, content: content)
-        receipts[command.id] = Receipt(command: command, snapshot: result)
+        if let id = command.id { receipts[id] = Receipt(command: command, snapshot: result) }
         return result
     }
 

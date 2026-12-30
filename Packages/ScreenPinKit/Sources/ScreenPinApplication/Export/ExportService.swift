@@ -54,6 +54,15 @@ public actor ExportService {
         -> ExportReceipt
     { try await export(Intent(request: request, target: .file(url))) }
 
+    /// A private UI action ends after all of its callers consume the result.
+    /// Callers that can retry must keep their receipt until the last retry.
+    public func finishAction(_ id: ActionID) {
+        guard case .finished = actions[id]?.state else { return }
+        actions[id] = nil
+    }
+
+    var actionCount: Int { actions.count }
+
     public func cancelAndWait() async {
         stopped = true
         let tasks = actions.values.compactMap { action in
@@ -62,6 +71,7 @@ public actor ExportService {
         }
         for task in tasks { task.cancel() }
         for task in tasks { _ = await task.value }
+        actions.removeAll()
     }
 
     private func export(_ intent: Intent) async throws(ScreenPinError) -> ExportReceipt {

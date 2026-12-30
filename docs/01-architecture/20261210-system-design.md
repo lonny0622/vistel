@@ -35,7 +35,7 @@ flowchart TD
 | SessionCoordinator | 同时最多一个截图或长截图会话；捕获 generation、取消任务、权限变化 | MainActor；贴图可以多张，不能互相抢会话 |
 | WindowCoordinator | 每个会话/文档窗口及临时浮层注册、焦点和关闭 | MainActor；所有窗口创建必须登记 |
 | DocumentStore | 文档模型、内容版本、撤销栈、持有像素引用 | 独立 actor；通过不可变快照供 UI 消费 |
-| ImagePipeline | 像素句柄、解码、渲染、拼接工作缓存与预算 | 串行 actor；CPU 重活用受限任务，不能阻塞 MainActor |
+| ImagePipeline | 像素句柄、解码、渲染、拼接工作缓存与预算 | 像素与预算归 ImagePipeline actor，ImageCodec actor 独立串行编码，每条管线只预留一份在途编码输出 |
 | ScreenPinMacPlatform | ScreenCaptureKit、AX 动作、定向滚轮、可选的 Chrome 系统滚轮、热键、剪贴板、保存面板 | SDK 对象隔离在适配层，不进入可持久化模型 |
 | OCRCoordinator | 每窗口展示状态；同一队列串行调度 VisionKit 整图与 Vision 分块请求 | UI 在 MainActor；识别任务异步，结果检查 revision |
 | PinRecoveryStore | 设置、可选恢复清单、图片写入、schema 迁移与回收 | 唯一恢复区域串行 actor；BlobStore/AtomicFileWriter 不另设队列，原子落盘 |
@@ -59,6 +59,8 @@ flowchart TD
 ## 四、版本、并发与资源预算
 
 每份文档的 contentRevision 在提交编辑、撤销和重做后单调递增；viewportRevision 单独记录缩放、平移和窗口布局。识别与渲染任务带 DocumentID、contentRevision、generation，匹配后才能发布。采集 generation 由 SessionCoordinator 分配；文档选字 generation 由 OCRCoordinator 按 DocumentID 独立分配，结束另一个采集会话不使现有贴图 OCR 失效。一个窗口不能同时处于标注拖动、裁剪和选字模式；模式切换先提交或取消当前临时手势。
+
+工作区观察器停止时注销通知并使旧回调失效。若未显式停止，析构时仍在主 actor 清理订阅。
 
 图片按句柄共享，不随窗口或撤销步骤复制全幅 RGBA。基础图、文档命令和持久化图片是不同所有权，close 只解除引用。内存、像素和任务上限统一见 [契约的限制](../03-contracts/20261210-domain-contracts.md#limits)。预算不够时先回收缩略缓存，再暂停长截图；不覆盖最后一个可用结果。长图第一版使用有上限的连续像素缓存，连续原图之上的可见区域展示 tile 仍遵循统一渲染；未来若改原图存储分块，须另证输出、OCR 和 Undo 行为一致，不能称为无限长图。
 
@@ -89,6 +91,7 @@ flowchart TD
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 区分图像仓库和编码执行路径，补充通知析构清理 | P7-02 |
 | 2026-12-30 | 补充普通失焦时文档归属和退出时的保存顺序 | R08、R09 |
 | 2026-12-29 | 调整截图快捷键注册和退出生命周期 | Shell、QuickCaptureSession |
 | 2026-12-28 | 区分就地编辑会话与独立文档，明确滚动和贴图交接 | P7-01 |
