@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-29 |
+| P1 应用与四个库采用的工程约束 | App、Packages/ScreenPinKit、config、scripts、research | 2026-12-10 | 2026-12-30 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源
@@ -285,6 +285,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   └── ForegroundTargetValidator.swift  # 投递前检查目标
 ├── TextRecognition/
 │   ├── TiledTextRecognizer.swift  # Vision 分块识别及行和字符定位
+│   ├── MixedTextReview.swift  # 小图中英混排行的空间匹配与单字复核
 │   ├── ImageAnalysisQueue.swift  # 共享分析器队列
 │   ├── LiveTextController.swift  # SDK overlay 绑定选择和清理
 │   └── LiveTextImageAdapter.swift  # 图像及内容坐标适配
@@ -373,6 +374,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 登记小图混排逐行复核职责 | ScreenPinMacPlatform/TextRecognition |
 | 2026-12-29 | 登记目标交接、手动接管和预览控件职责 | Features/Scroll |
 | 2026-12-29 | 在图像模块登记系统 Accelerate，用于转换就地 OCR 的输入像素 | ScreenPinImaging/Raster |
 | 2026-12-26 | 登记 Chrome 兼容模式的网页命中与滚轮投递 | ScreenPinMacPlatform/Scroll |

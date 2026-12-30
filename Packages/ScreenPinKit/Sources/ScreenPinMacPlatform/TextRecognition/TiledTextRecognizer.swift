@@ -47,10 +47,12 @@ enum TiledTextRecognizer {
                 lines.append(contentsOf: try result.get())
             }
         }
-        let sorted = sortLines(lines)
-        guard inlineSelection, small, !Task.isCancelled, sorted.contains(where: needsMixedReview)
+        let rows = groupLines(lines)
+        let sorted = rows.flatMap { $0 }
+        guard inlineSelection, small, !Task.isCancelled,
+            sorted.contains(where: MixedTextReview.isEligible)
         else { return sorted }
-        return await reviewMixed(image, lines: sorted, images: images, owner: owner)
+        return await reviewMixed(image, groups: rows, images: images, owner: owner)
     }
 
     // The English-only pass must never replace a line containing Chinese characters.
@@ -118,18 +120,13 @@ enum TiledTextRecognizer {
         return .success(lines)
     }
 
-    private static func needsMixedReview(_ line: RecognizedLine) -> Bool {
-        line.rect.height <= 36
-            && line.text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
-            && line.text.utf8.contains { (97...122).contains($0) }
-    }
-
     private static func reviewMixed(
         _ image: CGImage,
-        lines: [RecognizedLine],
+        groups: [[RecognizedLine]],
         images: ImagePipeline,
         owner: LeaseOwner
     ) async -> [RecognizedLine] {
+        let lines = groups.flatMap { $0 }
         let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         let buffer = VisionBuffer(width: image.width * 2, height: image.height * 2)
         let charge: ByteReservation
@@ -145,35 +142,10 @@ enum TiledTextRecognizer {
                     languages: ["zh-Hans", "en-US"]
                 )
             else { return lines }
-            return reviewLetters(lines, with: sortLines(rows))
+            return MixedTextReview.merge(groups, with: groupLines(rows))
         }
         await images.release(charge.leaseID)
         return reviewed
-    }
-
-    // Vision can split the same row differently after scaling. Keep the first pass's
-    // whitespace, line boundaries and insertion points even if a letter changes.
-    private static func reviewLetters(_ original: [RecognizedLine], with review: [RecognizedLine])
-        -> [RecognizedLine]
-    {
-        var letters = review.lazy.flatMap(\.text).filter { !$0.isWhitespace }.makeIterator()
-        var result = original
-        var corrected = false
-        for (index, line) in original.enumerated() {
-            for position in line.text.indices where !line.text[position].isWhitespace {
-                guard let new = letters.next() else { return original }
-                let old = line.text[position]
-                if old == new { continue }
-                guard !corrected, needsMixedReview(line),
-                    old.isASCII && old.isLowercase && new.isASCII && new.isLowercase
-                else { return original }
-                var text = line.text
-                text.replaceSubrange(position...position, with: String(new))
-                result[index] = RecognizedLine(text: text, rect: line.rect, carets: line.carets)
-                corrected = true
-            }
-        }
-        return letters.next() == nil ? result : original
     }
 
     private static func sourceRect(_ normalized: CGRect, in tile: CGRect) -> CGRect {
@@ -220,7 +192,7 @@ enum TiledTextRecognizer {
         (0...count).map { rect.minX + rect.width * CGFloat($0) / CGFloat(count) }
     }
 
-    private static func sortLines(_ lines: [RecognizedLine]) -> [RecognizedLine] {
+    private static func groupLines(_ lines: [RecognizedLine]) -> [[RecognizedLine]] {
         var groups: [[RecognizedLine]] = []
         for line in lines.sorted(by: { $0.rect.midY < $1.rect.midY }) {
             if let first = groups.last?.first,
@@ -232,7 +204,7 @@ enum TiledTextRecognizer {
                 groups.append([line])
             }
         }
-        return groups.flatMap { $0.sorted { $0.rect.minX < $1.rect.minX } }
+        return groups.map { $0.sorted { $0.rect.minX < $1.rect.minX } }
     }
 }
 
