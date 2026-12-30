@@ -134,7 +134,7 @@ final class EditorRegressionTests: XCTestCase {
         let index = menu.index(of: item)
         fixture.clipboard.rejectsWrites = true
         menu.performActionForItem(at: index)
-        try await wait { pin.subtitle.contains("剪贴板写入失败") }
+        try await wait { pin.subtitle.contains("复制失败") }
         XCTAssertTrue(pin.isVisible)
         XCTAssertEqual(fixture.clipboard.writes, 0)
         fixture.clipboard.rejectsWrites = false
@@ -145,7 +145,7 @@ final class EditorRegressionTests: XCTestCase {
         pin.commands?.enqueue(.edit(.setCrop(rect)))
         await pin.commands?.pending?.value
         await fixture.gate.resumeCheckout()
-        try await wait { pin.subtitle.contains("较早版本") }
+        try await wait { pin.subtitle.contains("修改前") }
         XCTAssertTrue(pin.isVisible)
         let old = try await fixture.clipboardSize()
         XCTAssertEqual(old.height, 7600)

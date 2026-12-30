@@ -57,7 +57,7 @@ final class ScrollControlsTests: XCTestCase {
         XCTAssertFalse(panel.chromeWheel.isHidden)
         panel.toggleCompatibility()
         XCTAssertEqual(panel.chromeWheel.state, .on)
-        XCTAssertTrue(panel.detail.contains("误投"))
+        XCTAssertTrue(panel.detail.contains("网页内"))
         panel.toggleCompatibility()
         XCTAssertEqual(panel.chromeWheel.state, .off)
     }
@@ -92,7 +92,7 @@ final class ScrollControlsTests: XCTestCase {
         panel.update(ScrollViewState(state: .running(running)), shortcut: false)
         XCTAssertEqual(panel.primary.title, "暂停")
         XCTAssertTrue(panel.primary.isEnabled)
-        XCTAssertTrue(panel.detail.contains("快捷键不可用"))
+        XCTAssertTrue(panel.detail.contains("快捷键"))
         XCTAssertEqual(panel.progressLabel, "已拼 1120 px")
         var action: ScrollControlsPanel.Action?
         panel.invoke = { action = $0 }
@@ -155,7 +155,7 @@ final class ScrollControlsTests: XCTestCase {
         defer { task.cancel() }
         let panel = try await trial.panel()
         XCTAssertEqual(panel.heading, ScrollViewState(state: .awaitingTarget).title)
-        XCTAssertEqual(panel.progressLabel, "选区参考")
+        XCTAssertEqual(panel.progressLabel, "选区预览")
         panel.invoke?(.manual)
         try await trial.wait { panel.progressLabel == "已拼 24 px" && panel.primary.title == "暂停" }
         let view = try XCTUnwrap(panel.preview.subviews.compactMap { $0 as? NSImageView }.first)
@@ -187,7 +187,7 @@ final class ScrollControlsTests: XCTestCase {
         trial.controller.frontmost = { 42_425 }
         try await trial.wait { panel.heading == "已暂停" }
         XCTAssertEqual(trial.ports.stops, [1])
-        XCTAssertTrue(panel.detail.contains("目标已变化"))
+        XCTAssertTrue(panel.detail.contains("窗口已切换"))
         XCTAssertTrue(panel.finish.isEnabled)
         task.cancel()
         try await trial.wait {

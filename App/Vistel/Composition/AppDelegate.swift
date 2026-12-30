@@ -138,9 +138,7 @@ import VistelMacPlatform
                 window.makeKeyAndOrderFront(nil)
             } catch  where !Task.isCancelled && shutdown == nil {
                 NSApplication.shared.activate()
-                mainPanel.showMessage(
-                    error.code == .resourceLimit ? "剪贴板图像超出大小限制。" : "剪贴板中没有可打开的图像。"
-                )
+                mainPanel.showMessage(error.code == .resourceLimit ? "剪贴板中的图片过大" : "剪贴板里没有图片")
             } catch { return }
         }
     }
@@ -197,7 +195,7 @@ import VistelMacPlatform
                     return space.appKitFrame.contains(x: mouse.x, y: mouse.y)
                 })
             else {
-                mainPanel.showMessage("找不到可截取的显示器。")
+                mainPanel.showMessage("未找到可用的显示器")
                 return
             }
             NSApplication.shared.activate()
@@ -216,14 +214,14 @@ import VistelMacPlatform
 
     private func showCaptureError(_ error: VistelError) {
         switch error.code {
-        case .permissionDenied: mainPanel.showMessage("请点「设置…」打开录屏设置，允许 Vistel 后重试。")
-        case .busy: mainPanel.showMessage("已有截图进行中")
-        case .displayChanged: mainPanel.showMessage("显示器已变化，请重新截图。")
-        case .targetLost: mainPanel.showMessage("窗口已关闭或移动，请重新选择。")
+        case .permissionDenied: mainPanel.showMessage("需要屏幕录制权限，请在设置中开启后重试")
+        case .busy: mainPanel.showMessage("正在截图中")
+        case .displayChanged: mainPanel.showMessage("屏幕连接有变动，请重新截图")
+        case .targetLost: mainPanel.showMessage("目标窗口已关闭或移开，请重新选择")
         case .invalidInput where error.operation == "scrollControlsSpace":
-            mainPanel.showMessage("请缩小选区，在旁边为长截图控制条留出空间。")
-        case .notFound: mainPanel.showMessage("当前显示器没有可截取的窗口。")
-        default: mainPanel.showMessage("截图未完成，请重试。")
+            mainPanel.showMessage("选区太靠边，请在旁边留出预览栏空间")
+        case .notFound: mainPanel.showMessage("当前屏幕上没有可截取的窗口")
+        default: mainPanel.showMessage("截图失败，请重试")
         }
     }
 }

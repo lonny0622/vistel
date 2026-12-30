@@ -34,7 +34,7 @@ import VistelCore
     @objc func beginRecording() {
         guard window?.makeFirstResponder(self) == true else { return }
         recording = true
-        title = "请按快捷键…"
+        title = "按下快捷键…"
         recordingChanged?(true)
     }
 

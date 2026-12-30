@@ -111,9 +111,9 @@ import XCTest
         let menu = try XCTUnwrap(
             view.menu(for: OCRImageFixture.mouse(.rightMouseDown, .zero, view))
         )
-        let item = try XCTUnwrap(menu.item(withTitle: "复制所选文字"))
+        let item = try XCTUnwrap(menu.item(withTitle: "复制文字"))
         XCTAssertNotNil(menu.item(withTitle: "复制图片"))
-        XCTAssertNotNil(menu.item(withTitle: "复制并关闭图片"))
+        XCTAssertNotNil(menu.item(withTitle: "复制图片并关闭"))
         let previous = board.changeCount
         view.clearSelection()
         menu.performActionForItem(at: menu.index(of: item))
@@ -153,7 +153,7 @@ import XCTest
             throw VistelError(.clipboardFailed, operation: "ocrTest")
         }
         try keyPress("c", in: target.window)
-        XCTAssertTrue(target.window.subtitle.contains("未能复制"))
+        XCTAssertTrue(target.window.subtitle.contains("复制失败"))
         XCTAssertEqual(view.selectedText, text)
         XCTAssertTrue(ocr.view === view)
         view.clearSelection()

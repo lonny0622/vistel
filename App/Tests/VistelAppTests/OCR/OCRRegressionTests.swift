@@ -16,7 +16,7 @@ import XCTest
         empty.editor.perform(.ocr)
         await empty.editor.ocr?.presentation?.value
         XCTAssertEqual(empty.editor.ocr?.status, .noText)
-        XCTAssertTrue(empty.window.subtitle.contains("没找到文字"))
+        XCTAssertTrue(empty.window.subtitle.contains("未识别到文字"))
         empty.editor.perform(.pen)
         XCTAssertEqual(empty.window.editorContent?.canvas.router.mode, .pen)
         XCTAssertNil(empty.editor.ocr?.view)
@@ -30,10 +30,10 @@ import XCTest
         await fine.editor.ocr?.presentation?.value
         let view = try XCTUnwrap(fine.editor.ocr?.view)
         XCTAssertFalse(view.lines.isEmpty)
-        XCTAssertTrue(fine.window.subtitle.contains("细字"))
+        XCTAssertTrue(fine.window.subtitle.contains("拖动选择文字"))
         fine.editor.perform(.zoomOut)
         XCTAssertEqual(view.key, fine.editor.ocr?.snapshot?.key)
-        XCTAssertTrue(fine.window.subtitle.contains("细字"))
+        XCTAssertTrue(fine.window.subtitle.contains("拖动选择文字"))
     }
 
     func testEditUndoAndCloseWhilePreparingSnapshot() async throws {
@@ -96,7 +96,7 @@ import XCTest
         second.window.makeKeyAndOrderFront(nil)
         second.editor.perform(.ocr)
         await second.editor.ocr?.presentation?.value
-        XCTAssertTrue(second.window.subtitle.contains("稍后重试"))
+        XCTAssertTrue(second.window.subtitle.contains("稍候"))
         XCTAssertEqual(second.window.editorContent?.canvas.router.mode, .select)
         XCTAssertNil(second.editor.ocr?.view)
         await fixture.windows.close(first.window)

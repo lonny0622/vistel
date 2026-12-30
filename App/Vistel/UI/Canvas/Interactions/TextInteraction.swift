@@ -27,7 +27,7 @@ import VistelCore
             width: CGFloat.greatestFiniteMagnitude,
             height: CGFloat.greatestFiniteMagnitude
         )
-        setAccessibilityLabel("标注文字，回车完成，Shift 加回车换行，Esc 取消")
+        setAccessibilityLabel("文字标注")
         wantsLayer = true
         layer?.borderWidth = 1
         layer?.borderColor = DesignTheme.color(0x107efd).cgColor
@@ -125,7 +125,7 @@ import VistelCore
         guard !finished else { return true }
         guard !hasMarkedText(), let canvas = superview as? CanvasView else { return false }
         guard string.unicodeScalars.count <= 10000 else {
-            window?.subtitle = "文字超出 10,000 个 Unicode 标量，请缩短后提交。"
+            window?.subtitle = "文字过长，请删减后再试"
             return false
         }
         finished = true

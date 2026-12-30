@@ -107,7 +107,7 @@ import VistelCore
             }
             await pending?.value
             guard !Task.isCancelled, window != nil else { return }
-            do { try await transfer() } catch { window?.subtitle = "无法转为贴图，原图仍可编辑。" }
+            do { try await transfer() } catch { window?.subtitle = "转为贴图失败，请重试" }
         }
     }
 
@@ -149,14 +149,14 @@ import VistelCore
                         )
                     } catch {
                         canvas.preview.image = nil
-                        window?.subtitle = "无法更新底图，请撤销或重试。"
+                        window?.subtitle = "画面刷新失败，请撤销或重试"
                     }
                 }
             } catch {
                 if case .edit(.add(let item)) = change {
                     window?.editorContent?.canvas.router.rejected(item)
                 }
-                window?.subtitle = "编辑未完成，请检查当前图像后重试。"
+                window?.subtitle = "操作未生效，请重试"
             }
         }
     }
@@ -169,7 +169,7 @@ import VistelCore
         guard let window, window.commands === self else { return receipt }
         let canClose = await documents.closeView(token, ifRevision: receipt.revision)
         guard window.commands === self else { return receipt }
-        if canClose { window.close() } else { window.subtitle = "已复制较早版本，当前图像保持打开。" }
+        if canClose { window.close() } else { window.subtitle = "已复制修改前的画面，窗口未关闭" }
         return receipt
     }
 
@@ -202,7 +202,7 @@ import VistelCore
         begin(format: format) { (request: ImageExportRequest) async throws(VistelError) in
             guard let url = await self.chooseDestination(type: type) else { return }
             _ = try await self.output.saveImage(request, to: url)
-            self.window?.subtitle = "已保存图片"
+            self.window?.subtitle = "已保存"
         }
     }
 
@@ -248,12 +248,12 @@ import VistelCore
     private func report(_ error: VistelError) {
         let message: String
         switch error.code {
-        case .clipboardFailed: message = "剪贴板写入失败，请重试。"
-        case .ioFailed: message = "保存失败，请检查磁盘空间和目录权限。"
-        case .resourceLimit: message = "图片太大，裁小一点再试"
-        case .staleRevision: message = "图像已变更，请重新执行操作。"
+        case .clipboardFailed: message = "复制失败，请重试"
+        case .ioFailed: message = "保存失败，请检查存储空间或文件夹权限"
+        case .resourceLimit: message = "图片尺寸过大，请裁剪后再试"
+        case .staleRevision: message = "画面刚有变动，请再试一次"
         case .cancelled: return
-        default: message = "未能输出图片。"
+        default: message = "图片导出失败，请重试"
         }
         window?.subtitle = message
     }

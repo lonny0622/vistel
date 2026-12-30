@@ -64,7 +64,7 @@ final class ScrollOutputTests: XCTestCase {
         panel.setTarget(nil, mode: .manual)
         panel.update(manual, shortcut: true)
         XCTAssertTrue(panel.chromeWheel.isHidden)
-        XCTAssertTrue(panel.detail.contains("自动继续"))
+        XCTAssertTrue(panel.detail.contains("向下滚动"))
         panel.setTarget("com.electron.lark", mode: .automatic)
         panel.update(manual, shortcut: true)
         XCTAssertEqual(panel.heading, "已切换到手动")
@@ -81,7 +81,7 @@ final class ScrollOutputTests: XCTestCase {
         panel.update(.init(state: .paused(progress: progress, reason: .user)), shortcut: true)
         XCTAssertEqual(actions, [.pause])
         XCTAssertEqual(panel.chromeWheel.state, .on)
-        XCTAssertTrue(panel.detail.contains("误投"))
+        XCTAssertTrue(panel.detail.contains("网页内"))
         panel.primary.performClick(nil)
         XCTAssertEqual(actions, [.pause, .automatic])
         panel.update(
@@ -123,7 +123,7 @@ final class ScrollOutputTests: XCTestCase {
         let index = menu.index(of: item)
         fixture.clipboard.rejectsWrites = true
         menu.performActionForItem(at: index)
-        try await wait { window.subtitle.contains("剪贴板写入失败") }
+        try await wait { window.subtitle.contains("复制失败") }
         XCTAssertTrue(window.isVisible)
         XCTAssertEqual(fixture.clipboard.writes, 0)
         fixture.clipboard.rejectsWrites = false
@@ -134,7 +134,7 @@ final class ScrollOutputTests: XCTestCase {
         window.commands?.enqueue(.edit(.setCrop(crop)))
         await window.commands?.pending?.value
         await fixture.gate.resumeCheckout()
-        try await wait { window.subtitle.contains("较早版本") }
+        try await wait { window.subtitle.contains("修改前") }
         XCTAssertTrue(window.isVisible)
         let old = try await fixture.clipboardSize()
         XCTAssertEqual(old, try PixelSize(width: 128, height: 2480))

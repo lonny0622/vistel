@@ -88,11 +88,11 @@ import VistelMacPlatform
     {
         guard NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == "com.google.Chrome"
         else {
-            controls.detail = "兼容模式仅限 Chrome，请先激活网页。"
+            controls.detail = "兼容模式仅支持 Chrome，请先切到浏览器窗口"
             return false
         }
         let area = area.insetBy(dx: 2, dy: 2)
-        controls.detail = "6 秒内将鼠标停在选区里"
+        controls.detail = "请将鼠标移入截图区域并保持不动"
         var previous: CGPoint?
         for _ in 0..<30 {
             do { try await Task.sleep(for: .milliseconds(200)) } catch { return false }
@@ -103,7 +103,7 @@ import VistelMacPlatform
             if area.contains(point), previous == point { return true }
             previous = point
         }
-        controls.detail = "鼠标没停稳，再试一次"
+        controls.detail = "请将鼠标停在截图区域内再试"
         return false
     }
 

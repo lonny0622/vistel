@@ -22,7 +22,7 @@ import VistelMacPlatform
     private var blocked = false
     private(set) var saving: Task<Void, Never>?
     private(set) var transition: Task<Void, Never>?
-    private(set) var message = "正在读取设置"
+    private(set) var message = ""
     let hotkeys = HotkeyRouter()
     var keyChanged: ((Hotkey) -> Void)?
     var captureKey: Hotkey { settings?.draft.capture.captureHotkey ?? .defaultCapture }
@@ -48,8 +48,8 @@ import VistelMacPlatform
             do {
                 try await reload()
                 if settings != nil, hotkeys.capture != nil, !hotkeys.install(captureKey) {
-                    shortcutMessage = "快捷键已被占用，请更换。"
-                    report?("截图快捷键不可用，请在设置中更换。")
+                    shortcutMessage = "快捷键已被占用，请换一个"
+                    report?("截图快捷键被占用，可在设置中修改")
                 }
                 if enabled {
                     try await restore()
@@ -58,7 +58,7 @@ import VistelMacPlatform
                 }
             } catch {
                 blocked = true
-                notice(enabled ? "无法读取恢复数据，已保留原文件。" : "无法读取设置或清理恢复数据，请检查磁盘。")
+                notice(enabled ? "未能读取贴图备份" : "未能读取设置，请检查磁盘空间或权限")
             }
         }
     }
@@ -69,10 +69,10 @@ import VistelMacPlatform
         case .missing: settings = try SettingsV1(validating: SettingsDraft(), generation: 1)
         case .corrupt, .incompatible:
             settings = nil
-            notice("设置损坏或版本不兼容，已保留原文件。")
+            notice("设置文件无法读取，请检查版本是否兼容")
             return
         }
-        message = enabled ? "已开启贴图恢复" : "已关闭贴图恢复"
+        message = ""
     }
 
     private func restore() async throws {
@@ -90,9 +90,9 @@ import VistelMacPlatform
             }
             if failures > 0 {
                 blocked = true
-                notice("有 \(failures) 张贴图无法恢复，已暂停保存并保留原文件。")
+                notice("有 \(failures) 张贴图未能恢复")
             } else if source == .previous {
-                notice("当前清单不可用，已从上一份备份恢复。")
+                notice("已从最近一次备份恢复贴图")
             }
         }
     }
@@ -101,7 +101,7 @@ import VistelMacPlatform
         guard canChange, value != enabled, let settings else { return }
         suspended = true
         let previousSave = cancelSave()
-        message = value ? "正在保存恢复状态" : "正在关闭贴图恢复"
+        message = ""
         changed?()
         transition = Task {
             await previousSave?.value
@@ -114,13 +114,13 @@ import VistelMacPlatform
                 )
                 blocked = false
                 dirty = value
-                if value { await saveAfterEnabling() } else { message = "已关闭贴图恢复" }
+                if value { await saveAfterEnabling() } else { message = "" }
             } catch {
                 do { try await reload() } catch { self.settings = nil }
                 if self.settings?.restorePinsOnLaunch == false, !value {
-                    notice("已关闭恢复，清理未完成，下次启动会重试。")
+                    notice("已关闭贴图恢复，部分缓存将在下次启动时清理")
                 } else {
-                    notice("设置未能保存，请检查磁盘后重试。")
+                    notice("设置保存失败，请重试")
                 }
             }
         }
@@ -145,12 +145,12 @@ import VistelMacPlatform
         let candidate: SettingsV1
         do { candidate = try SettingsV1(validating: draft, generation: settings.generation) } catch
         {
-            shortcutMessage = "与其他快捷键冲突，请换一个组合。"
+            shortcutMessage = "与现有快捷键冲突，请换一个"
             changed?()
             return
         }
         if let key, !hotkeys.install(key) {
-            shortcutMessage = "快捷键已被占用，请换一个组合。"
+            shortcutMessage = "快捷键已被占用，请换一个"
             changed?()
             return
         }
@@ -163,7 +163,7 @@ import VistelMacPlatform
             await previousSave?.value
             do { self.settings = try await store.saveSettings(candidate) } catch {
                 if key != nil { _ = hotkeys.install(previous) }
-                shortcutMessage = "设置未保存，请重试。"
+                shortcutMessage = "设置保存失败，请重试"
                 report?(shortcutMessage)
             }
             endTransition()
@@ -220,14 +220,14 @@ import VistelMacPlatform
             try await recovery.builder.save(states, generation: settings.generation)
             guard !Task.isCancelled else { return }
             dirty = false
-            message = "已保存恢复状态"
+            message = ""
             changed?()
         } catch {
             guard !Task.isCancelled else { return }
             if error.operation == "recoveryCapacity", error.code == .resourceLimit {
-                notice("恢复区已达 1 GiB 上限，已停止新增备份。当前贴图仍可使用。")
+                notice("贴图备份空间已满（1 GB），新贴图将不再自动备份")
             } else {
-                notice("恢复状态保存失败，贴图仍可使用。请检查磁盘。")
+                notice("贴图自动备份失败，请检查磁盘空间")
             }
         }
     }
@@ -246,7 +246,7 @@ import VistelMacPlatform
                 do {
                     let value = try SettingsV1(validating: draft, generation: settings.generation)
                     self.settings = try await store.saveSettings(value)
-                } catch { notice("退出确认设置未能保存。") }
+                } catch { notice("设置保存失败") }
             }
             guard enabled, !blocked, !Task.isCancelled else { return }
             await windows.finishPinEdits()
@@ -282,9 +282,9 @@ extension SettingsController {
             return
         }
         let alert = NSAlert()
-        alert.messageText = "退出本次截图？"
-        alert.informativeText = "未保存的截图和标注将丢失。"
-        alert.addButton(withTitle: "退出截图")
+        alert.messageText = "退出截图？"
+        alert.informativeText = "未保存的截图和标注将会丢失。"
+        alert.addButton(withTitle: "退出")
         alert.addButton(withTitle: "继续编辑").keyEquivalent = "\u{1b}"
         alert.showsSuppressionButton = true
         alert.suppressionButton?.title = "不再提示"

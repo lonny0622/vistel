@@ -132,7 +132,7 @@ import VistelMacPlatform
         }
         controls.update(model, shortcut: registered)
         if let image = model.image, shownRevision != image.revision {
-            controls.progressLabel = "正在更新预览"
+            controls.progressLabel = "正在更新预览…"
             if shownRevision == nil { controls.showPreview(nil) }
         }
         if case .paused(let progress, _) = next { await show(progress.image) }
@@ -201,7 +201,7 @@ import VistelMacPlatform
                 } else {
                     try await begin(action == .manual ? .manual : .automatic)
                 }
-            } catch { if error.code != .cancelled { controls.detail = "请检查目标窗口与录屏权限。" } }
+            } catch { if error.code != .cancelled { controls.detail = "无法开始滚动，请确认窗口未关闭且已开启录屏权限" } }
         }
     }
 
@@ -209,7 +209,7 @@ import VistelMacPlatform
         guard let pid = frontmost(), pid != ProcessInfo.processInfo.processIdentifier,
             interaction.matches(pid)
         else {
-            controls.detail = "先点一下要滚动的窗口"
+            controls.detail = "请先点击要滚动的窗口"
             return
         }
         interaction.waitingFor = nil

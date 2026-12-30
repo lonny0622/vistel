@@ -20,54 +20,54 @@ struct ScrollViewState {
 
     static func completion(_ reason: StopReason) -> String {
         switch reason {
-        case .userFinished: "长截图"
-        case .confirmedBottom: "已到达底部"
-        case .probableBottom: "可能已到底，请检查末尾"
-        case .durationLimit: "已达 120 秒时限，保留已拼部分"
-        case .pixelLimit: "已达图像尺寸上限，保留已拼部分"
-        case .memoryLimit: "已达内存上限，保留已拼部分"
+        case .userFinished: ""
+        case .confirmedBottom: "已到底部"
+        case .probableBottom: "页面未继续滚动，已完成拼接"
+        case .durationLimit: "滚动超时，已保留当前长图"
+        case .pixelLimit: "已达最大长度，已保留当前长图"
+        case .memoryLimit: "图片尺寸较大，已保留当前长图"
         }
     }
 
     var title: String {
         switch state {
-        case .preparing: "正在准备选区"
+        case .preparing: "准备中"
         case .awaitingTarget: "长截图"
         case .running(let value): value.mode == .automatic ? "自动滚动中" : "向下滚动"
         case .paused: "已暂停"
-        case .finalizing: "正在生成长图"
-        case .finished: "长截图已完成"
-        case .failed: "无法继续采集"
-        case .cancelled: "已放弃"
+        case .finalizing: "正在合成"
+        case .finished: "已完成"
+        case .failed: "已中断"
+        case .cancelled: "已取消"
         }
     }
 
     var hint: String {
         switch state {
-        case .awaitingTarget: "请点选目标窗口，确认后继续"
+        case .awaitingTarget: "请先点击要滚动的窗口"
         case .paused(_, let reason): Self.reason(reason)
         case .failed(let error, _):
-            error.code == .permissionDenied ? "请在 Vistel 设置中允许录屏。" : "无法生成文档。请检查可用资源。"
+            error.code == .permissionDenied ? "需要屏幕录制权限，请在设置中开启" : "生成长图失败，请重试"
         case .running(let progress):
-            progress.mode == .automatic ? "任意键暂停，滚动接管，Esc 退出 · \(pauseLabel) 暂停" : "向下滚动可继续拼接"
+            progress.mode == .automatic ? "按任意键或 \(pauseLabel) 暂停，直接滚动可改为手动，Esc 退出" : "请向下滚动页面继续拼接"
         default: ""
         }
     }
 
     private static func reason(_ reason: ScrollPauseReason) -> String {
         switch reason {
-        case .user: "点继续自动滚动，或直接手动滚动"
-        case .targetChanged: "目标已变化，回到原窗口再继续"
-        case .ambiguousAlignment: "往回滚一点"
-        case .permissionLost: "录屏权限已失效。可完成已有部分。"
-        case .layoutChanged: "页面布局已变化。请返回原位置。"
-        case .previewUnavailable: "预览不可用，已停止滚动。可重试或完成已有部分。"
-        case .streamInterrupted: "采集已中断。可重试或完成已有部分。"
+        case .user: "可点「继续」恢复自动滚动，或直接手动滚动"
+        case .targetChanged: "窗口已切换，切回原窗口后可继续"
+        case .ambiguousAlignment: "滚动过快，请稍微往回滚一点"
+        case .permissionLost: "录屏权限已断开，可点「完成」保留已截取内容"
+        case .layoutChanged: "页面内容有变动，请滚回刚才的位置再继续"
+        case .previewUnavailable: "预览刷新异常，可点「继续」重试或先完成"
+        case .streamInterrupted: "画面获取中断，可点「继续」重试或先完成"
         }
     }
 
     var selectionLabel: String {
-        guard let image else { return "选区参考" }
+        guard let image else { return "选区预览" }
         return "已拼 \(image.size.height) px"
     }
 

@@ -135,7 +135,9 @@ import VistelCore
             shade(outside: previewBounds)
             drawImage(preview, in: previewBounds)
             outline(previewBounds)
-            if clippedWindow { DimensionBadgeView.draw("仅截当前屏幕内部分", by: previewBounds, in: bounds) }
+            if clippedWindow {
+                DimensionBadgeView.draw("仅截取当前屏幕可见部分", by: previewBounds, in: bounds)
+            }
         } else {
             shade(outside: .zero)
         }

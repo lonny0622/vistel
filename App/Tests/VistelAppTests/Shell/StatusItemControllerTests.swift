@@ -45,14 +45,14 @@ final class StatusItemControllerTests: XCTestCase {
         state: AccessState
     ) {
         XCTAssertTrue(panel.request.isEnabled)
-        XCTAssertTrue(panel.status.stringValue.contains("未允许"))
+        XCTAssertTrue(panel.status.stringValue.contains("未授权"))
         XCTAssertEqual(state.requests, 0)
         XCTAssertTrue(state.links.isEmpty)
         panel.request.performClick(nil)
         XCTAssertEqual(state.requests, 1)
         XCTAssertTrue(state.links.isEmpty)
         panel.recordingSettings.performClick(nil)
-        XCTAssertTrue(panel.guidance.stringValue.contains("无法直接打开"))
+        XCTAssertTrue(panel.guidance.stringValue.contains("未能自动打开"))
         XCTAssertTrue(panel.guidance.stringValue.contains("隐私与安全性 → 屏幕录制"))
         panel.scrollSettings.performClick(nil)
         XCTAssertEqual(
@@ -62,7 +62,7 @@ final class StatusItemControllerTests: XCTestCase {
                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
             ]
         )
-        XCTAssertTrue(panel.scrollStatus.stringValue.contains("未允许"))
+        XCTAssertTrue(panel.scrollStatus.stringValue.contains("未授权"))
     }
 
     @MainActor func testPermissionLinksRequireClickAndRecoverAfterDenial() async throws {
@@ -96,8 +96,8 @@ final class StatusItemControllerTests: XCTestCase {
         state.granted = true
         panel.refresh()
         XCTAssertFalse(panel.request.isEnabled)
-        XCTAssertTrue(panel.status.stringValue.contains("已允许"))
-        XCTAssertTrue(panel.scrollStatus.stringValue.contains("事件投递受限"))
+        XCTAssertTrue(panel.status.stringValue.contains("已授权"))
+        XCTAssertTrue(panel.scrollStatus.stringValue.contains("辅助功能受限"))
         XCTAssertEqual(state.requests, 1)
         XCTAssertEqual(state.links.count, 2)
         let content = try XCTUnwrap(panel.request.window?.contentView)

@@ -35,7 +35,7 @@ import AppKit
         view.place(image, frame: CGRect(x: 163, y: 68, width: 128, height: 128))
         let version =
             Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        let texts = ["Vistel", "截取屏幕，随手标注，贴在桌面。", "版本 \(version)   ·   Lucide 1.96.0"]
+        let texts = ["Vistel", "截取屏幕，随手标注，贴在桌面。", "版本 \(version)"]
         for (index, text) in texts.enumerated() {
             let label = DesignTheme.label(
                 text,
@@ -52,12 +52,11 @@ import AppKit
 
     private func guide(_ view: SettingsView, key: String) {
         let pairs = [
-            ("开始截图", key), ("选择窗口或全屏", "单击窗口或桌面"), ("框选区域", "按住拖动"), ("荧光笔 / 序号标注", "B / N"),
-            ("添加文字", "T 后单击选区"), ("文字完成 / 换行", "回车 / ⇧ 回车"), ("取消文字修改", "Esc"),
-            ("移动或修改标注文字", "V 后拖动或双击"), ("识别文字", "O"), ("长截图", "S"), ("转为贴图", "I"), ("复制并保留", "⌘ C"),
-            ("复制并关闭", "双击普通选区或回车"), ("缩放长图或贴图", "滚轮、捏合或 − / +"), ("移动长图或贴图", "选择工具下拖动图片"),
-            ("连续缩放图片", "Control + 滚轮"), ("调节贴图不透明度", "⌘ + 滚轮"), ("全图 / 原始大小", "双击长图或贴图"),
-            ("保存 PNG", "⌘ S"), ("退出截图", "Esc"),
+            ("开始截图", key), ("选择窗口或全屏", "单击窗口或桌面"), ("自由框选", "按住拖动"), ("荧光笔 / 序号", "B / N"),
+            ("添加文字", "按 T 后点击画面"), ("完成输入 / 换行", "回车 / ⇧ + 回车"), ("移动或编辑文字", "拖动 / 双击文字"),
+            ("识别文字", "O"), ("长截图", "S"), ("贴图", "I"), ("复制图片", "⌘C"), ("复制并关闭", "双击画面或按回车"),
+            ("保存图片", "⌘S"), ("缩放画面", "滚轮、捏合或 − / +"), ("精细缩放贴图", "⌃ + 滚轮"), ("调节贴图不透明度", "⌘ + 滚轮"),
+            ("适应窗口 / 原始大小", "双击长图或贴图"), ("拖动长图或贴图", "按 V 后拖动画面"), ("取消输入 / 退出截图", "Esc"),
         ]
         let scroll = NSScrollView()
         scroll.drawsBackground = false

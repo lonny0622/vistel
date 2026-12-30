@@ -133,7 +133,7 @@ final class DocumentOutputTests: XCTestCase {
         XCTAssertEqual(first.revision, 1)
         XCTAssertEqual(fixture.clipboard.writes, 1)
         XCTAssertTrue(target.window.isVisible)
-        XCTAssertEqual(target.window.subtitle, "已复制较早版本，当前图像保持打开。")
+        XCTAssertEqual(target.window.subtitle, "已复制修改前的画面，窗口未关闭")
         let current = try await fixture.documents.snapshot(target.id)
         XCTAssertEqual(current, committed)
         XCTAssertEqual(committed.contentRevision, 2)

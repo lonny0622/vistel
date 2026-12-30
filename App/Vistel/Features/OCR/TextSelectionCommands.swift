@@ -28,8 +28,8 @@ import VistelMacPlatform
         guard let view, let coordinator, coordinator.view === view else { return }
         do {
             let copied = try coordinator.copySelectedText(for: view.key)
-            view.window?.subtitle = copied ? "已复制所选文字" : "请先选择文字"
-        } catch { view.window?.subtitle = "未能复制文字，请重新选择或重试。" }
+            view.window?.subtitle = copied ? "已复制文字" : "请先拖动选择文字"
+        } catch { view.window?.subtitle = "复制失败，请重试" }
     }
 
     func updateMenu(_ menu: NSMenu) -> NSMenu {
@@ -40,7 +40,7 @@ import VistelMacPlatform
             || item.keyEquivalent == "a"
         { menu.removeItem(item) }
         menu.insertItem(
-            withTitle: "复制所选文字",
+            withTitle: "复制文字",
             action: #selector(copyText(_:)),
             keyEquivalent: "c",
             at: 0
@@ -55,7 +55,7 @@ import VistelMacPlatform
             menu.indexOfItem(withTitle: "复制图片") < 0
         {
             menu.addItem(.separator())
-            editor.addImageActions(to: menu, closeTitle: "复制并关闭图片")
+            editor.addImageActions(to: menu, closeTitle: "复制图片并关闭")
         }
         return menu
     }

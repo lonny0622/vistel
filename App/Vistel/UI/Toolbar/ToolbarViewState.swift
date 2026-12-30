@@ -18,9 +18,9 @@ struct ToolbarViewState {
 
     func unavailable(_ action: ToolbarAction) -> String? {
         switch action {
-        case .scrollCapture where !scrollAvailable: "无法启动长截图选区"
-        case .undo where !canUndo: "没有可撤销的编辑"
-        case .redo where !canRedo: "没有可重做的编辑"
+        case .scrollCapture where !scrollAvailable: "当前画面无法继续截长图"
+        case .undo where !canUndo: "暂无可撤销的操作"
+        case .redo where !canRedo: "暂无可重做的操作"
         default: nil
         }
     }

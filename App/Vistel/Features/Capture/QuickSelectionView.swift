@@ -80,7 +80,7 @@ import VistelMacPlatform
 
     private let tip = IconButton(frame: .zero)
     private func installTip() {
-        tip.title = "单击选窗口或全屏，拖动框选     Esc 退出"
+        tip.title = "单击选窗口或全屏，拖动框选   ·   Esc 退出"
         tip.imagePosition = .imageLeading
         tip.image = Lucide.icon("mouse-pointer-2")
         tip.font = .systemFont(ofSize: 14, weight: .medium)

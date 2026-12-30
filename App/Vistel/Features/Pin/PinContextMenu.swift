@@ -15,7 +15,7 @@ import AppKit
             item.tag = percent
             item.state = percent == 100 ? .on : .off
         }
-        opacity.toolTip = "按住 ⌘ 滚动，连续调节不透明度"
+        opacity.toolTip = "按住 ⌘ 滚动可调节不透明度"
         opacity.image = Lucide.icon("blend", size: 16)
         opacity.submenu = levels
         menu.addItem(opacity)

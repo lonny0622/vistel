@@ -46,7 +46,7 @@ import VistelMacPlatform
                 _ = try await present(id, on: canvas)
                 guard !Task.isCancelled, let view else { return }
                 canvas.window?.makeFirstResponder(view)
-                canvas.window?.subtitle = selectionHint(view)
+                canvas.window?.subtitle = selectionHint()
             } catch {
                 guard !Task.isCancelled else { return }
                 stop()
@@ -55,28 +55,24 @@ import VistelMacPlatform
         }
     }
 
-    private func selectionHint(_ view: OCRViewState) -> String {
-        if status == .noText { return "没找到文字" }
-        if view.lines.contains(where: { $0.rect.height <= 20 }) { return "细字可能漏识，放大看看" }
-        return "拖选文字，⌘C 复制"
-    }
+    private func selectionHint() -> String { status == .noText ? "未识别到文字" : "拖动选择文字，⌘C 复制" }
 
     private func message(_ error: VistelError) -> String {
         switch error.code {
-        case .busy: "正在识别另一张图，稍后重试"
-        case .timeout: "文字识别超时，请重试。"
-        case .resourceLimit: "图片太大，裁小一点再试"
-        case .unsupported: "当前设备不支持文字识别。"
-        case .staleRevision: "图像已更新，请重新识别。"
+        case .busy: "正在识别其他图片，请稍候"
+        case .timeout: "识别超时，请重试"
+        case .resourceLimit: "图片尺寸过大，请裁剪后再试"
+        case .unsupported: "当前系统不支持文字识别"
+        case .staleRevision: "画面有改动，请重新识别"
         case .cancelled: ""
-        default: "没能识别，再试一次"
+        default: "识别失败，请重试"
         }
     }
 
     func escape() {
         if let view, !view.selectedText.isEmpty {
             view.clearSelection()
-            view.window?.subtitle = "已取消文字选择"
+            view.window?.subtitle = ""
         } else {
             stop()
         }

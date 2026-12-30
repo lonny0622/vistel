@@ -204,7 +204,7 @@ extension CropViewportTests {
         let paused = ScrollViewState(
             state: .paused(progress: progress, reason: .previewUnavailable)
         )
-        XCTAssertTrue(paused.hint.contains("预览不可用"))
+        XCTAssertTrue(paused.hint.contains("预览"))
         await settings.finish()
     }
 }

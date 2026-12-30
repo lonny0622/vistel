@@ -7,7 +7,7 @@ import VistelMacPlatform
     var invoke: ((Action) -> Void)?
     let preview = ScrollPreviewView(frame: .zero)
     let primary = IconButton(frame: .zero)
-    let chromeWheel = NSMenuItem(title: "Chrome 兼容模式（系统滚轮可能误投）", action: nil, keyEquivalent: "")
+    let chromeWheel = NSMenuItem(title: "Chrome 兼容模式", action: nil, keyEquivalent: "")
     let finish = IconButton(frame: .zero)
     let discard = IconButton(frame: .zero)
     let stateLabel = DesignTheme.label("", size: 14, weight: .semibold)
@@ -20,13 +20,13 @@ import VistelMacPlatform
         }
     }
     var detail = "" { didSet { primary.toolTip = detail } }
-    var progressLabel = "选区参考" { didSet { preview.setAccessibilityValue(progressLabel) } }
+    var progressLabel = "选区预览" { didSet { preview.setAccessibilityValue(progressLabel) } }
     private var running = false
     private var pauses = false
     private var switching = false
     private var requestedMode: ScrollMode?
     private var isChrome = false
-    private let wheelHint = "点继续后，鼠标停在网页内。切窗可能误投滚轮。"
+    private let wheelHint = "点「继续」后请将鼠标停在网页内，切换窗口前先暂停"
     private static let chromeHeight: CGFloat = 90
     private static let minimumHeight: CGFloat = chromeHeight + 144
     private static let size = CGSize(width: 292, height: chromeHeight + 360)
@@ -69,7 +69,7 @@ import VistelMacPlatform
         let menu = NSMenu()
         chromeWheel.target = self
         chromeWheel.action = #selector(toggleCompatibility)
-        chromeWheel.toolTip = "仅本次。点继续后，鼠标停在网页选区内，切窗前先暂停。"
+        chromeWheel.toolTip = "仅本次有效；开启后请将鼠标停在网页内，切换窗口前先暂停"
         menu.addItem(chromeWheel)
         preview.menu = menu
         install(primary, title: "开始")
@@ -118,7 +118,7 @@ import VistelMacPlatform
         chromeWheel.state = chromeWheel.state == .on ? .off : .on
         switching = running && chromeWheel.state == .on
         if switching { invoke?(.pause) }
-        detail = chromeWheel.state == .on ? wheelHint : "先点一下要滚动的窗口"
+        detail = chromeWheel.state == .on ? wheelHint : "请先点击要滚动的窗口"
     }
 
     private func install(_ button: IconButton, title: String) {
@@ -163,7 +163,7 @@ import VistelMacPlatform
         } else {
             dimensions.stringValue = ""
         }
-        detail = running && !shortcut ? "快捷键不可用，请点击暂停按钮。" : state.hint
+        detail = running && !shortcut ? "暂停快捷键被占用，请直接点击「暂停」" : state.hint
         progressLabel = state.selectionLabel
         primary.isEnabled = state.primary != nil
         primary.title = state.primary ?? "继续"
@@ -182,10 +182,10 @@ import VistelMacPlatform
             if requestedMode != .manual {
                 pauses = false
                 heading = "已切换到手动"
-                detail = "自动滚动已暂停，可手动滚动或点继续。"
+                detail = "已转为手动滚动，也可点「继续」恢复自动滚动"
                 primary.title = "继续"
             } else {
-                detail = "向下滚动拼接，暂停后可选自动继续"
+                detail = "请向下滚动页面，完成后点击「完成」"
                 primary.title = "暂停"
             }
             if !switching { chromeWheel.state = .off }

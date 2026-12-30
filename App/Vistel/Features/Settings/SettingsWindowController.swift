@@ -44,9 +44,7 @@ import VistelMacPlatform
         configureAccess()
         restore.target = self
         restore.action = #selector(toggleRestore)
-        let explanation = NSTextField(
-            wrappingLabelWithString: "仅在本机保存贴图原图和当前编辑。关闭会清除恢复数据，手动导出的文件会保留。"
-        )
+        let explanation = NSTextField(wrappingLabelWithString: "贴图内容自动保存在本机。关闭后会清除备份，已保存的图片不受影响。")
         settings.changed = { [weak self] in self?.refreshRecovery() }
         shortcutRow()
         let view = SettingsView(size: size, title: window.title)
@@ -95,7 +93,7 @@ import VistelMacPlatform
         recorder.recordingChanged = { [weak settings] in settings?.hotkeys.recording = $0 }
         recorder.onRecord = { [weak self] key in
             guard let key else {
-                self?.hint.stringValue = "请按 F1–F12，或用 ⌘、⌃、⌥ 配合字母、数字或空格。"
+                self?.hint.stringValue = "请按 F1–F12，或搭配 ⌘、⌃、⌥ 使用组合键"
                 return
             }
             self?.settings.saveCapture(key: key)
@@ -144,8 +142,8 @@ import VistelMacPlatform
         let recording = sender === recordingSettings
         let opened = access.open(recording ? .screenRecording : .accessibility)
         let pane = recording ? "屏幕录制" : "辅助功能"
-        let prefix = opened ? "" : "无法直接打开。"
-        guidance.stringValue = prefix + "请在「系统设置 → 隐私与安全性 → " + pane + "」中允许 Vistel。"
+        let prefix = opened ? "" : "未能自动打开设置，"
+        guidance.stringValue = prefix + "请在「系统设置 → 隐私与安全性 → " + pane + "」中勾选 Vistel。"
     }
 
     @objc private func toggleRestore() {
@@ -153,9 +151,9 @@ import VistelMacPlatform
             restore.state = .on
             let alert = NSAlert()
             alert.messageText = "关闭贴图恢复？"
-            alert.informativeText = "将清除本机恢复数据，已打开的贴图和手动导出的文件会保留。"
+            alert.informativeText = "关闭后会清除自动保存的贴图备份，当前桌面上的贴图和已保存的图片不受影响。"
             alert.addButton(withTitle: "取消")
-            alert.addButton(withTitle: "关闭恢复").hasDestructiveAction = true
+            alert.addButton(withTitle: "关闭").hasDestructiveAction = true
             alert.beginSheetModal(for: window) { [weak self] response in
                 if response == .alertSecondButtonReturn { self?.settings.setEnabled(false) }
             }
@@ -171,7 +169,7 @@ import VistelMacPlatform
         confirm.state = settings.confirmExit ? .on : .off
         hint.stringValue =
             settings.shortcutMessage.isEmpty
-            ? "点击快捷键后按新组合，Esc 取消录入。亮度键请按 Fn + F1。" : settings.shortcutMessage
+            ? "点击即可修改快捷键，按 Esc 取消。若按 F1 会调节亮度，请用 Fn + F1。" : settings.shortcutMessage
         hint.textColor = settings.shortcutMessage.isEmpty ? .secondaryLabelColor : .systemRed
         restore.state = settings.enabled ? .on : .off
         restore.isEnabled = settings.canChange
@@ -181,17 +179,15 @@ import VistelMacPlatform
     func refresh() {
         refreshRecovery()
         let allowed = access.recording()
-        status.stringValue = allowed ? "屏幕录制已允许" : "屏幕录制未允许"
+        status.stringValue = allowed ? "屏幕录制已授权" : "屏幕录制未授权"
         request.isEnabled = !allowed
         request.isHidden = allowed
         status.textColor = allowed ? DesignTheme.color(0x087454) : DesignTheme.muted
         let trusted = access.accessibility()
         let events = access.events()
         scrollStatus.textColor = trusted && events ? DesignTheme.color(0x087454) : DesignTheme.muted
-        scrollStatus.stringValue = trusted ? (events ? "辅助功能已允许" : "辅助功能已允许，事件投递受限") : "辅助功能未允许"
+        scrollStatus.stringValue = trusted ? (events ? "辅助功能已授权" : "辅助功能受限，请重新授权") : "辅助功能未授权"
         guidance.stringValue =
-            allowed
-            ? "辅助功能仅用于自动滚动，未开启时可手动滚动长截图。"
-            : "截图需要录屏权限。若请求后没有提示，请打开录屏设置，在「隐私与安全性」中允许 Vistel。辅助功能仅用于自动滚动。"
+            allowed ? "开启辅助功能后，长截图可自动滚动；不开启也可手动滚动。" : "截图需要屏幕录制权限。若未弹出系统提示，请点「打开录屏设置」手动开启。"
     }
 }

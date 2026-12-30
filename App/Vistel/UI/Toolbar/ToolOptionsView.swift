@@ -13,8 +13,8 @@ import VistelCore
 
     private var swatches: [NSButton] = []
     private var weights: [IconButton] = []
-    private let done = IconButton("check", label: "完成输入")
-    private let discard = IconButton("x", label: "取消输入", size: 15)
+    private let done = IconButton("check", label: "完成")
+    private let discard = IconButton("x", label: "取消", size: 15)
     private var input: TextInteraction? { (superview as? EditorContentView)?.canvas.textInput }
     private let palette = zip(
         ["红色", "黄色", "绿色", "蓝色", "白色", "黑色"],
@@ -74,7 +74,7 @@ import VistelCore
     override init(frame: NSRect) {
         super.init(frame: frame)
         color.setAccessibilityLabel("描边颜色")
-        width.setAccessibilityLabel("线宽，单位为原图像素")
+        width.setAccessibilityLabel("线宽")
         width.minValue = 0.5
         width.maxValue = 64
         width.increment = 0.5
@@ -154,7 +154,7 @@ import VistelCore
         tool = .mosaic
         color.deactivate()
         color.isHidden = true
-        configure("色块", value: Double(block), range: 4...64)
+        configure("颗粒", value: Double(block), range: 4...64)
     }
 
     private func configure(_ title: String, value: Double, range: ClosedRange<Double>) {
@@ -174,7 +174,7 @@ import VistelCore
         width.maxValue = range.upperBound
         width.increment = tool == .stroke ? 0.5 : 1
         width.doubleValue = value
-        width.setAccessibilityLabel(title + "，单位为原图像素")
+        width.setAccessibilityLabel(title)
         label.frame = CGRect(
             x: inline ? 162 : (color.isHidden ? 8 : 54),
             y: 6,
@@ -240,7 +240,7 @@ extension ToolOptionsView {
         let active = sizes.indices.min { abs(sizes[$0] - value) < abs(sizes[$1] - value) }
         label.isHidden = !numbered && tool != .mosaic
         label.frame = CGRect(x: numbered ? 266 : 12, y: 10, width: 74, height: 18)
-        label.stringValue = numbered ? "下一枚 \(router?.nextNumber ?? 1)" : "颗粒大小"
+        label.stringValue = numbered ? "序号 \(router?.nextNumber ?? 1)" : "颗粒大小"
         label.textColor = DesignTheme.muted
         for (index, button) in weights.enumerated() {
             button.isHidden = false

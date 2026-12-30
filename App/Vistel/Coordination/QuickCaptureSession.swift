@@ -160,7 +160,7 @@ import VistelMacPlatform
         guard canvas.transform.crop.width == region.pixels.width,
             canvas.transform.crop.height == region.pixels.height
         else {
-            window.subtitle = "先撤销裁剪，再截长图"
+            window.subtitle = "请先撤销裁剪，再开启长截图"
             return
         }
         do throws(VistelError) {
@@ -189,7 +189,7 @@ import VistelMacPlatform
         } catch {
             if error.code == .cancelled { return }
             window.subtitle =
-                error.operation == "scrollControlsSpace" ? "缩小选区，给控制条留点空间" : "长截图未完成，已保留原图"
+                error.operation == "scrollControlsSpace" ? "选区太靠边，请在旁边留出预览栏空间" : "未能开启长截图"
         }
     }
 
