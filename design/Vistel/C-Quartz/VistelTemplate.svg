@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="name">
+  <title id="name">Vistel · 石英白昼 · 18 pt @2x</title>
+  <g id="template" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path id="frame" d="M4 10V6a2 2 0 0 1 2-2h4 M26 4h4a2 2 0 0 1 2 2v4 M32 26v4a2 2 0 0 1-2 2h-4 M10 32H6a2 2 0 0 1-2-2v-4"/>
+    <path id="rear" d="m14.1 8.3.1-.3a2 2 0 0 1 2.4-1.4L27 9.4a2 2 0 0 1 1.4 2.4l-2.6 9.8"/>
+    <rect id="front" x="8.1" y="13" width="13.5" height="13.5" rx="2.5" transform="rotate(-10 14.85 19.75)"/>
+  </g>
+</svg>

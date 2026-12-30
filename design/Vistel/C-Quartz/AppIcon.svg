@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Vistel · 石英白昼</title>
+  <defs>
+    <path id="tile" d="M390 100H634C733.6 100 783.4 100 826.5 123.4C858.3 140.5 883.5 165.7 900.6 197.5C924 240.6 924 290.4 924 390V634C924 733.6 924 783.4 900.6 826.5C883.5 858.3 858.3 883.5 826.5 900.6C783.4 924 733.6 924 634 924H390C290.4 924 240.6 924 197.5 900.6C165.7 883.5 140.5 858.3 123.4 826.5C100 783.4 100 733.6 100 634V390C100 290.4 100 240.6 123.4 197.5C140.5 165.7 165.7 140.5 197.5 123.4C240.6 100 290.4 100 390 100Z"/>
+    <clipPath id="tile-boundary"><path d="M390 100H634C733.6 100 783.4 100 826.5 123.4C858.3 140.5 883.5 165.7 900.6 197.5C924 240.6 924 290.4 924 390V634C924 733.6 924 783.4 900.6 826.5C883.5 858.3 858.3 883.5 826.5 900.6C783.4 924 733.6 924 634 924H390C290.4 924 240.6 924 197.5 900.6C165.7 883.5 140.5 858.3 123.4 826.5C100 783.4 100 733.6 100 634V390C100 290.4 100 240.6 123.4 197.5C140.5 165.7 165.7 140.5 197.5 123.4C240.6 100 290.4 100 390 100Z"/></clipPath>
+    <rect x="-179.5" y="-253" width="359" height="506" rx="61" id="scroll-pane"/>
+    <rect x="-175" y="-182" width="350" height="364" rx="52" id="floating-pane"/>
+    <clipPath id="scroll-clip"><rect x="-179.5" y="-253" width="359" height="506" rx="61"/></clipPath>
+    <clipPath id="glass-clip"><rect x="-175" y="-182" width="350" height="364" rx="52"/></clipPath>
+    <path id="corners" d="M-208 -130V-179Q-208 -215 -172 -215H-123M123 -215H172Q208 -215 208 -179V-130M208 130V179Q208 215 172 215H123M-123 215H-172Q-208 215 -208 179V130"/>
+    <linearGradient id="body" x1="0.21" y1="0" x2="0.69" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#f4f9ff"/>
+      <stop offset="0.5" stop-color="#e5edf8"/>
+      <stop offset="0.75" stop-color="#d0deef"/>
+      <stop offset="1" stop-color="#b4c8e0"/>
+    </linearGradient>
+    <radialGradient id="sky" cx=".14" cy=".01" r=".93">
+      <stop stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ground" cx=".06" cy=".96" r=".77">
+      <stop stop-color="#a5f2ff" stop-opacity="0.54"/>
+      <stop offset="1" stop-color="#a5f2ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="return-light" cx="1" cy=".67" r=".65">
+      <stop stop-color="#adb9f6" stop-opacity="0.41"/>
+      <stop offset="1" stop-color="#adb9f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".68"/>
+      <stop offset="0.25" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity=".03"/>
+      <stop offset="0.75" stop-color="#657e9b" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#657e9b" stop-opacity=".79"/>
+    </linearGradient>
+    <linearGradient id="specular" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="0.33" stop-color="#ffffff" stop-opacity=".60"/>
+      <stop offset="0.67" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="back-frost" x1="0.04" y1="0.1" x2=".86" y2=".94">
+      <stop offset="0" stop-color="#83eeff" stop-opacity=".98"/>
+      <stop offset="0.25" stop-color="#4acaff" stop-opacity=".98"/>
+      <stop offset="0.5" stop-color="#399cff" stop-opacity=".96"/>
+      <stop offset="0.75" stop-color="#1465e3" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#2047c0" stop-opacity=".98"/>
+    </linearGradient>
+    <linearGradient id="front-frost" x1=".12" y1=".02" x2=".84" y2=".98">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".97"/>
+      <stop offset="0.25" stop-color="#faffff" stop-opacity=".91"/>
+      <stop offset="0.5" stop-color="#e7f7ff" stop-opacity=".76"/>
+      <stop offset="0.75" stop-color="#cfedff" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#d6e5ff" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="polished-edge" x1=".22" y1="0" x2=".69" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#f2fcff" stop-opacity=".92"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity=".50"/>
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".79"/>
+    </linearGradient>
+    <linearGradient id="thickness" x1="0" y1="0" x2="1" y2=".12">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#7faadf"/>
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="0.75" stop-color="#7faadf"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="reflection" x1="0" y1=".22" x2="1" y2=".69">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".04"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2=".84">
+      <stop offset="0" stop-color="#508cff" stop-opacity=".03"/>
+      <stop offset="0.5" stop-color="#508cff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#508cff" stop-opacity=".36"/>
+    </linearGradient>
+    <linearGradient id="bracket-ink" x1=".05" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#098bef"/>
+      <stop offset="0.33" stop-color="#0056ec"/>
+      <stop offset="0.67" stop-color="#0042c8"/>
+      <stop offset="1" stop-color="#0979f9"/>
+    </linearGradient>
+    <linearGradient id="selected-ink" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#0594f1"/>
+      <stop offset="0.5" stop-color="#0465f7"/>
+      <stop offset="1" stop-color="#1c42c9"/>
+    </linearGradient>
+    <radialGradient id="glass-light" cx=".04" cy=".01" r=".8">
+      <stop stop-color="#ffffff" stop-opacity="0.66"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="inner-light" cx="1" cy="1" r=".7">
+      <stop stop-color="#dbffff" stop-opacity="0.67"/>
+      <stop offset="1" stop-color="#dbffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="caustic" cx=".48" cy=".96" r=".64">
+      <stop stop-color="#168aff" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#168aff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ambient" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="occlusion" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="frost" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <g id="ambient-shadow" fill="#233d78">
+    <use xlink:href="#tile" transform="translate(0 21)" opacity=".24" filter="url(#ambient)"/>
+    <use xlink:href="#tile" transform="translate(0 7)" opacity=".25" filter="url(#soft)"/>
+  </g>
+  <g id="base">
+    <use xlink:href="#tile" fill="url(#body)"/>
+    <use xlink:href="#tile" fill="url(#sky)"/>
+    <use xlink:href="#tile" fill="url(#ground)"/>
+    <use xlink:href="#tile" fill="url(#return-light)"/>
+    <g clip-path="url(#tile-boundary)" fill="none">
+      <use xlink:href="#tile" stroke="url(#bevel)" stroke-width="24" filter="url(#frost)"/>
+      <use xlink:href="#tile" stroke="url(#bevel)" stroke-width="11"/>
+      <use xlink:href="#tile" stroke="#91a8c6" stroke-width="2" opacity=".57"/>
+      <use xlink:href="#tile" stroke="url(#specular)" stroke-width="1" transform="translate(2 2) scale(.99609375)"/>
+    </g>
+  </g>
+
+  <g id="long-capture" transform="translate(574 477) rotate(17)">
+    <use xlink:href="#scroll-pane" fill="#1a51a4" transform="translate(0 24)" opacity=".47" filter="url(#ambient)"/>
+    <use xlink:href="#scroll-pane" fill="#2561bf" transform="translate(0 8)" stroke="#2561bf" stroke-width="3"/>
+    <use xlink:href="#scroll-pane" fill="url(#back-frost)"/>
+    <g clip-path="url(#scroll-clip)">
+      <use xlink:href="#scroll-pane" fill="url(#inner-light)" opacity=".62"/>
+      <path fill="url(#reflection)" d="M-179.5 -253h308.74L-50.260000000000005 253H-179.5Z"/>
+      <path fill="url(#fold)" opacity=".57" d="M179.5 -253V253H-150.78Z"/>
+      <use xlink:href="#scroll-pane" fill="none" stroke="#ffffff" stroke-width="18" opacity=".68" filter="url(#frost)"/>
+    </g>
+    <use xlink:href="#scroll-pane" fill="none" stroke="url(#polished-edge)" stroke-width="4.5"/>
+    <rect x="-173.5" y="-247" width="347" height="494" rx="55" fill="none" stroke="url(#specular)" stroke-width="1.5"/>
+  </g>
+
+  <g id="floating-shadow" transform="translate(467 541) rotate(-12)" fill="#233d78">
+    <use xlink:href="#floating-pane" opacity=".45" transform="translate(0 32)" filter="url(#ambient)"/>
+    <use xlink:href="#floating-pane" opacity=".34" transform="translate(1 13)" filter="url(#occlusion)"/>
+  </g>
+  <g id="pinned-glass" transform="translate(467 541) rotate(-12)">
+    <use xlink:href="#floating-pane" fill="url(#thickness)" transform="translate(0 8)" stroke="#7faadf" stroke-width="3"/>
+    <use xlink:href="#floating-pane" fill="url(#front-frost)"/>
+    <g clip-path="url(#glass-clip)">
+      <g transform="rotate(12) translate(112 -56) rotate(17)">
+        <use xlink:href="#scroll-pane" fill="#47c2ff" opacity=".52" filter="url(#frost)"/>
+        <use xlink:href="#scroll-pane" fill="none" stroke="#dbffff" stroke-width="8" opacity=".45" filter="url(#soft)"/>
+      </g>
+      <use xlink:href="#floating-pane" fill="url(#glass-light)"/>
+      <path d="M-175 -182H126L-31.5 182H-175Z" fill="url(#reflection)" opacity=".85"/>
+      <path d="M161 -182H175V182H-17.5Z" fill="url(#fold)" opacity=".54"/>
+      <path d="M126 -182L-31.5 182" stroke="#fff" opacity=".32" stroke-width="2"/>
+      <use xlink:href="#floating-pane" fill="url(#caustic)" opacity=".48"/>
+      <use xlink:href="#floating-pane" fill="none" stroke="#ffffff" stroke-width="24" opacity=".62" filter="url(#frost)"/>
+    </g>
+    <use xlink:href="#floating-pane" fill="none" stroke="url(#polished-edge)" stroke-width="5"/>
+    <rect x="-169" y="-176" width="338" height="352" rx="46" fill="none" stroke="url(#specular)" stroke-width="2"/>
+    <g id="text-selection" transform="translate(-1 0)">
+      <rect x="-94" y="-49" width="188" height="38" rx="13" fill="url(#selected-ink)"/>
+      <rect x="-94" y="21" width="118" height="31" rx="12" fill="#008bee" opacity=".66"/>
+    </g>
+  </g>
+
+  <g id="viewfinder" transform="translate(467 541) rotate(-12)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <use xlink:href="#corners" stroke="#233d78" stroke-width="35" opacity=".44" transform="translate(0 10)" filter="url(#frost)"/>
+    <use xlink:href="#corners" stroke="#168aff" stroke-width="30" opacity=".15" filter="url(#occlusion)"/>
+    <use xlink:href="#corners" stroke="#0a368e" stroke-width="32" transform="translate(0 4)" opacity=".90"/>
+    <use xlink:href="#corners" stroke="url(#bracket-ink)" stroke-width="30"/>
+    <use xlink:href="#corners" stroke="url(#specular)" stroke-width="27" opacity=".60" transform="translate(0 -1.5)"/>
+    <use xlink:href="#corners" stroke="url(#bracket-ink)" stroke-width="25"/>
+  </g>
+</svg>

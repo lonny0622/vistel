@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>屏笺 · Snaprill</title>
+<link rel="icon" href="assets/snaprill.svg" type="image/svg+xml">
+<style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+</style><link rel="stylesheet" href="assets/shell.css"><link rel="stylesheet" href="assets/editor.css"></head>
+<body>
+<div id="desktop">
+<header id="top"><nav aria-label="屏笺菜单"><span class="apple"><img src="assets/apple.svg" alt="Apple"></span><button data-menu="app" class="brand">屏笺</button><button data-menu="file">文件</button><button data-menu="edit" class="optional">编辑</button><button data-menu="win" class="optional">窗口</button><button data-menu="help" class="narrow">帮助</button></nav>
+<div id="status"><button data-menu="tray" aria-label="屏笺快捷菜单" data-i="scan"></button><span class="optional" data-i="battery-full"></span><span class="wifi" data-i="wifi"></span><span class="optional" data-i="search"></span><span class="controlGlyph optional" aria-hidden="true"><b></b><b></b></span><time id="clock"></time></div></header>
+<main id="work">
+<section id="home" class="glass" aria-labelledby="appName">
+<div class="chrome"><div class="traffic"><button id="closeHome" aria-label="关闭主面板" class="red" title="关闭">×</button><button id="minimize" aria-label="最小化" class="amber" title="最小化">−</button><button id="centerHome" aria-label="切换面板大小" class="green" title="缩放">+</button></div><button class="roundBtn" id="gear" data-i="settings" aria-label="设置" title="设置  ⌘,"></button></div>
+<div class="identity"><img src="assets/snaprill.svg" alt="屏笺图标" width="512" height="512" draggable="false"><h1 id="appName">屏笺</h1><p>Snaprill</p></div>
+<button id="screenChoice" aria-label="选择目标显示器" aria-haspopup="menu"><span class="od-row" data-i="monitor"></span><span id="displayLabel" class="od-truncate">鼠标所在显示器</span><span class="od-row" data-i="chevrons-up-down" style="margin-left:auto"></span></button>
+<button class="cta" id="launch"><span class="od-row" data-i="scan"></span><span>开始截图</span><kbd id="keycap">F1</kbd></button>
+<p class="hint">单击选择窗口，拖动框选区域</p></section>
+<button class="glass" id="restore" hidden><img src="assets/snaprill.svg" alt="">打开屏笺</button>
+</main>
+<div id="pinLayer" hidden></div>
+<section id="capture" hidden aria-label="模拟截图画布"><canvas id="baseCanvas"></canvas><canvas id="inkCanvas"></canvas><div id="pick"></div><div id="sizeLabel"></div><div id="selectTip"></div><div id="ocrLayer" hidden></div></section>
+<div id="floatTools" hidden><div id="bar" role="toolbar" aria-label="截图工具"></div><div id="options" hidden></div></div>
+<section id="scrollWindow" class="glass" hidden aria-label="长截图预览"></section>
+<div class="menu" role="menu" id="menu" hidden></div><div id="notice" role="status" hidden></div>
+<dialog id="sheet" class="glass" aria-labelledby="dialogTitle"></dialog>
+</div>
+<script src="assets/icons.js"></script><script src="assets/shell.js"></script><script src="assets/editor.js"></script>
+</body></html>
