@@ -57,6 +57,20 @@ import ScreenPinCore
             canvas.updateLayout()
             return
         }
+        if let pin = window as? PinWindow, let actions = pin.actions {
+            actions.frame.origin = CGPoint(x: bounds.maxX - 152, y: bounds.maxY - 50)
+            actions.resize.frame = CGRect(x: bounds.maxX - 21, y: 2, width: 19, height: 19)
+            actions.isHidden = !pin.compact
+            toolbar.frame = CGRect(x: 0, y: bounds.maxY - 44, width: bounds.width, height: 44)
+            toolbar.isHidden = pin.compact
+            if pin.compact {
+                options.isHidden = true
+                scroll.frame = bounds
+                canvas.updateLayout()
+                return
+            }
+            options.update(canvas.router)
+        }
         let height: CGFloat = 44
         toolbar.frame = CGRect(x: 0, y: bounds.maxY - height, width: bounds.width, height: height)
         let optionsHeight: CGFloat = [.pan, .ocr].contains(canvas.router.mode) ? 0 : 32

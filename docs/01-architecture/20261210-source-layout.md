@@ -117,13 +117,14 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   │   ├── PinController.swift  # 【规划】贴图展示与用户动作
 │   │   ├── PinWindow.swift  # 置顶拖动及窗口外壳
 │   │   ├── PinContentView.swift  # 【规划】复用编辑画布
-│   │   └── PinContextMenu.swift  # 贴图菜单
+│   │   ├── PinContextMenu.swift  # 贴图菜单
+│   │   └── PinActionsView.swift  # 贴图悬浮操作与缩放手柄
 │   ├── Scroll/
 │   │   ├── ScrollController.swift  # 滚动会话 UI 控制
 │   │   ├── ScrollViewState.swift  # 预览进度与错误显示
-│   │   ├── ScrollControlsPanel.swift  # 长图预览布局与暂停继续、完成、取消控件
+│   │   ├── ScrollControlsPanel.swift  # 长图面板高度、选区避让与暂停继续、完成、取消控件
 │   │   ├── ScrollInteraction.swift  # 目标窗口交接与手动滚动识别
-│   │   └── ScrollPreviewView.swift  # 缩略预览与高度
+│   │   └── ScrollPreviewView.swift  # 等比缩略预览、短图居中与长图滚动跟随
 │   ├── OCR/
 │   │   ├── OCRCoordinator.swift  # 文档模式及识别版本核验
 │   │   ├── OCRLineSelection.swift  # 分块文字的整图锚点、字符选区与高亮
@@ -132,14 +133,15 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── Settings/
 │   │   ├── SettingsController.swift  # 设置读取验证与提交
 │   │   ├── SettingsWindowController.swift  # 设置窗口归属
-│   │   ├── SettingsView.swift  # 【规划】设置分组入口
+│   │   ├── SettingsView.swift  # 设置分组、开关与权限布局
 │   │   ├── CaptureSettingsView.swift  # 【规划】截图参数
 │   │   ├── PinSettingsView.swift  # 【规划】恢复和贴图设置
 │   │   ├── PermissionsView.swift  # 【规划】权限状态和入口
 │   │   └── HotkeySettingsView.swift  # 【规划】快捷键设置
 │   └── Home/
 │       ├── MainPanelController.swift  # 主面板展示及入口
-│       └── MainPanelView.swift  # 【规划】三种截图和贴图入口
+│       ├── MainPanelView.swift  # 主面板布局、启动按钮和显示器选择
+│       └── GuidePanel.swift  # 操作指南与关于窗口
 └── UI/
     ├── Canvas/
     │   ├── CanvasView.swift  # 画布视图和绘制调度
@@ -161,10 +163,11 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     │   ├── ToolOptionsView.swift  # 当前工具参数
     │   └── FloatingToolbarLayout.swift  # 悬浮栏分组与紧凑命令布局
     └── Components/
-        ├── IconButton.swift  # 【规划】可访问的图标按钮
+        ├── IconButton.swift  # 可访问的图标按钮
         ├── InlineHintView.swift  # 【规划】视图内限时提示
         ├── ColorWell.swift  # 【规划】颜色参数控件
-        └── ShortcutRecorder.swift  # 局部快捷键录入
+        ├── ShortcutRecorder.swift  # 局部快捷键录入
+        └── DesignTheme.swift  # 屏笺视觉参数、毛玻璃背景和本地图标
 ```
 
 ### 4.2 ScreenPinCore
@@ -341,6 +344,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 | --- | --- | --- |
 | App/ScreenPin.xcodeproj | project.pbxproj；xcshareddata/xcschemes/ScreenPin.xcscheme | 共享 scheme 可入库；用户状态忽略；target 文件归属需与本清单一致 |
 | App/Configuration | Base.xcconfig 保存共享配置与本机 Release 验证标识 | 分配置设置在工程内，Info.plist 由 Xcode 生成。独立分配置文件和 entitlements 尚未采用，不存个人 Team 或证书私钥 |
+| App/Resources | Lucide.json、Lucide-LICENSE.txt 和 snaprill.svg | 随包分发的图标路径、许可与面板插图，来源为 design/assets。应用图标独立维护 |
 | App/ScreenPin/Resources | 规划中的 Assets.xcassets（AppIcon 和原创图标）与 Localizable.xcstrings | SF Symbols 不复制为逐工具图片；每个自有 imageset 有 Contents.json 与真实资源；不存业务代码 |
 | Packages/ScreenPinKit | Package.swift；Package.resolved 仅有实际解析依赖时出现 | 声明四 target 及本章 DAG；不为每个 feature 再造 package |
 | config/quality | layout.json（路径/import/SDK 白名单）；policy.json（工具版本/门槛）；exceptions.json（窄例外） | 不用于应用运行配置；修改后生成并核验派生配置/文档 |
@@ -379,6 +383,8 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/ScreenPin/Features/Scroll |
+| 2026-12-30 | 登记面板、贴图悬浮操作、设计组件与图标资源 | App/ScreenPin、App/Resources |
 | 2026-12-30 | 区分规划与现有文件，说明发行包检查入口 | 工程检查 |
 | 2026-12-30 | 区分现有配置和规划资源，补双配置构建检查 | App、scripts/quality/build |
 | 2026-12-30 | 登记跨列文字合并与 Vision 缓冲职责 | ScreenPinMacPlatform/TextRecognition |

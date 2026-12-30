@@ -152,7 +152,12 @@ import UniformTypeIdentifiers
                         window?.subtitle = "无法更新底图，请撤销或重试。"
                     }
                 }
-            } catch { window?.subtitle = "编辑未完成，请检查当前图像后重试。" }
+            } catch {
+                if case .edit(.add(let item)) = change {
+                    window?.editorContent?.canvas.router.rejected(item)
+                }
+                window?.subtitle = "编辑未完成，请检查当前图像后重试。"
+            }
         }
     }
 

@@ -18,7 +18,7 @@ import ScreenPinImaging
         context.translateBy(x: map.imageFrame.minX, y: map.imageFrame.minY)
         context.scaleBy(x: map.scale, y: map.scale)
         context.translateBy(x: -map.crop.x, y: -map.crop.y)
-        let objects = router.visibleObjects
+        let objects = router.visibleObjects.filter { $0.id != router.editingText }
         AnnotationRenderer.draw(objects, in: context)
         router.crop?.draw(in: context, scale: map.scale)
 

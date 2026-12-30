@@ -75,7 +75,8 @@
             "PinController.swift": "贴图展示与用户动作",
             "PinWindow.swift": "置顶拖动及窗口外壳",
             "PinContentView.swift": "复用编辑画布",
-            "PinContextMenu.swift": "贴图菜单"
+            "PinContextMenu.swift": "贴图菜单",
+            "PinActionsView.swift": "贴图悬浮操作与缩放手柄"
           }
         },
         {
@@ -83,9 +84,9 @@
           "files": {
             "ScrollController.swift": "滚动会话 UI 控制",
             "ScrollViewState.swift": "预览进度与错误显示",
-            "ScrollControlsPanel.swift": "长图预览布局与暂停继续、完成、取消控件",
+            "ScrollControlsPanel.swift": "长图面板高度、选区避让与暂停继续、完成、取消控件",
             "ScrollInteraction.swift": "目标窗口交接与手动滚动识别",
-            "ScrollPreviewView.swift": "缩略预览与高度"
+            "ScrollPreviewView.swift": "等比缩略预览、短图居中与长图滚动跟随"
           }
         },
         {
@@ -102,7 +103,7 @@
           "files": {
             "SettingsController.swift": "设置读取验证与提交",
             "SettingsWindowController.swift": "设置窗口归属",
-            "SettingsView.swift": "设置分组入口",
+            "SettingsView.swift": "设置分组、开关与权限布局",
             "CaptureSettingsView.swift": "截图参数",
             "PinSettingsView.swift": "恢复和贴图设置",
             "PermissionsView.swift": "权限状态和入口",
@@ -113,7 +114,8 @@
           "path": "Features/Home",
           "files": {
             "MainPanelController.swift": "主面板展示及入口",
-            "MainPanelView.swift": "三种截图和贴图入口"
+            "MainPanelView.swift": "主面板布局、启动按钮和显示器选择",
+            "GuidePanel.swift": "操作指南与关于窗口"
           }
         },
         {
@@ -153,7 +155,8 @@
             "IconButton.swift": "可访问的图标按钮",
             "InlineHintView.swift": "视图内限时提示",
             "ColorWell.swift": "颜色参数控件",
-            "ShortcutRecorder.swift": "局部快捷键录入"
+            "ShortcutRecorder.swift": "局部快捷键录入",
+            "DesignTheme.swift": "屏笺视觉参数、毛玻璃背景和本地图标"
           }
         }
       ]

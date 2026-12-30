@@ -34,9 +34,9 @@ struct ToolbarViewState {
 
     static let keys: [ToolbarAction: String] = [
         .select: "v", .pan: "h", .rectangle: "r", .ellipse: "e", .line: "l", .arrow: "a", .pen: "p",
-        .text: "t", .mosaic: "m", .crop: "x", .zoomOut: "-", .zoomIn: "=", .fit: "0", .ocr: "o",
-        .scrollCapture: "s", .actualSize: "1", .pin: "i", .saveJPEG: "j", .copyImage: "⌘c",
-        .savePNG: "⌘s", .close: "⌘w", .undo: "⌘z", .redo: "⇧⌘z",
+        .highlighter: "b", .number: "n", .text: "t", .mosaic: "m", .crop: "x", .zoomOut: "-",
+        .zoomIn: "=", .fit: "0", .ocr: "o", .scrollCapture: "s", .actualSize: "1", .pin: "i",
+        .saveJPEG: "j", .copyImage: "⌘c", .savePNG: "⌘s", .close: "⌘w", .undo: "⌘z", .redo: "⇧⌘z",
     ]
 
     static func shortcut(_ event: NSEvent) -> ToolbarAction? {

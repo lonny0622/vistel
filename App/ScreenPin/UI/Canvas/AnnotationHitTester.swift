@@ -16,9 +16,8 @@ enum AnnotationHitTester {
     private static func matches(_ point: CGPoint, item: Annotation, scale: CGFloat) -> Bool {
         let path = AnnotationRenderer.path(for: item.kind)
         if case .text = item.kind { return path.contains(point) }
-        if case .pen(let points, _) = item.kind, points.count == 1, path.contains(point) {
-            return true
-        }
+        if case .number = item.kind { return path.contains(point) }
+        if item.kind.singlePoint, path.contains(point) { return true }
         return path.copy(
             strokingWithWidth: (item.kind.stroke?.width ?? 0) + 8 / scale,
             lineCap: .round,
@@ -29,7 +28,7 @@ enum AnnotationHitTester {
 
     static func handles(_ kind: AnnotationKind) -> [CGPoint] {
         switch kind {
-        case .rectangle, .ellipse, .mosaic, .text, .pen:
+        case .rectangle, .ellipse, .mosaic, .text, .pen, .highlighter, .number:
             let box = AnnotationRenderer.path(for: kind).boundingBoxOfPath
             return [
                 CGPoint(x: box.minX, y: box.minY), CGPoint(x: box.maxX, y: box.minY),

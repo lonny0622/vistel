@@ -97,7 +97,7 @@ import ScreenPinMacPlatform
     }
 
     private func present(_ reference: CGImage) {
-        controls.preview.show(reference)
+        controls.showPreview(reference)
         for panel in [controls] + edges {
             registry.register(panel, owner: .session(request.token.id))
             panel.orderFrontRegardless()
@@ -133,7 +133,7 @@ import ScreenPinMacPlatform
         controls.update(model, shortcut: registered)
         if let image = model.image, shownRevision != image.revision {
             controls.progressLabel = "正在更新预览"
-            if shownRevision == nil { controls.preview.show(nil) }
+            if shownRevision == nil { controls.showPreview(nil) }
         }
         if case .paused(let progress, _) = next { await show(progress.image) }
     }
@@ -174,7 +174,7 @@ import ScreenPinMacPlatform
             let previous = viewLease
             viewLease = lease
             shownRevision = image.revision
-            controls.preview.show(picture)
+            controls.showPreview(picture)
             controls.progressLabel = current.selectionLabel
             if let previous { await images.release(previous.leaseID) }
         } catch { await images.release(lease.leaseID) }
@@ -246,7 +246,7 @@ import ScreenPinMacPlatform
         command?.cancel()
         await runner?.value
         await command?.value
-        controls.preview.show(nil)
+        controls.showPreview(nil)
         registry.close(ownedBy: .session(request.token.id))
         await images.releaseAll(owner: owner)
     }

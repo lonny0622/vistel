@@ -52,7 +52,7 @@ final class ToolbarAccessTests: XCTestCase {
             window.sendEvent(event)
         }
         view.layoutSubtreeIfNeeded()
-        XCTAssertEqual(bar.frame.origin, CGPoint(x: 22, y: 522))
+        XCTAssertEqual(bar.frame.origin, CGPoint(x: 22, y: 526))
         let copy = try XCTUnwrap(bar.buttons[.copyImage])
         let point = bar.convert(CGPoint(x: copy.frame.midX, y: copy.frame.midY), to: view)
         XCTAssertTrue(view.hitTest(point) === copy)
@@ -82,7 +82,8 @@ final class ToolbarAccessTests: XCTestCase {
             XCTAssertFalse(button.isHidden, action.label)
             XCTAssertTrue(bar.bounds.contains(button.frame), action.label)
         }
-        XCTAssertNotNil(bar.overflowMenu().item(withTitle: "椭圆"))
+        XCTAssertFalse(try XCTUnwrap(bar.buttons[.ellipse]).isHidden)
+        XCTAssertNotNil(bar.overflowMenu().item(withTitle: "平移"))
     }
 
     @MainActor func testToolbarLabelsSymbolsAndDisabledReasonsOnEditorAndPin() async throws {
@@ -91,6 +92,11 @@ final class ToolbarAccessTests: XCTestCase {
         let target = try await fixture.openDocument()
         try audit(target.window)
         let pin = try await fixture.windows.transferToPin(target.window)
+        XCTAssertTrue(try XCTUnwrap(pin.editorContent?.toolbar).isHidden)
+        let menu = try XCTUnwrap(pin.editorContent?.canvas.menu)
+        let index = menu.indexOfItem(withTitle: "显示编辑工具")
+        XCTAssertGreaterThanOrEqual(index, 0)
+        if index >= 0 { menu.performActionForItem(at: index) }
         try audit(pin)
     }
 
@@ -99,8 +105,8 @@ final class ToolbarAccessTests: XCTestCase {
         let content = try XCTUnwrap(window.editorContent)
         content.layoutSubtreeIfNeeded()
         let toolbar = content.toolbar
-        XCTAssertEqual(toolbar.buttons.count, 23)
-        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 23)
+        XCTAssertEqual(toolbar.buttons.count, 25)
+        XCTAssertEqual(Set(ToolbarViewState.keys.values).count, 25)
         for action in ToolbarAction.allCases {
             let button = try XCTUnwrap(toolbar.buttons[action])
             XCTAssertNotNil(button.image, action.symbol)

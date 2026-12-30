@@ -4,9 +4,14 @@ import ScreenPinCore
 @MainActor final class PinWindow: EditorWindow {
     private(set) var pinID = PinID()
     var onChange: (() -> Void)?
+    override var canBecomeKey: Bool { true }
+    private(set) var actions: PinActionsView?
+    var compact = true
     private var spaceHeld = false
     private var dragOffset: CGPoint?
     private(set) var topItem: NSMenuItem?
+
+    override func closeEditor() { close() }
 
     func configurePin(menu: NSMenu) {
         if let clip = editorContent?.canvas.enclosingScrollView?.contentView {
@@ -20,6 +25,17 @@ import ScreenPinCore
         }
         title = "屏笺 · 贴图"
         level = .floating
+        if let view = editorContent {
+            isOpaque = false
+            hasShadow = true
+            backgroundColor = .clear
+            view.wantsLayer = true
+            view.layer?.cornerRadius = 8
+            view.layer?.masksToBounds = true
+            actions = PinActionsView(pin: self)
+            actions?.attach(to: view)
+            view.needsLayout = true
+        }
         topItem = PinContextMenu.append(to: menu, window: self)
         updateTopState()
     }
@@ -34,11 +50,18 @@ import ScreenPinCore
 
     private func updateTopState() {
         let active = level == .floating
+        actions?.update()
         topItem?.state = active ? .on : .off
         editorContent?.toolbar.setPinned(active)
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, event.keyCode == 53, attachedSheet == nil,
+            !(firstResponder is NSText), editorContent?.canvas.router.mode == .select
+        {
+            if !event.isARepeat { closeEditor() }
+            return
+        }
         if event.type == .keyUp, event.keyCode == 49, spaceHeld {
             spaceHeld = false
             return
@@ -74,10 +97,6 @@ import ScreenPinCore
         dragOffset = nil
         if !spaceHeld {
             guard canvas.router.mode == .select else { return false }
-            if event.clickCount == 2 {
-                canvas.setZoom(canvas.zoom == 1 ? nil : 1)
-                return true
-            }
             let map = canvas.transform
             let point = map.sourcePoint(for: canvas.convert(event.locationInWindow, from: nil))
             if let item = canvas.router.selection,
@@ -89,6 +108,10 @@ import ScreenPinCore
                 AnnotationHitTester.hit(point, in: canvas.router.visibleObjects, scale: map.scale)
                     == nil
             else { return false }
+            if event.clickCount == 2 {
+                canvas.setZoom(canvas.zoom == 1 ? nil : 1)
+                return true
+            }
             canvas.router.select(.select)
         }
         dragOffset = event.locationInWindow

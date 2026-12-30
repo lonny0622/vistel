@@ -20,7 +20,7 @@ import ScreenPinCore
     }
 
     // A PID-directed wheel has no AppKit window by default. Preserve the window
-    // number and its local top-left point for Chromium-based clients.
+    // number and its local top-left point for clients that route by window.
     static func windowWheel(_ source: CGEvent, frame: CGRect, number: Int) -> CGEvent? {
         let height = CGDisplayBounds(CGMainDisplayID()).height
         let global = CGPoint(x: source.location.x, y: height - source.location.y)
@@ -63,7 +63,7 @@ import ScreenPinCore
         bundleIdentifier: String?
     ) -> CGEvent? {
         switch bundleIdentifier {
-        case "com.google.Chrome", "com.electron.lark":
+        case "com.google.Chrome", "com.electron.lark", "com.openai.codex":
             return windowWheel(source, frame: frame, number: number)
         default: return source
         }

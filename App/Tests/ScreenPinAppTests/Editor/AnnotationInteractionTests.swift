@@ -229,3 +229,40 @@ extension AnnotationInteractionTests {
         XCTAssertEqual(snapshot.contentRevision, 4)
     }
 }
+
+extension AnnotationInteractionTests {
+    @MainActor func testMarkerToolsTrackUndoAndRestore() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let target = try await fixture.openDocument(image: blank())
+        let canvas = try XCTUnwrap(target.window.editorContent?.canvas)
+        target.window.contentView?.layoutSubtreeIfNeeded()
+        target.editor.perform(.highlighter)
+        try gesture(canvas, from: CGPoint(x: 3, y: 40), to: CGPoint(x: 80, y: 40))
+        await target.editor.pending?.value
+        let ink = try XCTUnwrap(canvas.router.visibleObjects.first)
+        XCTAssertTrue(ink.kind.isHighlighter)
+        XCTAssertEqual(ink.kind.stroke?.width, 18)
+        target.editor.perform(.number)
+        for x in [1, 85] {
+            try gesture(canvas, from: CGPoint(x: x, y: 1), to: CGPoint(x: x, y: 1))
+            await target.editor.pending?.value
+        }
+        XCTAssertEqual(canvas.router.nextNumber, 3)
+        target.editor.perform(.undo)
+        await target.editor.pending?.value
+        XCTAssertEqual(canvas.router.nextNumber, 2)
+        target.editor.perform(.redo)
+        await target.editor.pending?.value
+        let items = canvas.router.visibleObjects
+        let data = try JSONEncoder().encode(items)
+        XCTAssertEqual(try JSONDecoder().decode([Annotation].self, from: data), items)
+        XCTAssertEqual(canvas.router.nextNumber, 3)
+        XCTAssertEqual(
+            AnnotationHitTester.hit(CGPoint(x: 14, y: 14), in: items, scale: 1),
+            items[1]
+        )
+        let pin = try await fixture.windows.transferToPin(target.window)
+        XCTAssertEqual(pin.editorContent?.canvas.router.visibleObjects, items)
+    }
+}

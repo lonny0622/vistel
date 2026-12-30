@@ -5,7 +5,11 @@ final class PenInteraction {
     private let stroke: StrokeStyle
     private var points: [PixelPoint] = []
 
-    init(stroke: StrokeStyle) { self.stroke = stroke }
+    private let highlight: Bool
+    init(stroke: StrokeStyle, highlight: Bool = false) {
+        self.stroke = stroke
+        self.highlight = highlight
+    }
 
     func append(_ point: PixelPoint) -> Annotation {
         if points.last != point {
@@ -14,6 +18,11 @@ final class PenInteraction {
             }
             points.append(point)
         }
-        return Annotation(id: id, kind: .pen(points: points, stroke: stroke))
+        return Annotation(
+            id: id,
+            kind: highlight
+                ? .highlighter(points: points, stroke: stroke)
+                : .pen(points: points, stroke: stroke)
+        )
     }
 }

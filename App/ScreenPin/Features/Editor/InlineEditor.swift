@@ -86,9 +86,7 @@ import ScreenPinCore
     }
 
     func pinFrame(in window: EditorWindow) -> CGRect {
-        var frame = window.convertToScreen(initialArea)
-        frame.size.height += 80
-        frame.origin.y -= 80
+        let frame = window.convertToScreen(initialArea)
         return PinWindow.visibleFrame(
             frame,
             in: window.screen?.visibleFrame ?? background.desktop.frame
@@ -187,6 +185,7 @@ import ScreenPinCore
             view.canvas.router.mode != .crop
         else { return false }
         if event.clickCount == 2 && initialArea.contains(location) {
+            if view.canvas.router.editText(at: event, canvas: view.canvas) { return true }
             window.commands?.copyImageAndClose(nil)
             return true
         }

@@ -12,17 +12,42 @@ import ScreenPinCore
     private var tool: Tool = .stroke
 
     private var swatches: [NSButton] = []
-    private let palette: [(String, NSColor)] = [
-        ("红色", .systemRed), ("黄色", .systemYellow), ("绿色", .systemGreen), ("蓝色", .systemBlue),
-        ("白色", .white), ("黑色", .black),
-    ]
+    private var weights: [IconButton] = []
+    private let done = IconButton("check", label: "完成输入")
+    private let discard = IconButton("x", label: "取消输入", size: 15)
+    private var input: TextInteraction? { (superview as? EditorContentView)?.canvas.textInput }
+    private let palette = zip(
+        ["红色", "黄色", "绿色", "蓝色", "白色", "黑色"],
+        DesignTheme.palette.map { DesignTheme.color($0) }
+    ).map { ($0, $1) }
     func useInlinePalette() {
+        for index in 0..<3 {
+            let weight = IconButton(frame: .zero)
+            weight.imagePosition = .noImage
+            weight.tag = index
+            weight.target = self
+            weight.action = #selector(chooseWeight(_:))
+            weight.refusesFirstResponder = true
+            weights.append(weight)
+            addSubview(weight)
+        }
+        done.base = DesignTheme.blue
+        done.contentTintColor = .white
+        done.hover = DesignTheme.color(0x0055bf)
+        for button in [done, discard] {
+            button.isHidden = true
+            button.refusesFirstResponder = true
+            button.target = self
+            button.action = #selector(finishInput(_:))
+            addSubview(button)
+        }
         for (index, entry) in palette.enumerated() {
             let button = NSButton(title: "", target: self, action: #selector(chooseColor(_:)))
             button.isBordered = false
+            button.refusesFirstResponder = true
             button.wantsLayer = true
             button.tag = index
-            button.frame = CGRect(x: 10 + index * 25, y: 7, width: 18, height: 18)
+            button.frame = CGRect(x: 11 + index * 26, y: 10, width: 18, height: 18)
             button.layer?.backgroundColor = entry.1.cgColor
             button.layer?.cornerRadius = 9
             button.layer?.borderColor = NSColor.separatorColor.cgColor
@@ -34,7 +59,12 @@ import ScreenPinCore
         }
     }
 
-    var preferredWidth: CGFloat { swatches.first?.isHidden == false ? 280 : 172 }
+    var preferredWidth: CGFloat {
+        if router?.mode == .crop { return 172 }
+        if tool == .mosaic { return 186 }
+        if numbered { return 344 }
+        return input == nil ? 272 : 334
+    }
 
     @objc private func chooseColor(_ button: NSButton) {
         color.color = palette[button.tag].1
@@ -81,6 +111,7 @@ import ScreenPinCore
         isHidden =
             kind == nil && (router.mode == .select || router.mode == .pan || router.mode == .ocr)
         for button in swatches { button.isHidden = true }
+        for button in weights + [done, discard] { button.isHidden = true }
         width.frame.origin.x = 136
         let cropping = router.mode == .crop
         confirm.isHidden = !cropping
@@ -106,7 +137,7 @@ import ScreenPinCore
                 showMask(router.blockSize)
             } else {
                 tool = .stroke
-                let style = kind?.stroke ?? router.style
+                let style = router.activeStroke
                 showColor(style.color)
                 configure("线宽", value: style.width, range: 0.5...64)
             }
@@ -133,7 +164,10 @@ import ScreenPinCore
             width.frame.origin.x = 250
             for button in swatches {
                 button.isHidden = false
-                button.layer?.borderWidth = color.color == palette[button.tag].1 ? 2 : 1
+                let selected = color.color == palette[button.tag].1
+                button.layer?.borderWidth = selected ? 2 : 1
+                button.layer?.borderColor = (selected ? DesignTheme.blue : DesignTheme.line).cgColor
+                button.setAccessibilitySelected(selected)
             }
         }
         width.minValue = range.lowerBound
@@ -148,6 +182,7 @@ import ScreenPinCore
             height: 20
         )
         label.stringValue = "\(title) \(value.formatted()) px"
+        if !weights.isEmpty { configureWeights(value) }
     }
 
     private func showColor(_ tint: ColorRGBA) {
@@ -177,5 +212,57 @@ import ScreenPinCore
         } else {
             router?.setStyle(StrokeStyle(color: tint, width: width.doubleValue))
         }
+    }
+}
+
+extension ToolOptionsView {
+    private var numbered: Bool {
+        if case .number = router?.selection?.kind { return true }
+        return router?.mode == .number
+    }
+    private var sizes: [Double] {
+        if numbered { return [10, 14, 19] }
+        if router?.mode == .highlighter || router?.selection?.kind.isHighlighter == true {
+            return [10, 18, 30]
+        }
+        if tool == .text { return [16, 23, 32] }
+        return tool == .mosaic ? [6, 11, 18] : [2, 4, 7]
+    }
+    @objc private func chooseWeight(_ button: NSButton) {
+        width.doubleValue = sizes[button.tag]
+        changed()
+    }
+    @objc private func finishInput(_ button: NSButton) {
+        if button === done { _ = input?.finish() } else { input?.cancelOperation(nil) }
+    }
+    private func configureWeights(_ value: Double) {
+        width.isHidden = true
+        let active = sizes.indices.min { abs(sizes[$0] - value) < abs(sizes[$1] - value) }
+        label.isHidden = !numbered && tool != .mosaic
+        label.frame = CGRect(x: numbered ? 266 : 12, y: 10, width: 74, height: 18)
+        label.stringValue = numbered ? "下一枚 \(router?.nextNumber ?? 1)" : "颗粒大小"
+        label.textColor = DesignTheme.muted
+        for (index, button) in weights.enumerated() {
+            button.isHidden = false
+            button.title = tool == .text ? "A" : "●"
+            button.font = .systemFont(
+                ofSize: tool == .text ? [12, 15, 18][index] : [7, 12, 17][index],
+                weight: .semibold
+            )
+            button.frame = CGRect(
+                x: (tool == .mosaic ? 83 : 171) + index * 31,
+                y: 7,
+                width: 24,
+                height: 24
+            )
+            button.base = active == index ? DesignTheme.color(0x0d78ef, 0.14) : nil
+            button.setAccessibilitySelected(active == index)
+            button.toolTip = ["小", "中", "大"][index] + " · " + String(Int(sizes[index])) + " px"
+            button.setAccessibilityLabel(button.toolTip)
+        }
+        done.isHidden = input == nil
+        discard.isHidden = done.isHidden
+        discard.frame = CGRect(x: 268, y: 7, width: 24, height: 24)
+        done.frame = CGRect(x: 298, y: 7, width: 28, height: 24)
     }
 }

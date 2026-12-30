@@ -12,6 +12,7 @@ from quality.evidence import fingerprint
 ROOT = Path(__file__).resolve().parents[1]
 NUMERALS = dict(zip('一二三四五六七八九十', range(1, 11)))
 FIXED = {'README.md', 'AGENTS.md', 'docs/README.md'}
+DESIGN_HANDOFF = 'design/DESIGN-HANDOFF.md'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--record', action='store_true', help='Update the tracked static-check evidence')
 args = parser.parse_args()
@@ -23,7 +24,7 @@ local_targets = set()
 for p in files:
     relative = p.relative_to(ROOT).as_posix()
     text = p.read_text(encoding='utf-8')
-    if relative not in FIXED:
+    if relative not in FIXED and relative != DESIGN_HANDOFF:
         if not re.fullmatch(r'\d{8}-[a-z0-9]+(?:-[a-z0-9]+)*\.md', p.name):
             errors.append(relative + ': ordinary topic requires date and kebab-case')
         else:
@@ -58,6 +59,8 @@ for p in files:
         level, title = len(heading.group(1)), heading.group(2)
         if level == 1:
             h1 += 1
+        elif relative == DESIGN_HANDOFF:
+            continue  # Preserve the export headings, still check its links and single H1.
         elif level == 2:
             n = re.match(r'([一二三四五六七八九十]+)、', title)
             actual = NUMERALS.get(n.group(1)) if n else None
@@ -142,7 +145,7 @@ case_paths = [str(p.relative_to(ROOT)).casefold() for p in files]
 if len(case_paths) != len(set(case_paths)):
     errors.append('case-insensitive path collision')
 report = {'kind': 'static-document-check', 'markdown_files': len(files),
-          'topics': len(files) - len(FIXED), 'local_references': local_count,
+          'topics': sum(p.relative_to(ROOT).as_posix() not in FIXED | {DESIGN_HANDOFF} for p in files), 'local_references': local_count,
           'external_references_not_network_checked': external_count,
           'explicit_anchors': sum(len(re.findall(r'<a id=', p.read_text())) for p in files),
           'errors': errors, 'application_tested': False, 'diagrams_rendered': False,

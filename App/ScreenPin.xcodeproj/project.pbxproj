@@ -6,6 +6,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AAAD4586CB6694D85E4E9BC2 /* snaprill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 23505E3909D3E5CC0586BD36; };
+		1DCC32B1D8080DB83B4EC640 /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 172879268C63A5E5C057B795; };
+		4DAC42F03278622507BD833D /* Lucide.json in Resources */ = {isa = PBXBuildFile; fileRef = 0E2919636D28F676988DAE84; };
+		5EDAAC7215299D7A09AE037F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01409F201CC48CF2C3BE2D7F; };
+		737B034FF966691166F22A8E /* PinActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B6605BB12138AD11405CAE; };
+		6BD484C900C811A1CE61B014 /* GuidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EFA55397F6324A43D6196D; };
+		FC86C938A4EB7A4E5B2B60B2 /* MainPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852A77D24B3A2EB37C92206D; };
+		30F58F62B17615C6228EA52A /* IconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A884F39B0F48B6FA0DEDB411; };
+		11C28F0D91C5D8053E0A3EE2 /* DesignTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12603E96AC12774BED20B785; };
 		A00000000000000000000001 /* ScreenPinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000010; };
 		A00000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011; };
 		A00000000000000000000003 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
@@ -90,6 +99,7 @@
 		34E52DC92E76AF54C41D9251 /* ScrollPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DCEFB19B3993DAE009B9F87; };
 		84453ABFE2B09B02BD09D81C /* ScrollViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4DD481D1D70525ECD959001; };
 		9D0C0CCA5ABBF28CE50E0DAA /* ScrollControlsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970B828600839B2D93912F8C; };
+		7C8716B4E670477ABC740B02 /* ScrollPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8716B4E670477ABC740B01; };
 		6ACB9C81467E5C4EE8258021 /* ScrollPanelFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CCBDB5DCA45F1196A801A1; };
 		CF08795AB40D427593481D10 /* ChromeScrollFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF08795AB40D427593481D11; };
 		CF08795AB40D427593481D14 /* ChromeBoundaryTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF08795AB40D427593481D15; };
@@ -99,6 +109,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		23505E3909D3E5CC0586BD36 /* snaprill.svg */ = {isa = PBXFileReference; lastKnownFileType = image.svg; path = "Resources/snaprill.svg"; sourceTree = SOURCE_ROOT; };
+		172879268C63A5E5C057B795 /* Lucide-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Resources/Lucide-LICENSE.txt"; sourceTree = SOURCE_ROOT; };
+		0E2919636D28F676988DAE84 /* Lucide.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/Lucide.json"; sourceTree = SOURCE_ROOT; };
+		01409F201CC48CF2C3BE2D7F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/Features/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		E1B6605BB12138AD11405CAE /* PinActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/Features/Pin/PinActionsView.swift"; sourceTree = SOURCE_ROOT; };
+		69EFA55397F6324A43D6196D /* GuidePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/Features/Home/GuidePanel.swift"; sourceTree = SOURCE_ROOT; };
+		852A77D24B3A2EB37C92206D /* MainPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/Features/Home/MainPanelView.swift"; sourceTree = SOURCE_ROOT; };
+		A884F39B0F48B6FA0DEDB411 /* IconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/UI/Components/IconButton.swift"; sourceTree = SOURCE_ROOT; };
+		12603E96AC12774BED20B785 /* DesignTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScreenPin/UI/Components/DesignTheme.swift"; sourceTree = SOURCE_ROOT; };
 		A00000000000000000000010 /* ScreenPinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/ScreenPinApp.swift; sourceTree = "<group>"; };
 		A00000000000000000000011 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composition/AppDelegate.swift; sourceTree = "<group>"; };
 		A00000000000000000000012 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell/StatusItemController.swift; sourceTree = "<group>"; };
@@ -182,6 +201,7 @@
 		3DCEFB19B3993DAE009B9F87 /* ScrollPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollPreviewView.swift; sourceTree = "<group>"; };
 		A4DD481D1D70525ECD959001 /* ScrollViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Scroll/ScrollViewState.swift; sourceTree = "<group>"; };
 		970B828600839B2D93912F8C /* ScrollControlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollControlsTests.swift; sourceTree = "<group>"; };
+		7C8716B4E670477ABC740B01 /* ScrollPreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollPreviewTests.swift; sourceTree = "<group>"; };
 		24CCBDB5DCA45F1196A801A1 /* ScrollPanelFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ScrollPanelFixture.swift; sourceTree = "<group>"; };
 		CF08795AB40D427593481D11 /* ChromeScrollFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ChromeScrollFixture.swift; sourceTree = "<group>"; };
 		CF08795AB40D427593481D15 /* ChromeBoundaryTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scroll/ChromeBoundaryTrial.swift; sourceTree = "<group>"; };
@@ -195,6 +215,15 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000021 /* ScreenPin */,
+				23505E3909D3E5CC0586BD36 /* snaprill.svg */,
+				172879268C63A5E5C057B795 /* Lucide-LICENSE.txt */,
+				0E2919636D28F676988DAE84 /* Lucide.json */,
+				01409F201CC48CF2C3BE2D7F /* SettingsView.swift */,
+				E1B6605BB12138AD11405CAE /* PinActionsView.swift */,
+				69EFA55397F6324A43D6196D /* GuidePanel.swift */,
+				852A77D24B3A2EB37C92206D /* MainPanelView.swift */,
+				A884F39B0F48B6FA0DEDB411 /* IconButton.swift */,
+				12603E96AC12774BED20B785 /* DesignTheme.swift */,
 				A00000000000000000000022 /* ScreenPinAppTests */,
 				A00000000000000000000014 /* Base.xcconfig */,
 				A00000000000000000000023 /* Products */,
@@ -265,7 +294,7 @@
 		};
 		A00000000000000000000022 /* ScreenPinAppTests */ = {
 			isa = PBXGroup;
-			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */, 7658D30F52BF4FCB98A2F2AC /* TrialHarness.swift */, 67D818C2831A4C028164EC02 /* PerformanceTrialTests.swift */, CF08795AB40D427593481D11 /* ChromeScrollFixture.swift */, CF08795AB40D427593481D15 /* ChromeBoundaryTrial.swift */, CF08795AB40D427593481D13 /* ChromeScrollTests.swift */, AD75720BF6F4D4633F3996CF /* ScrollOutputTests.swift */, 03FC80D1024C4574B47860E2 /* ScrollPerformanceTrialTests.swift */, 24CCBDB5DCA45F1196A801A1 /* ScrollPanelFixture.swift */, 970B828600839B2D93912F8C /* ScrollControlsTests.swift */, 2F2AEDA73E565272A8C44888 /* OCRRegressionTests.swift */, 609367446295192EB5EB9E64 /* OCRModeTests.swift */, 4FEB0FCC8C69AB5F291D4F80 /* OCRSelectionTests.swift */, 7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */, C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */, 666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */, 0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */, AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */, 869AE45563879E905AF849F7 /* PinWindowTests.swift */, 7641F16110A0425891EE174A /* RecoveryTests.swift */, F56EA80F386CF93D0E25485C /* CropViewportTests.swift */, F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */, E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */, 30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */,);
+			children = (A00000000000000000000013 /* StatusItemControllerTests.swift */, A00000000000000000000019 /* DocumentWindowTests.swift */, A00000000000000000000027 /* FrozenCaptureTests.swift */, A00000000000000000000028 /* SelectionInteractionTests.swift */, A00000000000000000000026 /* DocumentImageFixture.swift */, A00000000000000000000025 /* WindowCleanupTests.swift */, A000000000000000000000A8 /* DocumentOutputTests.swift */, A000000000000000000000A9 /* DocumentOutputFixture.swift */, 7658D30F52BF4FCB98A2F2AC /* TrialHarness.swift */, 67D818C2831A4C028164EC02 /* PerformanceTrialTests.swift */, CF08795AB40D427593481D11 /* ChromeScrollFixture.swift */, CF08795AB40D427593481D15 /* ChromeBoundaryTrial.swift */, CF08795AB40D427593481D13 /* ChromeScrollTests.swift */, AD75720BF6F4D4633F3996CF /* ScrollOutputTests.swift */, 03FC80D1024C4574B47860E2 /* ScrollPerformanceTrialTests.swift */, 24CCBDB5DCA45F1196A801A1 /* ScrollPanelFixture.swift */, 970B828600839B2D93912F8C /* ScrollControlsTests.swift */, 7C8716B4E670477ABC740B01 /* ScrollPreviewTests.swift */, 2F2AEDA73E565272A8C44888 /* OCRRegressionTests.swift */, 609367446295192EB5EB9E64 /* OCRModeTests.swift */, 4FEB0FCC8C69AB5F291D4F80 /* OCRSelectionTests.swift */, 7E4D3B34576A66332B998F94 /* OCRImageFixture.swift */, C17ADA26FC07616077C569F3 /* OCRMappingTests.swift */, 666A62ABFB21AC2A3C2BFDCA /* ImageAnalysisQueueTests.swift */, 0709E1DB83B40D0F721A04EE /* EditorRegressionTests.swift */, AFAEBB7E3FA72F0392CE7ABF /* ToolbarAccessTests.swift */, 869AE45563879E905AF849F7 /* PinWindowTests.swift */, 7641F16110A0425891EE174A /* RecoveryTests.swift */, F56EA80F386CF93D0E25485C /* CropViewportTests.swift */, F2D678B32A38481B2C7E4BAC /* AnnotationContentTests.swift */, E564BAE20C236AAA83B3B91E /* AnnotationInteractionTests.swift */, 30E84CD8F40D11FDDD8DE2B8 /* EditorCanvasTests.swift */,);
 			name = ScreenPinAppTests;
 			path = Tests/ScreenPinAppTests;
 			sourceTree = "<group>";
@@ -282,7 +311,7 @@
 		A00000000000000000000030 /* ScreenPinApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A00000000000000000000072;
-			buildPhases = (A00000000000000000000040 /* Sources */, A00000000000000000000042 /* Frameworks */,);
+			buildPhases = (A00000000000000000000040 /* Sources */, A00000000000000000000042 /* Frameworks */, A00000000000000000000044 /* Resources */,);
 			buildRules = ();
 			dependencies = ();
 			name = ScreenPinApp;
@@ -332,12 +361,32 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000044 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				/* Bundled artwork */
+				AAAD4586CB6694D85E4E9BC2 /* snaprill.svg in Resources */,
+				1DCC32B1D8080DB83B4EC640 /* Lucide-LICENSE.txt in Resources */,
+				4DAC42F03278622507BD833D /* Lucide.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A00000000000000000000040 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				A00000000000000000000001 /* ScreenPinApp.swift in Sources */,
+				5EDAAC7215299D7A09AE037F /* SettingsView.swift in Sources */,
+				737B034FF966691166F22A8E /* PinActionsView.swift in Sources */,
+				6BD484C900C811A1CE61B014 /* GuidePanel.swift in Sources */,
+				FC86C938A4EB7A4E5B2B60B2 /* MainPanelView.swift in Sources */,
+				30F58F62B17615C6228EA52A /* IconButton.swift in Sources */,
+				11C28F0D91C5D8053E0A3EE2 /* DesignTheme.swift in Sources */,
 				A00000000000000000000002 /* AppDelegate.swift in Sources */,
 				A00000000000000000000003 /* StatusItemController.swift in Sources */,
 				A00000000000000000000009 /* DocumentWindowFactory.swift in Sources */,
@@ -398,7 +447,7 @@
 		A00000000000000000000041 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */, C0E5FD1614684F189416883A /* TrialHarness.swift in Sources */, 02D62CDA416444FB9F918774 /* PerformanceTrialTests.swift in Sources */, CF08795AB40D427593481D10 /* ChromeScrollFixture.swift in Sources */, CF08795AB40D427593481D14 /* ChromeBoundaryTrial.swift in Sources */, CF08795AB40D427593481D12 /* ChromeScrollTests.swift in Sources */, 2F3F49EA117936FF84570194 /* ScrollOutputTests.swift in Sources */, 599F57CE5D6B4A9A98381412 /* ScrollPerformanceTrialTests.swift in Sources */, 6ACB9C81467E5C4EE8258021 /* ScrollPanelFixture.swift in Sources */, 9D0C0CCA5ABBF28CE50E0DAA /* ScrollControlsTests.swift in Sources */, DE654BFC2D86A78E9C8DE126 /* OCRRegressionTests.swift in Sources */, 1DE995DE5E11AC0AF789F2F3 /* OCRModeTests.swift in Sources */, 5A8199F778FDE420DEE0ABE1 /* OCRSelectionTests.swift in Sources */, 37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */, 212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */, 2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */, C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */, FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */, 4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */, F898096487E445DFA460DAD0 /* RecoveryTests.swift in Sources */, B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */, D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */, EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */, C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */,);
+			files = (A00000000000000000000004 /* StatusItemControllerTests.swift in Sources */, A0000000000000000000000B /* DocumentWindowTests.swift in Sources */, A00000000000000000000085 /* FrozenCaptureTests.swift in Sources */, A00000000000000000000086 /* SelectionInteractionTests.swift in Sources */, A00000000000000000000084 /* DocumentImageFixture.swift in Sources */, A00000000000000000000083 /* WindowCleanupTests.swift in Sources */, A00000000000000000000098 /* DocumentOutputTests.swift in Sources */, A00000000000000000000099 /* DocumentOutputFixture.swift in Sources */, C0E5FD1614684F189416883A /* TrialHarness.swift in Sources */, 02D62CDA416444FB9F918774 /* PerformanceTrialTests.swift in Sources */, CF08795AB40D427593481D10 /* ChromeScrollFixture.swift in Sources */, CF08795AB40D427593481D14 /* ChromeBoundaryTrial.swift in Sources */, CF08795AB40D427593481D12 /* ChromeScrollTests.swift in Sources */, 2F3F49EA117936FF84570194 /* ScrollOutputTests.swift in Sources */, 599F57CE5D6B4A9A98381412 /* ScrollPerformanceTrialTests.swift in Sources */, 6ACB9C81467E5C4EE8258021 /* ScrollPanelFixture.swift in Sources */, 9D0C0CCA5ABBF28CE50E0DAA /* ScrollControlsTests.swift in Sources */, 7C8716B4E670477ABC740B02 /* ScrollPreviewTests.swift in Sources */, DE654BFC2D86A78E9C8DE126 /* OCRRegressionTests.swift in Sources */, 1DE995DE5E11AC0AF789F2F3 /* OCRModeTests.swift in Sources */, 5A8199F778FDE420DEE0ABE1 /* OCRSelectionTests.swift in Sources */, 37028479BA6A0DC2D2BFA5F4 /* OCRImageFixture.swift in Sources */, 212B93D42C56A30A1DB74C94 /* OCRMappingTests.swift in Sources */, 2BB1C173681F480AF3CF57EC /* ImageAnalysisQueueTests.swift in Sources */, C8FE5DAF46E49F8300DCFD34 /* EditorRegressionTests.swift in Sources */, FA82BE669289D6459D7C2CCD /* ToolbarAccessTests.swift in Sources */, 4E35E80C531EE124BC052502 /* PinWindowTests.swift in Sources */, F898096487E445DFA460DAD0 /* RecoveryTests.swift in Sources */, B4D2BE299197A165C895EE50 /* CropViewportTests.swift in Sources */, D0EC1ECCFD0EDAD28E19266D /* AnnotationContentTests.swift in Sources */, EB183220E1D7D1BFF1F25230 /* AnnotationInteractionTests.swift in Sources */, C6B6F9B71C1FA155B1EC14FB /* EditorCanvasTests.swift in Sources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

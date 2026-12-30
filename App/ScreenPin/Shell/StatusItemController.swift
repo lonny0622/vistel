@@ -11,10 +11,7 @@ import OSLog
     func install(menu: NSMenu) {
         guard item == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let symbol = NSImage(
-            systemSymbolName: "camera.viewfinder",
-            accessibilityDescription: "屏笺"
-        ) {
+        if let symbol = Lucide.icon("scan", size: 19) {
             symbol.isTemplate = true
             item.button?.image = symbol
         } else {

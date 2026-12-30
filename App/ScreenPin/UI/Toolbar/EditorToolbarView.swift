@@ -1,21 +1,16 @@
 import AppKit
 
 @MainActor final class EditorToolbarView: NSView {
-    private let more = NSButton()
+    private let more = IconButton(frame: .zero)
+    private var separators: [CGFloat] = []
     private(set) var buttons: [ToolbarAction: NSButton] = [:]
     var invoke: ((ToolbarAction) -> Void)?
     var floating = false {
         didSet {
             guard floating else { return }
             FloatingToolbarLayout.style(self)
-            let grip = NSImageView(
-                image: NSImage(
-                    systemSymbolName: "circle.grid.2x2.fill",
-                    accessibilityDescription: "拖动工具栏"
-                ) ?? NSImage()
-            )
-            grip.frame = CGRect(x: 5, y: 14, width: 14, height: 20)
-            grip.contentTintColor = .secondaryLabelColor
+            let grip = Lucide.view("grip-vertical", size: 14, tint: DesignTheme.muted)
+            grip.frame = CGRect(x: 6, y: 10, width: 14, height: 20)
             addSubview(grip)
             for button in Array(buttons.values) + [more] {
                 button.isBordered = false
@@ -65,14 +60,15 @@ import AppKit
 
     override init(frame: NSRect) {
         super.init(frame: frame)
+        appearance = NSAppearance(named: .aqua)
         for action in ToolbarAction.allCases {
-            let button = NSButton()
+            let button = IconButton(frame: .zero)
             configure(button, title: action.label, symbol: action.symbol)
             button.tag = action.rawValue
             button.action = #selector(performAction(_:))
             buttons[action] = button
         }
-        configure(more, title: "更多操作", symbol: "ellipsis.circle")
+        configure(more, title: "更多操作", symbol: "ellipsis")
         more.action = #selector(showMore(_:))
         updateSelection(.select)
     }
@@ -81,18 +77,12 @@ import AppKit
 
     private func configure(_ button: NSButton, title: String, symbol: String) {
         button.target = self
-        button.bezelStyle = .accessoryBarAction
+        button.isBordered = false
         button.setButtonType(.momentaryPushIn)
         button.setAccessibilityLabel(title)
         button.toolTip = title
         button.setAccessibilityHelp(title)
-        button.wantsLayer = true
-        button.layer?.cornerRadius = 6
-        let configuration = NSImage.SymbolConfiguration(pointSize: 20, weight: .regular).applying(
-            .preferringMonochrome()
-        )
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
-            .withSymbolConfiguration(configuration)
+        button.image = Lucide.icon(symbol)
         button.imagePosition = .imageOnly
         button.imageScaling = .scaleProportionallyDown
         button.refusesFirstResponder = false
@@ -131,18 +121,26 @@ import AppKit
             button.setAccessibilityHelp(button.toolTip)
             button.setAccessibilitySelected(active)
             button.state = active ? .on : .off
-            button.contentTintColor = active ? .controlAccentColor : .labelColor
-            button.layer?.backgroundColor =
-                active ? NSColor.controlAccentColor.withAlphaComponent(0.18).cgColor : nil
-            if floating && action == .copyImage {
-                button.layer?.backgroundColor = NSColor.systemBlue.cgColor
-                button.contentTintColor = .white
-                button.attributedTitle = NSAttributedString(
-                    string: " 复制",
-                    attributes: [.foregroundColor: NSColor.white]
-                )
-            }
+            let copy = floating && action == .copyImage
+            button.contentTintColor =
+                copy ? .white : (active ? DesignTheme.color(0x005ac6) : DesignTheme.ink)
+            let icon = button as? IconButton
+            icon?.base =
+                copy ? DesignTheme.blue : (active ? DesignTheme.color(0x1683ff, 0.15) : nil)
+            icon?.hover =
+                copy
+                ? DesignTheme.color(0x005fcf)
+                : DesignTheme.color(action == .close ? 0xe8363f : 0x213659, 0.09)
+            button.layer?.borderWidth = active ? 1 : 0
+            button.layer?.borderColor = DesignTheme.color(0x0069ed, 0.13).cgColor
+            button.alphaValue = button.isEnabled ? 1 : 0.55
         }
+        needsLayout = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        DesignTheme.line.setFill()
+        for x in separators { CGRect(x: x, y: bounds.midY - 9, width: 1, height: 18).fill() }
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -153,7 +151,13 @@ import AppKit
     override func layout() {
         super.layout()
         if floating {
-            FloatingToolbarLayout.layout(buttons, more: more, bounds: bounds)
+            separators = FloatingToolbarLayout.layout(
+                buttons,
+                more: more,
+                bounds: bounds,
+                selected: state.selected
+            )
+            needsDisplay = true
             return
         }
         let actions = ToolbarAction.allCases.filter { $0 != .close }
@@ -183,6 +187,7 @@ import AppKit
             )
             item.isEnabled = buttons[action]?.isEnabled == true
             item.toolTip = state.help(action)
+            item.image = Lucide.icon(action.symbol, size: 16)
             item.target = self
             item.tag = action.rawValue
             item.state = buttons[action]?.state ?? .off

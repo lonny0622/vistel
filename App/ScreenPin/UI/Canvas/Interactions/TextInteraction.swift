@@ -27,10 +27,15 @@ import ScreenPinCore
             width: CGFloat.greatestFiniteMagnitude,
             height: CGFloat.greatestFiniteMagnitude
         )
-        setAccessibilityLabel("标注文字，按 Command 回车完成")
+        setAccessibilityLabel("标注文字，回车完成，Shift 加回车换行，Esc 取消")
+        wantsLayer = true
+        layer?.borderWidth = 1
+        layer?.borderColor = DesignTheme.color(0x107efd).cgColor
+        layer?.cornerRadius = 3
         canvas.addSubview(self)
         updateStyle(style, map: canvas.transform)
         canvas.window?.makeFirstResponder(self)
+        canvas.router.modeChanged?()
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
@@ -51,13 +56,38 @@ import ScreenPinCore
     func reposition(_ map: CanvasTransform) {
         let start = map.viewPoint(for: CGPoint(x: origin.x, y: origin.y))
         let size = style.size * map.scale
-        if !hasMarkedText() { font = NSFont.systemFont(ofSize: size) }
-        frame = CGRect(
-            x: start.x,
-            y: start.y,
-            width: max(40, map.imageFrame.maxX - start.x),
-            height: max(size * 1.5, map.imageFrame.maxY - start.y)
+        guard !hasMarkedText() else { return }
+        let typeface = NSFont.systemFont(ofSize: size, weight: .semibold)
+        font = typeface
+        let rows = string.components(separatedBy: "\n")
+        let longest =
+            rows.map { ($0 as NSString).size(withAttributes: [.font: typeface]).width }.max() ?? 0
+        let width = min(
+            map.imageFrame.width,
+            max(string.isEmpty ? size * 4.4 : size * 1.25, ceil(longest) + 6)
         )
+        let height = min(map.imageFrame.height, max(20, CGFloat(rows.count) * size * 1.35 + 5))
+        frame = CGRect(
+            x: min(start.x, map.imageFrame.maxX - width),
+            y: min(start.y, map.imageFrame.maxY - height),
+            width: width,
+            height: height
+        )
+        layer?.backgroundColor = string.isEmpty ? DesignTheme.color(0xf6faff, 0.94).cgColor : nil
+        needsDisplay = true
+    }
+    override func didChangeText() {
+        super.didChangeText()
+        if let canvas = superview as? CanvasView { reposition(canvas.transform) }
+    }
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if string.isEmpty, let font {
+            ("输入文字" as NSString).draw(
+                at: CGPoint(x: 2, y: 1),
+                withAttributes: [.font: font, .foregroundColor: DesignTheme.muted]
+            )
+        }
     }
 
     override func keyDown(with event: NSEvent) {
@@ -65,7 +95,9 @@ import ScreenPinCore
             super.keyDown(with: event)
             return
         }
-        if event.keyCode == 36, event.modifierFlags.contains(.command) {
+        if [36, 76].contains(event.keyCode), event.modifierFlags.contains(.shift) {
+            insertNewline(nil)
+        } else if [36, 76].contains(event.keyCode) {
             _ = finish()
         } else {
             super.keyDown(with: event)
@@ -81,8 +113,11 @@ import ScreenPinCore
             return
         }
         finished = true
-        let canvas = superview
+        let canvas = superview as? CanvasView
         removeFromSuperview()
+        canvas?.router.editingText = nil
+        canvas?.router.modeChanged?()
+        canvas?.router.redraw?()
         canvas?.window?.makeFirstResponder(canvas)
     }
 
@@ -94,11 +129,26 @@ import ScreenPinCore
             return false
         }
         finished = true
+        let id = canvas.router.editingText
+        let previous = canvas.router.visibleObjects.first { $0.id == id }
         if !string.isEmpty {
-            let item = Annotation(kind: .text(origin: origin, value: string, style: style))
-            canvas.router.commit?(.add(item))
+            let start = canvas.transform.sourcePoint(for: frame.origin)
+            let point = PixelPoint(
+                x: max(0, min(origin.x, start.x)),
+                y: max(0, min(origin.y, start.y))
+            )
+            let item = Annotation(
+                id: id ?? AnnotationID(),
+                kind: .text(origin: point, value: string, style: style)
+            )
+            if previous != item { canvas.router.commit?(id == nil ? .add(item) : .replace(item)) }
+        } else if let id {
+            canvas.router.commit?(.remove(id))
         }
         removeFromSuperview()
+        canvas.router.editingText = nil
+        canvas.router.modeChanged?()
+        canvas.router.redraw?()
         canvas.window?.makeFirstResponder(canvas)
         return true
     }

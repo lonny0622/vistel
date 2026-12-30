@@ -73,7 +73,7 @@ struct ScrollViewState {
 
     var primary: String? {
         switch state {
-        case .awaitingTarget: "继续"
+        case .awaitingTarget: "开始"
         case .running(let progress): progress.mode == .automatic ? "暂停" : "继续"
         case .paused: "继续"
         default: nil

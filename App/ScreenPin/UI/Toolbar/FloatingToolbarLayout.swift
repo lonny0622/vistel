@@ -1,13 +1,18 @@
 import AppKit
 
 @MainActor enum FloatingToolbarLayout {
-    static let size = CGSize(width: 626, height: 48)
+    static let size = CGSize(width: 710, height: 40)
     private static let badgeClearance: CGFloat = 32
-    private static let paletteHeight: CGFloat = 32
-    private static let paletteGap: CGFloat = 7
+    private static let paletteHeight: CGFloat = 38
+    private static let paletteGap: CGFloat = 8
     private static let groups: [[ToolbarAction]] = [
-        [.rectangle, .arrow, .pen, .text, .mosaic], [.scrollCapture, .ocr, .pin],
-        [.undo, .savePNG], [.close, .copyImage],
+        [.select, .rectangle, .ellipse, .line, .arrow],
+        [.pen, .highlighter, .text, .number, .mosaic, .crop], [.scrollCapture, .ocr, .pin],
+        [.undo, .redo, .savePNG], [.close, .copyImage],
+    ]
+    private static let priority: [ToolbarAction] = [
+        .copyImage, .close, .text, .mosaic, .arrow, .rectangle, .scrollCapture, .pen, .pin, .ocr,
+        .undo, .savePNG, .ellipse, .highlighter, .number, .crop, .line, .redo, .select,
     ]
 
     static func position(in bounds: CGRect, selection: CGRect, dragged: CGPoint?) -> CGRect {
@@ -40,7 +45,8 @@ import AppKit
         -> CGRect
     {
         let safe = bounds.insetBy(dx: 6, dy: 6)
-        let x = min(bar.minX + 10, safe.maxX - width)
+        let width = min(width, safe.width)
+        let x = min(bar.minX, safe.maxX - width)
         let below = bar.minY - paletteGap - paletteHeight
         let above = bar.maxY + paletteGap
         let adjacent = bar.minY >= selection.maxY ? [above, below] : [below, above]
@@ -56,9 +62,12 @@ import AppKit
     }
 
     static func style(_ view: NSView) {
-        view.wantsLayer = true
-        view.layer?.backgroundColor = NSColor.windowBackgroundColor.withAlphaComponent(0.98).cgColor
-        view.layer?.cornerRadius = 13
+        view.appearance = NSAppearance(named: .aqua)
+        DesignTheme.surface(
+            view,
+            radius: view is ToolOptionsView ? 13 : 14,
+            fill: DesignTheme.color(0xf5faff, 0.94)
+        )
         view.shadow = NSShadow()
         view.layer?.shadowColor = NSColor.black.cgColor
         view.layer?.shadowOpacity = 0.23
@@ -66,29 +75,41 @@ import AppKit
         view.layer?.shadowOffset = CGSize(width: 0, height: -3)
     }
 
-    static func layout(_ buttons: [ToolbarAction: NSButton], more: NSButton, bounds: CGRect) {
+    static func layout(
+        _ buttons: [ToolbarAction: NSButton],
+        more: NSButton,
+        bounds: CGRect,
+        selected: ToolbarAction
+    ) -> [CGFloat] {
         for button in buttons.values { button.isHidden = true }
-        var x: CGFloat = 24
+        let divided = bounds.width >= 468
+        let divider: CGFloat = bounds.width <= 680 ? 7 : 11
+        let reserve: CGFloat = divided ? 4 * divider : 0
+        let count = max(2, Int((bounds.width - 26 - reserve) / 32) - 1)
+        var shown = Array(priority.prefix(count))
+        if selected != .select, priority.contains(selected), !shown.contains(selected), count > 2 {
+            shown[shown.count - 1] = selected
+        }
+        var x: CGFloat = 23
+        var lines: [CGFloat] = []
         for (index, group) in groups.enumerated() {
+            let row = group.filter { shown.contains($0) }
+            guard !row.isEmpty || index == 3 else { continue }
+            if divided && x > 23 {
+                lines.append(x + (divider - 3) / 2)
+                x += divider
+            }
+            for action in row {
+                buttons[action]?.frame = CGRect(x: x, y: 5, width: 30, height: 30)
+                buttons[action]?.isHidden = false
+                x += 32
+            }
             if index == 3 {
-                more.frame = CGRect(x: x, y: 7, width: 34, height: 34)
-                x += 46
+                more.frame = CGRect(x: x, y: 5, width: 30, height: 30)
+                x += 32
             }
-            for action in group {
-                guard let button = buttons[action] else { continue }
-                let wide = action == .scrollCapture || action == .copyImage
-                let width: CGFloat = wide ? (action == .copyImage ? 78 : 86) : 34
-                if index < 3 && x + width > bounds.width - 166 { continue }
-                button.frame = CGRect(x: x, y: 7, width: width, height: 34)
-                if wide {
-                    if action == .scrollCapture { button.title = " 长截图" }
-                    button.imagePosition = .imageLeading
-                }
-                button.isHidden = false
-                x += width + 2
-            }
-            x += index == 2 ? 0 : 12
         }
         more.isHidden = false
+        return lines
     }
 }

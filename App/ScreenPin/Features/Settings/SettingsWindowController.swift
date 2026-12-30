@@ -21,19 +21,20 @@ import ScreenPinMacPlatform
     let guidance = NSTextField(wrappingLabelWithString: "")
 
     let recorder = ShortcutRecorder()
-    let confirm = NSButton(checkboxWithTitle: "点击关闭按钮时确认", target: nil, action: nil)
+    let confirm = PreferenceToggle("点击关闭按钮时确认")
     private let reset = NSButton(title: "恢复 F1", target: nil, action: nil)
     private let hint = NSTextField(wrappingLabelWithString: "")
     private let settings: SettingsController
-    let restore = NSButton(checkboxWithTitle: "启动时恢复贴图", target: nil, action: nil)
+    let restore = PreferenceToggle("启动时恢复贴图")
     private let recoveryMessage = NSTextField(wrappingLabelWithString: "")
 
     init(registry: WindowRegistry, settings: SettingsController, access: Access = Access()) {
         self.access = access
         self.settings = settings
-        window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 464, height: 456),
-            styleMask: [.titled, .closable],
+        let size = CGSize(width: 454, height: 660)
+        window = GlassPanel(
+            contentRect: CGRect(origin: .zero, size: size),
+            styleMask: .borderless,
             backing: .buffered,
             defer: false
         )
@@ -46,29 +47,50 @@ import ScreenPinMacPlatform
         let explanation = NSTextField(
             wrappingLabelWithString: "仅在本机保存贴图原图和当前编辑。关闭会清除恢复数据，手动导出的文件会保留。"
         )
-        explanation.textColor = .secondaryLabelColor
-        explanation.preferredMaxLayoutWidth = 350
-        recoveryMessage.preferredMaxLayoutWidth = 350
         settings.changed = { [weak self] in self?.refreshRecovery() }
-        let stack = NSStackView(views: [
-            shortcutRow(), hint, confirm, NSStackView(views: [status, request, recordingSettings]),
-            NSStackView(views: [scrollStatus, scrollSettings]), guidance, restore, explanation,
-            recoveryMessage,
-        ])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 12
-        stack.edgeInsets = NSEdgeInsets(top: 24, left: 24, bottom: 24, right: 24)
-        window.contentView = stack
+        shortcutRow()
+        let view = SettingsView(size: size, title: window.title)
+        view.section("截图", y: 90, rows: 2)
+        view.action(recorder, width: 96)
+        view.action(reset, width: 75)
+        DesignTheme.surface(recorder, radius: 11, fill: .white)
+        recorder.layer?.borderColor = DesignTheme.line.cgColor
+        view.row("keyboard", "截图快捷键", y: 90, controls: [recorder, reset])
+        view.row("circle-help", "点击关闭按钮时确认", y: 143, controls: [confirm])
+        view.hint(hint, y: 204)
+        view.section("贴图", y: 280, rows: 1)
+        view.row("pin", "启动时恢复贴图", y: 280, controls: [restore])
+        view.hint(explanation, y: 341)
+        view.hint(recoveryMessage, y: 381, height: 34)
+        installPermissions(view)
+        DesignTheme.panel(window, content: view, radius: 26)
         window.center()
         registry.register(window, owner: .application)
     }
 
-    private func shortcutRow() -> NSView {
+    private func installPermissions(_ view: SettingsView) {
+        view.section("隐私与权限", y: 450, rows: 2)
+        for label in [status, scrollStatus] {
+            label.font = .systemFont(ofSize: 13, weight: .medium)
+            label.frame.size = CGSize(width: 179, height: 20)
+        }
+        view.action(request, width: 110)
+        view.action(recordingSettings, width: 112)
+        view.action(scrollSettings, width: 138)
+        view.row("monitor", "", y: 450, controls: [status, request, recordingSettings])
+        view.row("shield-check", "", y: 503, controls: [scrollStatus, scrollSettings])
+        status.frame.origin.x = 70
+        status.frame.size.width = 110
+        scrollStatus.frame.origin.x = 70
+        scrollStatus.frame.size.width = 204
+        view.hint(guidance, y: 567, height: 75)
+    }
+
+    private func shortcutRow() {
         recorder.target = recorder
         recorder.action = #selector(ShortcutRecorder.beginRecording)
         recorder.bezelStyle = .rounded
-        recorder.widthAnchor.constraint(greaterThanOrEqualToConstant: 116).isActive = true
+
         recorder.setAccessibilityLabel("录入截图快捷键")
         recorder.recordingChanged = { [weak settings] in settings?.hotkeys.recording = $0 }
         recorder.onRecord = { [weak self] key in
@@ -90,7 +112,7 @@ import ScreenPinMacPlatform
         confirm.action = #selector(toggleConfirmation)
         hint.preferredMaxLayoutWidth = 350
         hint.font = .systemFont(ofSize: 12)
-        return NSStackView(views: [NSTextField(labelWithString: "截图快捷键"), recorder, reset])
+
     }
 
     @objc private func resetShortcut() { settings.saveCapture(key: .defaultCapture) }
@@ -98,7 +120,7 @@ import ScreenPinMacPlatform
 
     func show() {
         refresh()
-        window.makeKeyAndOrderFront(nil)
+        DesignTheme.appear(window)
     }
 
     @objc private func requestPermission(_ sender: Any?) {
@@ -127,6 +149,18 @@ import ScreenPinMacPlatform
     }
 
     @objc private func toggleRestore() {
+        if settings.enabled && restore.state == .off {
+            restore.state = .on
+            let alert = NSAlert()
+            alert.messageText = "关闭贴图恢复？"
+            alert.informativeText = "将清除本机恢复数据，已打开的贴图和手动导出的文件会保留。"
+            alert.addButton(withTitle: "取消")
+            alert.addButton(withTitle: "关闭恢复").hasDestructiveAction = true
+            alert.beginSheetModal(for: window) { [weak self] response in
+                if response == .alertSecondButtonReturn { self?.settings.setEnabled(false) }
+            }
+            return
+        }
         settings.setEnabled(restore.state == .on)
         refreshRecovery()
     }
@@ -149,8 +183,11 @@ import ScreenPinMacPlatform
         let allowed = access.recording()
         status.stringValue = allowed ? "屏幕录制已允许" : "屏幕录制未允许"
         request.isEnabled = !allowed
+        request.isHidden = allowed
+        status.textColor = allowed ? DesignTheme.color(0x087454) : DesignTheme.muted
         let trusted = access.accessibility()
         let events = access.events()
+        scrollStatus.textColor = trusted && events ? DesignTheme.color(0x087454) : DesignTheme.muted
         scrollStatus.stringValue = trusted ? (events ? "辅助功能已允许" : "辅助功能已允许，事件投递受限") : "辅助功能未允许"
         guidance.stringValue =
             allowed

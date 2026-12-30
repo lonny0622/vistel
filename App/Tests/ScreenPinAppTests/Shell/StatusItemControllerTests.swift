@@ -1,4 +1,5 @@
 import AppKit
+import ScreenPinCore
 import ScreenPinMacPlatform
 import XCTest
 
@@ -15,7 +16,9 @@ final class StatusItemControllerTests: XCTestCase {
         let action = try XCTUnwrap(installed.menu?.items.last)
         XCTAssertEqual(action.action, #selector(NSApplication.terminate(_:)))
         XCTAssertTrue(action.target === NSApplication.shared)
-        XCTAssertEqual(installed.menu?.items.filter { $0.target === delegate }.count, 7)
+        XCTAssertEqual(installed.menu?.items.filter { $0.target === delegate }.count, 10)
+        XCTAssertNotNil(menu.item(withTitle: "操作指南"))
+        XCTAssertNotNil(menu.item(withTitle: "显示全部贴图"))
         XCTAssertNotNil(menu.item(withTitle: "长截图"))
         controller.install(menu: NSMenu())
         XCTAssertTrue(controller.item === installed)
@@ -157,5 +160,96 @@ final class StatusItemControllerTests: XCTestCase {
 
     @objc private func cancelTracking(_ timer: Timer) {
         (timer.userInfo as? NSMenu)?.cancelTracking()
+    }
+}
+
+extension StatusItemControllerTests {
+    @MainActor func testDesignAssetsAndAdaptivePanels() throws {
+        let panel = MainPanelView(frame: .zero)
+        panel.display.title = "鼠标所在显示器"
+        panel.note.stringValue = "单击选择窗口，拖动框选区域"
+        XCTAssertNotNil(DesignTheme.artwork)
+        XCTAssertNotNil(Bundle.main.url(forResource: "Lucide-LICENSE", withExtension: "txt"))
+        for action in ToolbarAction.allCases {
+            XCTAssertNotNil(Lucide.icon(action.symbol), action.label)
+        }
+        let sizes = [
+            (360, 800), (390, 844), (430, 932), (600, 960), (820, 1180), (1024, 768), (1366, 768),
+            (1440, 900), (1920, 1080),
+        ]
+        for (width, height) in sizes {
+            let screen = CGSize(width: width, height: height)
+            panel.frame.size = MainPanelView.size(visible: screen)
+            panel.layoutSubtreeIfNeeded()
+            for view in panel.subviews { XCTAssertTrue(panel.bounds.contains(view.frame)) }
+            let frame = FloatingToolbarLayout.position(
+                in: CGRect(origin: .zero, size: screen),
+                selection: panel.frame,
+                dragged: nil
+            )
+            let toolbar = EditorToolbarView(frame: frame)
+            toolbar.floating = true
+            toolbar.layoutSubtreeIfNeeded()
+            let buttons = toolbar.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden }
+            for button in buttons { XCTAssertTrue(toolbar.bounds.contains(button.frame)) }
+            XCTAssertFalse(try XCTUnwrap(toolbar.buttons[.copyImage]).isHidden)
+            XCTAssertFalse(try XCTUnwrap(toolbar.buttons[.close]).isHidden)
+        }
+    }
+
+    @MainActor func testSyntheticDesignSurfaces() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let panel = MainPanelController(
+            registry: fixture.registry,
+            target: self,
+            capture: #selector(unusedAction(_:)),
+            settings: #selector(unusedAction(_:))
+        )
+        panel.updateDisplays([])
+        panel.show()
+        defer { panel.window.close() }
+        try recordView(panel.panel, name: "Home")
+        let target = try await fixture.openDocument()
+        try DocumentImageFixture.installInline(in: target.window)
+        let content = try XCTUnwrap(target.window.editorContent)
+        target.editor.perform(.highlighter)
+        try recordView(content.toolbar, name: "Toolbar")
+        try recordView(content.options, name: "Options")
+        let settings = SettingsController(
+            root: fixture.directory,
+            windows: fixture.windows,
+            documents: fixture.documents,
+            images: fixture.images
+        )
+        let dialog = SettingsWindowController(
+            registry: fixture.registry,
+            settings: settings,
+            access: .init(recording: { true }, accessibility: { true }, events: { true })
+        )
+        dialog.show()
+        defer { dialog.request.window?.close() }
+        let settingsView = try XCTUnwrap(dialog.request.window?.contentView?.subviews.first)
+        try recordView(settingsView, name: "Settings")
+        let preview = ScrollControlsPanel(origin: .zero)
+        defer { preview.close() }
+        let image = try CommittedImage(revision: 1, size: PixelSize(width: 1000, height: 1350))
+        let progress = RunningProgress(mode: .automatic, image: image, activeDurationNanos: 1)
+        preview.update(ScrollViewState(state: .running(progress)), shortcut: true)
+        try recordView(XCTUnwrap(preview.contentView), name: "Scroll")
+    }
+
+    @objc private func unusedAction(_ sender: Any?) {}
+
+    @MainActor private func recordView(_ view: NSView, name: String) throws {
+        view.window?.contentView?.layoutSubtreeIfNeeded()
+        view.layoutSubtreeIfNeeded()
+        let rep = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: rep)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

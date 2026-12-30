@@ -60,7 +60,20 @@ final class RecoveryTests: XCTestCase {
             return XCTFail("开启后应立即保存")
         }
         XCTAssertEqual(manifest.pins.map(\.pinID), [pin.pinID])
+        panel.show()
         panel.restore.performClick(nil)
+        let window = try XCTUnwrap(panel.restore.window)
+        let cancel = try XCTUnwrap(window.attachedSheet)
+        window.endSheet(cancel, returnCode: .alertFirstButtonReturn)
+        await Task.yield()
+        XCTAssertTrue(settings.enabled)
+        panel.restore.performClick(nil)
+        let approve = try XCTUnwrap(window.attachedSheet)
+        window.endSheet(approve, returnCode: .alertSecondButtonReturn)
+        let deadline = ContinuousClock.now + .seconds(2)
+        while settings.enabled, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
         await settings.transition?.value
         XCTAssertEqual(panel.restore.state, .off)
         XCTAssertTrue(pin.isVisible)

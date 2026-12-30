@@ -9,7 +9,17 @@ public enum AnnotationRenderer {
         switch kind {
         case .text(let origin, let value, let style):
             path.addRect(TextRenderer.bounds(origin: origin, value: value, style: style))
-        case .pen(let points, let stroke):
+        case .number(let center, _, let stroke):
+            let radius = stroke.width
+            path.addEllipse(
+                in: CGRect(
+                    x: center.x - radius,
+                    y: center.y - radius,
+                    width: 2 * radius,
+                    height: 2 * radius
+                )
+            )
+        case .pen(let points, let stroke), .highlighter(let points, let stroke):
             if points.count == 1, let point = points.first {
                 let radius = stroke.width / 2
                 path.addEllipse(
@@ -54,12 +64,20 @@ public enum AnnotationRenderer {
         context.setLineCap(.round)
         context.setLineJoin(.round)
         for annotation in annotations {
+            context.setAlpha(1)
             if case .text(let origin, let value, let style) = annotation.kind {
                 TextRenderer.draw(origin: origin, value: value, style: style, in: context)
                 continue
             }
             guard let stroke = annotation.kind.stroke else { continue }
+            if case .number(let point, let value, _) = annotation.kind {
+                TextRenderer.drawMarker(value, at: point, style: stroke, in: context)
+                continue
+            }
+            let marker = annotation.kind.isHighlighter
+            context.setLineCap(marker ? .square : .round)
             let color = stroke.color
+            context.setAlpha(marker ? 0.38 : 1)
             context.setStrokeColor(
                 CGColor(
                     srgbRed: color.red,
@@ -70,7 +88,7 @@ public enum AnnotationRenderer {
             )
             context.setLineWidth(stroke.width)
             context.addPath(path(for: annotation.kind))
-            if case .pen(let points, _) = annotation.kind, points.count == 1 {
+            if annotation.kind.singlePoint {
                 context.setFillColor(
                     CGColor(
                         srgbRed: color.red,

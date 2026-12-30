@@ -22,6 +22,7 @@ import ScreenPinMacPlatform
         windows: composition.windows,
         registry: composition.registry
     )
+    private lazy var guide = GuidePanel(registry: composition.registry)
     private var settingsPanel: SettingsWindowController?
     private var importing: Task<Void, Never>?
     private var shutdown: Task<Void, Never>?
@@ -29,6 +30,11 @@ import ScreenPinMacPlatform
     func applicationDidFinishLaunching(_ notification: Notification) {
         sessions.quickCapture = composition.quickCapture(_:token:)
         composition.windows.startScroll = { [weak self] in self?.captureDisplay(CaptureMode.scroll)
+        }
+        mainPanel.window.onPaste = { [weak self] in self?.openClipboardImage(nil) }
+        mainPanel.window.onSettings = { [weak self] in self?.openSettings(nil) }
+        composition.settings.keyChanged = { [weak self] key in
+            self?.mainPanel.panel.launch.keycap = ShortcutRecorder.label(key)
         }
         statusItem.install(menu: makeStatusMenu())
         workspace.start { [weak self] interruption in
@@ -142,11 +148,22 @@ import ScreenPinMacPlatform
     @objc private func openMainWindow(_ sender: Any?) {
         guard shutdown == nil else { return }
         NSApplication.shared.activate()
-        if let document = composition.registry.foremostDocument {
-            document.makeKeyAndOrderFront(nil)
-        } else {
-            refreshDisplayChoices()
-            mainPanel.show()
+        refreshDisplayChoices()
+        mainPanel.show()
+    }
+
+    @objc func showGuide(_ sender: NSMenuItem) {
+        guide.show(
+            about: sender.tag == 1,
+            shortcut: ShortcutRecorder.label(composition.settings.captureKey)
+        )
+    }
+
+    @objc func revealPins(_ sender: NSMenuItem) {
+        for pin in NSApp.windows.compactMap({ $0 as? PinWindow })
+        where pin.isVisible || pin.isMiniaturized {
+            if pin.isMiniaturized { pin.deminiaturize(nil) }
+            pin.orderFrontRegardless()
         }
     }
 
@@ -171,7 +188,7 @@ import ScreenPinMacPlatform
             ?? (sender as? NSMenuItem)?.tag ?? CaptureMode.display.rawValue
         guard let mode = CaptureMode(rawValue: tag) else { return }
         let mouse = NSEvent.mouseLocation
-        let selected = sender is NSButton ? mainPanel.targetDisplay : nil
+        let selected = mode == .rectangle ? mainPanel.targetDisplay : nil
         do throws(ScreenPinError) {
             let spaces = try composition.capture.captureSpaces()
             guard

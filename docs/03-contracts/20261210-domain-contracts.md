@@ -117,7 +117,7 @@ P1-02 的基础快照、视图 token 和文档读写入口定义已交由源码�
 | DocumentOrigin | 枚举 screenshot、scrollCapture、clipboard、restored；只描述来源，不携带用户原文 |
 | StrokeStyle | color: ColorRGBA、width: Double；默认 width=3，范围 0.5...64 原图像素 |
 | TextStyle | color: ColorRGBA、font: FontChoice、size: Double；FontChoice 首版仅 system，默认 size=20，范围 8...256 原图像素 |
-| AnnotationKind | rectangle(rect: PixelRect, stroke: StrokeStyle)、ellipse(同前)、line(start/end: PixelPoint, stroke)、arrow(同前)、pen(points: [PixelPoint], stroke)、text(origin: PixelPoint, value: String, style: TextStyle)、mosaic(rect: PixelRect, blockSize: Int) |
+| AnnotationKind | rectangle(rect: PixelRect, stroke: StrokeStyle)、ellipse(同前)、line(start/end: PixelPoint, stroke)、arrow(同前)、pen(points: [PixelPoint], stroke)、highlighter(同前)、number(center: PixelPoint, value: Int, stroke: StrokeStyle)、text(origin: PixelPoint, value: String, style: TextStyle)、mosaic(rect: PixelRect, blockSize: Int) |
 | Annotation | id: AnnotationID、kind: AnnotationKind；数组顺序为非马赛克对象 z 顺序；所有字段必须有效 |
 | ViewToken | id: ViewTokenID、documentID: DocumentID；每次 openView 生成，close 只能使用此 token |
 | DocumentHandle | documentID: DocumentID、initialView: ViewToken；create 成功时恰好已有一个视图引用 |
@@ -134,7 +134,7 @@ P1-02 的基础快照、视图 token 和文档读写入口定义已交由源码�
 | ImageExportRequest | actionID: ActionID、documentID: DocumentID、expectedRevision: Revision、format: ImageFormat；图片复制固定 png |
 | ExportReceipt | actionID: ActionID、documentID: DocumentID、revision: Revision、destination: ExportDestination；destination = clipboard(changeCount: Int) 或 file(URL) |
 
-几何必须与原图相交；线端点、画笔点和文字原点夹到原图范围后提交，crop 全部位于原图，width/height ≥ 1。pen 至少 1 点，单次最多 10,000 点，超出由同笔画简化，不分裂成多个 Undo；text 非空，最多 10,000 个 Unicode 标量。mosaic.blockSize 默认 12、范围 4...64 整数，区域至少 1 像素。箭头默认终点单头，长度 `max(8, 3×width)` 像素，张角 30°；头部也裁到 crop。任意错误使整个 EditTransaction 不提交。
+几何必须与原图相交；线端点、画笔点和文字原点夹到原图范围后提交，crop 全部位于原图，width/height ≥ 1。number 圆心位于图内，编号为 1 至 Limits.maxAnnotations。pen 与 highlighter 至少 1 点，单次最多 10,000 点，超出由同笔画简化，不分裂成多个 Undo；text 非空，最多 10,000 个 Unicode 标量。mosaic.blockSize 默认 12、范围 4...64 整数，区域至少 1 像素。箭头默认终点单头，长度 `max(8, 3×width)` 像素，张角 30°；头部也裁到 crop。任意错误使整个 EditTransaction 不提交。
 
 ```swift
 // Application.DocumentStore actor；成功独立 retain 到 document owner，传入 lease 始终由调用方释放。
@@ -354,6 +354,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 补齐荧光笔路径与序号圆心、编号范围 | AnnotationKind、DocumentValidator |
 | 2026-12-30 | 同步权限适配、文档重开、待确认回执上限、原尺寸底图和显示器 UUID 格式 | R02、R06、R08、A11 |
 | 2026-12-30 | 补充编码预留、关闭记录、单次编辑和导出回执的生命周期 | R02、R08、P7-02 |
 | 2026-12-30 | 限定恢复区配额回收和重试条件 | PinRecoveryStore、BlobStore |

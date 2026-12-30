@@ -34,7 +34,10 @@ final class ScrollControlsTests: XCTestCase {
         let controls = view.subviews.compactMap { $0 as? NSButton }
         XCTAssertEqual(controls.map(\.title), ["继续", "完成", "取消"])
         XCTAssertTrue(controls.allSatisfy { $0.frame.maxY < panel.preview.frame.minY })
-        XCTAssertTrue(view.subviews.allSatisfy { $0 is NSButton || $0 === panel.preview })
+        XCTAssertTrue(panel.dimensions.stringValue.hasSuffix(" × 24 px"))
+        XCTAssertTrue(view.subviews.contains(panel.stateLabel))
+        XCTAssertTrue(view.subviews.contains(panel.dimensions))
+        XCTAssertGreaterThan(panel.stateLabel.frame.minY, panel.preview.frame.maxY)
         XCTAssertTrue(panel.preview.subviews.allSatisfy { $0 is NSImageView })
         trial.controller.keyPressed(escape: false)
         try await trial.wait { panel.heading == "已暂停" }
@@ -131,7 +134,7 @@ final class ScrollControlsTests: XCTestCase {
         panel.primary.performClick(nil)
         try await trial.wait { panel.detail.contains("录屏权限") && trial.ports.stops == [1] }
         XCTAssertTrue(panel.isVisible)
-        XCTAssertEqual(panel.primary.title, "继续")
+        XCTAssertEqual(panel.primary.title, "开始")
         XCTAssertFalse(panel.finish.isEnabled)
         XCTAssertEqual(trial.ports.epochs, [1])
         panel.primary.performClick(nil)

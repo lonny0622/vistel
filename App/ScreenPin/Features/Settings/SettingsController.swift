@@ -24,6 +24,7 @@ import ScreenPinMacPlatform
     private(set) var transition: Task<Void, Never>?
     private(set) var message = "正在读取设置"
     let hotkeys = HotkeyRouter()
+    var keyChanged: ((Hotkey) -> Void)?
     var captureKey: Hotkey { settings?.draft.capture.captureHotkey ?? .defaultCapture }
     var confirmExit: Bool { settings?.draft.capture.confirmCaptureExit ?? true }
     private(set) var shortcutMessage = ""
@@ -170,6 +171,7 @@ import ScreenPinMacPlatform
     }
 
     private func endTransition() {
+        keyChanged?(captureKey)
         suspended = false
         updatingCapture = false
         if pendingSuppression, !finishing {

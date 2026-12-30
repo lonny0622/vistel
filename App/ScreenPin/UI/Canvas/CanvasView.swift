@@ -151,6 +151,7 @@ import ScreenPinCore
     override func mouseDown(with event: NSEvent) {
         guard textInput?.finish() != false else { return }
         window?.makeFirstResponder(self)
+        if event.clickCount == 2, router.editText(at: event, canvas: self) { return }
         if (window as? PinWindow)?.beginDrag(event, canvas: self) == true { return }
         router.begin(event, on: self)
     }

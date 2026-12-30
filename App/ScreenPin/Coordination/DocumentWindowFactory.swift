@@ -30,8 +30,12 @@ import ScreenPinCore
         let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         let window: EditorWindow =
             pinned
-            ? PinWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
-            : EditorWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
+            ? PinWindow(
+                contentRect: frame,
+                styleMask: [.borderless, .resizable, .closable],
+                backing: .buffered,
+                defer: false
+            ) : EditorWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: false)
         window.title = "屏笺"
         window.isReleasedWhenClosed = false
         // Editor windows are transient. AppKit restoration must not retain captured documents.

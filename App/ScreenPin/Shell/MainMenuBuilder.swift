@@ -14,14 +14,23 @@ import ScreenPinCore
         let quick = action("截图", target: target, selector: actions.capture)
         quick.tag = CaptureMode.rectangle.rawValue
         menu.addItem(quick)
-        menu.addItem(action("打开屏笺", target: target, selector: actions.open))
+        menu.addItem(action("显示主面板", target: target, selector: actions.open))
+        menu.addItem(.separator())
         for mode in [CaptureMode.display, .window, .scroll] {
             let item = action(mode.title, target: target, selector: actions.capture)
             item.tag = mode.rawValue
             menu.addItem(item)
         }
-        menu.addItem(action("打开剪贴板图像", target: target, selector: actions.clipboard))
+        menu.addItem(action("从剪贴板贴图", target: target, selector: actions.clipboard, key: "v"))
+        menu.addItem(
+            action("显示全部贴图", target: target, selector: #selector(AppDelegate.revealPins(_:)))
+        )
+        menu.addItem(.separator())
         menu.addItem(action("设置…", target: target, selector: actions.settings, key: ","))
+        menu.addItem(action("操作指南", target: target, selector: #selector(AppDelegate.showGuide(_:))))
+        let about = action("关于屏笺", target: target, selector: #selector(AppDelegate.showGuide(_:)))
+        about.tag = 1
+        menu.addItem(about)
         menu.addItem(.separator())
         menu.addItem(
             action(
@@ -31,6 +40,13 @@ import ScreenPinCore
                 key: "q"
             )
         )
+        let symbols = [
+            "scan", "app-window", "monitor", "panel-top", "rectangle-vertical-arrow-down",
+            "clipboard", "pin", "settings", "circle-help", "info", "power",
+        ]
+        for (item, symbol) in zip(menu.items.filter({ !$0.isSeparatorItem }), symbols) {
+            item.image = Lucide.icon(symbol, size: 16)
+        }
         return menu
     }
 

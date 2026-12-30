@@ -34,6 +34,17 @@ struct SelectionInteraction {
         let style = item.kind.stroke ?? StrokeStyle()
         let kind: AnnotationKind
         switch item.kind {
+        case .number(let center, let value, _):
+            kind = .number(
+                center: PixelPoint(x: center.x + dx, y: center.y + dy),
+                value: value,
+                stroke: style
+            )
+        case .highlighter(let points, _):
+            kind = .highlighter(
+                points: points.map { PixelPoint(x: $0.x + dx, y: $0.y + dy) },
+                stroke: style
+            )
         case .pen(let points, _):
             kind = .pen(
                 points: points.map { PixelPoint(x: $0.x + dx, y: $0.y + dy) },

@@ -61,7 +61,11 @@ enum DocumentValidator {
                 throw ScreenPinError(.invalidInput, operation: "mosaicBlock")
             }
             try validateCrop(rect, in: size)
-        case .pen(let points, _):
+        case .number(let center, let value, _):
+            guard (1...Limits.maxAnnotations).contains(value), (0..<width).contains(center.x),
+                (0..<height).contains(center.y)
+            else { throw ScreenPinError(.invalidInput, operation: "numberMarker") }
+        case .pen(let points, _), .highlighter(let points, _):
             guard (1...10000).contains(points.count),
                 points.allSatisfy({ (0...width).contains($0.x) && (0...height).contains($0.y) })
             else { throw ScreenPinError(.invalidInput, operation: "penPoints") }

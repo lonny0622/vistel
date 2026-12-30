@@ -9,21 +9,21 @@ import ScreenPinCore
     static func draw(_ label: String, by selection: CGRect, in bounds: CGRect) {
         let text = label as NSString
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold),
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium),
             .foregroundColor: NSColor.white,
         ]
         let textSize = text.size(withAttributes: attributes)
-        let width = ceil(textSize.width) + 14
-        let height: CGFloat = 22
+        let width = ceil(textSize.width) + 20
+        let height: CGFloat = 28
         let rect = CGRect(
-            x: max(0, min(selection.minX, bounds.maxX - width)),
-            y: min(selection.maxY + 5, bounds.maxY - height),
+            x: max(6, min(selection.minX, bounds.maxX - width - 6)),
+            y: min(selection.maxY + 5, bounds.maxY - height - 7),
             width: width,
             height: height
         )
-        NSColor.black.withAlphaComponent(0.84).setFill()
-        NSBezierPath(roundedRect: rect, xRadius: 4, yRadius: 4).fill()
-        text.draw(at: CGPoint(x: rect.minX + 7, y: rect.minY + 4), withAttributes: attributes)
+        DesignTheme.color(0x102136, 0.86).setFill()
+        NSBezierPath(roundedRect: rect, xRadius: 9, yRadius: 9).fill()
+        text.draw(at: CGPoint(x: rect.minX + 10, y: rect.minY + 6), withAttributes: attributes)
     }
 
     struct PixelRegionSize {

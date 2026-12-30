@@ -15,8 +15,16 @@ import AppKit
             item.tag = percent
             item.state = percent == 100 ? .on : .off
         }
+        opacity.image = Lucide.icon("blend", size: 16)
         opacity.submenu = levels
         menu.addItem(opacity)
+        let edit = menu.addItem(
+            withTitle: "显示编辑工具",
+            action: #selector(PinWindow.toggleEditor(_:)),
+            keyEquivalent: ""
+        )
+        edit.target = window
+        edit.image = Lucide.icon("pen-line", size: 16)
         var top: NSMenuItem?
         for action in [ToolbarAction.crop, .fit, .actualSize, .pin, .close] {
             let item = menu.addItem(
@@ -26,6 +34,7 @@ import AppKit
             )
             item.target = window
             item.tag = action.rawValue
+            item.image = Lucide.icon(action.symbol, size: 16)
             if action == .pin { top = item }
         }
         return top
@@ -33,6 +42,12 @@ import AppKit
 }
 
 extension PinWindow {
+    @objc func toggleEditor(_ sender: NSMenuItem) {
+        compact.toggle()
+        sender.title = compact ? "显示编辑工具" : "隐藏编辑工具"
+        editorContent?.needsLayout = true
+    }
+
     @objc func adjustOpacity(_ item: NSMenuItem) {
         let percent = min(100, max(20, item.tag))
         alphaValue = CGFloat(percent) / 100

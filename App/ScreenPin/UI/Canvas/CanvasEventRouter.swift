@@ -3,7 +3,7 @@ import ScreenPinCore
 
 @MainActor final class CanvasEventRouter {
     enum Mode: Equatable {
-        case select, pan, pen, text, mosaic, crop, ocr
+        case select, pan, pen, highlighter, number, text, mosaic, crop, ocr
         case shape(ShapeTool)
     }
     private enum Gesture {
@@ -17,6 +17,29 @@ import ScreenPinCore
     private(set) var mode: Mode = .select
     private(set) var selected: AnnotationID?
     private(set) var style = StrokeStyle()
+    private(set) var marker = StrokeStyle(
+        color: ColorRGBA(red: 1, green: 191.0 / 255, blue: 0),
+        width: 18
+    )
+    private(set) var number = StrokeStyle(width: 14)
+    private var queuedNumbers: [AnnotationID: Int] = [:]
+    var editingText: AnnotationID?
+    var nextNumber: Int {
+        let highest =
+            objects.compactMap { item -> Int? in
+                if case .number(_, let value, _) = item.kind { return value }
+                return nil
+            }.max() ?? 0
+        return max(highest, queuedNumbers.values.max() ?? 0) + 1
+    }
+    var activeStroke: StrokeStyle {
+        if let stroke = selection?.kind.stroke { return stroke }
+        switch mode {
+        case .highlighter: return marker
+        case .number: return number
+        default: return style
+        }
+    }
     private(set) var textStyle = TextStyle()
     private(set) var blockSize = 12
     var maskDraft: PixelRect? {
@@ -47,6 +70,7 @@ import ScreenPinCore
 
     func load(_ annotations: [Annotation]) {
         objects = annotations
+        if !queuedNumbers.isEmpty { for item in objects { queuedNumbers[item.id] = nil } }
         if selection == nil { selected = nil }
         refresh()
     }
@@ -111,7 +135,11 @@ import ScreenPinCore
             guard selection.kind.stroke != next else { return }
             commit?(.replace(Annotation(id: selection.id, kind: selection.kind.styled(next))))
         } else {
-            style = next
+            switch mode {
+            case .number: number = next
+            case .highlighter: marker = next
+            default: style = next
+            }
         }
         refresh()
     }
@@ -151,8 +179,9 @@ import ScreenPinCore
         case .shape(let tool):
             gesture = .draw(ShapeInteraction(tool: tool, start: point, style: style))
         case .select: beginSelection(point, scale: canvas.transform.scale)
-        case .pen:
-            let pen = PenInteraction(stroke: style)
+        case .number: stamp(at: point, in: canvas.transform.crop.cgRect)
+        case .pen, .highlighter:
+            let pen = PenInteraction(stroke: activeStroke, highlight: mode == .highlighter)
             gesture = .pen(pen)
             draft = pen.append(point.pixelPoint)
         case .text: _ = TextInteraction(at: point, style: textStyle, canvas: canvas)
@@ -226,5 +255,45 @@ import ScreenPinCore
         }
         guard let draft, draft != selection else { return }
         if draft.id == selected { commit?(.replace(draft)) } else { commit?(.add(draft)) }
+    }
+}
+
+extension CanvasEventRouter {
+    private func stamp(at point: CGPoint, in bounds: CGRect) {
+        let value = nextNumber
+        guard value <= Limits.maxAnnotations else { return }
+        var stroke = number
+        stroke.width = min(stroke.width, bounds.width / 2, bounds.height / 2)
+        let center = bounds.insetBy(dx: stroke.width, dy: stroke.width).clamp(point)
+        let item = Annotation(
+            kind: .number(center: center.pixelPoint, value: value, stroke: stroke)
+        )
+        queuedNumbers[item.id] = value
+        commit?(.add(item))
+    }
+    func rejected(_ item: Annotation) {
+        queuedNumbers[item.id] = nil
+        refresh()
+    }
+
+    func editText(at event: NSEvent, canvas: CanvasView) -> Bool {
+        guard mode == .select || mode == .text else { return false }
+        let map = canvas.transform
+        let point = map.sourcePoint(for: canvas.convert(event.locationInWindow, from: nil))
+        guard let item = AnnotationHitTester.hit(point, in: objects, scale: map.scale),
+            case .text(let origin, let string, let style) = item.kind
+        else { return false }
+        select(.text)
+        textStyle = style
+        editingText = item.id
+        let input = TextInteraction(
+            at: CGPoint(x: origin.x, y: origin.y),
+            style: style,
+            canvas: canvas
+        )
+        input.string = string
+        input.selectAll(nil)
+        refresh()
+        return true
     }
 }
