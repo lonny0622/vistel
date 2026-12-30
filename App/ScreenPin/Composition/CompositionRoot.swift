@@ -149,6 +149,9 @@ import ScreenPinMacPlatform
         }
         await images.releaseAll(owner: owner)
         let window = try await windows.prepare(handle)
+        (window as? EditorWindow)?.editorContent?.placeLongImage(
+            at: ScrollControlsPanel.frame(for: region)
+        )
         window.subtitle = controller.completionText
         return window
     }

@@ -29,15 +29,23 @@ import ScreenPinCore
             isOpaque = false
             hasShadow = true
             backgroundColor = .clear
+            contentMinSize = .zero
             view.wantsLayer = true
             view.layer?.cornerRadius = 8
             view.layer?.masksToBounds = true
             actions = PinActionsView(pin: self)
             actions?.attach(to: view)
+            placeImage(at: frame, zoom: nil)
             view.needsLayout = true
         }
         topItem = PinContextMenu.append(to: menu, window: self)
         updateTopState()
+    }
+
+    func placeImage(at rect: CGRect, zoom: CGFloat?) {
+        guard let canvas = editorContent?.canvas else { return }
+        canvas.useImageViewport(ImageViewport(at: rect))
+        canvas.setZoom(zoom, within: rect.size)
     }
 
     @objc private func viewportChanged() { onChange?() }
@@ -89,6 +97,7 @@ import ScreenPinCore
 
     override func resignKey() {
         spaceHeld = false
+        _ = editorContent?.canvas.imageViewport?.endDrag()
         dragOffset = nil
         super.resignKey()
     }
@@ -96,17 +105,8 @@ import ScreenPinCore
     func beginDrag(_ event: NSEvent, canvas: CanvasView) -> Bool {
         dragOffset = nil
         if !spaceHeld {
-            guard canvas.router.mode == .select else { return false }
-            let map = canvas.transform
-            let point = map.sourcePoint(for: canvas.convert(event.locationInWindow, from: nil))
-            if let item = canvas.router.selection,
-                AnnotationHitTester.resize(item, at: point, scale: map.scale) != nil
-            {
-                return false
-            }
-            guard
-                AnnotationHitTester.hit(point, in: canvas.router.visibleObjects, scale: map.scale)
-                    == nil
+            guard canvas.floating == nil, canvas.router.mode == .select,
+                canvas.canDragImage(at: event)
             else { return false }
             if event.clickCount == 2 {
                 canvas.setZoom(canvas.zoom == 1 ? nil : 1)
@@ -182,7 +182,7 @@ extension PinWindow {
         contentView?.layoutSubtreeIfNeeded()
         guard let canvas = editorContent?.canvas, let clip = canvas.enclosingScrollView?.contentView
         else { return }
-        canvas.setZoom(pin.viewport.zoom)
+        placeImage(at: self.frame, zoom: pin.viewport.zoom)
         let point = CGPoint(x: pin.viewport.panX, y: pin.viewport.panY)
         clip.scroll(
             to: clip.constrainBoundsRect(CGRect(origin: point, size: clip.bounds.size)).origin

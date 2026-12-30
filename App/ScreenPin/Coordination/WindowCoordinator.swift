@@ -45,10 +45,29 @@ import ScreenPinMacPlatform
     }
 
     func windowDidMove(_ notification: Notification) {
+        if let editor = notification.object as? EditorWindow {
+            editor.editorContent?.canvas.floating?.syncFrame(in: editor)
+        }
         if notification.object is PinWindow { pinsChanged?() }
     }
 
+    func windowWillResize(_ sender: NSWindow, to proposed: NSSize) -> NSSize {
+        guard let pin = sender as? PinWindow, pin.compact, let view = pin.editorContent else {
+            return proposed
+        }
+        let crop = view.canvas.transform.crop
+        let ratio = crop.width / crop.height
+        let dx = abs(proposed.width - pin.frame.width)
+        let dy = abs(proposed.height - pin.frame.height)
+        let width = dx > dy ? proposed.width : proposed.height * ratio
+        return NSSize(width: max(1, width), height: max(1, width / ratio))
+    }
+
     func windowDidResize(_ notification: Notification) {
+        if let pin = notification.object as? PinWindow, pin.compact, pin.inLiveResize {
+            pin.editorContent?.canvas.fitResizedPin(in: pin.frame)
+            pin.editorContent?.needsLayout = true
+        }
         if notification.object is PinWindow { pinsChanged?() }
     }
 
@@ -183,8 +202,18 @@ import ScreenPinMacPlatform
             throw ScreenPinError(.cancelled, operation: "pinWindow")
         }
         let frame = window.editorContent?.inline?.pinFrame(in: window) ?? window.frame
-        pin.setFrame(frame, display: false)
-        pin.editorContent?.canvas.setZoom(window.editorContent?.canvas.zoom)
+        pin.placeImage(at: frame, zoom: window.editorContent?.canvas.zoom)
+        if let source = window.editorContent, source.canvas.floating != nil,
+            let target = pin.editorContent
+        {
+            let clip = target.scroll.contentView
+            let rect = CGRect(
+                origin: source.scroll.contentView.bounds.origin,
+                size: clip.bounds.size
+            )
+            clip.scroll(to: clip.constrainBoundsRect(rect).origin)
+            target.scroll.reflectScrolledClipView(clip)
+        }
         pin.makeKeyAndOrderFront(nil)
         pin.displayIfNeeded()
         guard windows[key]?.token == record.token, !Task.isCancelled, pin.isVisible else {

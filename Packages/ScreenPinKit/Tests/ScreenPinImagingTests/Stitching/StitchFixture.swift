@@ -27,7 +27,7 @@ struct StitchFixture {
     }
 
     enum Content {
-        case texture, repeated, sparse, local, fixed, jitter, allChanged, blank
+        case texture, repeated, sparse, local, fixed, jitter, allChanged, blank, equalRows
         case list(edgeDelta: UInt8, numbered: Bool)
         func index(row: Int, column: Int, height: Int, offset: Int) -> Int {
             switch self {
@@ -35,12 +35,27 @@ struct StitchFixture {
             case .fixed, .jitter: fixedIndex(row, height: height, offset: offset)
             case .local where row < 18 && column < 20: row + 900
             case .allChanged: 1900 + row * 5
-            case .repeated: (row + offset) % 10
-            case .list(_, let numbered): listIndex(row + offset, column: column, numbered: numbered)
+            case .repeated, .equalRows, .list: repeatingIndex(row + offset, column: column)
             case .sparse where (row + offset) % 14 > 3 || column > 40: -1
             case .blank: -1
             default: row + offset
             }
+        }
+
+        private func repeatingIndex(_ row: Int, column: Int) -> Int {
+            switch self {
+            case .equalRows: equalRowIndex(row, column: column)
+            case .list(_, let numbered): listIndex(row, column: column, numbered: numbered)
+            default: row % 10
+            }
+        }
+
+        // Each 54 px item has a full-width divider, a numbered label and a narrow row marker.
+        private func equalRowIndex(_ row: Int, column: Int) -> Int {
+            let line = row % 54
+            if column < 6 { return row }
+            if line < 2 { return line }
+            return (18..<30).contains(line) && column < 64 ? row : -1
         }
 
         private func fixedIndex(_ row: Int, height: Int, offset: Int) -> Int {

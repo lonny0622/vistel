@@ -50,8 +50,8 @@ import ScreenPinCore
         view.addSubview(message)
         view.layoutSubtreeIfNeeded()
         if isLong {
-            view.canvas.setZoom(1)
-            view.scroll.contentView.scroll(to: .zero)
+            view.canvas.useImageViewport(ImageViewport(at: initialArea, inline: true))
+            view.canvas.setZoom(nil)
         }
         window.makeFirstResponder(view.canvas)
     }
@@ -72,6 +72,7 @@ import ScreenPinCore
         message.removeFromSuperview()
         window.didClose = nil
         window.commands?.startScroll = startScroll
+        if isLong { view.canvas.useImageViewport(nil) }
         view.restoreDocumentTools(scrollAvailable: startScroll != nil)
         window.level = .normal
         window.collectionBehavior = []
@@ -82,11 +83,13 @@ import ScreenPinCore
         window.backgroundColor = .windowBackgroundColor
         window.contentMinSize = NSSize(width: 160, height: 120)
         window.setFrame(PinWindow.visibleFrame(frame, in: visible), display: false)
+        if isLong { view.placeLongImage(at: frame) }
         window.orderBack(nil)
     }
 
     func pinFrame(in window: EditorWindow) -> CGRect {
-        let frame = window.convertToScreen(initialArea)
+        let frame = window.convertToScreen(background.area)
+        if isLong { return frame }
         return PinWindow.visibleFrame(
             frame,
             in: window.screen?.visibleFrame ?? background.desktop.frame
@@ -99,17 +102,15 @@ import ScreenPinCore
         background.outputCrop = view.canvas.transform.crop
         background.adjustable = canAdjust(view)
         background.needsDisplay = true
-        view.scroll.frame = initialArea
-        let bar = FloatingToolbarLayout.position(
-            in: bounds,
-            selection: initialArea,
-            dragged: dragOrigin
-        )
+        let area = view.canvas.imageViewport?.frame ?? initialArea
+        if isLong { background.showResult(in: area) }
+        view.scroll.frame = area
+        let bar = FloatingToolbarLayout.position(in: bounds, selection: area, dragged: dragOrigin)
         view.toolbar.frame = bar
         view.options.frame = FloatingToolbarLayout.palette(
             in: bounds,
             by: bar,
-            selection: initialArea,
+            selection: area,
             width: view.options.preferredWidth
         )
     }
@@ -184,7 +185,7 @@ import ScreenPinCore
             view.options.isHidden || !view.options.frame.contains(location),
             view.canvas.router.mode != .crop
         else { return false }
-        if event.clickCount == 2 && initialArea.contains(location) {
+        if !isLong && event.clickCount == 2 && initialArea.contains(location) {
             if view.canvas.router.editText(at: event, canvas: view.canvas) { return true }
             window.commands?.copyImageAndClose(nil)
             return true

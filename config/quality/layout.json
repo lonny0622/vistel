@@ -123,6 +123,7 @@
           "files": {
             "CanvasView.swift": "画布视图和绘制调度",
             "CanvasTransform.swift": "源像素到视图变换",
+            "ImageViewport.swift": "长图与贴图的匹配尺寸、锚点缩放和拖移",
             "CanvasEventRouter.swift": "分派当前模式输入",
             "AnnotationHitTester.swift": "对象命中",
             "SelectionHandlesView.swift": "编辑控制柄"

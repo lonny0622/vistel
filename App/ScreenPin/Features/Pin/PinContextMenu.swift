@@ -45,6 +45,13 @@ extension PinWindow {
     @objc func toggleEditor(_ sender: NSMenuItem) {
         compact.toggle()
         sender.title = compact ? "显示编辑工具" : "隐藏编辑工具"
+        if compact {
+            contentMinSize = .zero
+            editorContent?.canvas.floating?.syncFrame(in: self)
+            editorContent?.canvas.setZoom(editorContent?.canvas.zoom)
+        } else {
+            contentMinSize = NSSize(width: 160, height: 120)
+        }
         editorContent?.needsLayout = true
     }
 

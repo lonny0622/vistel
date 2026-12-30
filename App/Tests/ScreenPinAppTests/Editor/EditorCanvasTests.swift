@@ -14,7 +14,15 @@ final class EditorCanvasTests: XCTestCase {
         let view = try XCTUnwrap(target.window.editorContent)
         let background = try XCTUnwrap(view.inline?.background)
         view.layoutSubtreeIfNeeded()
-        XCTAssertEqual(background.area.height, 480)
+        XCTAssertGreaterThan(background.area.height, 480)
+        XCTAssertLessThanOrEqual(background.area.height, view.bounds.height)
+        XCTAssertEqual(background.area.width / background.area.height, 680 / 960.0, accuracy: 0.002)
+        XCTAssertEqual(view.scroll.frame, background.area)
+        XCTAssertFalse(view.scroll.drawsBackground)
+        XCTAssertFalse(view.scroll.hasVerticalScroller)
+        XCTAssertNil(view.canvas.zoom)
+        XCTAssertEqual(view.canvas.preview.frame.height, view.scroll.bounds.height, accuracy: 1)
+        XCTAssertFalse(view.toolbar.frame.intersects(background.area))
         let original = try XCTUnwrap(background.badgePixels)
         XCTAssertEqual(DimensionBadgeView.PixelRegionSize(original).label, "680 × 960 px")
         let crop = try PixelRect(x: 5, y: 10, width: 500, height: 700)
@@ -27,6 +35,69 @@ final class EditorCanvasTests: XCTestCase {
         await target.editor.pending?.value
         view.layoutSubtreeIfNeeded()
         XCTAssertEqual(background.badgePixels, original)
+    }
+
+    @MainActor func testLongResultDragsZoomsAndPinsWithoutCopying() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 3240, rows: [(3100, "Last")])
+        let target = try await fixture.openDocument(image: image)
+        try DocumentImageFixture.installInline(in: target.window, isLong: true)
+        let view = try XCTUnwrap(target.window.editorContent)
+        let canvas = view.canvas
+        let original = view.scroll.frame
+        let center = CGPoint(x: original.midX, y: original.midY)
+        try moveImage(canvas, from: center, dx: 50, dy: 0)
+        view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(view.scroll.frame.midX, center.x + 50, accuracy: 1)
+        XCTAssertEqual(view.inline?.background.area, view.scroll.frame)
+        canvas.zoomBy(2)
+        XCTAssertEqual(view.scroll.frame.width, original.width * 2, accuracy: 2)
+        let clip = view.scroll.contentView
+        let offset = clip.bounds.minY
+        XCTAssertGreaterThan(offset, 40)
+        try moveImage(canvas, from: center, dx: 0, dy: 35)
+        XCTAssertEqual(clip.bounds.minY, offset + 35, accuracy: 1)
+        try moveImage(canvas, from: center, dx: 0, dy: 800)
+        XCTAssertEqual(clip.bounds.maxY, canvas.bounds.maxY, accuracy: 1)
+        let position = clip.bounds.origin
+        let zoom = canvas.zoom
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let pinned = try XCTUnwrap(pin.editorContent)
+        XCTAssertEqual(pinned.canvas.zoom, zoom)
+        XCTAssertEqual(pinned.scroll.contentView.bounds.minY, position.y, accuracy: 1)
+        XCTAssertFalse(pinned.scroll.drawsBackground)
+        XCTAssertEqual(pinned.canvas.transform.crop.height, 3240)
+        XCTAssertEqual(fixture.clipboard.writes, 0)
+    }
+
+    @MainActor private func moveImage(
+        _ canvas: CanvasView,
+        from start: CGPoint,
+        dx: CGFloat,
+        dy: CGFloat
+    ) throws {
+        let end = CGPoint(x: start.x + dx, y: start.y + dy)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseDragged, .leftMouseUp] {
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type,
+                    location: type == .leftMouseDown ? start : end,
+                    modifierFlags: [],
+                    timestamp: 0,
+                    windowNumber: canvas.window?.windowNumber ?? 0,
+                    context: nil,
+                    eventNumber: 1,
+                    clickCount: 1,
+                    pressure: 1
+                )
+            )
+            switch type {
+            case .leftMouseDown: canvas.mouseDown(with: event)
+            case .leftMouseDragged: canvas.mouseDragged(with: event)
+            default: canvas.mouseUp(with: event)
+            }
+        }
     }
 
     func testCropCoordinatesRoundTripAtBackingScaleAndFit() throws {
@@ -173,7 +244,7 @@ extension EditorCanvasTests {
         XCTAssertEqual(target.window.level, .normal)
         XCTAssertTrue(target.window.styleMask.contains(.closable))
         XCTAssertEqual(view.canvas.transform.crop.height, 960)
-        XCTAssertEqual(view.canvas.zoom, 1)
+        XCTAssertNil(view.canvas.zoom)
         XCTAssertFalse(view.toolbar.isEnabled(.scrollCapture))
         XCTAssertEqual(fixture.clipboard.writes, 0)
         target.window.closeEditor()

@@ -9,6 +9,33 @@ import ScreenPinCore
     let preview = NSImageView()
     private(set) var transform: CanvasTransform
     private(set) var zoom: CGFloat?
+    private(set) var imageViewport: ImageViewport?
+
+    func useImageViewport(_ viewport: ImageViewport?) {
+        imageViewport = viewport
+        guard let scroll = enclosingScrollView else { return }
+        scroll.drawsBackground = viewport == nil
+        scroll.contentView.drawsBackground = viewport == nil
+        scroll.hasVerticalScroller = viewport == nil
+        scroll.hasHorizontalScroller = viewport == nil
+        if viewport != nil {
+            scroll.horizontalScrollElasticity = .none
+            scroll.verticalScrollElasticity = .none
+        }
+    }
+
+    var floating: ImageViewport? { (window as? PinWindow)?.compact == false ? nil : imageViewport }
+
+    func canDragImage(at event: NSEvent) -> Bool {
+        let point = transform.sourcePoint(for: convert(event.locationInWindow, from: nil))
+        if let selection = router.selection,
+            AnnotationHitTester.resize(selection, at: point, scale: transform.scale) != nil
+        {
+            return false
+        }
+        return AnnotationHitTester.hit(point, in: router.visibleObjects, scale: transform.scale)
+            == nil
+    }
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
 
@@ -38,12 +65,14 @@ import ScreenPinCore
             cgImage: image,
             size: NSSize(width: image.width, height: image.height)
         )
+        let changed = crop != transform.crop
         transform = CanvasTransform(
             crop: crop,
             viewport: bounds.size,
             backingScale: window?.backingScaleFactor ?? 1,
             zoom: zoom
         )
+        if changed { floating?.resize(self) }
         updateLayout()
     }
 
@@ -72,9 +101,19 @@ import ScreenPinCore
         window?.invalidateCursorRects(for: self)
     }
 
-    func setZoom(_ next: CGFloat?) {
+    func fitResizedPin(in frame: CGRect) {
+        imageViewport = ImageViewport(at: frame)
+        zoom = nil
+        superview?.needsLayout = true
+    }
+
+    func setZoom(_ next: CGFloat?, within limit: CGSize? = nil) {
         (window as? PinWindow)?.onChange?()
         zoom = next.map { min(8, max(0.1, $0)) }
+        if let floating {
+            floating.resize(self, within: limit)
+            return
+        }
         updateLayout()
         scrollToCenter()
     }
@@ -93,6 +132,7 @@ import ScreenPinCore
     func zoomBy(_ factor: CGFloat, at point: CGPoint? = nil) {
         let current = zoom ?? transform.scale * (window?.backingScaleFactor ?? 1)
         guard factor.isFinite, factor > 0 else { return }
+        if floating != nil, current <= 0.1, factor < 1 { return }
         remap(zoom: min(8, max(0.1, current * factor)), at: point)
     }
 
@@ -103,6 +143,10 @@ import ScreenPinCore
         let offset = CGPoint(x: anchor.x - clip.bounds.minX, y: anchor.y - clip.bounds.minY)
         (window as? PinWindow)?.onChange?()
         zoom = next
+        if let floating {
+            floating.resize(self, anchoredAt: anchor)
+            return
+        }
         updateLayout()
         let mapped = transform.viewPoint(for: source)
         let origin = CGPoint(x: mapped.x - offset.x, y: mapped.y - offset.y)
@@ -141,6 +185,10 @@ import ScreenPinCore
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
+        if floating != nil && zoom == nil {
+            updateLayout()
+            return
+        }
         remap(zoom: zoom, at: nil)
     }
 
@@ -153,14 +201,20 @@ import ScreenPinCore
         window?.makeFirstResponder(self)
         if event.clickCount == 2, router.editText(at: event, canvas: self) { return }
         if (window as? PinWindow)?.beginDrag(event, canvas: self) == true { return }
+        if floating?.beginDrag(event, canvas: self) == true { return }
         router.begin(event, on: self)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if (window as? PinWindow)?.dragPin(event) != true { router.drag(event, on: self) }
+        if (window as? PinWindow)?.dragPin(event) == true { return }
+        if let editor = window as? EditorWindow, floating?.move(event, in: editor) == true {
+            return
+        }
+        router.drag(event, on: self)
     }
     override func mouseUp(with event: NSEvent) {
-        if (window as? PinWindow)?.endDrag() != true { router.endDrag(event, on: self) }
+        if (window as? PinWindow)?.endDrag() == true || floating?.endDrag() == true { return }
+        router.endDrag(event, on: self)
     }
 
     override func keyDown(with event: NSEvent) {

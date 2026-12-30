@@ -92,7 +92,9 @@ import AppKit
         }
     }
     override func mouseDragged(with event: NSEvent) {
-        guard let (frame, point) = start, let window, let screen = window.screen else { return }
+        guard let (frame, point) = start, let window = window as? PinWindow,
+            let screen = window.screen
+        else { return }
         let now = window.convertPoint(toScreen: event.locationInWindow)
         let dx = now.x - point.x
         let dy = point.y - now.y
@@ -100,7 +102,7 @@ import AppKit
         let scale = min(
             screen.visibleFrame.width / frame.width,
             screen.visibleFrame.height / frame.height,
-            max(1 + delta, 160 / frame.width, 120 / frame.height)
+            max(1 + delta, 32 / max(frame.width, frame.height))
         )
         let next = CGRect(
             x: frame.minX,
@@ -108,7 +110,7 @@ import AppKit
             width: frame.width * scale,
             height: frame.height * scale
         )
-        window.setFrame(PinWindow.visibleFrame(next, in: screen.visibleFrame), display: true)
+        window.placeImage(at: next, zoom: nil)
     }
     override func mouseUp(with event: NSEvent) { start = nil }
 }

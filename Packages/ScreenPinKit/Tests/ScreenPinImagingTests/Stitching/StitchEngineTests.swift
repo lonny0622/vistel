@@ -4,6 +4,30 @@ import Testing
 
 @testable import ScreenPinImaging
 
+@Test func stitchEqualHeightRowsKeepEveryNumberAcrossRepeatedDividers() async throws {
+    let fixture = try StitchFixture(width: 128, height: 649)
+    try await fixture.start(content: .equalRows)
+    let offsets = Array(stride(from: 227, to: 2591, by: 227)) + [2591]
+    for (index, offset) in offsets.enumerated() {
+        let revision = UInt64(index + 1)
+        let frame = try await fixture.frame(offset, sequence: revision + 1, content: .equalRows)
+        let estimate = try await fixture.engine.measure(frame)
+        let candidate = try await fixture.engine.propose(frame)
+        await fixture.images.release(frame.image.leaseID)
+        #expect(candidate.alignment == estimate)
+        let expected = try PixelSize(width: 128, height: 649 + offset)
+        let result = try await fixture.engine.commit(candidate.id, expectedRevision: revision)
+        try #require(result == .committed(revision: revision + 1, size: expected))
+    }
+    let output = try await fixture.result()
+    #expect(output == fixture.rows(offset: 0, content: .equalRows, length: 3240))
+    let reverse = try await fixture.propose(2364, sequence: 14, content: .equalRows)
+    let rejected = try await fixture.engine.commit(reverse.id, expectedRevision: 13)
+    #expect(rejected == .rejected(.ambiguousAlignment))
+    #expect(try await fixture.result() == output)
+    await fixture.end()
+}
+
 @Test func stitchNumberedListToleratesSmallEdgeRounding() async throws {
     let fixture = try StitchFixture()
     try await fixture.start(content: .list(edgeDelta: 0, numbered: true))

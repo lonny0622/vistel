@@ -61,6 +61,7 @@
 		0F0DB067621D5EF2C61FB680 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51211DB45113292DC49F0A31; };
 		F4C53408496FBF73E3C7F39C /* CanvasEventRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8312EA6308EA7C137EE8D330; };
 		83D03983868799DB02178F7F /* CanvasTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDA2441A319F32CA43F7A4A; };
+		5D16BB713C2E4E11B429380A /* ImageViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718383E9871E4A11BB513B27; };
 		24937D287BF768BD8A483C0C /* ToolbarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4864FED3105388272433AEF0; };
 		6814CB786B8FA7D0D0C6CA16 /* EditorToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42659F39447DB97EC934409F; };
 		8084C2CD2C462042196078AE /* EditorContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37EB302B76394D523E3E46F2; };
@@ -163,6 +164,7 @@
 		51211DB45113292DC49F0A31 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasView.swift; sourceTree = "<group>"; };
 		8312EA6308EA7C137EE8D330 /* CanvasEventRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasEventRouter.swift; sourceTree = "<group>"; };
 		8FDA2441A319F32CA43F7A4A /* CanvasTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/CanvasTransform.swift; sourceTree = "<group>"; };
+		718383E9871E4A11BB513B27 /* ImageViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Canvas/ImageViewport.swift; sourceTree = "<group>"; };
 		4864FED3105388272433AEF0 /* ToolbarAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/ToolbarAction.swift; sourceTree = "<group>"; };
 		42659F39447DB97EC934409F /* EditorToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UI/Toolbar/EditorToolbarView.swift; sourceTree = "<group>"; };
 		37EB302B76394D523E3E46F2 /* EditorContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Editor/EditorContentView.swift; sourceTree = "<group>"; };
@@ -271,6 +273,7 @@
 				42659F39447DB97EC934409F /* EditorToolbarView.swift */,
 				4864FED3105388272433AEF0 /* ToolbarAction.swift */,
 				8FDA2441A319F32CA43F7A4A /* CanvasTransform.swift */,
+				718383E9871E4A11BB513B27 /* ImageViewport.swift */,
 				8312EA6308EA7C137EE8D330 /* CanvasEventRouter.swift */,
 				51211DB45113292DC49F0A31 /* CanvasView.swift */,
 				A000000000000000000000A4 /* DimensionBadgeView.swift */,
@@ -424,6 +427,7 @@
 				6814CB786B8FA7D0D0C6CA16 /* EditorToolbarView.swift in Sources */,
 				24937D287BF768BD8A483C0C /* ToolbarAction.swift in Sources */,
 				83D03983868799DB02178F7F /* CanvasTransform.swift in Sources */,
+				5D16BB713C2E4E11B429380A /* ImageViewport.swift in Sources */,
 				F4C53408496FBF73E3C7F39C /* CanvasEventRouter.swift in Sources */,
 				0F0DB067621D5EF2C61FB680 /* CanvasView.swift in Sources */,
 				A00000000000000000000094 /* DimensionBadgeView.swift in Sources */,

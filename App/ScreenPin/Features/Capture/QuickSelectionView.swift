@@ -19,6 +19,12 @@ import ScreenPinMacPlatform
     var gesture: SelectionGesture?
     var outputCrop: PixelRect?
 
+    func showResult(in rect: CGRect) {
+        guard locked, !adjustable else { return }
+        area = rect
+        needsDisplay = true
+    }
+
     var badgePixels: PixelRect? {
         if gesture == nil, let outputCrop { return outputCrop }
         do { return try region().pixels } catch { return nil }

@@ -5,6 +5,38 @@ import XCTest
 @testable import ScreenPinApp
 
 final class PinWindowTests: XCTestCase {
+    @MainActor func testPinResizesAroundPointerAndExportsOriginalPixels() async throws {
+        let fixture = try DocumentOutputFixture(diskFull: false)
+        addTeardownBlock { try await fixture.cleanUp() }
+        let image = try OCRImageFixture.page(height: 340, rows: [(20, "Image only")])
+        let target = try await fixture.openDocument(image: image)
+        let pin = try await fixture.windows.transferToPin(target.window)
+        let view = try XCTUnwrap(pin.editorContent)
+        let canvas = view.canvas
+        view.layoutSubtreeIfNeeded()
+        XCTAssertFalse(view.scroll.drawsBackground)
+        XCTAssertFalse(view.scroll.hasHorizontalScroller)
+        XCTAssertEqual(pin.frame.width / pin.frame.height, 2, accuracy: 0.01)
+        let point = CGPoint(x: 180, y: 120)
+        let anchor = canvas.transform.viewPoint(for: point)
+        let screen = pin.convertPoint(toScreen: canvas.convert(anchor, to: nil))
+        let old = pin.frame
+        canvas.zoomBy(0.65, at: anchor)
+        let newAnchor = canvas.transform.viewPoint(for: point)
+        let after = pin.convertPoint(toScreen: canvas.convert(newAnchor, to: nil))
+        XCTAssertEqual(after.x, screen.x, accuracy: 1.5)
+        XCTAssertEqual(after.y, screen.y, accuracy: 1.5)
+        XCTAssertEqual(pin.frame.width, old.width * 0.65, accuracy: 1)
+        XCTAssertEqual(pin.frame.height, old.height * 0.65, accuracy: 1)
+        XCTAssertEqual(canvas.preview.frame.width, pin.frame.width, accuracy: 1)
+        XCTAssertEqual(canvas.preview.frame.height, pin.frame.height, accuracy: 1)
+        _ = try await fixture.output.copyImage(target.request)
+        let exported = try await fixture.clipboardSize()
+        XCTAssertEqual(exported, try PixelSize(width: 680, height: 340))
+        pin.commands?.perform(.fit)
+        XCTAssertEqual(pin.frame.width, old.width, accuracy: 1)
+    }
+
     @MainActor func testRecoveryFiltersEditorsAndTracksPinViewportAndClose() async throws {
         let fixture = try DocumentOutputFixture(diskFull: false)
         addTeardownBlock { try await fixture.cleanUp() }

@@ -21,6 +21,16 @@ enum VerticalAlignment {
         let exact: Int
         let zones: Int
         let confidence: Double
+
+        private static let minimumConfidence = 0.7
+        var qualifies: Bool { exact >= 6 && confidence >= Self.minimumConfidence }
+
+        // A repeating divider can collect more hits than the actual shift while
+        // disagreeing on most labels. Still veto near ties across the confidence cutoff.
+        func competes(with best: Score) -> Bool {
+            shift != best.shift && hits * 10 >= best.hits * 9
+                && confidence >= min(Self.minimumConfidence, best.confidence * 0.9)
+        }
     }
 
     static func match(
@@ -62,13 +72,10 @@ enum VerticalAlignment {
         let shifts = candidates(pair)
         let scores = shifts.map { evaluate(pair, shift: $0, edges: edges) }.filter {
             $0.hits >= 6 && $0.zones >= 3
-        }.sorted { $0.hits > $1.hits }
-        guard let best = scores.first, best.exact >= 6, best.confidence >= 0.7 else {
-            return .reject(.ambiguousAlignment)
         }
-        if let second = scores.dropFirst().first, second.hits * 10 >= best.hits * 9 {
-            return .reject(.ambiguousAlignment)
-        }
+        guard let best = scores.filter(\.qualifies).max(by: { $0.hits < $1.hits }),
+            !scores.contains(where: { $0.competes(with: best) })
+        else { return .reject(.ambiguousAlignment) }
         if best.shift == 0 {
             guard let mask = LocalMotionMask.changes(from: pair.first, to: pair.next) else {
                 return .reject(.ambiguousAlignment)

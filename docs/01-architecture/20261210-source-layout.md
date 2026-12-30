@@ -146,6 +146,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
     ├── Canvas/
     │   ├── CanvasView.swift  # 画布视图和绘制调度
     │   ├── CanvasTransform.swift  # 源像素到视图变换
+    │   ├── ImageViewport.swift  # 长图与贴图的匹配尺寸、锚点缩放和拖移
     │   ├── CanvasEventRouter.swift  # 分派当前模式输入
     │   ├── AnnotationHitTester.swift  # 对象命中
     │   ├── SelectionHandlesView.swift  # 编辑控制柄
@@ -383,6 +384,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-30 | 登记就地长图、贴图共用的 ImageViewport | App/ScreenPin/UI/Canvas |
 | 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/ScreenPin/Features/Scroll |
 | 2026-12-30 | 登记面板、贴图悬浮操作、设计组件与图标资源 | App/ScreenPin、App/Resources |
 | 2026-12-30 | 区分规划与现有文件，说明发行包检查入口 | 工程检查 |
