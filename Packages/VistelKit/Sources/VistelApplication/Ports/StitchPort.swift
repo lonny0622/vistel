@@ -3,7 +3,8 @@ import VistelCore
 /// One engine per session. begin/propose retain any pixels needed beyond the call.
 public protocol StitchPort: Sendable {
     func begin(_ frame: CapturedFrame) async throws(VistelError) -> CommittedImage
-    func propose(_ frame: CapturedFrame) async throws(VistelError) -> StitchCandidate
+    func propose(_ frame: CapturedFrame, mode: ScrollMode) async throws(VistelError)
+        -> StitchCandidate
     func commit(_ candidate: CandidateID, expectedRevision: UInt64?) async throws(VistelError)
         -> StitchOutcome
     func discard(_ candidate: CandidateID) async

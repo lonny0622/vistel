@@ -95,7 +95,7 @@ public actor ScrollSession {
                 first.frame,
                 request: request,
                 epoch: epoch,
-                mode: request.mode == .manual ? .manual : first.mode
+                mode: request.mode == .automatic ? first.mode : request.mode
             )
         }
     }
@@ -155,10 +155,13 @@ public actor ScrollSession {
             publish(.awaitingTarget)
         case .success(.observed(let image, let effective, let reason)):
             mode = effective
-            if let reason {
+            // Keep observing touch-only input. No Mac event can restart a paused stream.
+            let retry =
+                mode == .mirror && (reason == .ambiguousAlignment || reason == .layoutChanged)
+            if let reason, !retry {
                 await settle(.pause(reason))
             } else {
-                publish(.running(progress(image)))
+                publish(.running(progress(image, needsOverlap: retry)))
             }
         case .failure(let error):
             await settle(error.scrollIntent(in: state))
@@ -267,8 +270,13 @@ public actor ScrollSession {
         return request
     }
 
-    private func progress(_ image: CommittedImage) -> RunningProgress {
-        RunningProgress(mode: mode, image: image, activeDurationNanos: timer.nanos)
+    private func progress(_ image: CommittedImage, needsOverlap: Bool = false) -> RunningProgress {
+        RunningProgress(
+            mode: mode,
+            image: image,
+            activeDurationNanos: timer.nanos,
+            needsOverlap: needsOverlap
+        )
     }
 
     private func invalidState() -> VistelError { VistelError(.busy, operation: "scrollState") }

@@ -218,6 +218,29 @@ func waitForScroll(_ predicate: () async -> Bool) async throws {
     #expect(await fixture.raster.activeLeaseIDs == [fixture.raster.source.leaseID])
 }
 
+@Test func scrollMirrorRecoversAlignmentWithoutWheelOrReopening() async throws {
+    let fixture = try ScrollFixture()
+    try await fixture.session.startScroll(fixture.request)
+    try await fixture.session.confirmScrollTarget(fixture.token, mode: .mirror)
+    await fixture.engine.setOutcome(.rejected(.ambiguousAlignment))
+    try await fixture.next()
+    guard case .running(let waiting) = await fixture.session.state else {
+        Issue.record("Touch input must keep the stream open")
+        return
+    }
+    #expect(waiting.mode == .mirror && waiting.needsOverlap && waiting.image.revision == 1)
+    let size = try PixelSize(width: 2, height: 3)
+    await fixture.engine.setOutcome(.committed(revision: 2, size: size))
+    try await fixture.next()
+    guard case .running(let recovered) = await fixture.session.state else {
+        Issue.record("Expected the new overlapping frame")
+        return
+    }
+    #expect(!recovered.needsOverlap && recovered.image.size == size)
+    #expect(await fixture.input.opened == [1])
+    await fixture.session.cancelScroll(fixture.token)
+}
+
 @Test func scrollCorruptFrameEndsCaptureWithReadablePartial() async throws {
     let fixture = try ScrollFixture()
     try await fixture.start()

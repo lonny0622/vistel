@@ -8,12 +8,15 @@ struct StitchCanvas {
     var mask = LocalMotionMask()
     var fixed = FixedRegionDetector()
 
-    func propose(_ frame: CapturedFrame, images: ImagePipeline) async throws(VistelError)
-        -> StitchProposal
+    func propose(_ frame: CapturedFrame, images: ImagePipeline, mode: ScrollMode = .automatic)
+        async throws(VistelError) -> StitchProposal
     {
         let previous = try await images.storage(for: latest.image)
         let incoming = try await images.storage(for: frame.image)
-        let decision = VerticalAlignment.match(previous, incoming, mask: mask, fixed: fixed)
+        let decision =
+            mode == .mirror
+            ? MirrorAlignment.match(previous, incoming)
+            : VerticalAlignment.match(previous, incoming, mask: mask, fixed: fixed)
         let alignment: StitchAlignment
         switch decision {
         case .append(let shift, let confidence, let edges):

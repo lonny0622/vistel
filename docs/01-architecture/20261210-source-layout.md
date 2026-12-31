@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| P1 应用与四个库采用的工程约束 | App、Packages/VistelKit、config、scripts、research | 2026-12-10 | 2026-12-30 |
+| P1 应用与四个库采用的工程约束 | App、Packages/VistelKit、config、scripts、research | 2026-12-10 | 2026-12-31 |
 
 <a id="purpose"></a>
 ## 一、组织原则与维护源
@@ -263,6 +263,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   │   ├── FrameFingerprint.swift  # 缩略图特征
 │   │   ├── LocalMotionMask.swift  # 局部动态块识别
 │   │   ├── VerticalAlignment.swift  # 位移候选与一致性
+│   │   ├── MirrorAlignment.swift  # 投屏压缩帧的亮度匹配、位移与歧义校验
 │   │   └── FixedRegionDetector.swift  # 固定头尾证据
 │   └── Composition/
 │       ├── StitchEngine.swift  # 候选提议和原子提交
@@ -289,6 +290,7 @@ Core 和 Application 的 snapshot/token/lease 是 Sendable 值描述；CGImage�
 │   ├── ScrollTargetResolver.swift  # AX 及窗口目标定位
 │   ├── AXScrollDriver.swift  # 可验证 AX 动作
 │   ├── DirectedScrollDriver.swift  # 定向滚动事件
+│   ├── ScrcpyWindow.swift  # 无应用标识的投屏窗口识别与被动采集校验
 │   ├── ChromeWheelDriver.swift  # 显式启用的 Chrome 网页锚点与系统滚轮投递
 │   └── ForegroundTargetValidator.swift  # 投递前检查目标
 ├── TextRecognition/
@@ -386,6 +388,7 @@ Fake 以能力命名，如 FakeCapturePort、FailingClipboardWriter；只服务�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-31 | 登记 scrcpy 窗口识别与投屏画面匹配职责 | VistelMacPlatform、VistelImaging |
 | 2026-12-30 | 登记就地长图、贴图共用的 ImageViewport | App/Vistel/UI/Canvas |
 | 2026-12-30 | 补充长图面板与预览视图的布局、滚动职责 | App/Vistel/Features/Scroll |
 | 2026-12-30 | 登记工具栏提示的定位和气泡绘制职责 | App/Vistel/UI |

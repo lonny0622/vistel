@@ -106,7 +106,7 @@ actor ScrollPipeline {
     private func append(_ frame: CapturedFrame, to image: CommittedImage, mode: ScrollMode)
         async throws(VistelError) -> ScrollScheduler.Update
     {
-        let candidate = try await engine.propose(frame)
+        let candidate = try await engine.propose(frame, mode: mode)
         do throws(VistelError) {
             guard !Task.isCancelled else {
                 throw VistelError(.cancelled, operation: "scrollPropose")

@@ -2,7 +2,7 @@
 
 | 状态 | 对应源码范围 | 创建日期 | 最后更新 |
 | --- | --- | --- | --- |
-| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-30 |
+| 像素、错误、基础租约与文档类型已进入源码 | Core 模型、Application ports 与 MacPlatform/UI 适配 | 2026-12-10 | 2026-12-31 |
 
 <a id="authority"></a>
 ## 一、契约权威与通用约定
@@ -175,11 +175,11 @@ func saveImage(_ request: ImageExportRequest, to url: URL) async throws -> Expor
 
 | 类型 | 全部字段及语义 |
 | --- | --- |
-| ScrollMode | automatic、manual |
+| ScrollMode | automatic、manual、mirror（投屏只观察画面） |
 | ScrollRequest | token: SessionToken、region: CaptureRegion、mode: ScrollMode；范围确定后不可变 |
 | ScrollTarget | id: ScrollTargetToken、window: WindowDescriptor、region: CaptureRegion、anchor: LogicalPoint、driver: ScrollDriver；driver = accessibility、directedEvent 或仅显式启用的 chromeWheel，后者的 anchor 为绑定时的真实指针位置；AX 元素由平台 registry 按 token 缓存 |
 | CommittedImage | revision: Revision、size: PixelSize；只描述已提交结果，不含租约 |
-| RunningProgress | mode: ScrollMode、image: CommittedImage、activeDurationNanos: UInt64；暂停时间不计入 active duration |
+| RunningProgress | mode: ScrollMode、image: CommittedImage、activeDurationNanos: UInt64、needsOverlap: Bool。暂停时间不计入 active duration。投屏等待重叠时仍在采集 |
 | ScrollState | enum preparing、awaitingTarget、running(RunningProgress)、paused(progress: RunningProgress, reason: ScrollPauseReason)、finalizing(CommittedImage)、finished(documentID: DocumentID, reason: StopReason)、cancelled、failed(error: VistelError, partial: CommittedImage?) |
 | ScrollPauseReason | user、targetChanged、ambiguousAlignment、layoutChanged、streamInterrupted、permissionLost、previewUnavailable |
 | StopReason | userFinished、confirmedBottom、probableBottom、pixelLimit、memoryLimit、durationLimit |
@@ -210,7 +210,7 @@ func cancelScroll(_ token: SessionToken) async
 func measure(_ frame: CapturedFrame) async throws -> StitchAlignment
 // Application.StitchPort，由 Imaging.StitchEngine actor 实现；每 session 一个实例，由注入的 factory 构造。
 func begin(_ frame: CapturedFrame) async throws -> CommittedImage
-func propose(_ frame: CapturedFrame) async throws -> StitchCandidate
+func propose(_ frame: CapturedFrame, mode: ScrollMode) async throws(VistelError) -> StitchCandidate
 func commit(_ candidate: CandidateID, expectedRevision: Revision?) async throws -> StitchOutcome
 func discard(_ candidate: CandidateID) async
 func preview(at revision: Revision, owner: LeaseOwner) async throws -> RasterLease
@@ -354,6 +354,7 @@ decode 支持受限的 PNG/JPEG/单页 TIFF 输入（TIFF 仅用于兼容剪贴�
 
 | 日期 | 变更摘要 | 关联模块 / 说明 |
 | --- | --- | --- |
+| 2026-12-31 | 补充投屏采集模式、重叠状态和候选提案模式参数 | ScrollMode、RunningProgress、StitchPort |
 | 2026-12-30 | 补齐荧光笔路径与序号圆心、编号范围 | AnnotationKind、DocumentValidator |
 | 2026-12-30 | 同步权限适配、文档重开、待确认回执上限、原尺寸底图和显示器 UUID 格式 | R02、R06、R08、A11 |
 | 2026-12-30 | 补充编码预留、关闭记录、单次编辑和导出回执的生命周期 | R02、R08、P7-02 |

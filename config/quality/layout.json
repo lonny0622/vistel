@@ -334,6 +334,7 @@
             "FrameFingerprint.swift": "缩略图特征",
             "LocalMotionMask.swift": "局部动态块识别",
             "VerticalAlignment.swift": "位移候选与一致性",
+            "MirrorAlignment.swift": "投屏压缩帧的亮度匹配、位移与歧义校验",
             "FixedRegionDetector.swift": "固定头尾证据"
           }
         },
@@ -396,6 +397,7 @@
             "ScrollTargetResolver.swift": "AX 及窗口目标定位",
             "AXScrollDriver.swift": "可验证 AX 动作",
             "DirectedScrollDriver.swift": "定向滚动事件",
+            "ScrcpyWindow.swift": "无应用标识的投屏窗口识别与被动采集校验",
             "ChromeWheelDriver.swift": "显式启用的 Chrome 网页锚点与系统滚轮投递",
             "ForegroundTargetValidator.swift": "投递前检查目标"
           }

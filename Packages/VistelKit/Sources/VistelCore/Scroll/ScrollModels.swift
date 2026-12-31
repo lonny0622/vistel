@@ -1,4 +1,4 @@
-public enum ScrollMode: Equatable, Sendable { case automatic, manual }
+public enum ScrollMode: Equatable, Sendable { case automatic, manual, mirror }
 
 public struct ScrollRequest: Equatable, Sendable {
     public let token: SessionToken
@@ -25,11 +25,18 @@ public struct RunningProgress: Equatable, Sendable {
     public let mode: ScrollMode
     public let image: CommittedImage
     public let activeDurationNanos: UInt64
+    public let needsOverlap: Bool
 
-    public init(mode: ScrollMode, image: CommittedImage, activeDurationNanos: UInt64) {
+    public init(
+        mode: ScrollMode,
+        image: CommittedImage,
+        activeDurationNanos: UInt64,
+        needsOverlap: Bool = false
+    ) {
         self.mode = mode
         self.image = image
         self.activeDurationNanos = activeDurationNanos
+        self.needsOverlap = needsOverlap
     }
 }
 

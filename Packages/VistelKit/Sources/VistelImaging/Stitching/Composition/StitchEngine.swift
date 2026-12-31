@@ -48,7 +48,9 @@ public actor StitchEngine: StitchPort, ScrollMeasuring {
         return proposal.candidate.alignment
     }
 
-    public func propose(_ frame: CapturedFrame) async throws(VistelError) -> StitchCandidate {
+    public func propose(_ frame: CapturedFrame, mode: ScrollMode = .manual)
+        async throws(VistelError) -> StitchCandidate
+    {
         try enter()
         defer { leave() }
         guard let canvas, frame.token == canvas.latest.token, frame.region == canvas.latest.region,
@@ -57,7 +59,7 @@ public actor StitchEngine: StitchPort, ScrollMeasuring {
         if let pending { await discard(pending.candidate.id) }
         let held = try await hold(frame)
         do throws(VistelError) {
-            let proposal = try await canvas.propose(held, images: images)
+            let proposal = try await canvas.propose(held, images: images, mode: mode)
             guard !ended, !Task.isCancelled else { throw cancelled() }
             sequence = frame.sequence
             epoch = frame.streamEpoch

@@ -145,6 +145,11 @@ import VistelMacPlatform
         if sender === discard { invoke?(.discard) }
     }
 
+    func showTargetHint() {
+        stateLabel.stringValue = "请激活原窗口"
+        detail = "请先点击要滚动的窗口"
+    }
+
     func setTarget(_ pid: pid_t, mode: ScrollMode) {
         setTarget(NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, mode: mode)
     }

@@ -10,12 +10,13 @@ import VistelMacPlatform
     private let escape = HotkeyService()
     private var escapeRegistered = false
     private var keyAction: ((Bool) -> Void)?
-    private var candidates: [WindowDescriptor] = []
+    private var candidates: [WindowDescriptor]?
     private var selected: WindowDescriptor?
     var bind: ((WindowDescriptor) -> Void)?
     var takeOver: (() -> Void)?
     var waitingFor: pid_t?
     var hit: (CGPoint) -> Int = { NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: 0) }
+    var mirror: @MainActor (pid_t) -> Bool = ScrcpyWindow.owns
 
     init(area: CGRect) { self.area = area }
 
@@ -23,9 +24,13 @@ import VistelMacPlatform
         candidates = windows.filter { $0.bounds.contains(x: area.midX, y: area.midY) }
     }
 
-    func activateTarget() {
+    func activateTarget(in space: CaptureSpace) {
+        guard let candidates else { return }
         let number = hit(CGPoint(x: area.midX, y: area.midY))
-        guard let target = candidates.first(where: { Int($0.id.rawValue) == number }),
+        let original = candidates.first { Int($0.id.rawValue) == number }
+        guard
+            let target = selected ?? original ?? ScrcpyWindow.candidate(number: number, in: space),
+            Int(target.id.rawValue) == number, target.bounds.contains(x: area.midX, y: area.midY),
             let app = NSRunningApplication(processIdentifier: target.pid),
             app.activationPolicy == .regular, !app.isTerminated
         else { return }
@@ -38,10 +43,32 @@ import VistelMacPlatform
         }
     }
 
+    func begin() {
+        waitingFor = nil
+        updateEscape(active: true)
+    }
+
     func matches(_ pid: pid_t) -> Bool {
         guard let selected else { return true }
         return selected.pid == pid
             && Int(selected.id.rawValue) == hit(CGPoint(x: area.midX, y: area.midY))
+    }
+
+    func acceptsManualInput(_ pid: pid_t?, foreground: pid_t?) -> Bool {
+        guard let pid, pid != ProcessInfo.processInfo.processIdentifier,
+            foreground == nil || foreground == pid, waitingFor == nil || waitingFor == pid
+        else { return false }
+        return matches(pid)
+    }
+
+    func focusChanged(to pid: pid_t?, foreground: pid_t?) -> Bool {
+        updateEscape(
+            active: pid != nil
+                && (pid == foreground || pid == waitingFor
+                    || pid == ProcessInfo.processInfo.processIdentifier)
+        )
+        guard let waitingFor, waitingFor == pid else { return false }
+        return matches(waitingFor)
     }
 
     func observe(key: @escaping @MainActor (Bool) -> Void, wheel: @escaping @MainActor () -> Void) {
@@ -64,7 +91,7 @@ import VistelMacPlatform
         }
     }
 
-    func updateEscape(active: Bool) {
+    private func updateEscape(active: Bool) {
         if active && !escapeRegistered {
             escapeRegistered = escape.register(Hotkey(keyCode: 53, modifiers: 0)) { [weak self] in
                 self?.keyAction?(true)

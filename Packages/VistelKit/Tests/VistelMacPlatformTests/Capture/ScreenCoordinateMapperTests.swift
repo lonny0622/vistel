@@ -5,6 +5,13 @@ import XCTest
 @testable import VistelMacPlatform
 
 final class ScreenCoordinateMapperTests: XCTestCase {
+    @MainActor func testUnbundledMirrorNeedsExactExecutableAndRegularActivation() {
+        XCTAssertTrue(ScrcpyWindow.matches(executable: "scrcpy", regular: true))
+        XCTAssertFalse(ScrcpyWindow.matches(executable: "scrcpy-helper", regular: true))
+        XCTAssertFalse(ScrcpyWindow.matches(executable: nil, regular: true))
+        XCTAssertFalse(ScrcpyWindow.matches(executable: "scrcpy", regular: false))
+    }
+
     @MainActor func testCrossingWindowMustBeVisibleOnTheSelectedDisplay() throws {
         let left = try ScreenRect(x: 0, y: 0, width: 1920, height: 1080)
         let space = CaptureSpace(

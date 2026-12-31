@@ -144,7 +144,9 @@ actor ScrollTestEngine: StitchPort {
         return try CommittedImage(revision: 1, size: frame.image.size)
     }
 
-    func propose(_ frame: CapturedFrame) async throws(VistelError) -> StitchCandidate {
+    func propose(_ frame: CapturedFrame, mode: ScrollMode) async throws(VistelError)
+        -> StitchCandidate
+    {
         let candidate = StitchCandidate(
             baseRevision: revision,
             frameSequence: frame.sequence,

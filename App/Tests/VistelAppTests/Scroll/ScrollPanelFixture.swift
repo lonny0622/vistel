@@ -15,28 +15,11 @@ import XCTest
     let ports: PanelPorts
     let controller: ScrollController
 
-    init() throws {
-        let screen = try XCTUnwrap(NSScreen.main?.frame)
-        let size = try PixelSize(width: Int(screen.width), height: Int(screen.height))
-        let rect = try ScreenRect(
-            x: screen.minX,
-            y: screen.minY,
-            width: screen.width,
-            height: screen.height
-        )
-        let space = CaptureSpace(
-            displayID: DisplayID(rawValue: 10),
-            epoch: 1,
-            appKitFrame: rect,
-            pixelSize: size
-        )
-        let region = try CaptureRegion(
-            space: space,
-            pixels: PixelRect(x: 80, y: 140, width: 32, height: 24)
-        )
+    init(picture: CGImage? = nil) throws {
+        reference = try picture ?? Self.makeReference()
+        let region = try Self.region(for: reference)
         let token = try SessionToken(id: SessionID(), generation: 1)
         request = ScrollRequest(token: token, region: region, mode: .automatic)
-        reference = try Self.makeReference()
         let images = ImagePipeline()
         documents = DocumentStore(raster: images)
         ports = PanelPorts(request: request, image: reference, images: images)
@@ -54,6 +37,32 @@ import XCTest
             registry: registry
         )
         controller.frontmost = { 42_424 }
+    }
+
+    private static func region(for reference: CGImage) throws -> CaptureRegion {
+        let screen = try XCTUnwrap(NSScreen.main?.frame)
+        let size = try PixelSize(width: Int(screen.width), height: Int(screen.height))
+        let rect = try ScreenRect(
+            x: screen.minX,
+            y: screen.minY,
+            width: screen.width,
+            height: screen.height
+        )
+        let space = CaptureSpace(
+            displayID: DisplayID(rawValue: 10),
+            epoch: 1,
+            appKitFrame: rect,
+            pixelSize: size
+        )
+        return try CaptureRegion(
+            space: space,
+            pixels: PixelRect(
+                x: 80,
+                y: 140,
+                width: Double(reference.width),
+                height: Double(reference.height)
+            )
+        )
     }
 
     private static func makeReference() throws -> CGImage {

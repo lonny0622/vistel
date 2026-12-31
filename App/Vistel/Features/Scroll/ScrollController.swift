@@ -112,7 +112,7 @@ import VistelMacPlatform
             key: { [weak self] in self?.keyPressed(escape: $0) },
             wheel: { [weak self] in self?.manualInput() }
         )
-        interaction.activateTarget()
+        interaction.activateTarget(in: request.region.space)
         focusChanged()
     }
 
@@ -205,14 +205,15 @@ import VistelMacPlatform
         }
     }
 
-    private func begin(_ mode: ScrollMode) async throws(VistelError) {
+    private func begin(_ requested: ScrollMode) async throws(VistelError) {
         guard let pid = frontmost(), pid != ProcessInfo.processInfo.processIdentifier,
             interaction.matches(pid)
         else {
-            controls.detail = "请先点击要滚动的窗口"
+            controls.showTargetHint()
+            if state == .awaitingTarget { interaction.activateTarget(in: request.region.space) }
             return
         }
-        interaction.waitingFor = nil
+        let mode: ScrollMode = interaction.mirror(pid) ? .mirror : requested
         let compatibility = mode == .automatic && controls.chromeWheel.state == .on
         if compatibility {
             guard
@@ -222,7 +223,7 @@ import VistelMacPlatform
         configureChromeWheel?(compatibility)
         controls.setTarget(pid, mode: mode)
         foreground = pid
-        interaction.updateEscape(active: true)
+        interaction.begin()
         if state == .awaitingTarget {
             try await session.confirmScrollTarget(request.token, mode: mode)
         } else {
@@ -265,26 +266,22 @@ extension ScrollController {
 
     @objc private func focusChanged() {
         let current = frontmost()
-        interaction.updateEscape(
-            active: current == foreground || current == interaction.waitingFor
-                || current == ProcessInfo.processInfo.processIdentifier
-        )
-        if let pid = interaction.waitingFor, state == .awaitingTarget, frontmost() == pid,
-            interaction.matches(pid), controls.chromeWheel.state == .off
+        if interaction.focusChanged(to: current, foreground: foreground), state == .awaitingTarget,
+            controls.chromeWheel.state == .off
         {
-            interaction.waitingFor = nil
             handle(.automatic)
-        } else if let foreground, foreground != frontmost() {
+        } else if let foreground, foreground != current {
             pause(reason: .targetChanged)
         }
     }
 
     func manualInput() {
-        guard !finished, let foreground, foreground == frontmost(), interaction.matches(foreground)
-        else { return }
+        guard !finished, interaction.acceptsManualInput(frontmost(), foreground: foreground) else {
+            return
+        }
         switch state {
         case .running(let progress) where progress.mode == .automatic: interaction.takeOver?()
-        case .awaitingTarget: interaction.takeOver?()
+        case .awaitingTarget: if command == nil { handle(.manual) } else { interaction.takeOver?() }
         case .paused(_, .user), .paused(_, .layoutChanged), .paused(_, .ambiguousAlignment):
             handle(.manual)
         default: break

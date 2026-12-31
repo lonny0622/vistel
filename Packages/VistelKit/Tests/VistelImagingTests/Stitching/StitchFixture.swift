@@ -88,10 +88,17 @@ struct StitchFixture {
         return result
     }
 
-    func frame(_ offset: Int, sequence: UInt64, content: Content = .texture) async throws
-        -> CapturedFrame
+    func frame(_ offset: Int, sequence: UInt64, content: Content = .texture, noise: Int = 0)
+        async throws -> CapturedFrame
     {
-        let bytes = rows(offset: offset, content: content)
+        var bytes = rows(offset: offset, content: content)
+        if noise > 0 {
+            for i in stride(from: 0, to: bytes.count, by: 4) {
+                let step = (i / 4 + Int(sequence)).isMultiple(of: 3) ? -noise : noise
+                let value = UInt8(clamping: Int(bytes[i]) + step)
+                for channel in 0..<3 { bytes[i + channel] = value }
+            }
+        }
         let held = try await images.reserveBytes(
             UInt64(bytes.count),
             owner: .session(request.token)
@@ -144,5 +151,51 @@ struct StitchFixture {
         await engine.end()
         #expect(await images.activeLeaseCount == 0)
         #expect(await images.chargedBytes == 0)
+    }
+}
+
+@Test func stitchMirroredVideoGrowsFromPixelsAndRecoversOverlap() async throws {
+    let fixture = try StitchFixture(width: 128, height: 480)
+    try await fixture.start(content: .equalRows)
+    var revision: UInt64 = 1
+    var committed = 0
+    for (index, offset) in [0, 47, 131, 850, 95, 214, 276].enumerated() {
+        let frame = try await fixture.frame(
+            offset,
+            sequence: UInt64(index + 2),
+            content: .equalRows,
+            noise: 6
+        )
+        let candidate = try await fixture.engine.propose(frame, mode: .mirror)
+        await fixture.images.release(frame.image.leaseID)
+        let result = try await fixture.engine.commit(candidate.id, expectedRevision: revision)
+        if [850, 95].contains(offset) {
+            #expect(result == .rejected(.ambiguousAlignment))
+        } else if offset == 0 {
+            #expect(result == .duplicate)
+        } else {
+            try #require(candidate.shiftY == offset - committed)
+            revision += 1
+            committed = offset
+            #expect(result == .committed(revision: revision, size: candidate.projectedSize))
+        }
+    }
+    let output = try await fixture.result()
+    let golden = fixture.rows(offset: 0, content: .equalRows, length: 756)
+    try #require(output.count == golden.count)
+    let error = zip(output, golden).map { abs(Int($0) - Int($1)) }.max()
+    #expect(error == 6)
+    await fixture.end()
+}
+
+@Test func stitchMirrorRefusesPeriodicOrBlankVideo() async throws {
+    for content in [StitchFixture.Content.repeated, .blank] {
+        let fixture = try StitchFixture()
+        try await fixture.start(content: content)
+        let frame = try await fixture.frame(17, sequence: 2, content: content, noise: 6)
+        let candidate = try await fixture.engine.propose(frame, mode: .mirror)
+        await fixture.images.release(frame.image.leaseID)
+        #expect(candidate.shiftY == 0)
+        await fixture.end()
     }
 }

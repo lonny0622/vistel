@@ -33,6 +33,7 @@ struct ScrollViewState {
         switch state {
         case .preparing: "准备中"
         case .awaitingTarget: "长截图"
+        case .running(let value) where value.mode == .mirror: value.needsOverlap ? "请往回滑" : "向上滑动"
         case .running(let value): value.mode == .automatic ? "自动滚动中" : "向下滚动"
         case .paused: "已暂停"
         case .finalizing: "正在合成"
@@ -48,6 +49,8 @@ struct ScrollViewState {
         case .paused(_, let reason): Self.reason(reason)
         case .failed(let error, _):
             error.code == .permissionDenied ? "需要屏幕录制权限，请在设置中开启" : "生成长图失败，请重试"
+        case .running(let progress) where progress.mode == .mirror:
+            progress.needsOverlap ? "请往回滑到与预览重叠的位置，拼接会自动恢复" : "鼠标向上拖动投屏，或在手机上向上滑动，画面将自动拼接"
         case .running(let progress):
             progress.mode == .automatic ? "按任意键或 \(pauseLabel) 暂停，直接滚动可改为手动，Esc 退出" : "请向下滚动页面继续拼接"
         default: ""
@@ -74,7 +77,7 @@ struct ScrollViewState {
     var primary: String? {
         switch state {
         case .awaitingTarget: "开始"
-        case .running(let progress): progress.mode == .automatic ? "暂停" : "继续"
+        case .running(let progress): progress.mode == .manual ? "继续" : "暂停"
         case .paused: "继续"
         default: nil
         }

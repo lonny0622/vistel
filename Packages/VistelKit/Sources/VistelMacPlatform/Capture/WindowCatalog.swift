@@ -64,7 +64,7 @@ import VistelCore
         guard window.isOnScreen, window.windowLayer == Int(CGWindowLevelForKey(.normalWindow)),
             let owner = window.owningApplication,
             owner.processID != ProcessInfo.processInfo.processIdentifier,
-            !owner.bundleIdentifier.isEmpty
+            !owner.bundleIdentifier.isEmpty || ScrcpyWindow.owns(owner.processID)
         else { return nil }
         do {
             let bounds = try ScreenCoordinateMapper.appKitWindowBounds(
